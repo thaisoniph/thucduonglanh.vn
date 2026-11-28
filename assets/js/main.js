@@ -1702,13 +1702,13 @@
     else if (lead) { $('[data-gq-name]', quick).textContent = lead.name; $('[data-gq-phone]', quick).textContent = lead.phone.replace(/^(\d{4})\d+(\d{3})$/, '$1***$2'); show('quick'); }
     $('[data-gq-go]', quick).addEventListener('click', function () { finish(lead, [], '', true); });
     $('[data-gq-other]', quick).addEventListener('click', function () { show('form'); form.elements.name.focus(); });
-    $('[data-gift-again]', done).addEventListener('click', function () { form.reset(); show('form'); form.elements.name.focus(); });
+    var again = $('[data-gift-again]', done); if (again) again.addEventListener('click', function () { form.reset(); show('form'); form.elements.name.focus(); }); // trang khoá học không có nút này
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var msg = $('.form-msg', form); msg.className = 'form-msg';
       if (form.elements.website.value) return;
       var ok = validate(form), cs = $$('input[name=concern]:checked', form).map(function (c) { return c.value; }), fs = $('.cn-chips', form);
-      var needCs = !box.getAttribute('data-pos'); // dưới trò chơi / lời cam kết: không bắt chọn vấn đề (đã có kết quả trò chơi)
+      var needCs = !box.getAttribute('data-pos') && key !== 'khoahoc'; // dưới trò chơi / lời cam kết: không bắt chọn vấn đề (đã có kết quả trò chơi)
       fs.classList.toggle('invalid', needCs && !cs.length);
       if (!ok || (needCs && !cs.length)) { msg.className = 'form-msg err'; msg.textContent = !ok ? 'Vui lòng điền họ tên và số điện thoại đúng (10 số).' : 'Anh/chị chọn giúp ít nhất 1 vấn đề đang quan tâm nhé.'; if (ok) fs.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
       finish({ name: form.elements.name.value.trim(), phone: normPhone(form.elements.phone.value) }, cs, form.elements.ask.value.trim(), false);
@@ -1720,13 +1720,23 @@
     var wrap = $('.kh-wrap'); if (!wrap) return;
     var arts = $$('.kh-lesson', wrap), n = arts.length, done = load('tdl_kh_done', []) || [];
     function unlock() { arts.forEach(function (a) { a.classList.remove('kh-locked'); }); }
+    function isOpen() { return !!load(GIFT_KEY.khoahoc, null); }
+    function nextN() { if (!isOpen()) return 1; for (var i = 1; i <= n; i++) if (done.indexOf(i) < 0) return i; return 0; } // 0 = học xong cả khoá
+    /* mỗi lần chỉ mở 1 bài (thẻ gập/mở) cho người lớn tuổi dễ theo dõi; bài còn khoá chỉ hiện ô mở khoá */
+    function openL(i, go) {
+      arts.forEach(function (a) { var on = +a.getAttribute('data-n') === i; a.classList.toggle('kh-open', on); $('.kh-lh', a).setAttribute('aria-expanded', on ? 'true' : 'false'); });
+      var to = arts[i - 1] || (i === 0 && !$('#chung-nhan').hidden ? $('#chung-nhan') : null);
+      if (go && to) setTimeout(function () { to.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
+    }
     function paint() {
       $('[data-kh-count]').textContent = done.length; $('[data-kh-bar]').style.width = Math.round(done.length * 100 / n) + '%';
       arts.forEach(function (a) {
         var i = +a.getAttribute('data-n'), ok = done.indexOf(i) >= 0, b = $('[data-kh-done]', a);
         a.classList.toggle('kh-ok', ok); b.textContent = ok ? '✓ Đã học xong bài ' + i : '✓ Tôi đã học xong bài ' + i;
-        var tl = $('[data-kh-toc="' + i + '"]'); if (tl) tl.classList.toggle('kh-ok', ok);
       });
+      var k = nextN(), lbl = k ? '▶ ' + (k === 1 ? 'Bắt đầu học bài 1' : 'Học tiếp bài ' + k) : '🎓 Xem giấy chứng nhận', go = $('#giftBox [data-gift-open]'), hero = $('.kh-hero .cn-try');
+      if (go) go.textContent = lbl;
+      if (hero && isOpen()) { hero.textContent = lbl + ' →'; hero.setAttribute('href', '#bai-' + (k || n)); hero.setAttribute('data-gift-open', ''); } // khách cũ quay lại: nút đầu trang đưa thẳng tới bài đang học dở
       var cert = $('#chung-nhan'); if (!cert || done.length < n) return;
       var lead = giftLead() || {}; $('[data-kh-name]', cert).textContent = lead.name || 'Anh/chị';
       var t = load('tdl_kh_sent', null), d = new Date(t && t.t || Date.now());
@@ -1739,16 +1749,22 @@
           message: '🎓 Học xong ' + n + ' bài Khoá học Giải Mã Dinh Dưỡng trên web · Nguồn: ' + src.last, page: location.href }).catch(function () { });
       }
     }
-    if (load(GIFT_KEY.khoahoc, null)) unlock();
-    document.addEventListener('gift:done', function (e) { if (e.detail === 'khoahoc') { unlock(); paint(); } });
+    if (isOpen()) unlock();
+    document.addEventListener('gift:done', function (e) { if (e.detail === 'khoahoc') { unlock(); paint(); openL(nextN(), false); } });
+    document.addEventListener('click', function (e) { // nút "Học thử bài 1", "Học tiếp bài N": mở đúng bài rồi cuộn tới
+      var a = e.target.closest('a[href^="#bai-"]'); if (!a) return;
+      e.preventDefault(); openL(a.hasAttribute('data-gift-open') ? nextN() : +a.getAttribute('href').slice(5), true);
+    });
+    function toggle(h) { var a = h.closest('.kh-lesson'), on = a.classList.contains('kh-open'); if (a.classList.contains('kh-locked')) { $('#giftBox').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; } openL(on ? -1 : +a.getAttribute('data-n'), !on); }
+    wrap.addEventListener('keydown', function (e) { var h = e.target.closest('.kh-lh'); if (h && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggle(h); } });
     wrap.addEventListener('click', function (e) {
+      var h = e.target.closest('.kh-lh'); if (h) { toggle(h); return; }
       var b = e.target.closest('[data-kh-done]'); if (!b) return;
       var i = +b.getAttribute('data-kh-done'), k = done.indexOf(i);
       if (k >= 0) done = done.filter(function (x) { return x !== i; }); else { done.push(i); track('course_lesson_done', { lesson: i }); }
       save('tdl_kh_done', done); paint();
       if (k >= 0) return;
-      var nx = arts.filter(function (a) { return done.indexOf(+a.getAttribute('data-n')) < 0; })[0], to = nx || $('#chung-nhan');
-      if (to) setTimeout(function () { to.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300);
+      setTimeout(function () { if (!isOpen()) { $('#giftBox').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; } openL(nextN(), true); }, 250); // gập bài vừa xong, mở bài kế (hết bài → giấy chứng nhận; chưa mở khoá → về form)
     });
     wrap.addEventListener('change', function (e) {
       var r = e.target; if (r.type !== 'radio') return;
@@ -1756,6 +1772,8 @@
       a.hidden = false; a.className = 'kh-ans ' + (ok ? 'ok' : 'no'); a.textContent = ok ? '🎉 Chính xác! ' + a.getAttribute('data-why') : 'Chưa đúng rồi, anh/chị thử lại nhé.';
     });
     paint();
+    var hm = /^#bai-(\d)$/.exec(location.hash), hn = hm ? +hm[1] : 0;
+    openL(hn && (hn === 1 || isOpen()) ? hn : nextN(), !!hn);
   }
   /* ---------- gói thành viên Gian Bếp Lành /thanh-vien/ (28/11/2026): chọn gói + tên + SĐT → khách hỏi kênh "Thành viên (Website)", sale gọi xác nhận ---------- */
   function initMember() {
@@ -2590,7 +2608,7 @@
   // ===== Nút nổi "🎁 Quà & Trò chơi" (build.py gift_dock): luôn thấy ở góc trái dưới, bấm mở bảng chọn từ dưới lên =====
   function initGiftDock() {
     var btn = $('#gdBtn'), sh = $('#gdSheet'); if (!btn || !sh) return;
-    if (/^\/(gio-hang|thanh-toan|dat-hang-thanh-cong)\//.test(location.pathname)) return; // đang mua hàng: không làm phân tâm
+    if (/^\/(gio-hang|thanh-toan|dat-hang-thanh-cong)\//.test(location.pathname) || document.body.classList.contains('page-khoahoc')) return; // đang mua hàng / đang học: không làm phân tâm
     function st() { // trạng thái từng món trên máy khách
       var q = load('tdl_quiz', {}) || {};
       return { camnang: !!load('tdl_camnang', null), ebook: !!load('tdl_ebook', null), quiz: q.last ? q.last.score : null, pledge: !!load('tdl_pledge', null), ch: q.ch || null };

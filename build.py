@@ -1143,7 +1143,7 @@ def gift_form(key, ctx=""):
         ph = "Ví dụ: Bố tôi 70 tuổi, đường huyết cao, nên ăn gạo lứt thế nào?"
     elif key == "khoahoc":  # mở khoá ngay trên trang (opener "#bai-2"), không mở tab mới
         title, book, opener, concerns = KH.get("title", "Khoá học dinh dưỡng"), KH.get("title", "Khoá học dinh dưỡng"), "#bai-2", CN_CONCERNS
-        h2, sub, btn, open_lbl, done_note = f"🔓 Mở khoá trọn {len(KH['lessons'])} bài", "Để lại tên và số Zalo để học tiếp, hoàn toàn miễn phí. Học xong nhận giấy chứng nhận.", "🔓 Mở khoá miễn phí", "▶ Học tiếp bài 2", "Đã mở khoá cả khoá học. Mỗi ngày học 1 bài, bấm “Đã học xong” để lưu tiến độ."
+        h2, sub, btn, open_lbl, done_note = f"🔓 Mở khoá trọn {len(KH['lessons'])} bài", "Để lại tên và số Zalo để học tiếp, hoàn toàn miễn phí. Học xong nhận giấy chứng nhận.", "🔓 Mở khoá miễn phí", "▶ Học tiếp bài 2", "Mỗi ngày học 1 bài. Học xong bấm nút “Tôi đã học xong” ở cuối bài, trang tự nhớ chỗ anh/chị đang học."
         ph = "Ví dụ: Con tôi lười ăn rau, làm sao cho bé ăn?"
     else:
         eb = SITE.get("ebook") or {}
@@ -1157,6 +1157,7 @@ def gift_form(key, ctx=""):
         h2, sub = "🎁 Quà cho người chọn sống lành", "Để lựa chọn sống lành thành thói quen: nhận cẩm nang “Sống khỏe chủ động” (32 trang, có sách nói, nhật ký 7 ngày thay đổi nhỏ) và vào nhóm Zalo cùng mọi người sống lành mỗi ngày."
         btn = "🎁 Nhận quà miễn phí"
     chips = "".join(f'<label class="cn-chip"><input type="checkbox" name="concern" value="{esc(c)}"><span>{esc(c)}</span></label>' for c in concerns)
+    slim = key == "khoahoc"  # trang khoá học: xong chỉ còn 1 nút học tiếp; Zalo, mã ưu đãi, gợi ý mua để dưới giấy chứng nhận
     group = SITE.get("zalo_group", "")
     zg = WEB_OFFER.get("gift_title", "") if WEB_OFFER.get("gift_enabled") else ""
     zg_val = f' (trị giá {esc(WEB_OFFER["gift_value"])})' if zg and WEB_OFFER.get("gift_value") else ""
@@ -1183,7 +1184,7 @@ def gift_form(key, ctx=""):
       <p class="ebf-note">{esc(sub)}</p>
       <label>Họ và tên *<input name="name" required autocomplete="name" placeholder="Ví dụ: Nguyễn Thị Lan"></label>
       <label>Số điện thoại (Zalo) *<input name="phone" type="tel" required autocomplete="tel" inputmode="tel" placeholder="Ví dụ: 0912 345 678"></label>
-      <fieldset class="cn-chips"><legend>Anh/chị đang quan tâm điều gì?{" <small>(không bắt buộc)</small>" if ctx else " * <small>(chọn 1 hoặc nhiều)</small>"}</legend>{chips}</fieldset>
+      <fieldset class="cn-chips"><legend>Anh/chị đang quan tâm điều gì?{" <small>(không bắt buộc)</small>" if ctx or slim else " * <small>(chọn 1 hoặc nhiều)</small>"}</legend>{chips}</fieldset>
       <label class="cn-ask">Điều anh/chị muốn hỏi thêm <small>(không bắt buộc)</small><textarea name="ask" rows="2" maxlength="400" placeholder="{esc(ph)}"></textarea></label>
       <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
       <button class="btn btn-lg btn-buy" type="submit">{esc(btn)}</button>
@@ -1191,14 +1192,14 @@ def gift_form(key, ctx=""):
       <p class="ebf-legal">Khi bấm nhận quà, anh/chị đồng ý để {BRAND} liên hệ qua điện thoại/Zalo để gửi tài liệu và tư vấn dinh dưỡng, theo <a href="/chinh-sach-bao-mat/" target="_blank">Chính sách bảo mật</a>. Không chia sẻ thông tin cho bên thứ ba.</p>
     </form>
     <div class="ebf-done" hidden>
-      <h2>✅ Quà đã sẵn sàng!</h2>
+      <h2>{"✅ Đã mở khoá cả " + str(len(KH["lessons"])) + " bài!" if slim else "✅ Quà đã sẵn sàng!"}</h2>
       <p class="ebf-note">{esc(done_note)}</p>
       <a class="btn btn-lg btn-buy" data-gift-open href="{esc(opener)}"{"" if opener.startswith("#") else ' target="_blank" rel="noopener"'} data-cta="{key}_open">{esc(open_lbl)}</a>
-      {zalo_box}
-      {wvc_box()}
-      <div class="gpx" data-gift-prods hidden></div>
-      {next_box}
-      <button type="button" class="ebf-again" data-gift-again>Đăng ký cho người thân</button>
+      {"" if slim else zalo_box}
+      {"" if slim else wvc_box()}
+      {"" if slim else '<div class="gpx" data-gift-prods hidden></div>'}
+      {"" if slim else next_box}
+      {"" if slim else '<button type="button" class="ebf-again" data-gift-again>Đăng ký cho người thân</button>'}
     </div>
   </div>'''
 
@@ -1319,19 +1320,18 @@ def page_course():
       {tv_callout(None, "khoa_hoc")}
       <small>Mã chào mừng ở trên tự trừ khi đặt. Sản phẩm là thực phẩm, không phải là thuốc và không có tác dụng thay thế thuốc chữa bệnh.</small></div>
   </div>''' if nx and nx.get("price") else ""
-    toc = "".join(f'<li><a href="#bai-{i}" data-kh-toc="{i}"><span class="kh-tn">{i}</span><span>{esc(x["title"])}</span></a></li>' for i, x in enumerate(L, 1))
     arts = ""
     for i, x in enumerate(L, 1):
         vid = x.get("video", "")
-        video = (f'''<div class="v-frame kh-v" data-yt="{esc(vid)}" data-title="{esc(x["title"])}"><img src="https://i.ytimg.com/vi/{esc(vid)}/hqdefault.jpg" alt="Video bài {i}: {esc(x["title"])}" width="480" height="360" loading="lazy">
+        video = (f'''<div class="v-frame kh-v" data-yt="{esc(vid)}" data-title="{esc(x["title"])}"><img src="{f"{KH_IMG}/bai-{i}.webp" if os.path.exists(f"{ROOT}{KH_IMG}/bai-{i}.webp") else f"https://i.ytimg.com/vi/{esc(vid)}/hqdefault.jpg"}" alt="Video bài {i}: {esc(x["title"])}" width="960" height="540" loading="lazy">
   <button class="v-play" aria-label="Phát video bài {i}">{I["play"]}</button>{f'<span class="bv-dur">{I["play"]}{esc(x["video_dur"])}</span>' if x.get("video_dur") else ""}</div>'''
                  + (f'<p class="kh-vnote">{esc(x["video_note"])}</p>' if x.get("video_note") else "")) if vid else ""
         pts = "".join(f'<li><b>{esc(p["t"])}</b><p>{esc(p["d"])}</p></li>' for p in x["points"])
         q = x["quiz"]
         opts = "".join(f'<label><input type="radio" name="kh-q{i}" value="{j}"><span>{esc(a)}</span></label>' for j, a in enumerate(q["a"]))
-        lock = "" if i == 1 else f'<div class="kh-lockbar"><b>🔒 Bài {i} dành cho người đã mở khoá</b><span>Miễn phí, chỉ cần tên và số Zalo</span><a class="btn btn-buy" href="#nhan-khoa-hoc" data-cta="khoahoc_unlock_{i}">🔓 Mở khoá miễn phí</a></div>'
-        arts += f'''<article class="kh-lesson{"" if i == 1 else " kh-locked"}" id="bai-{i}" data-n="{i}">
-  <header class="kh-lh"><span class="kh-num">Bài {i}/{n} · {x.get("minutes", 10)} phút{" · <em>học thử miễn phí</em>" if i == 1 else ""}</span><h2>{esc(x["title"])}</h2></header>
+        lock = "" if i == 1 else f'<div class="kh-lockbar"><span>🔒 Bài 2 đến bài {n} cần mở khoá: miễn phí, chỉ cần tên và số Zalo</span><a class="btn btn-buy" href="#nhan-khoa-hoc" data-cta="khoahoc_unlock_{i}">🔓 Mở khoá</a></div>'
+        arts += f'''<article class="kh-lesson{" kh-open" if i == 1 else " kh-locked"}" id="bai-{i}" data-n="{i}">
+  <header class="kh-lh" role="button" tabindex="0" aria-expanded="{"true" if i == 1 else "false"}"><span class="kh-tn">{i}</span><span class="kh-lt"><span class="kh-num">Bài {i}/{n} · {x.get("minutes", 10)} phút{" · <em>miễn phí</em>" if i == 1 else ""}</span><h2>{esc(x["title"])}</h2></span><span class="kh-chev" aria-hidden="true"></span></header>
   <div class="kh-body">
     {video}
     <p class="kh-intro">{esc(x["intro"])}</p>
@@ -1376,7 +1376,7 @@ def page_course():
 
 <section class="section kh-wrap"><div class="container narrow">
   <div class="kh-prog" aria-live="polite"><span>Tiến độ của anh/chị: <b data-kh-count>0</b>/{n} bài</span><span class="kh-bar"><i data-kh-bar></i></span></div>
-  <ol class="kh-toc">{toc}</ol>
+  <p class="kh-hint">👇 Bấm vào tên bài để mở. Học xong bấm “Tôi đã học xong” ở cuối bài.</p>
   {arts}
   <p class="eb-disc">{esc(KH.get("source_note", ""))} Khoá học là kiến thức dinh dưỡng phổ thông, không thay thế chẩn đoán hay tư vấn của bác sĩ. Người có bệnh nền, đang dùng thuốc nên hỏi ý kiến bác sĩ trước khi thay đổi chế độ ăn.</p>
 </div></section>

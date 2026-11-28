@@ -1818,8 +1818,8 @@ ul.p-trust{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:4px;font-s
 .up-price small{display:inline;color:var(--muted);font-size:13px}
 .up-old{font-size:12.5px;color:var(--muted)}
 .up-why{color:var(--primary-2);font-weight:600}
-.up-add{grid-area:btn;width:100%;min-height:46px;font-size:15.5px}
-@media (min-width:768px){.up-i{grid-template-columns:64px 1fr auto;grid-template-areas:"img txt btn"}.up-add{width:auto}}
+.up-i .up-add{grid-area:btn;width:100%;min-height:46px;font-size:15.5px}
+@media (min-width:768px){.up-i{grid-template-columns:64px 1fr auto;grid-template-areas:"img txt btn"}.up-i .up-add{width:auto}}
 @media (max-width:767.98px){
   body{font-size:16px}
   .p-summary{font-size:16px;line-height:1.65}
@@ -2517,15 +2517,23 @@ body.ch-on .float-widget,body.ch-on .gd-btn,body.ch-on .bvb,body.ch-on .to-top{o
 .kh-prog{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--primary-light);border-radius:14px;padding:12px 16px;margin-bottom:14px;font-size:15px}
 .kh-bar{flex:1;min-width:140px;height:10px;border-radius:99px;background:#fff;overflow:hidden}
 .kh-bar i{display:block;height:100%;width:0;background:var(--primary);border-radius:99px;transition:width .4s}
-.kh-toc{list-style:none;padding:0;margin:0 0 26px;display:grid;gap:8px}
-.kh-toc a{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1.5px solid var(--line);border-radius:12px;color:var(--ink);font-size:15px;background:#fff}
-.kh-toc a:hover{border-color:#cfe0c4;color:var(--primary-2)}
-.kh-tn{flex:0 0 28px;height:28px;border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--primary-2)}
-.kh-toc a.kh-ok .kh-tn{background:var(--primary);color:#fff;font-size:0}.kh-toc a.kh-ok .kh-tn::after{content:"✓";font-size:15px}
-.kh-lesson{position:relative;background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:22px;margin-bottom:22px;scroll-margin-top:90px}
-.kh-lesson.kh-ok{border-color:#b9d9c6}
-.kh-num{font-size:13px;font-weight:700;color:#a86b00;text-transform:uppercase;letter-spacing:.3px}.kh-num em{font-style:normal;color:var(--primary);text-transform:none}
-.kh-lh h2{font-size:23px;color:var(--primary-2);margin:6px 0 14px;line-height:1.3}
+.kh-hint{margin:0 0 12px;font-size:15px;color:var(--muted)}
+.kh-tn{flex:0 0 36px;height:36px;border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;color:var(--primary-2)}
+.kh-ok .kh-tn{background:var(--primary);color:#fff;font-size:0}.kh-ok .kh-tn::after{content:"✓";font-size:18px}
+.kh-locked .kh-tn{font-size:0}.kh-locked .kh-tn::after{content:"🔒";font-size:16px}
+.kh-lesson{position:relative;background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:0;margin-bottom:12px;scroll-margin-top:90px;overflow:hidden}
+.kh-lesson.kh-ok{border-color:#b9d9c6}.kh-lesson.kh-open{border:2px solid var(--primary);margin-bottom:18px}
+.kh-lh{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.kh-lh:focus-visible{outline:3px solid var(--primary);outline-offset:-3px}
+.kh-lt{flex:1;min-width:0}
+.kh-chev{flex:0 0 auto;font-size:13.5px;font-weight:700;color:var(--primary-2);background:var(--primary-light);border-radius:99px;padding:5px 10px;white-space:nowrap}
+.kh-chev::before{content:"Mở ▾"}.kh-open .kh-chev::before{content:"Gọn ▴"}
+.kh-locked .kh-chev::before{content:"Mở khoá ›"}
+.kh-v .v-play{left:72%}.kh-v:hover .v-play{transform:translate(-50%,-50%) scale(1.08)}
+.kh-num{font-size:13px;font-weight:700;color:#a86b00}.kh-num em{font-style:normal;color:var(--primary)}
+.kh-lh h2{font-size:18px;color:var(--primary-2);margin:2px 0 0;line-height:1.35}
+.kh-open .kh-lh h2{font-size:21px}
+.kh-body{display:none;padding:0 22px 22px}.kh-open .kh-body{display:block}
 .v-frame.kh-v{aspect-ratio:16/9;border-radius:14px;margin-bottom:8px}
 .kh-vnote{font-size:13px;color:var(--muted);background:var(--soft);border-radius:10px;padding:8px 12px;margin:0 0 14px}
 .kh-intro{font-size:16.5px;margin:0 0 10px}
@@ -2543,9 +2551,10 @@ body.ch-on .float-widget,body.ch-on .gd-btn,body.ch-on .bvb,body.ch-on .to-top{o
 .kh-done{background:#fff;border:2px solid var(--primary);color:var(--primary-2)}
 .kh-ok .kh-done{background:var(--primary);color:#fff}
 .kh-lockbar{display:none}
-.kh-locked .kh-body{max-height:230px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 30%,transparent);mask-image:linear-gradient(#000 30%,transparent);pointer-events:none;user-select:none}
-.kh-locked .kh-lockbar{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;margin-top:-70px;padding-top:36px;position:relative;background:linear-gradient(rgba(255,255,255,0),#fff 45%)}
-.kh-lockbar b{font-size:16px;color:var(--ink)}.kh-lockbar span{font-size:14px;color:var(--muted);margin-bottom:8px}
+.kh-locked .kh-body{display:none}
+.kh-locked ~ .kh-locked .kh-lockbar{display:none!important}
+.kh-locked .kh-lockbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 16px 14px;padding:10px 12px;background:var(--soft);border-radius:12px}
+.kh-lockbar span{font-size:14.5px;color:var(--ink);flex:1 1 180px}.kh-lockbar .btn{min-height:44px;padding:8px 16px}
 .kh-cert{padding-top:10px}
 .kh-cert-card{text-align:center;border:3px double #c9a24a;border-radius:18px;padding:28px 20px;background:linear-gradient(160deg,#fffdf5,#f3f8ee);margin-bottom:12px}
 .kh-cert-card img{height:56px;width:auto;margin:0 auto 6px}
@@ -2554,7 +2563,8 @@ body.ch-on .float-widget,body.ch-on .gd-btn,body.ch-on .bvb,body.ch-on .to-top{o
 .kh-cert-card p{margin:4px 0;font-size:16px}.kh-cert-d{color:var(--muted);font-size:14px!important}
 .kh-cert-tip{font-size:14px;color:var(--muted)}
 .kh-cert .wvc,.kh-cert .ebz{margin-top:14px}
-@media (max-width:600px){.kh-lesson{padding:16px 14px;border-radius:14px}.kh-lh h2{font-size:20px}.kh-cert-card h2{font-size:24px}}
+@media (max-width:600px){.kh-lesson{border-radius:14px}.kh-lh{padding:12px}.kh-body{padding:0 14px 16px}.kh-open .kh-lh h2{font-size:19px}.kh-cert-card h2{font-size:24px}}
+.kh-hero .eyebrow{text-transform:none;letter-spacing:0;font-size:14px}
 .kh-next{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:start;margin-top:14px;padding:16px;border:2px solid #cfe0c4;border-radius:16px;background:#fff}
 .kh-next-img img{width:120px;height:120px;object-fit:cover;border-radius:12px}
 .kh-next-body{display:flex;flex-direction:column;gap:6px;min-width:0}
