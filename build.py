@@ -3529,6 +3529,17 @@ def page_post(p):
                f' · <span>{t("cập nhật")} <time datetime="{p["modified"]}">{datetime.date.fromisoformat(p["modified"]).strftime("%d/%m/%Y")}</time></span></p>') if rv.get("name") and rv.get("url") else ""
     exp_box = (f'<aside class="post-exp"><p class="post-exp-h">🌿 {t("Trải nghiệm thật")}</p>{md(p["experience"])}'
                + (f'<p class="post-exp-by">– {esc(p["experience_by"])}</p>' if p.get("experience_by") else "") + '</aside>') if p.get("experience") else ""
+    # Cuối bài (29/11/2026): hỏi "có ích không" (không hiện số), chia sẻ, chọn web làm nguồn ưu tiên trên Google
+    share_url = DOMAIN + path
+    post_end = f'''<div class="post-end">
+  <div class="post-help" data-help="{p["slug"]}" role="status"><b>{t("Bài này có ích không?")}</b> <button type="button" data-v="yes">👍 {t("Có")}</button> <button type="button" data-v="no">🤔 {t("Chưa")}</button></div>
+  <div class="share"><b>{t("Chia sẻ")}</b>
+    <a href="https://www.facebook.com/sharer/sharer.php?u={share_url}" target="_blank" rel="noopener" aria-label="{t("Chia sẻ Facebook")}">{I["facebook"]}</a>
+    <a href="https://zalo.me/share?url={share_url}" target="_blank" rel="noopener" aria-label="{t("Chia sẻ Zalo")}" class="z">Z</a>
+    <button type="button" data-copy="{share_url}" aria-label="{t("Sao chép liên kết")}">🔗</button>
+  </div>
+  <a class="post-gsrc" href="https://www.google.com/preferences/source?q={DOMAIN.split("//")[-1]}" target="_blank" rel="noopener">⭐ {t("Chọn Thực Dưỡng Lành làm nguồn ưu tiên trên Google")}</a>
+</div>'''
     body = f'''<section class="section pt-2"><div class="container narrow">{bc}
 <article class="prose post">
   <div class="post-meta"><a href="/goc-song-lanh/chuyen-muc/{cat["slug"]}/">{esc(cat["name"])}</a> · <time datetime="{p["date"]}">{d}</time></div>
@@ -3537,6 +3548,7 @@ def page_post(p):
   <img class="post-cover" src="{img_url(p["image"], 1400)}" alt="{esc(p["title"])}" width="1200" height="1200">
   {exp_box}{post_html}
 </article>
+{post_end}
 {pbox_end}{cn_cta("post")}{f'<p class="post-quiz">🖐 Bạn sống lành tới đâu? <a href="{QUIZ_PATH}?tu=post" data-cta="post_quiz">Chơi thử 1 phút: Bạn còn mấy ngón tay? →</a></p>' if IS_VI and QUIZ.get("questions") else ""}</div></section>
 <section class="section bg-soft"><div class="container"><h2 class="sec-title">{t("Bài viết khác")}</h2><div class="post-grid">{"".join(post_card(x) for x in others)}</div></div></section>'''
     org = {"@type": "Organization", "name": BRAND, "url": DOMAIN + "/", "logo": {"@type": "ImageObject", "url": DOMAIN + "/assets/img/brand/logo@2x.png"}}

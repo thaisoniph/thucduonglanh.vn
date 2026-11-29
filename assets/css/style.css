@@ -2025,6 +2025,13 @@ ul.p-trust{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:4px;font-s
 .plg-gift .ebf{background:#fff;border-radius:18px}
 .post-quiz{text-align:center;margin:14px 0 0;font-size:15.5px}
 .post-quiz a{font-weight:600}
+.post-end{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:22px;padding-top:18px;border-top:1px solid var(--line);text-align:center}
+.post-end .share{justify-content:center}
+.post-help{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.post-help b{color:var(--ink)}
+.post-help button{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--ink);font:inherit;cursor:pointer}
+.post-help button:hover{border-color:var(--primary)}
+.post-gsrc{display:inline-flex;align-items:center;min-height:44px;font-size:14.5px;text-decoration:underline}
 .gp-quiz{display:block;text-align:center;margin:12px 0 0;font-weight:600;font-size:14.5px}
 /* Nút nổi "🎁 Quà & Trò chơi" + bảng chọn từ dưới lên (build.py gift_dock, main.js initGiftDock, 17/10/2026) */
 .gd-btn{position:fixed;left:18px;bottom:18px;z-index:81;display:flex;align-items:center;gap:7px;height:48px;padding:0 16px 0 12px;border:0;border-radius:999px;background:linear-gradient(135deg,#c58a1c,#a86b00);color:#fff;font:inherit;font-weight:700;font-size:14.5px;box-shadow:0 6px 18px rgba(120,77,0,.35);cursor:pointer;transition:bottom .25s,opacity .2s,transform .2s}

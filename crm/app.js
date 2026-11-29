@@ -11004,13 +11004,13 @@
       return '<div class="box zb-funbox">' + bwFun(k) + '<p><b>' + a.length + '</b> bài · trung bình <b>' + (s.gaErr ? '–' : Math.round(v / a.length)) + '</b> lượt xem / bài</p><p class="small muted">🛒 ' + (sum(a, 'cart') + sum(a, 'cta')) + ' lần bấm mua · 🧾 ' + sum(a, 'n') + ' đơn' + (sum(a, 'rev') ? ' · ' + money(sum(a, 'rev')) : '') + '</p></div>';
     }).join('') + '</div>';
     // bài được đọc nhiều nhất (cả bài người viết tay để so)
-    var top = L.filter(function (p) { return p.v || p.n; }).sort(function (a, b) { return (b.v + b.n * 50) - (a.v + a.n * 50); }).slice(0, 12);
+    var top = L.filter(function (p) { return p.v || p.n || p.yes || p.no; }).sort(function (a, b) { return (b.v + b.n * 50) - (a.v + a.n * 50); }).slice(0, 12);
     h += '<details class="zb-info small bw-top"' + (top.length ? ' open' : '') + '><summary>🏆 Bài được đọc nhiều nhất (' + days + ' ngày, cả bài viết tay để so)</summary>';
     h += top.length ? '<div class="box bw-topics">' + top.map(function (p, i) {
       return '<div class="bw-trow"><span class="bw-rank">' + (i + 1) + '</span><div class="bw-tx"><a href="https://thucduonglanh.vn/goc-song-lanh/' + esc(p.slug) + '/" target="_blank" rel="noopener">' + esc(p.title || p.slug) + '</a>' + (p.ai ? ' <span class="bw-tag">🤖 trợ lý</span>' : '') +
-        '<br><span class="small muted">👀 ' + p.v + ' lượt · ⏱ ' + bwSec(p.sec) + ' · 🛒 ' + (p.cart + p.cta) + ' bấm mua' + (p.n ? ' · <b>🧾 ' + p.n + ' đơn, ' + money(p.rev) + '</b>' : '') + '</span></div></div>';
+        '<br><span class="small muted">👀 ' + p.v + ' lượt · ⏱ ' + bwSec(p.sec) + ' · 🛒 ' + (p.cart + p.cta) + ' bấm mua' + (p.yes || p.no ? ' · 👍 ' + (p.yes || 0) + ' thấy có ích · 🤔 ' + (p.no || 0) + ' chưa' : '') + (p.n ? ' · <b>🧾 ' + p.n + ' đơn, ' + money(p.rev) + '</b>' : '') + '</span></div></div>';
     }).join('') + '</div>' : '<p class="muted">Chưa có số liệu trong ' + days + ' ngày qua.</p>';
-    h += '</details><p class="small muted">Cách đếm: lượt xem, thời gian đọc, bấm mua lấy từ Google Analytics' + (s.gaAt ? ' (cập nhật ' + fDateTime(s.gaAt) + ', 3 tiếng / lần)' : '') + '. Đơn: khách đọc bài rồi đặt trên web trong 7 ngày, tính cho bài đọc gần nhất. Cả web có ' + allN + ' đơn sau khi đọc bài' + (allRev ? ' (' + money(allRev) + ')' : '') + '.</p>';
+    h += '</details><p class="small muted">Cách đếm: lượt xem, thời gian đọc, bấm mua lấy từ Google Analytics' + (s.gaAt ? ' (cập nhật ' + fDateTime(s.gaAt) + ', 3 tiếng / lần)' : '') + '. Đơn: khách đọc bài rồi đặt trên web trong 7 ngày, tính cho bài đọc gần nhất. 👍 / 🤔: bạn đọc bấm ở cuối bài, đếm cả người không đồng ý cookie. Cả web có ' + allN + ' đơn sau khi đọc bài' + (allRev ? ' (' + money(allRev) + ')' : '') + '.</p>';
     return h;
   }
   function viewBlog() {

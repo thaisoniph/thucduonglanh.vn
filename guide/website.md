@@ -253,6 +253,7 @@ Trang **📰 Trợ lý Website** chia thẻ (từ 19/11/2026): **📝 Bài sắp
 - **Đơn sau khi đọc**: khách đọc bài rồi đặt hàng trên web trong 7 ngày (tính cho bài đọc gần nhất, không tính đơn huỷ, hoàn).
 - **Chi phí AI**: tiền trợ lý viết bài, chia ra mỗi bài bao nhiêu.
 - **🏆 Bài được đọc nhiều nhất**: cả bài viết tay để so với bài trợ lý viết.
+- **👍 Thấy có ích / 🤔 Chưa**: người đọc bấm ở cuối bài. Web không hiện số này ra ngoài, chỉ mình xem ở đây.
 
 **📈 Trợ lý tự học từ số đọc:** trước khi viết bài mới, trợ lý xem các bài web cùng loại (🔵 thu hút, ⚪ tạo niềm tin, 🟠 bán hàng) đã đăng trong 60 ngày. Trợ lý học theo bài được đọc nhiều, đọc lâu, nhiều người bấm mua, và tránh kiểu bài ít người đọc. Xem danh sách này ở CRM → 🎯 Insight & nội dung → **📈 Học từ tương tác** (dòng 🌐 Bài web). Mỗi loại cần ít nhất 3 bài đã đăng hơn 2 ngày mới bắt đầu so.
 

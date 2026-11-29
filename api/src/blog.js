@@ -49,6 +49,7 @@ async function schema(db) {
     tkey TEXT DEFAULT '', md TEXT DEFAULT '', meta TEXT DEFAULT '{}', hint TEXT DEFAULT '', by_name TEXT DEFAULT '', at INTEGER DEFAULT 0, pub_at INTEGER DEFAULT 0,
     url TEXT DEFAULT '', err TEXT DEFAULT '', tries INTEGER DEFAULT 0, remind INTEGER DEFAULT 0, hidden INTEGER DEFAULT 0)`);
   await run(db, "CREATE TABLE IF NOT EXISTS bl_conv (oid TEXT PRIMARY KEY, slug TEXT, at INTEGER, total INTEGER DEFAULT 0)"); // đơn đặt trong 7 ngày sau khi khách đọc 1 bài viết (bài đọc gần nhất)
+  await run(db, 'CREATE TABLE IF NOT EXISTS bl_help (slug TEXT, day TEXT, yes INTEGER DEFAULT 0, no INTEGER DEFAULT 0, PRIMARY KEY (slug, day))');
   schemaOk = true;
 }
 const addDays = (d, n) => fmtDate(new Date(d + 'T12:00:00+07:00').getTime() + n * DAY, 'yyyy-MM-dd');
@@ -558,6 +559,13 @@ export async function blogConv(x, data) {
   await schema(x.db);
   await run(x.db, 'INSERT OR IGNORE INTO bl_conv (oid, slug, at, total) VALUES (?, ?, ?, ?)', String(data.id), slug, Date.now(), Math.round(Number(data.total) || 0));
 }
+/** 👍 Bạn đọc bấm "Bài này có ích không?" ở cuối bài (main.js initPostHelp). Chỉ đếm số theo bài + ngày. */
+export async function blogHelp(x, d) {
+  const slug = String((d && d.slug) || ''), col = { yes: 'yes', no: 'no' }[d && d.v]; if (!col || !/^[a-z0-9-]{3,200}$/.test(slug)) return { ok: false };
+  await schema(x.db);
+  await run(x.db, `INSERT INTO bl_help (slug, day, ${col}) VALUES (?, ?, 1) ON CONFLICT(slug, day) DO UPDATE SET ${col} = ${col} + 1`, slug, fmtDate(Date.now(), 'yyyy-MM-dd'));
+  return { ok: true };
+}
 /** Lượt xem từng bài từ GA4 (chỉ người bấm Đồng ý cookie), lưu tạm 3 tiếng. Chưa nối GA4 (tab Tổng quan) → null + lý do. */
 export async function gaPosts(x, days) { // learn.js dùng chung (kênh 'web')
   const ck = 'bl_ga_' + days, c = await kvGet(x.db, ck); if (c) { try { return JSON.parse(c); } catch (e) { } }
@@ -583,11 +591,12 @@ async function blogStats(x, days) {
   const conv = await all(x.db, 'SELECT c.slug, c.total, o.status FROM bl_conv c LEFT JOIN orders o ON o.id = c.oid WHERE c.at >= ?', since);
   const ord = {}; for (const c of conv) { if (/huỷ|hủy|hoàn/i.test(String(c.status || ''))) continue; const o = ord[c.slug] || (ord[c.slug] = { n: 0, rev: 0 }); o.n++; o.rev += c.total || 0; }
   const ga = await gaPosts(x, days);
+  const help = {}; for (const h of await all(x.db, 'SELECT slug, sum(yes) AS yes, sum(no) AS no FROM bl_help WHERE day >= ? GROUP BY slug', fmtDate(since, 'yyyy-MM-dd'))) help[h.slug] = h;
   const cost = await first(x.db, "SELECT sum(usd) AS usd, sum(n) AS n FROM ai_usage WHERE muc = 'web-bai' AND day >= ?", fmtDate(since, 'yyyyMMdd')).catch(() => null);
   const rate = Number(await kvGet(x.db, 'ai_rate')) || 26500;
-  const ai = new Set(mine.map(p => p.slug)), pages = (ga && ga.pages) || {}, slugs = new Set([...Object.keys(pages), ...Object.keys(ord), ...mine.map(p => p.slug)]);
+  const ai = new Set(mine.map(p => p.slug)), pages = (ga && ga.pages) || {}, slugs = new Set([...Object.keys(pages), ...Object.keys(ord), ...Object.keys(help), ...mine.map(p => p.slug)]);
   const title = {}; try { for (const m of String(await kb()).matchAll(/\[([^\]]+)\]\(https:\/\/thucduonglanh\.vn\/goc-song-lanh\/([a-z0-9-]+)\/\)/g)) title[m[2]] = m[1]; } catch (e) { } // tên bài viết người viết tay
   mine.forEach(p => { title[p.slug] = p.title; });
-  const list = [...slugs].map(s => { const g = pages[s] || {}, o = ord[s] || {}, m = mine.find(p => p.slug === s); return { slug: s, title: title[s] || '', ai: ai.has(s), funnel: m ? m.funnel : '', day: m ? m.day : '', v: g.v || 0, u: g.u || 0, sec: g.u ? Math.round(g.sec / g.u) : 0, cart: g.cart || 0, cta: g.cta || 0, n: o.n || 0, rev: o.rev || 0 }; });
+  const list = [...slugs].map(s => { const g = pages[s] || {}, o = ord[s] || {}, m = mine.find(p => p.slug === s); return { slug: s, title: title[s] || '', ai: ai.has(s), funnel: m ? m.funnel : '', day: m ? m.day : '', v: g.v || 0, u: g.u || 0, sec: g.u ? Math.round(g.sec / g.u) : 0, cart: g.cart || 0, cta: g.cta || 0, n: o.n || 0, rev: o.rev || 0, yes: (help[s] || {}).yes || 0, no: (help[s] || {}).no || 0 }; });
   return { days, list, gaErr: ga && ga.err || '', gaAt: ga && ga.at || 0, published: mine.filter(p => (p.pub_at || 0) >= since).length, costVnd: Math.round(((cost && cost.usd) || 0) * rate) };
 }

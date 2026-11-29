@@ -1902,6 +1902,19 @@
     });
   }
 
+  /* ---------- 👍 Cuối bài viết "Bài này có ích không?" (29/11/2026): chỉ đếm số theo bài (bl_ev), không cookie, không ghi gì về khách. ---------- */
+  function initPostHelp() {
+    var box = $('[data-help]'); if (!box || !CFG.endpoint) return;
+    var slug = box.getAttribute('data-help'), key = 'tdl_help_' + slug;
+    function thanks() { box.innerHTML = '<b>' + esc(T('Cảm ơn anh/chị đã cho biết 🌿')) + '</b>'; }
+    if (load(key, null)) return thanks();
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-v]'); if (!b) return;
+      var v = b.getAttribute('data-v'); save(key, v); thanks();
+      fetch(CFG.endpoint, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ type: 'bl_ev', slug: slug, v: v }) }).catch(function () { });
+    });
+  }
+
   /* ---------- 💬 Trợ lý chat An Lành (26/10/2026): khung chat góc phải, AI trả lời từ kiến thức web (api/src/chat.js, build.py chat_kb).
      Mở bằng mọi nút [data-chat] (giá trị = câu điền sẵn). Lịch sử lưu localStorage tdl_chat 3 ngày; hỏi đủ CFG.chat.after câu thì mời nhận quà (tên + số Zalo). ---------- */
   function initChat() {
@@ -2076,7 +2089,7 @@
     captureSource(); initConsent(); trackPageEvents();
     renderCounts(); renderMini(); markWish();
     initHeader(); initClicks(); initRail(); initLightbox(); initProduct(); initCerts(); initProof(); initTabs(); initReadmore(); initSort();
-    initDD(); initVoucherLink(); initCartPage(); initCartUpsell(); initCheckout(); initThanks(); renderWishPage(); initSearchPage(); initContact(); initGiftForm(); initCourse(); initMember(); initGiftStatus(); initGiftPop(); initFloat(); initFlipbook(); initJourney(); initJourneyMap(); initPledge(); initRef(); initCtv(); initCtvJoin(); initDlJoin(); initDlOrder(); initWall(); initWallStrip(); initQuiz(); initGiftDock(); initZaloGate(); initOcx(); initQtet(); initMusic(); initBrandVideo(); initChat(); initLc();
+    initDD(); initVoucherLink(); initCartPage(); initCartUpsell(); initCheckout(); initThanks(); renderWishPage(); initSearchPage(); initContact(); initGiftForm(); initCourse(); initMember(); initGiftStatus(); initGiftPop(); initFloat(); initFlipbook(); initJourney(); initJourneyMap(); initPledge(); initRef(); initCtv(); initCtvJoin(); initDlJoin(); initDlOrder(); initWall(); initWallStrip(); initQuiz(); initGiftDock(); initZaloGate(); initOcx(); initQtet(); initMusic(); initBrandVideo(); initChat(); initLc(); initPostHelp();
     window.addEventListener('storage', function (e) { if (e.key === 'tdl_cart') { cart = load('tdl_cart', []); cleanCart(); renderCounts(); renderMini(); } });
   }
   // ===== Hành trình 10 triệu người Việt sống khỏe hơn: bộ đếm [data-jr] + trang "Tôi chọn sống lành" /toi-chon-song-lanh/ (api journey.js) =====
