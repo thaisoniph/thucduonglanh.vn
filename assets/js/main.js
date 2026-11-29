@@ -1708,7 +1708,7 @@
       var msg = $('.form-msg', form); msg.className = 'form-msg';
       if (form.elements.website.value) return;
       var ok = validate(form), cs = $$('input[name=concern]:checked', form).map(function (c) { return c.value; }), fs = $('.cn-chips', form);
-      var needCs = !box.getAttribute('data-pos') && key !== 'khoahoc'; // dưới trò chơi / lời cam kết: không bắt chọn vấn đề (đã có kết quả trò chơi)
+      var needCs = !box.getAttribute('data-pos') && key === 'ebook'; // dưới trò chơi / lời cam kết: không bắt chọn vấn đề (đã có kết quả trò chơi)
       fs.classList.toggle('invalid', needCs && !cs.length);
       if (!ok || (needCs && !cs.length)) { msg.className = 'form-msg err'; msg.textContent = !ok ? 'Vui lòng điền họ tên và số điện thoại đúng (10 số).' : 'Anh/chị chọn giúp ít nhất 1 vấn đề đang quan tâm nhé.'; if (ok) fs.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
       finish({ name: form.elements.name.value.trim(), phone: normPhone(form.elements.phone.value) }, cs, form.elements.ask.value.trim(), false);
@@ -2608,7 +2608,7 @@
   // ===== Nút nổi "🎁 Quà & Trò chơi" (build.py gift_dock): luôn thấy ở góc trái dưới, bấm mở bảng chọn từ dưới lên =====
   function initGiftDock() {
     var btn = $('#gdBtn'), sh = $('#gdSheet'); if (!btn || !sh) return;
-    if (/^\/(gio-hang|thanh-toan|dat-hang-thanh-cong)\//.test(location.pathname) || document.body.classList.contains('page-khoahoc')) return; // đang mua hàng / đang học: không làm phân tâm
+    if (/^\/(gio-hang|thanh-toan|dat-hang-thanh-cong)\//.test(location.pathname) || document.body.classList.contains('page-ebook')) return; // đang mua hàng / đang ở trang quà, khoá học, thành viên: nút nổi che nội dung
     function st() { // trạng thái từng món trên máy khách
       var q = load('tdl_quiz', {}) || {};
       return { camnang: !!load('tdl_camnang', null), ebook: !!load('tdl_ebook', null), quiz: q.last ? q.last.score : null, pledge: !!load('tdl_pledge', null), ch: q.ch || null };

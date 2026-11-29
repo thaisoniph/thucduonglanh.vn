@@ -1517,7 +1517,7 @@ body.satc-on .float-widget,body.satc-on .to-top{bottom:calc(var(--satc-h,104px) 
 .ebh{background:linear-gradient(160deg,#f3f8ee 0%,#fdf7e6 70%);padding:44px 0 56px}
 .ebh-in{display:grid;grid-template-columns:280px minmax(0,1fr) 400px;grid-template-areas:"cover head form" "cover list form";gap:8px 40px;align-items:start}
 .ebh-head{grid-area:head}.ebh-cover{grid-area:cover}.ebh-list{grid-area:list}.ebf{grid-area:form}
-.ebh-head .eyebrow{background:var(--gold);margin-bottom:14px}
+.ebh-head .eyebrow{background:var(--gold);margin-bottom:14px;text-transform:none;letter-spacing:0;font-size:14px}
 .ebh h1{font-size:36px;line-height:1.2;color:var(--primary-2);margin-bottom:12px}
 .ebh-sub{font-size:17px;margin-bottom:10px}
 .ebh-cover img{width:100%;height:auto;border-radius:16px;box-shadow:var(--shadow-lg)}
@@ -2564,7 +2564,11 @@ body.ch-on .float-widget,body.ch-on .gd-btn,body.ch-on .bvb,body.ch-on .to-top{o
 .kh-cert-tip{font-size:14px;color:var(--muted)}
 .kh-cert .wvc,.kh-cert .ebz{margin-top:14px}
 @media (max-width:600px){.kh-lesson{border-radius:14px}.kh-lh{padding:12px}.kh-body{padding:0 14px 16px}.kh-open .kh-lh h2{font-size:19px}.kh-cert-card h2{font-size:24px}}
-.kh-hero .eyebrow{text-transform:none;letter-spacing:0;font-size:14px}
+.ebf-more{margin-top:14px}.ebf-more summary{cursor:pointer;list-style:none;text-align:center;font-weight:700;color:var(--primary-2);border:1.5px solid var(--line);border-radius:12px;padding:12px;min-height:46px}
+.ebf-more summary::-webkit-details-marker{display:none}.ebf-more summary::after{content:" ▾"}.ebf-more[open] summary::after{content:" ▴"}
+@media (max-width:600px){.ebf .cn-chips:has(input[name=concern]){display:grid;grid-template-columns:1fr 1fr}.ebf .cn-chips:has(input[name=concern]) .cn-chip span{display:flex;width:100%;height:100%;border-radius:12px;padding:7px 10px}}
+.tv-hero .eyebrow{text-transform:none;letter-spacing:0;font-size:14px}
+@media (max-width:760px){.tv-hero img{max-width:280px;margin:0 auto}}
 .kh-next{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:start;margin-top:14px;padding:16px;border:2px solid #cfe0c4;border-radius:16px;background:#fff}
 .kh-next-img img{width:120px;height:120px;object-fit:cover;border-radius:12px}
 .kh-next-body{display:flex;flex-direction:column;gap:6px;min-width:0}

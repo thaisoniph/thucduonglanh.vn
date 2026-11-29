@@ -1159,19 +1159,19 @@ def gift_form(key, ctx=""):
     chips = "".join(f'<label class="cn-chip"><input type="checkbox" name="concern" value="{esc(c)}"><span>{esc(c)}</span></label>' for c in concerns)
     slim = key == "khoahoc"  # trang khoá học: xong chỉ còn 1 nút học tiếp; Zalo, mã ưu đãi, gợi ý mua để dưới giấy chứng nhận
     group = SITE.get("zalo_group", "")
-    zg = WEB_OFFER.get("gift_title", "") if WEB_OFFER.get("gift_enabled") else ""
-    zg_val = f' (trị giá {esc(WEB_OFFER["gift_value"])})' if zg and WEB_OFFER.get("gift_value") else ""
     zalo_box = f'''<div class="ebz">
   <b>👥 Bước 2: Vào nhóm Zalo “Sống khỏe cùng {BRAND}”</b>
-  <p>{f"Nhận quà <strong>{esc(zg)}</strong>{zg_val}, " if zg else ""}thực đơn lành, ưu đãi riêng cho thành viên và hỏi đáp trực tiếp với đội ngũ {BRAND}.</p>
+  <p>Thực đơn lành, ưu đãi riêng cho thành viên và hỏi đáp trực tiếp với đội ngũ {BRAND}.</p>
   <a class="btn btn-lg btn-zalo" href="{esc(group)}" target="_blank" rel="noopener" data-cta="zalo_group_{key}">Vào nhóm Zalo miễn phí →</a>
 </div>''' if group else ""
     nxt = [g for g in gift_list() if g["key"] != key]
     fun = "".join(f'<a class="gnext gfun" href="{h}?tu=gift_{key}" data-cta="gift_next_{k}"><span class="gfun-ic">{i}</span><span><small>{sm}</small><b>{b}</b><em>{e} →</em></span></a>' for k, h, i, sm, b, e in [
         ("quiz", QUIZ_PATH, "🖐", "Trò chơi 1 phút", "Bạn còn mấy ngón tay?", "Kiểm tra lối sống, nhận thử thách 7 ngày"),
         ("pledge", PLEDGE_PATH, "🌱", "Hành trình 10 triệu người", "Tôi chọn sống lành", "Nhận ảnh chứng nhận để chia sẻ")] if k != ctx and IS_VI)
-    next_box = fun + "".join(f'''<a class="gnext" href="{esc(gift_href(g, "next"))}" data-cta="gift_next_{g["key"]}">
-  <img src="{esc(g["image"])}" alt="" width="64" height="96" loading="lazy"><span><small>🎁 Anh/chị còn 1 quà nữa</small><b>{esc(g["title"])}</b><em>Nhận ngay 1 chạm, không cần điền lại →</em></span></a>''' for g in nxt)
+    cards = [f'''<a class="gnext" href="{esc(gift_href(g, "next"))}" data-cta="gift_next_{g["key"]}">
+  <img src="{esc(g["image"])}" alt="" width="64" height="96" loading="lazy"><span><small>🎁 Anh/chị còn 1 quà nữa</small><b>{esc(g["title"])}</b><em>Nhận ngay 1 chạm, không cần điền lại →</em></span></a>''' for g in nxt]
+    rest = "".join(cards[1:]) + fun  # chỉ 1 quà kế hiện sẵn, phần còn lại gấp lại cho trang ngắn (29/11/2026)
+    next_box = "".join(cards[:1]) + (f'<details class="ebf-more"><summary>🎁 Xem thêm quà và trò chơi</summary>{rest}</details>' if rest else "")
     return f'''<div class="ebf card cnf{" gift-" + ctx if ctx else ""}" id="giftBox" data-key="{key}" data-open="{esc(opener)}" data-title="{esc(title)}" data-book="{esc(book)}"{f' data-pos="{ctx}"' if ctx else ""}>
     <div class="gq" hidden>
       <h2>👋 Chào <span data-gq-name></span>!</h2>
@@ -1184,7 +1184,7 @@ def gift_form(key, ctx=""):
       <p class="ebf-note">{esc(sub)}</p>
       <label>Họ và tên *<input name="name" required autocomplete="name" placeholder="Ví dụ: Nguyễn Thị Lan"></label>
       <label>Số điện thoại (Zalo) *<input name="phone" type="tel" required autocomplete="tel" inputmode="tel" placeholder="Ví dụ: 0912 345 678"></label>
-      <fieldset class="cn-chips"><legend>Anh/chị đang quan tâm điều gì?{" <small>(không bắt buộc)</small>" if ctx or slim else " * <small>(chọn 1 hoặc nhiều)</small>"}</legend>{chips}</fieldset>
+      <fieldset class="cn-chips"><legend>Anh/chị đang quan tâm điều gì?{" <small>(không bắt buộc)</small>" if ctx or key != "ebook" else " * <small>(chọn 1 hoặc nhiều)</small>"}</legend>{chips}</fieldset>
       <label class="cn-ask">Điều anh/chị muốn hỏi thêm <small>(không bắt buộc)</small><textarea name="ask" rows="2" maxlength="400" placeholder="{esc(ph)}"></textarea></label>
       <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
       <button class="btn btn-lg btn-buy" type="submit">{esc(btn)}</button>
@@ -1418,7 +1418,7 @@ def page_member():
     faq = "".join(f'<details class="cn-q"><summary>{esc(x["q"])}</summary><p>{esc(x["a"])}</p></details>' for x in TV.get("faq", []))
     opts = "".join(f'<label class="cn-chip"><input type="radio" name="plan" value="{esc(pl["key"])}"{" checked" if i == len(plans) - 1 else ""}><span>{esc(pl["name"])} · {money(pl["price"])}</span></label>' for i, pl in enumerate(plans))
     body = f'''<section class="section tv-hero"><div class="container tv-hero-in">
-  <div><span class="eyebrow">🌟 Tầng cao nhất · dành cho khách đã quen Bữa Ăn VitaGreen</span>
+  <div><span class="eyebrow">🌟 Giá thành viên, giao tận nhà theo đợt</span>
     <h1>{bv_nw(TV.get("headline", TV.get("title", "")))}</h1><p class="ebh-sub">{esc(TV.get("sub", ""))}</p>
     <a class="btn btn-lg btn-buy" href="#goi" data-cta="tv_hero">Xem 2 gói thành viên ↓</a></div>
   <img src="{pimg(TV.get("image", ""))}" alt="Bữa Ăn Dinh Dưỡng VitaGreen" width="520" height="520">
