@@ -12,7 +12,7 @@
  * Luật Facebook: chỉ nhắn trong 24 giờ kể từ tin cuối của khách; quá 24 giờ bot không nhắn (chăm sóc tiếp qua Zalo / CRM). */
 import Anthropic from '@anthropic-ai/sdk';
 import { aiFetch } from './airelay.js';
-import { esc, run, all, first, kvGet, kvSet, kvDel, kvJson, normPhone, nrm, fmtDate, randHex, isVoid, CRM_URL, TZ_MS, DAY } from './lib.js';
+import { esc, run, all, first, kvGet, kvSet, kvDel, kvJson, normPhone, nrm, fmtDate, randHex, isVoid, tenKhach, CRM_URL, TZ_MS, DAY } from './lib.js';
 import { telegram } from './google.js';
 import { addLead, telegramUser } from './crm.js';
 import { insPick, insBlock, insParse, insLog, insBank, insRisk, insViet, insStyle, INS_HEAD, FUN } from './insight.js';
@@ -25,7 +25,7 @@ import { gate } from './gate.js';
 import { flHook } from './fblead.js';
 import { fpPlanSchema, fpPlanGet, fpPlanTick, fpFrame, fpOffers, crmFpPlan } from './fbplan.js'; // 📋 kế hoạch chủ đề + dịp lễ + ưu đãi (29/11/2026)
 import { lunar } from './lunar.js';
-import { qcBotRow } from './sync.js'; // 🤖 số khách → file số quảng cáo (29/11/2026) // 📋 biểu mẫu Facebook → CRM (18/11/2026)
+import { qcBotRow, qcSetName } from './sync.js'; // 🤖 số khách → file số quảng cáo (29/11/2026) // 📋 biểu mẫu Facebook → CRM (18/11/2026)
 
 let GRAPH = 'https://graph.facebook.com/v23.0/';
 const useEnv = x => { if (x.env.FB_GRAPH) GRAPH = x.env.FB_GRAPH; }; // chạy thử trên máy: wrangler dev đặt FB_GRAPH = Facebook giả
@@ -370,8 +370,8 @@ async function onMessage(x, p, m, app, app2) {
   const payload = String(msg && msg.quick_reply && msg.quick_reply.payload || m.postback && m.postback.payload || '');
   let text = String(msg && msg.text || m.postback && m.postback.title || '').replace(/\s+/g, ' ').trim().slice(0, 600);
   if (!u) {
-    let nm = ''; try { const pr = await graph(psid + '?fields=name', mt(p)); nm = String(pr.name || ''); } catch (e) { }
-    await run(x.db, 'INSERT INTO fp_users (psid, page, name, at) VALUES (?, ?, ?, ?) ON CONFLICT(psid) DO NOTHING', psid, p.id, nm.slice(0, 80), now);
+    const nm = await fbName(x, p, psid);
+    await run(x.db, 'INSERT INTO fp_users (psid, page, name, at) VALUES (?, ?, ?, ?) ON CONFLICT(psid) DO NOTHING', psid, p.id, nm, now);
     u = await first(x.db, 'SELECT * FROM fp_users WHERE psid = ?', psid);
   }
   await run(x.db, 'UPDATE fp_users SET last_in = ?, mid = ? WHERE psid = ?', now, mid, psid);
@@ -388,6 +388,17 @@ async function onMessage(x, p, m, app, app2) {
   };
   await put('', 0, true);
   const echoAt = (u.pause || 0) - PAUSE_MS, autoEcho = msgs.some(z => z.r === 'u' && echoAt >= z.at && echoAt - z.at < AUTO_MS); // lần nhường do tin tự động của Meta (tới ngay sau 1 tin khách) → bỏ qua
+  const askPh = text && !payload && !gotPhone ? await kvGet(x.db, 'fp_ten_' + psid) : null; // vừa xin tên ở tin trước
+  if (askPh) {
+    await kvDel(x.db, 'fp_ten_' + psid); // chỉ chờ đúng 1 tin; tin khác tên → trả lời như thường
+    const ten = tenKhach(text);
+    if (ten) {
+      await setName(x, p, psid, askPh, ten);
+      if (u.pause > now && !autoEcho) return;
+      const t = 'Dạ em cảm ơn ' + ten + ' ạ 💚 Chuyên viên bên em sẽ liên hệ mình sớm nha.';
+      await sendHuman(x, p, psid, t, null, now, 0); await put(t, 0); return;
+    }
+  }
   if (u.pause > now && !autoEcho) return; // nhân sự đang nói chuyện với khách
   const nm = given(u.name), c = p.cfg;
   const giftOut = () => c.gift_msg.replace(/\{ten\}/g, nm).replace(/\{link\}/g, c.gift_link || CAMNANG).replace(/\{nhom\}/g, c.group || ZALO_GROUP);
@@ -400,7 +411,11 @@ async function onMessage(x, p, m, app, app2) {
     await put(out, 0);
     await flog(x, p.id, 'lead', { name: u.name, text: text.replace(PHONE_RE, '[SĐT]'), reply: 'Đã gửi quà + link nhóm Zalo' });
     let src = {}; try { src = JSON.parse(u.src || '{}'); } catch (e) { }
-    await saveLead(x, p, { psid, name: u.name, phone: gotPhone, how: 'Để lại số qua Messenger', gift: true, asks: msgs.filter(z => z.r === 'u').map(z => z.t.replace(PHONE_RE, '[SĐT]')), raw: msgs.filter(z => z.r === 'u').map(z => z.t), post: src.post, cmt: src.text });
+    const got = await saveLead(x, p, { psid, name: u.name, phone: gotPhone, how: 'Để lại số qua Messenger', gift: true, asks: msgs.filter(z => z.r === 'u').map(z => z.t.replace(PHONE_RE, '[SĐT]')), raw: msgs.filter(z => z.r === 'u').map(z => z.t), post: src.post, cmt: src.text });
+    if (!got) { // Facebook không cho tên → hỏi khách 1 câu
+      const t = 'Mình cho em xin tên để chuyên viên tiện xưng hô khi gọi nha 🌿';
+      await sendHuman(x, p, psid, t, null, Date.now(), 0); await put(t, 0); await kvSet(x.db, 'fp_ten_' + psid, gotPhone, 2 * DAY);
+    }
     return;
   }
   if (payload === 'GIFT' || /^(qua|nhan qua|lay qua|xin qua)\b/.test(nrm(text))) {
@@ -434,8 +449,9 @@ async function onMessage(x, p, m, app, app2) {
         { type: 'text', text: 'Fanpage: "' + p.name + '". Bây giờ là ' + w.label + '. Chuyên viên ' + (w.on ? 'đang trực.' : 'ngoài giờ (trực Thứ 2 – Thứ 7, 8h–17h): nhắn lại từ 8h sáng hôm sau.') + (u.name ? ' Tên Facebook của khách: ' + u.name + '.' : '') + (src.text ? ' Khách đến từ bình luận: "' + src.text + '".' : '') + (u.phone ? ' (Ghi chú nội bộ, không nhắc lại với khách: khách đã để số và đã nhận quà, đừng mời nhận quà nữa. Không gọi khách là "khách" khi nói chuyện.)' : u.gift ? ' (Ghi chú nội bộ: đã xin số để gửi quà, khách chưa gửi.)' : '') }],
       messages: merged });
     reply = res.stop_reason === 'refusal' ? 'Câu này em xin phép chưa trả lời được ạ, để chị chuyên viên bên em nhắn lại cho mình nha. [[zalo]]' : textOf(res);
-  } catch (e) { aerr = e; console.error('fp ai', e && (e.status || ''), e && e.message); }
-  if (!reply) { reply = 'Dạ em xem lại chút rồi nhắn mình ngay nha 🙏'; await flog(x, p.id, 'error', { name: u.name, text: 'AI lỗi khi trả lời: ' + lastAsk.slice(0, 120), reply: aerr ? String(aerr.status || '') + ' ' + String(aerr.message || aerr).slice(0, 300) : 'AI không trả lời' }); }
+  } catch (e) { aerr = e; console.error('fp ai', e && (e.status || ''), e && e.message, e && e.cause && e.cause.message); }
+  const failed = !reply; // 29/11/2026: trợ lý lỗi → khách được hẹn người thật VÀ nhóm Telegram được báo (trước chỉ hẹn, không ai biết)
+  if (failed) { reply = 'Dạ để chị chuyên viên bên em nhắn lại mình ngay nha 🙏'; await flog(x, p.id, 'error', { name: u.name, text: 'AI lỗi khi trả lời: ' + lastAsk.slice(0, 120), reply: aerr ? String(aerr.status || '') + ' ' + String(aerr.message || aerr).slice(0, 300) + (aerr.cause ? ' · ' + String(aerr.cause.message || aerr.cause).slice(0, 200) : '') : 'AI không trả lời' }); }
   const z = fbText(await gate(x, 'fb', safe(reply), pr.kb ? know + '\n\nCHƯƠNG TRÌNH ĐANG CHẠY:\n' + pr.kb : know, { q: lastAsk, ref: psid }), prodMap(know), p); if (!z.text) return; // 🛡 gate.js
   const qr = !u.phone && !u.gift && asked >= 2 ? [{ content_type: 'text', title: '🎁 Nhận quà', payload: 'GIFT' }] : null; // từ câu hỏi thứ 2: nút nhận quà dưới câu trả lời
   const pz = prodMap(know);
@@ -443,8 +459,8 @@ async function onMessage(x, p, m, app, app2) {
   const np = z.proof ? await sendProofs(x, p, psid, z.proof, pz, now) : 0; // khách hỏi giấy tờ → gửi thẳng ảnh bản gốc
   msgs = await readMsgs(); await put(z.text + (np ? '\n[Đã gửi ' + np + ' ảnh giấy tờ]' : ''), z.zalo);
   await kvSet(x.db, dk, String(nd + 1), 2 * DAY);
-  await flog(x, p.id, z.zalo ? 'handoff' : 'dm', { name: u.name, text: lastAsk, reply: z.text + (pr.hit ? '\n[📣 ' + pr.hit + ']' : '') });
-  if (z.zalo) x.later(handoff(x, p, u, lastAsk, z.text));
+  await flog(x, p.id, z.zalo || failed ? 'handoff' : 'dm', { name: u.name, text: lastAsk, reply: z.text + (pr.hit ? '\n[📣 ' + pr.hit + ']' : '') });
+  if (z.zalo || failed) x.later(handoff(x, p, u, lastAsk, (failed ? '⚠️ (trợ lý đang lỗi, khách chưa được trả lời) ' : '') + z.text));
 }
 
 /** Câu cần người thật → Telegram kèm link hộp thư fanpage */
@@ -453,9 +469,44 @@ async function handoff(x, p, u, text, reply) {
     + '\n👉 Trả lời trong hộp thư fanpage (bot tự nhường 12 tiếng khi bạn nhắn): https://business.facebook.com/latest/inbox/all?asset_id=' + p.id);
 }
 
+/* Tên khách Messenger: hỏi hồ sơ trước, không được thì đọc danh sách hội thoại của trang (29/11/2026: trang chính không đọc được hồ sơ → khách nào cũng "Chưa có tên").
+ * Lỗi lần gần nhất ghi kv fp_name_err để tra. */
+async function fbName(x, p, psid) {
+  let err = '';
+  try { const pr = await graph(psid + '?fields=name', mt(p)); if (pr.name) return String(pr.name).slice(0, 80); } catch (e) { err = e.message; }
+  try {
+    const c = await graph(p.id + '/conversations?platform=messenger&fields=participants&user_id=' + psid, mt(p));
+    const z = ((((c.data || [])[0] || {}).participants || {}).data || []).find(a => String(a.id) === psid); if (z && z.name) return String(z.name).slice(0, 80);
+  } catch (e) { err += ' | ' + e.message; }
+  if (err) await kvSet(x.db, 'fp_name_err', fmtDate(Date.now(), 'dd/MM HH:mm') + ' trang ' + p.id + ': ' + err.slice(0, 300), 7 * DAY);
+  return '';
+}
+/** Tên đã biết trong CRM theo số (khách cũ / lần hỏi trước). */
+async function crmName(x, phone) {
+  const r = await first(x.db, "SELECT name FROM customers WHERE phone = ? AND name != ''", phone)
+    || await first(x.db, "SELECT name FROM leads WHERE phone = ? AND name NOT IN ('', 'Khách fanpage') ORDER BY rid DESC LIMIT 1", phone);
+  return (r && r.name) || '';
+}
+/** Khách trả lời câu xin tên → ghi vào khách hỏi, hội thoại, file số quảng cáo + báo sale. */
+async function setName(x, p, psid, phone, name) {
+  await run(x.db, 'UPDATE fp_users SET name = ? WHERE psid = ?', name, psid);
+  await run(x.db, 'UPDATE chats SET name = ? WHERE sid = ?', name, 'fb' + psid);
+  await run(x.db, "UPDATE leads SET name = ? WHERE phone = ? AND name IN ('', 'Khách fanpage')", name, phone);
+  try { await qcSetName(x, phone, name); } catch (e) { console.error('fp ten file', e.message); }
+  const ld = await first(x.db, "SELECT owner FROM leads WHERE phone = ? AND owner != '' ORDER BY rid DESC LIMIT 1", phone);
+  const m = '📝 <b>Tên khách fanpage</b> ' + esc(phone) + ': <b>' + esc(name) + '</b> – ' + esc(p.name);
+  await telegram(x.env, m + (ld ? '\n👤 Giao cho: ' + esc(ld.owner) : ''));
+  if (ld) await telegramUser(x, ld.owner, m);
+}
+
 /** Khách để số (bình luận / Messenger) → khách hỏi kênh Facebook + Telegram + trợ lý Zalo tìm theo số */
 async function saveLead(x, p, o) {
   const asks = (o.asks || []).map(s => String(s).slice(0, 120)).slice(-5);
+  if (!o.name) { // thiếu tên: lấy trong CRM, không có thì hỏi Facebook
+    o.name = await crmName(x, o.phone);
+    if (!o.name && o.psid) o.name = await fbName(x, p, o.psid);
+    if (o.name && o.psid) await run(x.db, "UPDATE fp_users SET name = ? WHERE psid = ? AND name = ''", o.name, o.psid);
+  }
   const rf = await botRef(x, o.raw || [], o.phone); // 🌱 khách nói được người quen giới thiệu
   const ld = await addLead(x, { ...rf.lead, name: o.name || 'Khách fanpage', phone: o.phone, channel: 'Facebook', addInterest: true,
     interest: 'Fanpage ' + p.name + (o.gift ? ' · Nhận quà cẩm nang' : ''), note: o.how + ' – fanpage "' + p.name + '"' + (o.cmt ? ' · Bình luận: ' + String(o.cmt).replace(PHONE_RE, '[SĐT]').slice(0, 150) : '') + (asks.length ? ' · Đã hỏi: ' + asks.join(' | ') : '') + rf.note + (o.post ? ' · Bài: https://www.facebook.com/' + o.post + (o.cid ? '?comment_id=' + String(o.cid).split('_').pop() : '') : ''), // 04/11/2026: link mở thẳng bình luận của khách
@@ -474,6 +525,7 @@ async function saveLead(x, p, o) {
   const qcTxt = qc && qc.ok ? (qc.dup ? '\n📝 Số này đã có trong file số QC hôm nay (tab ' + esc(qc.tab) + ')' : '\n📝 Đã ghi vào file số QC, tab <b>' + esc(qc.tab) + '</b>' + (qc.row ? ' dòng ' + qc.row : '')) : '\n⚠️ Chưa ghi được vào file số QC' + (qc && qc.error ? ': ' + esc(qc.error) : '') + ' – chép tay giúp';
   await telegram(x.env, m + qcTxt + (ld.owner ? '\n\n👤 Giao cho: ' + esc(ld.owner) : '\n\n🙋 <b>Chưa có sale nhận</b>: sale nhận số điền tên mình vào ô Sale ở dòng này trong file, CRM tự giao khách (khoảng 1 phút).'));
   if (ld.owner) await telegramUser(x, ld.owner, m + '\n\n👉 Khách tiềm năng mới của bạn: ' + CRM_URL + '/#tiem-nang');
+  return o.name || '';
 }
 
 /* ---------------------------------------------------------------- kết nối trang */

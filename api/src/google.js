@@ -126,7 +126,7 @@ export async function telegramPhoto(env, chatId, dataUrl, caption) {
 }
 export async function telegramTo(env, chatId, text) {
   const c = await tgConf(env); if (!c.token || !chatId) return;
-  if (env.MOCK_GOOGLE) { console.log('TG', chatId, text.slice(0, 80)); return; }
+  if (env.MOCK_GOOGLE) { console.log('TG', chatId, text); return; }
   try { await fetch('https://api.telegram.org/bot' + c.token + '/sendMessage', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: String(chatId), text, parse_mode: 'HTML', disable_web_page_preview: true }) }); } catch (e) { }
 }
 export async function telegram(env, text) { const c = await tgConf(env); for (const id of String(c.chats || '').split(',').map(s => s.trim()).filter(Boolean)) await telegramTo(env, id, text); }

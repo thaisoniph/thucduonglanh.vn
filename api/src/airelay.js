@@ -60,8 +60,9 @@ async function count(env, url, res, muc) {
 /** fetch cho thư viện Anthropic: đi qua AiRelay nếu có (không có → fetch thường). Bỏ signal vì không gửi được qua Durable Object.
  * Header riêng x-tdl-muc (mục dùng AI: chat / zalo / zalo-bai / fanpage / fb-bai / crm / hoi / huongdan) được bóc ra để đếm chi phí, không gửi sang Anthropic. */
 export function aiFetch(env) {
-  const stub = env.AI_RELAY ? env.AI_RELAY.get(env.AI_RELAY.idFromName('anthropic'), { locationHint: 'wnam' }) : null;
   return async (url, init) => {
+    // 29/11/2026: tạo đường nối mới cho từng lời gọi. Trước giữ 1 stub trong thư viện AI dùng chung: stub hỏng / thuộc lượt khác → mọi lần sau "Connection error."
+    const stub = env.AI_RELAY ? env.AI_RELAY.get(env.AI_RELAY.idFromName('anthropic'), { locationHint: 'wnam' }) : null;
     const i = init || {}, h = new Headers(i.headers || {}), muc = h.get('x-tdl-muc') || 'khac'; h.delete('x-tdl-muc');
     const send = body => stub ? stub.fetch(new Request(String(url), { method: i.method || 'GET', headers: h, body })) : fetch(url, Object.assign({}, i, { headers: h, body }));
     // 🎛 Quản trị chọn mô hình cho mục này (CRM → Cài đặt → 🤖 Chi phí AI) → đổi trường model; lỗi 400 thì gửi lại bằng mô hình gốc

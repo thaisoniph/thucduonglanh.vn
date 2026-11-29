@@ -7,6 +7,20 @@ export const MKT_URL = 'https://mkt.thucduonglanh.vn'; // cùng trang CRM, mở 
 /** 10/11/2026 (anh Sơn): mỗi vai trò một địa chỉ, đều là cùng CRM – crm. (Sale & CSKH, Quản lý), quantri. (Quản trị), mkt., kho., ketoan. Trùng bảng HOSTS / roleHost trong crm/app.js. */
 export const ROLE_URL = role => role === 'Quản trị' ? 'https://quantri.thucduonglanh.vn' : role === 'Marketing' ? MKT_URL : role === 'Kho' ? 'https://kho.thucduonglanh.vn' : role === 'Kế toán' ? 'https://ketoan.thucduonglanh.vn' : role === 'Quản lý' ? 'https://kinhdoanh.thucduonglanh.vn' : CRM_URL;
 
+/** Khách trả lời câu "cho em xin tên": nhận ra tên người (1–5 chữ), câu hỏi / câu khác → ''. (29/11/2026, trợ lý Fanpage) */
+export function tenKhach(s) {
+  const t = String(s || '').normalize('NFC').replace(/[.!,~:;()\-]+|\p{Extended_Pictographic}|\uFE0F|\u200D/gu, ' ').replace(/\s+/g, ' ').trim()
+    .replace(/^(dạ|vâng|ok|oke) /i, '')
+    .replace(/^((mình|em|chị|anh|cô|chú|bác|tôi) )?tên (của )?((mình|em|chị|anh|cô|chú|bác|tôi) )?(là )?/i, '')
+    .replace(/^(mình|em|tôi) là /i, '')
+    .replace(/( (nhé|nha|nhe|ạ|em))+$/i, '').trim();
+  const w = t.split(' ');
+  if (!/^[\p{L} ]{2,40}$/u.test(t) || w.length > 5) return '';
+  const low = w.map(z => z.toLowerCase());
+  if (low.some(z => ('ok oke vâng dạ cảm ơn cám thanks giá bao nhiêu không ko chưa có được đc rồi sản phẩm tư vấn mua ship hỏi gửi cho xin quà sách chào hello hi alo gì nào sao uống ăn dùng bệnh đau muốn cần nhóm zalo số địa chỉ đặt hàng bận đúng thôi biết').split(' ').includes(z))) return '';
+  if (low.every(z => ['chị', 'anh', 'cô', 'chú', 'bác', 'em', 'mình', 'tôi'].includes(z))) return '';
+  return w.map(z => z.charAt(0).toUpperCase() + z.slice(1)).join(' ');
+}
 export function normPhone(p) { p = String(p == null ? '' : p).replace(/\D/g, ''); if (p.indexOf('84') === 0 && p.length >= 11) p = '0' + p.slice(2); return p; }
 export function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); } // 25/11/2026: thêm " ' – chữ đặt trong value="…" không thoát ra chèn mã được (mcp.js trang đăng nhập)
 export function fmt(n) { return Math.round(Number(n) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' ₫'; }

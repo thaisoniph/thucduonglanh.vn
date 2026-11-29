@@ -1,7 +1,7 @@
 // Đồng bộ dữ liệu từ file Google Sheet của sale (lên đơn, cop số, từ chối) và file số quảng cáo chung.
 // Đọc bằng Google Sheets API (nhanh, không phải mở cả file như Apps Script). Nhập nhiều lần không trùng.
 import { addrJoin, normPhone, esc, fmtDate, monthStartVN, nrm, isVoid, hashKey, hashKeyLegacy, all, first, run, insertMany, allIn, kvGet, kvSet, kvDel, kvJson, CRM_URL, DAY } from './lib.js';
-import { sheetMeta, sheetValues, sheetBatchGet, sheetWrite, sheetAppend, a1, serialToMs } from './google.js';
+import { sheetMeta, sheetValues, sheetBatchGet, sheetWrite, sheetAppend, a1, serialToMs, telegram } from './google.js';
 import { wbKeys, wbHas, wbPending } from './wb.js';
 import { adsTier, tierOf, TIER, adsDutyPool } from './salemkt.js';
 import { flRegRows, adsPick } from './fblead.js';
@@ -857,6 +857,8 @@ export async function adsSync(x, u, dry, fast) { // fast: lượt 1 phút (cron.
   const phones = [...new Set(scan.map(s => s.phone))];
   const fbOpen = {}; (await allIn(x.db, "SELECT phone, owner, by_name, time FROM leads WHERE status IN ('Mới hỏi', 'Đang tư vấn') AND phone IN (SELECT value FROM json_each(?))", phones)).forEach(r => { openBy[r.phone] = r.owner || ''; if (r.by_name === 'Form FB' && Date.now() - (r.time || 0) < 5 * DAY) fbOpen[r.phone] = 1; });
   const owners = await ownersOf(x, phones), pool = users.filter(y => y.recv && y.alias).map(y => y.name); let dutyP = null; const assign = [];
+  const openDb = Object.assign({}, openBy), tell = [], tellFrom = dayOf(Date.now()) - DAY; // 📣 dòng hôm qua / hôm nay cần báo Telegram (adsTell)
+  const tellRow = (s, k, owner) => { if (s.when >= tellFrom) tell.push({ k, id: s.id, phone: s.phone, owner, tab: s.sc.name, name: String(cell(s.r, s.m, 'name') || '').trim(), sale: String(cell(s.r, s.m, 'sale') || '').trim() }); };
   for (const s of scan) {
     const { sc, m, hr, r, i, when, phone, id } = s; if (ids[id] || qd[id]) continue; // qd: dòng do ⚡ Nhập số nhanh ghi (đã tạo khách hỏi + báo sale)
     if (fbOpen[phone]) { merged++; ids[id] = 1; continue; } // số biểu mẫu Facebook đã vào CRM (fblead.js), người trực chép lại vào file → không tạo trùng
@@ -869,7 +871,7 @@ export async function adsSync(x, u, dry, fast) { // fast: lượt 1 phút (cron.
       if (o) { assign.push({ phone, owner: o, name: String(cell(r, m, 'name') || '').trim(), src: String(cell(r, m, 'src') || sc.name).trim() }); openBy[phone] = o; }
       merged++; ids[id] = 1; continue; // chưa điền Sale → chờ (cảnh báo số chưa giao: salemkt.js adsNoOwnerCheck)
     }
-    if (openBy[phone] !== undefined && cfg.mode !== 'crm') { merged++; ids[id] = 1; continue; } // số này đang được chăm sóc (tiềm năng còn mở) → không tạo trùng
+    if (openBy[phone] !== undefined && cfg.mode !== 'crm') { if (openDb[phone] && !/^🤖/.test(String(cell(r, m, 'note') || ''))) tellRow(s, 'lai', openDb[phone]); merged++; ids[id] = 1; continue; } // số này đang được chăm sóc (tiềm năng còn mở) → không tạo trùng (🤖: dòng trợ lý ghi, đã báo rồi)
     const saleTxt = String(cell(r, m, 'sale') || '').trim(); let owner = keep[phone] || who(saleTxt);
     if (cfg.mode === 'crm' && !saleTxt && !keep[phone]) { // CRM chia
       const old = (owners[phone] && owners[phone].owner) || openBy[phone] || '';
@@ -877,7 +879,7 @@ export async function adsSync(x, u, dry, fast) { // fast: lượt 1 phút (cron.
       owner = old || (pool.length ? await pickW(dutyP) : ''); // trước 16/11/2026: chia đều lần lượt từng tab (nextFrom)
       if (owner) { const ux = users.find(y => y.name === owner); writes.push({ sheet: sc.name, row: hr + 1 + i, col: m.sale, val: (String(ux.alias || '').split(',')[0].trim() || owner), dupCol: old ? m.dup : undefined }); }
     }
-    if (!owner) { skipped++; continue; } // sale chưa có trong CRM (giai đoạn thử nghiệm) → bỏ qua
+    if (!owner) { if (!saleTxt && cfg.mode !== 'crm') tellRow(s, 'trong', (owners[phone] && owners[phone].owner) || ''); skipped++; continue; } // sale chưa có trong CRM (giai đoạn thử nghiệm) → bỏ qua
     const type = String(cell(r, m, 'ctype') || ''), note = String(cell(r, m, 'note') || '').trim(), nn = nrm(note + ' ' + type), srcName = String(cell(r, m, 'src') || sc.name).trim();
     const amt = toMoney(cell(r, m, 'amount')); // dòng có số tiền đơn = sale đã chốt (12/10/2026: trước để "Mới hỏi" → nhân sự bị nhắc gọi khách đã mua)
     const status = /rac/.test(nn) ? 'Không mua' : amt > 0 || /chot/.test(nn) ? 'Đã chốt' : /knm|khong nghe|thue bao|tb/.test(nn) ? 'Đang tư vấn' : 'Mới hỏi';
@@ -892,6 +894,7 @@ export async function adsSync(x, u, dry, fast) { // fast: lượt 1 phút (cron.
     if (!ch.meta || !ch.meta.changes) continue; res.assigned++;
     try { await telegramUser(x, a.owner, '🙋 <b>Số mới cho bạn</b> (bạn đã nhận trong file số quảng cáo)\n👤 ' + esc(a.name || 'Khách') + ' – <a href="https://zalo.me/' + a.phone + '">' + a.phone + '</a> · ' + esc(a.src) + '\n👉 ' + CRM_URL + '/#tiem-nang'); } catch (e) { console.error('ads assign tg', e.message); }
   } }
+  if (!dry) try { await adsTell(x, tell, users); } catch (e) { console.error('adsTell', e.message); }
   if (!dry && !rows.length && writes.length) { try { await sheetWrite(x.env, cfg.fileId, writes.filter(w => w.col !== undefined).map(w => ({ range: a1(w.sheet, colLetter(w.col) + w.row), values: [[w.val]] }))); } catch (e) { res.writeError = e.message; } } // chỉ có lượt giao khách trợ lý (CRM tự chia) → vẫn ghi tên sale vào file
   if (!dry && !rows.length && wrr && wrr.dirty) { const { tier, dirty, ...st } = wrr; await kvSet(x.db, 'ads_wrr', JSON.stringify(st)); }
   if (dry || !rows.length) return res;
@@ -907,6 +910,43 @@ export async function adsSync(x, u, dry, fast) { // fast: lượt 1 phút (cron.
   cfg.last = Date.now(); await kvSet(x.db, 'ads_cfg', JSON.stringify(cfg));
   if (u && u.email) await crmLog(x, u, 'Đồng bộ file', 'QC', '', rows.length + ' số mới', JSON.stringify(perSale));
   return res;
+}
+
+/* 📣 29/11/2026 (chị Thủy hỏi, anh Sơn duyệt): số trong file chưa ai điền Sale → báo nhóm Telegram ngay; khách đang chăm bị ghi lại vào file → báo sale phụ trách
+ * (sale chưa nối Telegram thì báo nhóm, ghi tên). Chờ 90 giây để người trực gõ xong dòng. Lần chạy đầu chỉ ghi nhớ, không báo dồn số cũ.
+ * kv ads_told = { loại + mã dòng: [lần đầu thấy, đã báo] } */
+export function adsTellPick(state, list, now) { // tách riêng để thử
+  const st = state || {}, send = [];
+  for (const r of list) { const key = r.k + r.id, s = st[key] || (st[key] = [now, state ? 0 : 1]); if (!s[1] && now - s[0] >= 90e3) { s[1] = 1; send.push(r); } }
+  for (const k of Object.keys(st)) if (now - st[k][0] > 3 * DAY) delete st[k];
+  return { st, send };
+}
+async function adsTell(x, list, users) {
+  const was = await kvGet(x.db, 'ads_told'), { st, send } = adsTellPick(was ? JSON.parse(was) : null, list, Date.now());
+  const js = JSON.stringify(st); if (js !== was) await kvSet(x.db, 'ads_told', js); // lưu trước khi gửi: gửi lỗi cũng không báo lặp mỗi phút
+  if (!send.length) return;
+  for (const r of send) if (!r.name) { const c = await first(x.db, "SELECT name FROM customers WHERE phone = ? AND name != ''", r.phone) || await first(x.db, "SELECT name FROM leads WHERE phone = ? AND name != '' ORDER BY rid DESC LIMIT 1", r.phone); r.name = (c && c.name) || ''; }
+  const line = r => '• ' + esc(r.name || 'Chưa có tên') + ' – <a href="https://zalo.me/' + r.phone + '">' + r.phone + '</a> · ' + esc(r.tab);
+  const hasTg = n => users.some(y => y.name === n && y.tg);
+  const free = send.filter(r => r.k === 'trong');
+  if (free.length) await telegram(x.env, '📥 <b>' + free.length + ' số trong file CHƯA ai nhận</b> (ô Sale đang trống)\n' + free.slice(0, 12).map(r => line(r) + (r.owner ? ' · khách cũ của <b>' + esc(r.owner) + '</b>' : '')).join('\n') + (free.length > 12 ? '\n… và ' + (free.length - 12) + ' số nữa' : '') + '\n\n👉 Sale nhận số: điền tên mình vào ô Sale, CRM giao trong khoảng 1 phút.');
+  for (const n of [...new Set(send.filter(r => r.owner).map(r => r.owner))]) {
+    const mine = send.filter(r => r.owner === n);
+    const msg = mine.slice(0, 12).map(r => line(r) + (r.k === 'lai' ? ' · đang chăm, vừa có dòng mới' : ' · khách cũ, file chưa điền Sale') + (r.sale ? ' (ô Sale ghi ' + esc(r.sale) + ')' : '')).join('\n');
+    if (hasTg(n)) await telegramUser(x, n, '🔔 <b>Khách của bạn vừa nhắn lại</b>\n' + msg + '\n👉 Gọi / nhắn Zalo ngay khi khách còn nóng.');
+    else { const again = mine.filter(r => r.k === 'lai'); if (again.length) await telegram(x.env, '🔔 <b>Khách của ' + esc(n) + ' vừa nhắn lại</b> (' + esc(n) + ' chưa nối Telegram)\n' + again.slice(0, 12).map(line).join('\n')); }
+  }
+}
+/** Khách gửi tên sau khi để số (trợ lý Fanpage) → điền vào ô Tên còn trống của dòng hôm qua / hôm nay trong file số quảng cáo. */
+export async function qcSetName(x, phone, name) {
+  const cfg = await adsCfg(x); if (!cfg || !cfg.fileId) return;
+  const from = dayOf(Date.now()) - DAY;
+  for (const sc of (cfg.sheets || []).filter(s => s.on)) {
+    const m = sc.map || cfg.map || {}, hr = sc.header || 1; if (m.name === undefined || m.phone === undefined) continue;
+    const vals = await sheetValues(x.env, cfg.fileId, a1(sc.name, 'A' + (hr + 1) + ':' + colLetter(neededCols({ map: m }) - 1)), 'UNFORMATTED_VALUE'), days = adsDays(vals.map(r => cell(r, m, 'date'))), w = [];
+    vals.forEach((r, i) => { if (toPhone(cell(r, m, 'phone')) === phone && days[i] >= from && !String(cell(r, m, 'name') || '').trim()) w.push({ range: a1(sc.name, colLetter(m.name) + (hr + 1 + i)), values: [[name]] }); });
+    if (w.length) await sheetWrite(x.env, cfg.fileId, w, 'USER_ENTERED');
+  }
 }
 
 /* ⚡ Nhập số nhanh (19/11/2026, anh Sơn): người nhặt số dán tin nhắn khách vào CRM → giao sale ngay (vài giây) + Telegram + tự ghi 1 dòng vào file số quảng cáo.

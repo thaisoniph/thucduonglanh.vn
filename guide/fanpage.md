@@ -26,8 +26,11 @@ Mở tab **Trợ lý Fanpage**, nhìn ô **👉 Việc hôm nay** và làm từ 
 | Telegram báo | Bạn làm |
 | --- | --- |
 | 📘 KHÁCH ĐỂ LẠI SỐ QUA FANPAGE | Trợ lý đã ghi số vào CRM **và vào file số quảng cáo** (dòng có ghi chú 🤖 Trợ lý Fanpage, ô Sale để trống). Sale nhận số thì **điền tên mình vào ô Sale** ở dòng đó. Khoảng 1 phút sau CRM giao khách cho bạn và Telegram báo "Số mới cho bạn" |
+| 📥 N số trong file CHƯA ai nhận | Có dòng trong file số quảng cáo mà ô **Sale** còn trống (báo sau khoảng 1–2 phút). Sale nhận số điền tên mình vào ô Sale. Dòng ghi "khách cũ của …" thì để người đó nhận |
+| 🔔 Khách của bạn vừa nhắn lại | Khách bạn đang chăm lại có dòng mới trong file. Gọi / nhắn Zalo ngay. Tin gửi riêng cho bạn; nếu bạn **chưa nối Telegram** thì tin lên nhóm, ghi tên bạn ([cách nối, 30 giây](/huong-dan/crm/)) |
+| 📝 Tên khách fanpage | Trợ lý vừa hỏi được tên khách sau khi khách gửi số. CRM và file tự điền tên |
 | 🚨 N SỐ KHÁCH CHƯA CÓ SALE NHẬN | Gửi anh Sơn, Quản lý, người phụ trách chia số. Số đã vào CRM 15 phút mà chưa ai nhận. Quản lý giao ngay: điền tên sale vào ô Sale trong file, hoặc CRM → Hôm nay → 🧺 Kho chung. Còn số chưa nhận thì 30 phút báo lại (7h–22h) |
-| 📘 FANPAGE CẦN NGƯỜI THẬT | Mở hộp thư trang trả lời khách, rồi bấm **✅ Đã xử lý** ([Việc 2](#viec-2-ca-can-nguoi-that)) |
+| 📘 FANPAGE CẦN NGƯỜI THẬT | Mở hộp thư trang trả lời khách (có chữ "trợ lý đang lỗi" thì khách **chưa được trả lời**), rồi bấm **✅ Đã xử lý** ([Việc 2](#viec-2-ca-can-nguoi-that)) |
 | 🛡 NGƯỜI GÁC CỔNG ĐÃ CHẶN 1 CÂU · Fanpage | Nhắn lại khách câu đúng, rồi CRM → 🎯 → **🛡 Câu bị giữ** → **✅ Đã xử lý** ([Việc 3](#viec-3-khi-nguoi-gac-cong-chan-1-cau)) |
 
 ## Trợ lý Fanpage làm gì?
@@ -43,6 +46,7 @@ Sau đó:
 
 - Khách hiện trong tab **Khách hỏi** (kênh Facebook). Telegram báo **"📘 KHÁCH ĐỂ LẠI SỐ QUA FANPAGE"**.
 - Trợ lý **ghi số vào file số quảng cáo**, đúng tab sản phẩm (đoán theo quảng cáo khách bấm và câu khách hỏi; không rõ thì vào tab Bữa Ăn), ô **Sale để trống**. Khách cũ thì điền sẵn sale đang chăm sóc.
+- Facebook không cho biết tên khách thì trợ lý **hỏi tên** ngay sau khi khách gửi số.
 - Sale nhận số **điền tên mình vào ô Sale**, CRM tự giao khách cho người đó (không tạo khách trùng). Số chưa ai nhận sau 15 phút thì Telegram **🚨** nhắc Quản lý và anh Sơn.
 - Trợ lý Zalo tìm khách theo số, rồi tự duyệt khách vào nhóm.
 - Khách hỏi về sản phẩm thì An Lành trả lời bằng đúng thông tin trên web, giống khung chat trên web.
