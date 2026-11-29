@@ -1708,7 +1708,7 @@
       var msg = $('.form-msg', form); msg.className = 'form-msg';
       if (form.elements.website.value) return;
       var ok = validate(form), cs = $$('input[name=concern]:checked', form).map(function (c) { return c.value; }), fs = $('.cn-chips', form);
-      var needCs = !box.getAttribute('data-pos') && key === 'ebook'; // dưới trò chơi / lời cam kết: không bắt chọn vấn đề (đã có kết quả trò chơi)
+      var needCs = !box.getAttribute('data-pos'); // dưới trò chơi / lời cam kết: không bắt chọn vấn đề (đã có kết quả trò chơi)
       fs.classList.toggle('invalid', needCs && !cs.length);
       if (!ok || (needCs && !cs.length)) { msg.className = 'form-msg err'; msg.textContent = !ok ? 'Vui lòng điền họ tên và số điện thoại đúng (10 số).' : 'Anh/chị chọn giúp ít nhất 1 vấn đề đang quan tâm nhé.'; if (ok) fs.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
       finish({ name: form.elements.name.value.trim(), phone: normPhone(form.elements.phone.value) }, cs, form.elements.ask.value.trim(), false);
