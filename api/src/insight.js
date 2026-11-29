@@ -715,10 +715,13 @@ function kwParse(text, bank) {
     const G = bank.find(b => b.id === g || nrm(b.name) === nrm(g || '')); return { k, g: G ? G.id : '', f: (String(f || '').toUpperCase().match(/TOFU|MOFU|BOFU/) || ['TOFU'])[0] };
   });
 }
-/** Trợ lý bài web lấy 1 từ khoá chưa viết: ưu tiên đúng tầng phễu, nhóm đang bật */
+/** Trợ lý bài web lấy 1 từ khoá chưa viết: đúng tầng phễu, nhóm đang bật, nhóm lâu chưa có bài web nhất đi trước
+ * (29/11/2026: ngân hàng xếp theo cụm từng nhóm, lấy theo thứ tự thì 1 nhóm bị viết liền nhiều bài) */
 export async function kwPick(x, f) {
   const b = await kwBank(x), on = new Set(live(await insBank(x)).map(g => g.id)), free = b.list.filter(v => !v.used && (!v.g || on.has(v.g)));
-  return free.find(v => v.f === f) || free[0] || null;
+  const web = (await logGet(x)).filter(r => r.ch === 'web'), last = g => web.reduce((m, r) => r.g === g ? Math.max(m, r.at) : m, 0);
+  const same = free.filter(v => v.f === f);
+  return (same.length ? same : free).sort((p, q) => last(p.g) - last(q.g))[0] || null; // cùng nhóm thì giữ thứ tự trong ngân hàng
 }
 export async function kwUse(x, k, day) {
   const b = await kwBank(x), v = b.list.find(y => nrm(y.k) === nrm(k)); if (!v || v.used) return;

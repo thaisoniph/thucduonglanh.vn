@@ -172,7 +172,7 @@ Có khoảng **100 từ khoá** người ta thật sự gõ lên Google hoặc h
 
 1. Thẻ **📅 Dịp & tài liệu** → phần **📗 Tài liệu nền** → ô **🔑 Từ khoá cho bài web** → bấm **✨ AI lập 100 từ khoá** (khoảng 1 phút).
 2. Bấm **Xem danh sách từ khoá** để đọc. Từ nào không hợp thì **✏️ Sửa danh sách**, xoá dòng đó, **💾 Lưu**.
-3. Xong. Trợ lý bài web tự lấy từ chưa viết. Từ đã viết có dấu ✅.
+3. Xong. Trợ lý bài web tự lấy từ chưa viết, **lần lượt từng nhóm khách** (nhóm lâu chưa có bài được viết trước). Từ đã viết có dấu ✅.
 
 ## Từ điển nhỏ
 
