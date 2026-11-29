@@ -14,7 +14,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { aiFetch } from './airelay.js';
 import { esc, run, all, first, kvGet, kvSet, kvDel, kvJson, normPhone, nrm, fmtDate, randHex, isVoid, tenKhach, CRM_URL, TZ_MS, DAY } from './lib.js';
 import { telegram } from './google.js';
-import { addLead, telegramUser } from './crm.js';
+import { addLead, telegramUser, crmUsers, SUPER_ADMIN } from './crm.js';
 import { insPick, insBlock, insParse, insLog, insBank, insRisk, insViet, insStyle, INS_HEAD, FUN } from './insight.js';
 import { mkAdRef } from './mkcamp.js';
 import { kb, safe, workNow, TRUTH_RULES, REF_RULES, REF_TXT, PHONE_RE } from './chat.js';
@@ -25,6 +25,7 @@ import { gate } from './gate.js';
 import { flHook } from './fblead.js';
 import { fpPlanSchema, fpPlanGet, fpPlanTick, fpFrame, fpOffers, crmFpPlan } from './fbplan.js'; // 📋 kế hoạch chủ đề + dịp lễ + ưu đãi (29/11/2026)
 import { lunar } from './lunar.js';
+import { pageDuty } from './salemkt.js';
 import { qcBotRow, qcSetName } from './sync.js'; // 🤖 số khách → file số quảng cáo (29/11/2026) // 📋 biểu mẫu Facebook → CRM (18/11/2026)
 
 let GRAPH = 'https://graph.facebook.com/v23.0/';
@@ -463,10 +464,17 @@ async function onMessage(x, p, m, app, app2) {
   if (z.zalo || failed) x.later(handoff(x, p, u, lastAsk, (failed ? '⚠️ (trợ lý đang lỗi, khách chưa được trả lời) ' : '') + z.text));
 }
 
-/** Câu cần người thật → Telegram kèm link hộp thư fanpage */
-async function handoff(x, p, u, text, reply) {
-  await telegram(x.env, '📘 <b>FANPAGE CẦN NGƯỜI THẬT</b> – ' + esc(p.name) + '\n👤 ' + esc(u.name || 'Khách') + (u.phone ? ' – <b>' + esc(u.phone) + '</b>' : ' (chưa có số)') + '\n💬 ' + esc(String(text).slice(0, 300)) + '\n🤖 Đã trả lời: ' + esc(String(reply).slice(0, 300))
-    + '\n👉 Trả lời trong hộp thư fanpage (bot tự nhường 12 tiếng khi bạn nhắn): https://business.facebook.com/latest/inbox/all?asset_id=' + p.id);
+/** Câu cần người thật → giao người trực ca (🗓 Lịch trực số), tin riêng + nhóm chung, kèm link hộp thư fanpage. Ca chưa xếp ai → Quản lý + Quản trị chính. */
+export async function handoff(x, p, u, text, reply) {
+  const act = (await crmUsers(x)).filter(y => y.active), by = n => act.find(y => y.name === n);
+  const duty = (await pageDuty(x, Date.now())).filter(by);
+  const to = duty.length ? duty : act.filter(y => y.role === 'Quản lý' || y.email === SUPER_ADMIN).map(y => y.name);
+  const mute = to.filter(n => !by(n).tg);
+  const m = '📘 <b>FANPAGE CẦN NGƯỜI THẬT</b> – ' + esc(p.name) + '\n👤 ' + esc(u.name || 'Khách') + (u.phone ? ' – <b>' + esc(u.phone) + '</b>' : ' (chưa có số)') + '\n💬 ' + esc(String(text).slice(0, 300)) + '\n🤖 Đã trả lời: ' + esc(String(reply).slice(0, 300))
+    + '\n👉 Trả lời trong hộp thư fanpage (bot tự nhường 12 tiếng khi bạn nhắn): https://business.facebook.com/latest/inbox/all?asset_id=' + p.id;
+  await telegram(x.env, m + (duty.length ? '\n\n🙋 Giao cho: <b>' + esc(duty.join(', ')) + '</b>' : '\n\n⚠️ <b>Ca này chưa xếp người trực</b> (CRM → 🗓 Lịch trực số). Đã báo: ' + esc(to.join(', ')))
+    + (mute.length ? '\n🔕 ' + esc(mute.join(', ')) + ' chưa nối Telegram – ai thấy tin này nhắn giúp.' : ''));
+  for (const n of to) await telegramUser(x, n, '🙋 <b>' + (duty.length ? 'Ca này giao cho bạn (đang trực)' : 'Ca này chưa có người trực') + '</b>\n' + m);
 }
 
 /* Tên khách Messenger: hỏi hồ sơ trước, không được thì đọc danh sách hội thoại của trang (29/11/2026: trang chính không đọc được hồ sơ → khách nào cũng "Chưa có tên").

@@ -65,4 +65,20 @@ const L = raw.prepare("SELECT owner, by_name FROM leads WHERE phone = '092222222
 assert.equal(L.length, 1, 'không tạo trùng'); assert.equal(L[0].owner, 'Lương');
 assert.ok(tg.some(t => t.startsWith('95 ') && t.includes('Số mới cho bạn')), 'Telegram sale: ' + tg.join(' | '));
 sent.length = 0; await M.adsNoOwnerCheck(x, send, {}, now + 3 * 3600e3, 10 * 60); assert.equal(sent.length, 0, 'đã giao → hết cảnh báo');
+// 🙋 ca khó: giờ hành chính → người ☀️ ban ngày; tối / CN → người 🌙 trực; trước 8h → người của sáng hôm đó
+raw.prepare("INSERT INTO kv (k, v) VALUES ('ads_duty', ?)").run(JSON.stringify({ day: { 1: 'Lương' }, week: { 0: ['Thu Thủy'], 1: ['Thái Sơn'] } }));
+const at = s => new Date(s + '+07:00').getTime(); // 30/11/2026 là thứ Hai
+assert.deepEqual(await M.pageDuty(x, at('2026-11-30T10:00:00')), ['Lương']);
+assert.deepEqual(await M.pageDuty(x, at('2026-11-30T20:00:00')), ['Thái Sơn']);
+assert.deepEqual(await M.pageDuty(x, at('2026-11-30T02:00:00')), ['Lương'], 'đêm → người sáng');
+assert.deepEqual(await M.pageDuty(x, at('2026-11-29T15:00:00')), ['Thu Thủy'], 'Chủ nhật');
+const F = await import('file://' + ROOT + '/api/src/fb.js');
+raw.prepare("UPDATE users SET tg = '' WHERE name = 'Thu Thủy'").run();
+raw.prepare("UPDATE kv SET v = ? WHERE k = 'ads_duty'").run(JSON.stringify({ day: Object.fromEntries([1, 2, 3, 4, 5, 6].map(i => [i, 'Lương'])), week: Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map(i => [i, ['Lương']])) }));
+tg.length = 0; await F.handoff({ env, db: DB }, { id: '1', name: 'TDL' }, { name: 'Chị Lan' }, 'đổi hàng', 'dạ');
+assert.ok(tg.some(t => t.startsWith('-1 ') && t.includes('Giao cho: <b>Lương</b>')), 'nhóm: ' + tg.join(' | '));
+assert.ok(tg.some(t => t.startsWith('95 ') && t.includes('giao cho bạn')), 'tin riêng');
+raw.prepare("DELETE FROM kv WHERE k = 'ads_duty'").run();
+tg.length = 0; await F.handoff({ env, db: DB }, { id: '1', name: 'TDL' }, { name: 'Chị Lan' }, 'đổi hàng', 'dạ');
+assert.ok(tg.some(t => t.startsWith('-1 ') && t.includes('chưa xếp người trực') && t.includes('Thu Thủy chưa nối Telegram')), 'chưa xếp: ' + tg.join(' | '));
 console.log('✅ test-fbqc: OK');

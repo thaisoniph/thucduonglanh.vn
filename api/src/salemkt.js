@@ -3,6 +3,7 @@
 // Nhân viên chỉ nhận số của chính mình + số tổng cả nhóm (không có tên người khác). Quản lý / Quản trị nhận đủ từng người.
 import { all, allIn, esc, kvGet, kvJson, kvSet, normPhone, nrm, isVoid, startOfDay, randHex, DAY } from './lib.js';
 import { ddOffer } from './ngaydoi.js';
+import { telegram } from './google.js';
 import { caCfg, caOf, crmUsers, SUPER_ADMIN } from './crm.js';
 
 const DAY_RE = /^\d{4}-\d\d-\d\d$/;
@@ -130,6 +131,11 @@ export async function dutyCfg(x) { const D = (await kvJson(x.db, 'ads_duty', nul
 export function dayPicker(D, t) { const k = vnKey(t); return (D.dayOv || {})[k] || (D.day || {})[String(vnDow(t))] || D.boss || ''; }
 /** Người trực của 1 ngày (theo ngày sửa riêng → lịch tuần → bản đầu). */
 export function dutyOn(D, t) { const k = vnKey(t); if (Array.isArray(D.days[k])) return D.days[k]; const w = D.week[String(vnDow(t))]; return Array.isArray(w) ? w : (D.names || []); }
+/** 🙋 Người trực page lúc này (ca khó Fanpage): giờ hành chính = người ☀️ ban ngày; tối / CN / lễ = người 🌙 trực. Trước 8h → người của sáng hôm đó. */
+export async function pageDuty(x, now) {
+  const t = new Date(now + 7 * 3600e3).getUTCHours() < 8 ? new Date(vnKey(now) + 'T10:00:00+07:00').getTime() : now, D = await dutyCfg(x);
+  return caOf(t, await caCfg(x)) === 'Ngày' ? [dayPicker(D, t)].filter(Boolean) : dutyOn(D, t);
+}
 /** Trả { ca, pool }: pool = danh sách được chia lúc này. Ban ngày hoặc ca chưa xếp ai → pool như cũ. */
 export async function adsDutyPool(x, pool, users) {
   const ca = caOf(Date.now(), await caCfg(x)); if (ca === 'Ngày') return { ca, pool };
@@ -229,6 +235,8 @@ export async function adsNoOwnerCheck(x, send, D, now, hm) {
     '\n\n👉 Sale nhận số: điền tên mình vào ô <b>Sale</b> ở dòng số đó trong file số quảng cáo (CRM tự giao trong 1 phút). Quản lý giao nhanh: CRM → Hôm nay → 🧺 Kho chung.';
   const us = await crmUsers(x), to = new Set(us.filter(y => y.active && (y.email === SUPER_ADMIN || y.role === 'Quản lý')).map(y => y.name)); if (D && D.boss) to.add(D.boss);
   for (const n of to) await send(x, n, txt);
+  const mute = [...to].filter(n => !(us.find(y => y.name === n) || {}).tg); // chưa nối Telegram thì tin riêng không tới
+  if (mute.length) await telegram(x.env, txt + '\n🔕 ' + esc(mute.join(', ')) + ' chưa nối Telegram – ai thấy tin này nhắn giúp.');
 }
 async function first0(db, q, ...a) { const r = await all(db, q, ...a); return r[0] || null; }
 function dutyLbl(t, ca) { const d = new Date(t + 7 * 3600e3), dm = d.getUTCDate() + '/' + (d.getUTCMonth() + 1), w = d.getUTCDay(); return (w === 0 ? 'CN ' : 'Tối T' + (w + 1) + ' ') + dm; }

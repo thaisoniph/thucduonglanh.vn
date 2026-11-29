@@ -30,7 +30,7 @@ Mở tab **Trợ lý Fanpage**, nhìn ô **👉 Việc hôm nay** và làm từ 
 | 🔔 Khách của bạn vừa nhắn lại | Khách bạn đang chăm lại có dòng mới trong file. Gọi / nhắn Zalo ngay. Tin gửi riêng cho bạn; nếu bạn **chưa nối Telegram** thì tin lên nhóm, ghi tên bạn ([cách nối, 30 giây](/huong-dan/crm/)) |
 | 📝 Tên khách fanpage | Trợ lý vừa hỏi được tên khách sau khi khách gửi số. CRM và file tự điền tên |
 | 🚨 N SỐ KHÁCH CHƯA CÓ SALE NHẬN | Gửi anh Sơn, Quản lý, người phụ trách chia số. Số đã vào CRM 15 phút mà chưa ai nhận. Quản lý giao ngay: điền tên sale vào ô Sale trong file, hoặc CRM → Hôm nay → 🧺 Kho chung. Còn số chưa nhận thì 30 phút báo lại (7h–22h) |
-| 📘 FANPAGE CẦN NGƯỜI THẬT | Mở hộp thư trang trả lời khách (có chữ "trợ lý đang lỗi" thì khách **chưa được trả lời**), rồi bấm **✅ Đã xử lý** ([Việc 2](#viec-2-ca-can-nguoi-that)) |
+| 📘 FANPAGE CẦN NGƯỜI THẬT | Tin ghi **🙋 Giao cho** ai thì người đó mở hộp thư trang trả lời khách (có chữ "trợ lý đang lỗi" thì khách **chưa được trả lời**). Trả lời xong, Quản lý / Marketing bấm **✅ Đã xử lý** ([Việc 2](#viec-2-ca-can-nguoi-that)) |
 | 🛡 NGƯỜI GÁC CỔNG ĐÃ CHẶN 1 CÂU · Fanpage | Nhắn lại khách câu đúng, rồi CRM → 🎯 → **🛡 Câu bị giữ** → **✅ Đã xử lý** ([Việc 3](#viec-3-khi-nguoi-gac-cong-chan-1-cau)) |
 
 ## Trợ lý Fanpage làm gì?
@@ -101,11 +101,20 @@ Kiểm tra kỹ trước khi duyệt: giá và ưu đãi phải đúng với web
 
 Telegram báo **"📘 FANPAGE CẦN NGƯỜI THẬT"** khi khách hỏi việc riêng (đơn hàng, đổi trả, giá sỉ, muốn gặp nhân viên…). Ca này cũng được **ghim viền vàng** ở đầu mục **🕘 Trợ lý vừa làm gì**.
 
+**Ai trả lời?** CRM tự giao theo **🗓 Lịch trực số quảng cáo** (Thêm → 🗓 Lịch trực số quảng cáo):
+
+- Giờ hành chính: người **☀️ nhặt số ban ngày** của hôm đó.
+- Tối, Chủ nhật, ngày lễ: người **🌙 trực** ca đó.
+- Trước 8h sáng: người nhặt số của sáng hôm đó.
+- Ca chưa xếp ai: báo Quản lý và anh Sơn.
+
+Người được giao nhận tin riêng trên Telegram, nhóm chung cũng thấy tên. Ai **chưa nối Telegram** thì không nhận được tin riêng ([cách nối, 30 giây](/huong-dan/crm/)).
+
 ![Nhật ký: 1 lọc Cần xử lý, 2 Mở hộp thư trang, 3 Đã xử lý](/huong-dan/img/fp-nhat-ky.webp)
 
 1. Bấm **🙋 Cần xử lý** để chỉ xem các ca chờ người thật.
 2. Bấm **💬 Mở hộp thư trang** để trả lời khách trên Facebook. Khi bạn đã nhắn cho khách, trợ lý **tự im 12 tiếng** với khách đó để không chen ngang.
-3. Trả lời xong, bấm **✅ Đã xử lý** để cả đội biết ca này đã có người lo (CRM ghi tên bạn và giờ xử lý).
+3. Trả lời xong, bấm **✅ Đã xử lý** để cả đội biết ca này đã có người lo (CRM ghi tên bạn và giờ xử lý). Nút này dành cho Quản lý, Quản trị, Marketing. Sale trả lời xong thì nhắn nhóm một câu.
 
 ## Việc 3: Khi người gác cổng chặn 1 câu
 
