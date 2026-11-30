@@ -236,7 +236,7 @@ export async function adsNoOwnerCheck(x, send, D, now, hm) {
   const us = await crmUsers(x), to = new Set(us.filter(y => y.active && (y.email === SUPER_ADMIN || y.role === 'Quản lý')).map(y => y.name)); if (D && D.boss) to.add(D.boss);
   for (const n of to) await send(x, n, txt);
   const mute = [...to].filter(n => !(us.find(y => y.name === n) || {}).tg); // chưa nối Telegram thì tin riêng không tới
-  if (mute.length) await telegram(x.env, txt + '\n🔕 ' + esc(mute.join(', ')) + ' chưa nối Telegram – ai thấy tin này nhắn giúp.');
+  if (mute.length) await telegram(x.env, txt + '\n🔕 ' + esc(mute.join(', ')) + ' chưa nhận tin riêng (ở trong nhóm này chưa đủ: vào CRM → ⚙️ Cài đặt → bấm Kết nối Telegram) – ai thấy tin này nhắn giúp.');
 }
 async function first0(db, q, ...a) { const r = await all(db, q, ...a); return r[0] || null; }
 function dutyLbl(t, ca) { const d = new Date(t + 7 * 3600e3), dm = d.getUTCDate() + '/' + (d.getUTCMonth() + 1), w = d.getUTCDay(); return (w === 0 ? 'CN ' : 'Tối T' + (w + 1) + ' ') + dm; }

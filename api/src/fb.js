@@ -473,7 +473,7 @@ export async function handoff(x, p, u, text, reply) {
   const m = '📘 <b>FANPAGE CẦN NGƯỜI THẬT</b> – ' + esc(p.name) + '\n👤 ' + esc(u.name || 'Khách') + (u.phone ? ' – <b>' + esc(u.phone) + '</b>' : ' (chưa có số)') + '\n💬 ' + esc(String(text).slice(0, 300)) + '\n🤖 Đã trả lời: ' + esc(String(reply).slice(0, 300))
     + '\n👉 Trả lời trong hộp thư fanpage (bot tự nhường 12 tiếng khi bạn nhắn): https://business.facebook.com/latest/inbox/all?asset_id=' + p.id;
   await telegram(x.env, m + (duty.length ? '\n\n🙋 Giao cho: <b>' + esc(duty.join(', ')) + '</b>' : '\n\n⚠️ <b>Ca này chưa xếp người trực</b> (CRM → 🗓 Lịch trực số). Đã báo: ' + esc(to.join(', ')))
-    + (mute.length ? '\n🔕 ' + esc(mute.join(', ')) + ' chưa nối Telegram – ai thấy tin này nhắn giúp.' : ''));
+    + (mute.length ? '\n🔕 ' + esc(mute.join(', ')) + ' chưa nhận tin riêng (ở trong nhóm này chưa đủ: vào CRM → ⚙️ Cài đặt → bấm Kết nối Telegram) – ai thấy tin này nhắn giúp.' : ''));
   for (const n of to) await telegramUser(x, n, '🙋 <b>' + (duty.length ? 'Ca này giao cho bạn (đang trực)' : 'Ca này chưa có người trực') + '</b>\n' + m);
 }
 
