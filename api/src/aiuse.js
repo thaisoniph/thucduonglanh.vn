@@ -32,7 +32,8 @@ export const MUC = {
 /* 🎛 Chọn mô hình theo việc (20/11/2026, anh Sơn: "setup để anh chủ động chọn mô hình với từng loại công việc").
  * kv ai_models = { m: { <mục>: 'haiku' | 'sonnet' | 'opus' }, by: { <mục>: { n: tên, at } } }. Mục không có trong m = giữ mô hình code đang chọn (DEF).
  * airelay.js aiFetch đổi trường model ngay trước khi gửi Anthropic; mô hình chọn bị lỗi 400 (không hỗ trợ tham số…) → tự gửi lại bằng mô hình gốc. */
-export const MODELS = { haiku: 'claude-haiku-5-5', sonnet: 'claude-sonnet-5-5', opus: 'claude-opus-5-5' };
+export const MODELS = { haiku: 'claude-haiku-5-5', sonnet: 'claude-sonnet-5-5', opus: 'claude-opus-5-5', cf: '@cf/openai/gpt-oss-120b' }; // cf (30/11/2026): ☁️ Workers AI chạy trước, lỗi thì Claude (airelay.js aiFetch)
+const CF_PRICE = [0.35, 0.75]; // $/1 triệu token gpt-oss-120b trên Workers AI (vào, ra; không có cache → đọc / ghi cache tính như vào). Chỉ để ước tính; tiền thật Cloudflare tính riêng, không trừ tiền Anthropic
 /** Mô hình code đang dùng cho từng mục (để CRM hiện "Mặc định (…)"); 'mix' = trong mục có nhiều việc dùng mô hình khác nhau. */
 export const DEF = { chat: 'haiku', zalo: 'haiku', 'zalo-bai': 'sonnet', 'zalo-kh': 'sonnet', fanpage: 'haiku', 'fb-bai': 'sonnet', 'fb-kh': 'sonnet', 'web-bai': 'opus', video: 'sonnet', insight: 'mix', offer: 'opus', chamdiem: 'sonnet', crm: 'haiku',
   loikhach: 'haiku', youtube: 'sonnet', hoi: 'sonnet', giaoviec: 'haiku', 'tg-so': 'haiku', huongdan: 'haiku', tuyendung: 'sonnet', san: 'mix', ketoan: 'sonnet', 'insight-anh': 'sonnet', 'insight-big': 'sonnet', 'insight-kw': 'sonnet', 'fb-ca-nhan': 'sonnet' };
@@ -119,8 +120,8 @@ export async function aiUsage(x, u) {
   const est = {}, used = {};
   mm.forEach(r => {
     const n = Math.max(1, Number(r.n) || 0), avg = { input_tokens: r.inp / n, output_tokens: r.out / n, cache_read_input_tokens: r.cr / n, cache_creation_input_tokens: r.cw / n };
-    const e = est[r.muc] || (est[r.muc] = { haiku: 0, sonnet: 0, opus: 0, n: 0 }); e.n += Number(r.n) || 0;
-    Object.keys(MODELS).forEach(k => { e[k] += usdOf(MODELS[k], avg) * n; });
+    const e = est[r.muc] || (est[r.muc] = { haiku: 0, sonnet: 0, opus: 0, cf: 0, n: 0 }); e.n += Number(r.n) || 0;
+    Object.keys(MODELS).forEach(k => { e[k] += k === 'cf' ? ((avg.input_tokens + avg.cache_read_input_tokens + avg.cache_creation_input_tokens) * CF_PRICE[0] + avg.output_tokens * CF_PRICE[1]) / 1e6 * n : usdOf(MODELS[k], avg) * n; });
     const k = Object.keys(MODELS).find(k => String(r.model || '').startsWith(MODELS[k])) || String(r.model || ''); (used[r.muc] = used[r.muc] || {})[k] = (used[r.muc][k] || 0) + (Number(r.n) || 0);
   });
   return { ok: true, bal, today: tDay, d7: t7, d30: t30, month: tMon, byMuc, byModel, byDay, muc: MUC, since: since && since.d, aiOn: !!x.env.ANTHROPIC_API_KEY, now,

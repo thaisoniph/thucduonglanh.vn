@@ -18,6 +18,7 @@ export class AiRelay {
 }
 
 const ALERT_KEY = 'ai_alert', ALERT_TTL = 6 * 3600e3;
+let alerted = false; // trong 1 phiên máy chủ: đã báo lỗi → lần gọi thành công tiếp theo báo "chạy lại" (30/11/2026: lỡ xoá dòng này lúc thêm dự phòng 14h17 → không báo Telegram được, test-aibackup giờ bắt)
 const CF_MODEL = '@cf/openai/gpt-oss-120b'; // 30/11/2026 thử 3 mô hình Workers AI bằng câu khách thật: gpt-oss trả lời đúng giá, không bịa quà; Llama 3.3 bịa "được tặng bình lắc"
 const CF_VISION = '@cf/meta/llama-4-scout-17b-16e-instruct'; // lời gọi có ảnh: thử 30/11 đọc ảnh chụp Messenger tiếng Việt đúng dấu hơn Mistral Small 3.1 (Gemma 3 tài khoản không được dùng)
 
@@ -95,13 +96,13 @@ export async function cfBackup(env, body) {
   const sys = txt(sysB)
     + (st.length ? '\n\n(Lần này KHÔNG có công cụ tìm trên mạng. Không viết số liệu, nghiên cứu, trích dẫn hay đường link nào em không chắc chắn có thật; thiếu thì bỏ phần đó.)' : '')
     + (fmt && fmt.schema ? '\n\nChỉ trả về đúng 1 khối JSON theo lược đồ sau, không thêm chữ nào khác:\n' + JSON.stringify(fmt.schema) : '');
-  const model = vision ? CF_VISION : CF_MODEL;
+  const models = vision ? [CF_VISION] : [CF_MODEL, CF_VISION]; // 2 lớp: gpt-oss lỗi / trả rỗng → thử Llama 4 Scout (cũng làm được chữ + công cụ)
   const inp = { messages: (sys ? [{ role: 'system', content: sys }] : []).concat(out), max_tokens: Math.min(Math.max(Number(j.max_tokens) || 0, 4000), 16000) }; // gpt-oss nghĩ trước khi viết, phần nghĩ cũng tính vào max_tokens
   if (ct.length) {
     inp.tools = ct.map(t => ({ type: 'function', function: { name: t.name, description: t.description || '', parameters: t.input_schema } }));
     if (j.tool_choice && j.tool_choice.type === 'none') inp.tool_choice = 'none';
   }
-  try {
+  for (const model of models) try {
     const r = await env.AI.run(model, inp);
     const c = r && r.choices && r.choices[0], msg = c && c.message || {};
     let t = String(msg.content || r && r.response || '').trim();
@@ -112,12 +113,13 @@ export async function cfBackup(env, body) {
       const f = k.function || k, raw = f.arguments; let a = {}; try { a = typeof raw === 'string' ? JSON.parse(raw || '{}') : raw || {}; } catch (e) { }
       return { type: 'tool_use', id: 'toolu_cf' + Date.now().toString(36) + n, name: f.name, input: a };
     }));
-    if (!content.length) return null;
+    if (!content.length) continue;
     const u = r.usage || {}, tool = content.some(b => b.type === 'tool_use');
     return new Response(JSON.stringify({ id: 'msg_cf_' + Date.now(), type: 'message', role: 'assistant', model, content,
       stop_reason: tool ? 'tool_use' : c && c.finish_reason === 'length' ? 'max_tokens' : 'end_turn', stop_sequence: null, usage: { input_tokens: u.prompt_tokens || 0, output_tokens: u.completion_tokens || 0 } }),
       { status: 200, headers: { 'content-type': 'application/json' } });
-  } catch (e) { console.error('cfBackup', model, e && e.message); return null; }
+  } catch (e) { console.error('cfBackup', model, e && e.message); }
+  return null;
 }
 
 /** Nhận ra lỗi cần người xử lý (không phải lỗi tạm): hết tiền (400 credit balance), khoá sai / bị khoá (401, 403 permission). Trả về lời nhắn hoặc ''. */
@@ -166,13 +168,14 @@ export function aiFetch(env) {
     const i = init || {}, h = new Headers(i.headers || {}), muc = h.get('x-tdl-muc') || 'khac'; h.delete('x-tdl-muc');
     const send = body => stub ? stub.fetch(new Request(String(url), { method: i.method || 'GET', headers: h, body })) : fetch(url, Object.assign({}, i, { headers: h, body }));
     // 🎛 Quản trị chọn mô hình cho mục này (CRM → Cài đặt → 🤖 Chi phí AI) → đổi trường model; lỗi 400 thì gửi lại bằng mô hình gốc
-    let body = i.body, swapped = false;
-    if (typeof body === 'string' && /\/v1\/messages(\?|$)/.test(String(url)) && body.indexOf('"model"') > -1) {
-      const pick = await aiPick(env.DB, muc);
-      if (pick) { try { const j = JSON.parse(body); if (j.model && j.model !== pick) { j.model = pick; body = JSON.stringify(j); swapped = true; } } catch (e) { } }
-    }
     const isMsg = /\/v1\/messages(\?|$)/.test(String(url));
     const backup = async why => { const b = isMsg ? await cfBackup(env, i.body) : null; if (b) { console.log('🛟 AI dự phòng', muc, why); await count(env, url, b, muc); } return b; };
+    let body = i.body, swapped = false;
+    if (typeof body === 'string' && isMsg && body.indexOf('"model"') > -1) {
+      const pick = await aiPick(env.DB, muc);
+      if (pick.startsWith('@cf/')) { const b = await backup('chọn Cloudflare'); if (b) return b; } // ☁️ Quản trị chọn Cloudflare cho việc này (rẻ hơn ~10 lần) → Cloudflare trước, lỗi thì Claude mô hình gốc
+      else if (pick) { try { const j = JSON.parse(body); if (j.model && j.model !== pick) { j.model = pick; body = JSON.stringify(j); swapped = true; } } catch (e) { } }
+    }
     let res;
     try { res = await send(body); } catch (e) { const b = await backup('mất kết nối'); if (b) return b; throw e; } // trạm chuyển tiếp hỏng ("Connection error.")
     if (swapped && res.status === 400 && !/credit balance/i.test(await res.clone().text().catch(() => ''))) { console.log('aiPick lỗi 400 → dùng mô hình gốc', muc); res = await send(i.body); }

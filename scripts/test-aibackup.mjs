@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import Anthropic from '../api/node_modules/@anthropic-ai/sdk/index.mjs';
 import { aiFetch } from '../api/src/airelay.js';
+const errs = [], ce = console.error; console.error = (...a) => { errs.push(a.join(' ')); };
 
 let mode = 'credit', cfCalls = [];
 globalThis.fetch = async () => {
@@ -54,4 +55,20 @@ assert.deepEqual(JSON.parse(r.content[0].text), { diem: 7 }); // bỏ ```json ba
 env.AI.run = async () => ({ choices: [{ message: { content: '{"type":"object","properties":{"diem":{"type":"number"}},"value":{"diem":8}}' }, finish_reason: 'stop' }], usage: {} });
 r = await ask({ output_config: { format: { type: 'json_schema', schema: { type: 'object', properties: { diem: { type: 'number' } } } } } });
 assert.deepEqual(JSON.parse(r.content[0].text), { diem: 8 }); // chép lại lược đồ → lấy ô kết quả
-console.log('✅ AI dự phòng: chữ, công cụ, ảnh, PDF có chữ + PDF scan, bài web (bỏ tìm kiếm), JSON; Claude chạy → không thay');
+// 2 lớp: gpt-oss lỗi → Llama 4 Scout
+const runOk = env.AI.run; cfCalls = []; env.AI.run = async (model, inp) => { cfCalls.push(model); if (model.includes('gpt-oss')) throw new Error('3040 capacity'); return { choices: [{ message: { content: 'Lớp 2' } }], usage: {} }; };
+r = await ask(); assert.equal(r.content[0].text, 'Lớp 2'); assert.deepEqual(cfCalls, ['@cf/openai/gpt-oss-120b', '@cf/meta/llama-4-scout-17b-16e-instruct']);
+// ☁️ Quản trị chọn Cloudflare cho 1 việc → Cloudflare chạy TRƯỚC dù Claude còn tiền; Cloudflare hỏng → Claude
+const kv = { ai_models: JSON.stringify({ m: { 'zalo-bai': 'cf' }, by: {} }) };
+const DB = { prepare: sql => ({ bind: (...a) => ({ first: async () => /FROM kv/.test(sql) && kv[a[0]] ? { v: kv[a[0]], exp: null } : null, run: async () => ({}), all: async () => ({ results: [] }) }) }), exec: async () => {}, batch: async () => [] };
+const env2 = { DB, AI: { run: async () => ({ choices: [{ message: { content: 'Cloudflare viết bài' } }], usage: { prompt_tokens: 9, completion_tokens: 9 } }) } };
+mode = 'ok';
+const cz = new Anthropic({ apiKey: 'x', maxRetries: 0, fetch: aiFetch(env2), defaultHeaders: { 'x-tdl-muc': 'zalo-bai' } });
+r = await cz.messages.create({ model: 'claude-sonnet-5-5', max_tokens: 100, messages: [{ role: 'user', content: 'Viết bài' }] }); assert.equal(r.content[0].text, 'Cloudflare viết bài');
+env2.AI.run = async () => { throw new Error('down'); };
+r = await cz.messages.create({ model: 'claude-sonnet-5-5', max_tokens: 100, messages: [{ role: 'user', content: 'Viết bài' }] }); assert.equal(r.content[0].text, 'Claude đây');
+const cfa = new Anthropic({ apiKey: 'x', maxRetries: 0, fetch: aiFetch(env2), defaultHeaders: { 'x-tdl-muc': 'fanpage' } }); // việc khác vẫn Claude
+env2.AI.run = async () => ({ choices: [{ message: { content: 'không được gọi' } }] });
+r = await cfa.messages.create({ model: 'claude-haiku-5-5', max_tokens: 100, messages: [{ role: 'user', content: 'Hỏi' }] }); assert.equal(r.content[0].text, 'Claude đây');
+assert.ok(!errs.some(e => /aiWatch|is not defined/.test(e)), errs.join('\n')); // báo Telegram không được hỏng
+console.log('✅ AI dự phòng: chữ, công cụ, ảnh, PDF có chữ + PDF scan, bài web (bỏ tìm kiếm), JSON, 2 lớp Cloudflare, ☁️ chọn Cloudflare trước cho từng việc; Claude chạy → không thay');
