@@ -10480,10 +10480,10 @@
   }
   var SPF_ST = { draft: '📝 Nháp', ok: '✅ Sale đang dùng', off: '⏸ Đã ẩn' };
   function spfTile(p, admin) {
-    var src = p.th || spfAbs(p.img), used = !admin && spfUsed(p);
+    var src = p.th || spfAbs(imgsOf(p.img)[0]), used = !admin && spfUsed(p), nImg = imgsOf(p.img).length;
     return '<button class="spkb-card' + (used ? ' done' : '') + '" data-spf="view|' + p.id + '">' +
       '<span class="spkb-img">' + (src ? '<img src="' + esc(src) + '" alt="" loading="lazy">' : '<span class="spkb-noimg">' + (admin ? '🖼 Chưa có ảnh' : '📸 Bạn tự chụp ảnh thật<small>ảnh riêng, không trùng ai</small>') + '</span>') +
-        (admin ? '<span class="spkb-st ' + esc(p.status) + '">' + (SPF_ST[p.status] || '') + '</span>' : used ? '<span class="spkb-st ok">✓ Bạn đã đăng</span>' : '') + '</span>' +
+        (admin ? '<span class="spkb-st ' + esc(p.status) + '">' + (SPF_ST[p.status] || '') + '</span>' : used ? '<span class="spkb-st ok">✓ Bạn đã đăng</span>' : '') + (nImg > 1 ? '<span class="spkb-n">🖼 ' + nImg + ' ảnh</span>' : '') + '</span>' +
       '<span class="spkb-body">' + spfTags(p) + '<span class="spkb-txt">' + esc(p.text) + '</span>' +
       '<span class="spkb-foot"><span>' + (p.who ? '🔥 ' + p.who + ' bạn đã đăng' : '🌱 Chưa ai đăng') + spfStatTxt(p.s) + '</span><b>Xem & đăng ›</b></span></span></button>';
   }
@@ -10516,13 +10516,13 @@
   }
   /** Màn 1 bài: ảnh lớn + toàn văn + Copy bài / Lưu ảnh + chọn nơi đăng → các bước của nơi đó */
   function spfDetail(p, admin) {
-    var ch = SPF.ch || 'fb', done = spfDone(p.id), img = spfAbs(p.img);
+    var ch = SPF.ch || 'fb', done = spfDone(p.id), nImg = imgsOf(p.img).length, img = spfAbs(imgsOf(p.img)[0]);
     var pv = function (t) { return t ? '<details class="spf-pv"><summary>' + esc(String(t).slice(0, 90)) + (String(t).length > 90 ? '… <b>xem đủ</b>' : '') + '</summary><div class="spf-txt">' + esc(t) + '</div></details>' : ''; };
     var step = function (k, n, t, sub, btn, prev) { return '<div class="spf-step' + (done[k] ? ' ok' : '') + '" data-spfk="' + k + '"><span class="spf-n">' + (done[k] ? '✓' : n) + '</span><div class="spf-sb"><b>' + t + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + pv(prev) + (btn ? '<div class="spf-btn">' + btn + '</div>' : '') + '</div></div>'; };
     var go = function (k, lab, url) { return '<button class="btn pri" data-spf="go|' + p.id + '|' + k + '|' + url + '">📋 ' + lab + '</button>'; };
     var cp = function (k, lab, cls) { return '<button class="btn ' + (cls || 'pri') + '" data-spf="cp|' + p.id + '|' + k + '">' + lab + '</button>'; };
     var tab = function (k, lab) { return '<button class="spkb-chip big' + (ch === k ? ' on' : '') + '" data-spf="ch|' + p.id + '|' + k + '">' + lab + '</button>'; };
-    var imgTip = img ? 'chọn ảnh vừa lưu (hoặc ảnh bạn tự chụp)' : 'thêm 1 ảnh thật bạn tự chụp' + (p.imgh ? ' (gợi ý: ' + esc(p.imgh) + ')' : '');
+    var imgTip = img ? 'chọn ' + (nImg > 1 ? nImg + ' ảnh' : 'ảnh') + ' vừa lưu (hoặc ảnh bạn tự chụp)' : 'thêm 1 ảnh thật bạn tự chụp' + (p.imgh ? ' (gợi ý: ' + esc(p.imgh) + ')' : '');
     var steps = ch === 'grp' ?
         step('g1', 1, 'Copy bài hội nhóm và mở Facebook', 'Bài hội nhóm viết riêng: chia sẻ, không bán hàng. Đọc nội quy nhóm trước, làm bạn với admin.', go('grp', 'Copy bài & mở hội nhóm', 'grp'), spfGrp(p)) +
         step('g2', 2, '📸 Đăng kèm ảnh mã QR nhận quà', 'Hội nhóm hay xoá bài có link, ảnh mã QR thì được. Mã QR là <b>link riêng của bạn</b> tới trang nhận cẩm nang miễn phí.', '<button class="btn pri" data-spf="qr|' + p.id + '">🖼️ ' + (window.matchMedia && matchMedia('(pointer:coarse)').matches ? 'Lưu ảnh mã QR' : 'Tải ảnh mã QR') + '</button>') +
@@ -10542,9 +10542,9 @@
         '<div class="lq-btns"><button class="btn" data-spf="pick|' + p.id + '">🖼 Đổi ảnh</button><button class="btn" data-spf="edit|' + p.id + '">✏️ Sửa chữ</button>' + (p.status !== 'ok' ? '<button class="btn pri" data-spf="st|' + p.id + '|ok">✅ Cho sale dùng</button>' : '<button class="btn ghost" data-spf="st|' + p.id + '|off">⏸ Ẩn</button>') + '<button class="btn ghost" data-spf="del|' + p.id + '">🗑 Xoá</button></div>' +
         '<details class="small"><summary>Xem bình luận ghim, bài hội nhóm, Zalo</summary>' + txt('Bình luận ghim (không link):', p.cmt) + txt('Trả lời có link ' + (SPF.to[p.to] || '') + ':', p.reply) + txt('👥 Bài hội nhóm:', p.grp || '(chưa có: sale dùng bài Facebook cá nhân)') + txt('💬 Nhật ký Zalo:', p.znk || '(chưa có)') + txt('💬 Tin Zalo gửi khách:', p.zmsg || '(chưa có)') + '</details></div>' : '';
     return '<div class="spkb-det spf-card" data-spfid="' + p.id + '"><button class="btn sm ghost" data-spf="back|0">‹ Quay lại kho bài</button>' +
-      (img ? '<img class="spkb-big" src="' + esc(img) + '" alt="">' : '<p class="spkb-noimg big">🖼 Bài chưa có ảnh' + (admin ? ': bấm 🖼 Đổi ảnh bên dưới' : '') + '</p>') + spfTags(p) + adm +
+      (nImg > 1 ? imgsHtml(p.img) : img ? '<img class="spkb-big" src="' + esc(img) + '" alt="">' : '<p class="spkb-noimg big">🖼 Bài chưa có ảnh' + (admin ? ': bấm 🖼 Đổi ảnh bên dưới' : '') + '</p>') + spfTags(p) + adm +
       '<div class="spf-txt spkb-full">' + esc(p.text) + '</div>' +
-      (admin ? '' : '<div class="spkb-main">' + cp('text', '📋 Copy bài') + (img ? '<button class="btn pri" data-spf="img|' + p.id + '">⬇️ Lưu ảnh</button>' : '') + '</div>' + spfPhotoTip(p) + '<div id="spkPick"></div>' +
+      (admin ? '' : '<div class="spkb-main">' + cp('text', '📋 Copy bài') + (img ? '<button class="btn pri" data-spf="img|' + p.id + '">⬇️ Lưu ' + (nImg > 1 ? nImg + ' ảnh' : 'ảnh') + '</button>' : '') + '</div>' + spfPhotoTip(p) + '<div id="spkPick"></div>' +
         '<p class="spkb-q">Đăng ở đâu?</p><div class="spkb-tabs">' + tab('fb', '📘 Cá nhân') + tab('grp', '👥 Hội nhóm') + tab('zalo', '💬 Zalo') + '</div><div class="spkb-steps">' + steps + '</div>') + '</div>';
   }
   /** 📸 Gợi ý ảnh cho sale (anh Sơn 23/11: bài chưa có ảnh thì gợi ý tự chụp / tìm ảnh, để ảnh không lặp giữa nhiều sale) */
@@ -10569,31 +10569,27 @@
   /** ⬇️ Lưu ảnh: điện thoại mở bảng chia sẻ (Lưu hình ảnh), máy tính tải file. Ảnh lấy sẵn khi mở bài để bảng chia sẻ mở ngay khi bấm. */
   function spfImgPrefetch(p) {
     SPF.blob = SPF.blob || {}; if (!p.img || SPF.blob[p.id]) return;
-    fetch(spfAbs(p.img)).then(function (r) { return r.ok ? r.blob() : null; }).then(function (b) { if (b) SPF.blob[p.id] = b; }, function () { });
+    Promise.all(imgsOf(p.img).map(function (u) { return fetch(spfAbs(u)).then(function (r) { if (!r.ok) throw 0; return r.blob(); }); })).then(function (B) { SPF.blob[p.id] = B; }, function () { });
   }
+  /** 30/11/2026: bài nhiều ảnh → điện thoại mở bảng chia sẻ với đủ ảnh (Lưu N hình ảnh), máy tính tải từng file */
   function spfImgSave(p, alt) {
-    var u = spfAbs(p.img), fin = function (b) {
-      var name = 'anh-bai-' + p.id + '.' + ((b.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg')), f;
-      try { f = new File([b], name, { type: b.type }); } catch (e) { f = null; }
-      if (f && window.matchMedia && matchMedia('(pointer:coarse)').matches && navigator.canShare && navigator.canShare({ files: [f] })) return navigator.share({ files: [f] }).then(function () { toast('Xong ✓ Ảnh đã ở trong máy, đăng bài thì chọn ảnh này'); }, function () { });
-      var a = document.createElement('a'), ou = URL.createObjectURL(b); a.href = ou; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(ou); }, 5000); toast('Đã lưu ảnh về máy ✓');
+    var U = imgsOf(p.img).map(spfAbs), many = U.length > 1, fin = function (B) {
+      var F = B.map(function (b, i) { try { return new File([b], 'anh-bai-' + p.id + (many ? '-' + (i + 1) : '') + '.' + ((b.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg')), { type: b.type }); } catch (e) { return null; } });
+      if (F.every(Boolean) && window.matchMedia && matchMedia('(pointer:coarse)').matches && navigator.canShare && navigator.canShare({ files: F })) return navigator.share({ files: F }).then(function () { toast('Xong ✓ ' + (many ? F.length + ' ảnh đã' : 'Ảnh đã') + ' ở trong máy, đăng bài thì chọn ' + (many ? 'các ảnh này' : 'ảnh này')); }, function () { });
+      B.forEach(function (b, i) { setTimeout(function () { var a = document.createElement('a'), ou = URL.createObjectURL(b); a.href = ou; a.download = F[i] ? F[i].name : 'anh-bai-' + p.id + '-' + (i + 1) + '.jpg'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(ou); }, 5000); }, i * 400); });
+      toast('Đã lưu ' + (many ? B.length + ' ảnh' : 'ảnh') + ' về máy ✓');
     };
     spfMark(p.id, 'img');
     if (!alt && SPF.blob && SPF.blob[p.id]) return fin(SPF.blob[p.id]);
     toast('⏳ Đang lấy ảnh…');
-    fetch(u).then(function (r) { if (!r.ok) throw new Error(); return r.blob(); }).then(fin).catch(function () { window.open(u, '_blank', 'noopener'); toast('Ảnh đã mở ở tab mới: giữ tay vào ảnh → Lưu ảnh'); });
+    Promise.all(U.map(function (u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(); return r.blob(); }); })).then(fin).catch(function () { U.forEach(function (u) { window.open(u, '_blank', 'noopener'); }); toast('Ảnh đã mở ở tab mới: giữ tay vào ảnh → Lưu ảnh'); });
   }
-  /** 🖼 Đổi ảnh (quản lý): kho ảnh thật trên web / tải từ máy */
+  /** 🖼 Đổi ảnh (quản lý): kho ảnh thật trên web / tải từ máy, 30/11/2026 chọn được nhiều ảnh (khung chọn ảnh dùng chung) */
   function spfImgPick(p) {
-    var box = $('#spkPick'); if (!box) return;
-    box.innerHTML = '<p class="small muted">⏳ Đang tải kho ảnh…</p>'; box.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    var put = function (img, msg) { toast('⏳ Đang lưu ảnh…'); return api('spf_save', { id: p.id, img: img }).then(function (r) { spfPut(r.post); SPF.draw(); toast(msg); }, function (e) { toast(e.message, true); }); };
+    toast('⏳ Đang tải kho ảnh…');
     api('spf_imgs', {}).then(function (r) {
-      box.innerHTML = '<div class="box"><p class="small"><b>🖼 Chọn ảnh cho bài</b> · bấm 1 ảnh để chọn</p><div class="lq-btns" style="margin-bottom:8px"><label class="btn pri">📷 Tải ảnh từ máy<input type="file" id="spkFile" accept="image/*" hidden></label><button class="btn ghost" data-spf="pickx|0">Đóng</button></div>' +
-        '<div class="zb-lib">' + r.list.map(function (i) { return '<button class="zb-libi' + (i.url === p.img ? ' on' : '') + '" data-spkimg="' + esc(i.url) + '" title="' + esc(i.alt) + '"><img src="' + esc(i.thumb || i.url) + '" alt="' + esc(i.alt) + '" loading="lazy"><span>' + esc(i.alt) + '</span></button>'; }).join('') + '</div></div>';
-      box.onclick = function (e) { var b = e.target.closest('[data-spkimg]'); if (b) put(b.getAttribute('data-spkimg'), 'Đã đổi ảnh ✓'); };
-      $('#spkFile', box).onchange = function () { var f = this.files && this.files[0]; if (!f) return; shrinkImage(f).then(function (src) { return put(src, 'Đã tải ảnh lên ✓'); }, function () { toast('Không đọc được ảnh này, chọn ảnh khác nhé.', true); }); };
-    }, function (e) { box.innerHTML = ''; toast(e.message, true); });
+      imgPickOpen(p.img, r.list, function (L) { return api('spf_save', { id: p.id, img: L }).then(function (j) { spfPut(j.post); SPF.draw(); }); }, 0, null, $('#spkPick'));
+    }, function (e) { toast(e.message, true); });
   }
   /** 📊 Bài tôi đã đăng (anh Sơn 23/11: sale xem lại + đánh giá hiệu quả + đăng thêm): tổng 30 ngày, từng bài (lượt bấm link, đơn, tiền) + lời khuyên, bài hiệu quả nhất của cả nhóm */
   function spfMyView() {
@@ -11527,12 +11523,12 @@
         : '<button class="btn pri zb-act" data-zb="ok|' + p.id + (isLate ? '|now' : '') + '">✅ Duyệt &amp; đăng ' + (isLate ? 'ngay' : 'lúc ' + esc(when)) + '</button>';
       var due = p.status === 'ok' ? '✅ Đã duyệt · sẽ đăng ' + when : auto ? '🤖 Sẽ tự đăng ' + when : '⏳ Cần duyệt trước ' + when;
       h += '<div class="box zb-post zb-' + p.status + (need ? ' zb-need' : '') + '" data-zbcard="' + p.id + '"><div class="zb-ph"><b>' + lbl + '</b><span class="zb-due">' + due + '</span></div>' +
-        '<div class="zb-grid"><div class="zb-prev">' + (p.img ? '<img src="' + esc(p.img) + '" alt="Ảnh kèm bài" loading="lazy">' : '') + '<div class="zb-bub">' + zbRender(p.text) + '</div>' + (p.img ? '' : '<p class="small muted" style="margin:6px 2px 0">Bài này không kèm ảnh</p>') + '</div>' +
+        '<div class="zb-grid"><div class="zb-prev">' + imgsHtml(p.img) + '<div class="zb-bub">' + zbRender(p.text) + '</div>' + (p.img ? '' : '<p class="small muted" style="margin:6px 2px 0">Bài này không kèm ảnh</p>') + '</div>' +
         '<div class="zb-side">' + (p.funnel ? '<span class="zb-fun zb-fun-' + p.funnel.toLowerCase() + '">' + ZB_FUN[p.funnel] + '</span>' : '') + (p.ev ? ' <span class="zb-fun zb-evb">📅 ' + esc(p.ev) + '</span>' : '') +
         '<p class="small" style="margin:6px 0"><b>Chủ đề:</b> ' + esc(p.topic) + '<br><span class="muted">' + (p.by_name && p.by_name !== 'AI' ? 'Sửa bởi ' + esc(p.by_name) : 'AI soạn') + ' · ' + fDateTime(p.at) + '</span>' +(p.ed_at ? '<br><span class="zb-learn-t">✍️ ' + esc(p.ed_by || '') + ' đã sửa chữ · trợ lý sẽ học từ bản sửa này</span>' : '') +
         (p.plan === 'ok' ? '<br><span class="zp-ok-t">📋 Theo chủ đề đã duyệt trong kế hoạch</span>' : p.plan === 'draft' ? '<br><span class="zp-warn-t">📋 Theo chủ đề kế hoạch chưa duyệt</span>' : '') + '</p>' + inTag(p.ins) +
         (need ? okBtn : '') +
-        '<div class="zb-more"><button class="btn sm" data-zb="edit|' + p.id + '">✏️ Sửa chữ</button><button class="btn sm" data-zb="img|' + p.id + '">🖼 ' + (p.img ? 'Đổi ảnh' : 'Thêm ảnh') + '</button><button class="btn sm" data-zb="other|' + p.id + '">🔄 Làm bài khác</button><button class="btn sm" data-zb="regen|' + p.id + '">✍️ Viết lại bài này</button><button class="btn sm" data-zb="time|' + p.id + '">⏰ Đổi giờ</button>' +
+        '<div class="zb-more"><button class="btn sm" data-zb="edit|' + p.id + '">✏️ Sửa chữ</button><button class="btn sm" data-zb="img|' + p.id + '">🖼 ' + imgsLbl(p.img) + '</button><button class="btn sm" data-zb="other|' + p.id + '">🔄 Làm bài khác</button><button class="btn sm" data-zb="regen|' + p.id + '">✍️ Viết lại bài này</button><button class="btn sm" data-zb="time|' + p.id + '">⏰ Đổi giờ</button>' +
         (p.status === 'ok' ? '<button class="btn sm ghost" data-zb="draft|' + p.id + '">↩️ Bỏ duyệt</button>' : '') + '<button class="btn sm ghost" data-zb="skip|' + p.id + '">⏸ Bỏ bài này</button></div>' +
         '<div class="zp-tedit" id="zbTm_' + p.id + '"><label class="f"><span>⏰ Giờ đăng riêng cho bài này <small class="muted">' + (sl.id === 'toi' ? 'bài tối: 12:00–21:45' : 'bài sáng: 6:00–11:59') + ' · giờ chung: ' + zbAt(sl, it.d) + '</small></span><input type="time" id="zbTmI_' + p.id + '" value="' + esc(zbWhen(sl, it.d)) + '" min="' + (sl.id === 'toi' ? '12:00' : '06:00') + '" max="' + (sl.id === 'toi' ? '21:45' : '11:59') + '"></label><div class="lq-btns"><button class="btn sm pri" data-zb="tsave|' + p.id + '">💾 Lưu giờ</button>' + (p.at_time ? '<button class="btn sm" data-zb="treset|' + p.id + '">↩️ Về giờ chung ' + zbAt(sl, it.d) + '</button>' : '') + '<button class="btn sm ghost" data-zb="time|' + p.id + '">Huỷ</button></div></div>' +
         '<div class="zb-edit"><label class="f"><span>Chủ đề <small class="muted">nhãn để đo hiệu quả, không đăng lên nhóm</small></span><input type="text" id="zbTp_' + p.id + '" maxlength="120" value="' + esc(p.topic || '') + '"></label>' +
@@ -11550,7 +11546,7 @@
         var st = p.status === 'sent' ? '📤 ' + fDateTime(p.sent_at) : p.status === 'recalled' ? '↩️ Đã thu hồi' : p.status === 'fail' ? '⚠️ Không đăng được' : p.status === 'skip' ? '⏸ Đã bỏ' : '⌛ Quá giờ, chưa đăng';
         h += '<details class="box zb-donei"><summary><span class="zb-donel"><b>' + zbDay(it.d) + ' · ' + slotTxt(it.sl, it.d) + '</b> <span class="muted small">' + st + '</span></span><span class="zb-donet">' + esc(p.topic) + '</span>' +
           (p.status === 'sent' ? '<span class="zb-eng small">👥 <b>' + (p.eng_people || 0) + '</b> · 💬 ' + (p.eng_msgs || 0) + ' · ❤️ ' + (p.eng_reacts || 0) + (p.orders ? ' · 🛒 <b>' + p.orders + '</b>' : '') + '</span>' : '') + '</summary>' +
-          '<div class="zb-prev" style="margin-top:10px">' + (p.img ? '<img src="' + esc(p.img) + '" alt="" loading="lazy">' : '') + '<div class="zb-bub">' + zbRender(p.text) + '</div></div>' +
+          '<div class="zb-prev" style="margin-top:10px">' + imgsHtml(p.img) + '<div class="zb-bub">' + zbRender(p.text) + '</div></div>' +
           (p.status === 'skip' ? '<div class="lq-btns" style="margin-top:8px"><button class="btn sm" data-zb="draft|' + p.id + '">▶️ Dùng lại bài này</button></div>' : '') +
           (p.status === 'sent' && j.now - (p.sent_at || 0) < DAY ? '<div class="lq-btns" style="margin-top:8px"><button class="btn sm ghost" data-zb="recall|' + p.id + '">↩️ Thu hồi bài này trên nhóm</button></div>' : '') + '</details>';
       });
@@ -11587,21 +11583,26 @@
     var m = modal('📣 Gửi tin vào nhóm', '<p class="small muted">Trợ lý đăng y nguyên nội dung này vào: ' + gs.map(function (x) { return '<b>' + esc(x.name) + '</b>'; }).join(', ') + '. Chữ trong **hai dấu sao** in đậm.</p>' +
       '<label class="f"><span>Nội dung</span><textarea id="zbSendT" rows="8" maxlength="4000" placeholder="vd: 🌿 Chào cả nhà, tối nay 20h có buổi live…"></textarea></label>' +
       '<label class="f"><span>Loại tin <small class="muted">để đo hiệu quả theo phễu</small></span><select id="zbSendK"><option value="TIN">📣 Thông báo (lịch live, nghỉ lễ, tin chung)</option><option value="TOFU">🔵 Tương tác (câu hỏi, đố vui, mẹo)</option><option value="MOFU">⚪ Tạo niềm tin (kiến thức, cảm nhận khách)</option><option value="BOFU">🟠 Bán hàng (ưu đãi, giới thiệu sản phẩm)</option></select></label>' +
-      '<div class="f"><span>Ảnh kèm tin <small class="muted">không bắt buộc</small></span><div class="zb-simg" id="zbSendImg"></div>' +
+      '<div class="f"><span>Ảnh kèm tin <small class="muted">không bắt buộc, 1 hay nhiều ảnh (tối đa 10)</small></span><div class="zb-simg" id="zbSendImg"></div>' +
       '<div class="zb-lib zb-slib" id="zbSendLib">' + ((ZB.d && ZB.d.lib) || []).map(function (i) { return '<button type="button" class="zb-libi" data-zbsp="' + esc(i.url) + '" title="' + esc(i.alt) + '"><img src="' + esc(i.thumb || i.url) + '" alt="' + esc(i.alt) + '" loading="lazy"><span>' + esc(i.alt) + '</span></button>'; }).join('') + '</div></div>' +
       '<label class="f"><span>Hẹn giờ (để trống = gửi ngay)</span><input type="datetime-local" id="zbSendAt"></label>',
       '<button class="btn" data-close>Huỷ</button><button class="btn pri" id="zbSendGo">Gửi</button>');
     draftKeep($('#zbSendT', m), 'zbSend');
-    var simg = ''; // 🖼 ảnh kèm tin (11/11/2026): tải từ máy (data:image, máy chủ lưu zb_imgs) / chọn trong kho ảnh web / không ảnh
+    var simg = [], sth = {}; // 🖼 ảnh kèm tin: tải từ máy (data:image, máy chủ lưu zb_imgs) / chọn trong kho ảnh web; 30/11/2026 nhiều ảnh
+    ((ZB.d && ZB.d.lib) || []).forEach(function (i) { sth[i.url] = i.thumb || i.url; });
     var sdraw = function () {
-      $('#zbSendImg', m).innerHTML = (simg ? '<img src="' + esc(simg) + '" alt="Ảnh kèm tin">' : '') + '<label class="btn">📷 ' + (simg ? 'Đổi ảnh' : 'Tải ảnh từ máy') + '<input type="file" id="zbSendFile" accept="image/*" hidden></label>' +
-        ((ZB.d && ZB.d.lib && ZB.d.lib.length) ? '<button type="button" class="btn ghost" data-zbslib>🖼 Chọn trong kho</button>' : '') + (simg ? '<button type="button" class="btn ghost" data-zbsp="">🚫 Bỏ ảnh</button>' : '');
-      $('#zbSendFile', m).onchange = function () { var f = this.files && this.files[0]; if (!f) return; shrinkImage(f).then(function (src) { simg = src; sdraw(); }, function () { toast('Không đọc được ảnh này, bạn chọn ảnh khác nhé.', true); }); };
+      $('#zbSendImg', m).innerHTML = imgsSelHtml(simg, sth, 10) + ((ZB.d && ZB.d.lib && ZB.d.lib.length) ? '<button type="button" class="btn ghost" data-zbslib>🖼 Chọn trong kho</button>' : '') + (simg.length ? '<button type="button" class="btn ghost" data-ipkx="all">🚫 Bỏ hết ảnh</button>' : '');
+      $$('#zbSendLib [data-zbsp]', m).forEach(function (b) { var k = simg.indexOf(b.getAttribute('data-zbsp')), n = $('.ipk-n', b); b.classList.toggle('on', k >= 0); if (n) n.remove(); if (k >= 0) b.insertAdjacentHTML('afterbegin', '<b class="ipk-n">' + (k + 1) + '</b>'); });
+      var fi = $('#zbSendImg [data-ipkf]', m); if (fi) fi.onchange = function () { imgsAddFiles(fi, simg, 10, sdraw); };
     };
     sdraw();
     m.addEventListener('click', function (e) {
       if (e.target.closest('[data-zbslib]')) { $('#zbSendLib', m).classList.toggle('on'); return; }
-      var b = e.target.closest('[data-zbsp]'); if (!b) return; simg = b.getAttribute('data-zbsp'); $('#zbSendLib', m).classList.remove('on'); sdraw();
+      var x = e.target.closest('[data-ipkx]'); if (x) { var k = x.getAttribute('data-ipkx'); if (k === 'all') simg.length = 0; else simg.splice(+k, 1); return sdraw(); }
+      var b = e.target.closest('[data-zbsp]'); if (!b) return;
+      var u = b.getAttribute('data-zbsp'), at = simg.indexOf(u);
+      if (at >= 0) simg.splice(at, 1); else if (simg.length >= 10) return toast('Tối đa 10 ảnh', true); else simg.push(u);
+      sdraw();
     });
     $('#zbSendGo', m).onclick = function () {
       var b = this, t = $('#zbSendT', m).value.trim(), at = $('#zbSendAt', m).value;
@@ -11820,7 +11821,7 @@
       h += S2.length ? S2.map(function (p, i) {
         var best = F.sort === 'top' && p.tracked && i < 3 ? ' ⭐' : '';
         return '<div class="box zb-hrow" data-zh="open|' + p.id + '"><div class="zb-ph"><b>' + fDateTime(p.sent_at) + ' · ' + ({ toi: '🌙 tối', sang: '☀️ sáng', tay: '✍️ ' + esc(p.by_name || 'nhân sự') + ' gửi', chuc: '🎉 trợ lý' }[p.slot] || '') + best + '</b>' + (p.funnel ? '<span class="zb-fun zb-fun-' + p.funnel.toLowerCase() + '">' + ZB_FUN[p.funnel] + '</span>' : '') + (p.ev ? ' <span class="zb-fun zb-evb">📅 ' + esc(p.ev) + '</span>' : '') + '</div>' +
-          '<p style="margin:4px 0">' + esc(p.topic) + (p.img ? ' <span class="muted small">· 🖼 có ảnh</span>' : '') + '</p>' +
+          '<p style="margin:4px 0">' + esc(p.topic) + (p.img ? ' <span class="muted small">· 🖼 ' + (imgsOf(p.img).length > 1 ? imgsOf(p.img).length + ' ảnh' : 'có ảnh') + '</span>' : '') + '</p>' +
           '<p class="small zb-eng">' + (p.tracked ? '👥 <b>' + (p.eng_people || 0) + '</b> người · 💬 ' + (p.eng_msgs || 0) + ' tin · ❤️ ' + (p.eng_reacts || 0) + ' cảm xúc' : '<span class="muted">chưa có số đo</span>') + (p.orders ? ' · 🛒 <b>' + p.orders + ' đơn</b> (' + moneyShort(p.rev) + ')' : '') + '</p>' +
           (F.open[p.id] ? '<pre class="zb-htext">' + esc(p.text) + '</pre>' : '<p class="small muted" style="margin:0">Bấm để xem nội dung bài</p>') + '</div>';
       }).join('') : '<p class="muted">Chưa có bài nào.</p>';
@@ -11896,7 +11897,7 @@
       var btn = m.wait && m.status !== 'skip' ? '<button class="btn sm" data-zb="cancel|' + esc(m.id) + '">🗑 Huỷ tin này</button>'
         : m.sent_at && !m.undone && !m.undoing ? (m.can && j.recallOk ? '<button class="btn sm ghost" data-zb="recall|' + esc(m.id) + '">↩️ Thu hồi trên nhóm</button>' : '<span class="small muted">' + (j.recallOk ? 'Tin này đăng trước khi trợ lý lưu mã tin: thu hồi tay trên Zalo.' : 'Muốn thu hồi tự động: cập nhật trợ lý trên máy (xem hướng dẫn). Giờ thì thu hồi tay trên Zalo.') + '</span>') : '';
       return '<details class="box zb-donei"><summary><span class="zb-donel"><b>' + esc(st) + '</b> <span class="muted small">· ' + esc(m.by || '') + '</span></span><span class="zb-donet">' + esc(first.slice(0, 90)) + '</span></summary>' +
-        '<div class="zb-prev" style="margin-top:10px">' + (m.img ? '<img src="' + esc(m.img) + '" alt="" loading="lazy">' : '') + '<div class="zb-bub">' + zbRender(m.text) + '</div></div>' + (btn ? '<div class="lq-btns" style="margin-top:8px">' + btn + '</div>' : '') + '</details>';
+        '<div class="zb-prev" style="margin-top:10px">' + imgsHtml(m.img) + '<div class="zb-bub">' + zbRender(m.text) + '</div></div>' + (btn ? '<div class="lq-btns" style="margin-top:8px">' + btn + '</div>' : '') + '</details>';
     }).join('');
   }
   /** ✏️ Sửa chữ: ô nhóm khách + tension (gợi ý tension của nhóm đang chọn từ ngân hàng insight, gõ tự do cũng được) */
@@ -11918,17 +11919,61 @@
     var p = ((ZB.d && ZB.d.posts) || []).filter(function (x) { return x.id === id; })[0]; if (!p) return;
     imgPickOpen(p.img, (ZB.d && ZB.d.lib) || [], 'zb_img', id, zbFetch);
   }
-  /** khung chọn ảnh dùng chung: bài nhóm Zalo (zb_img) và bài fanpage (fp_img, 29/11/2026) */
-  function imgPickOpen(cur, lib, act, id, done) {
-    var p = { img: cur };
-    var m = modal('🖼 Ảnh kèm bài', '<p class="small muted">Bấm vào 1 ảnh để chọn. Ảnh đang dùng có viền xanh.</p>' +
-      '<div class="lq-btns" style="margin-bottom:10px"><label class="btn pri">📷 Tải ảnh từ máy<input type="file" id="zbImgFile" accept="image/*" hidden></label>' + (p.img ? '<button class="btn ghost" data-zbpick="">🚫 Không kèm ảnh</button>' : '') + '</div>' +
+  /** 🖼 30/11/2026 (anh Sơn): 1 bài kèm 1 hay nhiều ảnh. Cột img giữ mỗi link 1 dòng. */
+  function imgsOf(v) { return String(v || '').split('\n').map(function (x) { return x.trim(); }).filter(Boolean); }
+  function imgAbs(u) { return /^data:/.test(u) ? u : spfAbs(u); }
+  /** 1 ảnh: thẻ img như cũ (st = style riêng) · nhiều ảnh: lưới ô vuông .mimg */
+  function imgsHtml(v, st) {
+    var L = imgsOf(v).map(imgAbs); if (!L.length) return '';
+    if (L.length === 1) return '<img src="' + esc(L[0]) + '" alt="Ảnh kèm bài" loading="lazy"' + (st ? ' style="' + st + '"' : '') + '>';
+    return '<div class="mimg">' + L.map(function (u, i) { return '<a href="' + esc(u) + '" target="_blank" rel="noopener"><img src="' + esc(u) + '" alt="Ảnh ' + (i + 1) + '" loading="lazy"></a>'; }).join('') + '</div>';
+  }
+  function imgsLbl(v) { var n = imgsOf(v).length; return n ? 'Đổi ảnh' + (n > 1 ? ' (' + n + ')' : '') : 'Thêm ảnh'; }
+  /** Đã chọn: ô ảnh nhỏ có ✕ (dùng chung khung chọn ảnh + ô ảnh tin gửi tay). th: link → ảnh nhỏ trong kho */
+  function imgsSelHtml(sel, th, max) {
+    return sel.map(function (u, i) { return '<span class="tb-th"><img src="' + esc(th[u] || imgAbs(u)) + '" alt="Ảnh ' + (i + 1) + '"><b class="ipk-n">' + (i + 1) + '</b><button type="button" data-ipkx="' + i + '" aria-label="Bỏ ảnh ' + (i + 1) + '">✕</button></span>'; }).join('') +
+      (sel.length < max ? '<label class="btn">📷 ' + (sel.length ? 'Thêm ảnh từ máy' : 'Tải ảnh từ máy') + '<input type="file" data-ipkf accept="image/*" multiple hidden></label>' : '');
+  }
+  /** Chọn ảnh từ máy (nhiều ảnh) → thu nhỏ → thêm vào sel, rồi gọi draw */
+  function imgsAddFiles(inp, sel, max, draw) {
+    var F = Array.prototype.slice.call(inp.files || []).filter(function (f) { return /^image\//.test(f.type); }), room = max - sel.length;
+    if (F.length > room) toast('Tối đa ' + max + ' ảnh, chỉ lấy ' + room + ' ảnh đầu', true);
+    F = F.slice(0, room); if (!F.length) return;
+    toast('⏳ Đang thu nhỏ ' + F.length + ' ảnh…');
+    Promise.all(F.map(shrinkImage)).then(function (A) { A.forEach(function (x) { sel.push(x); }); draw(); }, function () { toast('Không đọc được ảnh này, bạn chọn ảnh khác nhé.', true); });
+  }
+  /** khung chọn ảnh dùng chung: bài nhóm Zalo (zb_img), bài fanpage (fp_img, 29/11/2026), Kho bài sale (30/11/2026).
+   *  30/11/2026: chọn 1 hay nhiều ảnh (tối đa 10), ảnh bấm trước đứng trước. act: tên lệnh lưu {id, img: [...]} hoặc hàm(L) trả Promise.
+   *  box: hiện ngay trong khung này thay vì mở cửa sổ (Kho bài sale đã nằm trong 1 cửa sổ). */
+  function imgPickOpen(cur, lib, act, id, done, box) {
+    var sel = imgsOf(cur), MAX = 10, th = {};
+    lib.forEach(function (i) { th[i.url] = i.thumb || i.url; });
+    var foot = (box ? '<button class="btn" data-ipkc>Huỷ</button>' : '<button class="btn" data-close>Huỷ</button>') + '<button class="btn pri" id="ipkSave">💾 Lưu ảnh</button>';
+    var body = '<p class="small muted">Chọn được <b>1 hay nhiều ảnh</b> (tối đa 10). Bấm ảnh trong kho để chọn, bấm lại để bỏ. Ảnh số 1 là ảnh chính.</p>' +
+      '<div class="ipk-sel" id="ipkSel"></div>' +
       '<p class="zb-sub"><b>Kho ảnh thật trên web</b> <span class="muted small">(' + lib.length + ' ảnh trong các bài viết)</span></p>' +
-      '<div class="zb-lib">' + lib.map(function (i) { return '<button class="zb-libi' + (i.url === p.img ? ' on' : '') + '" data-zbpick="' + esc(i.url) + '" title="' + esc(i.alt) + '"><img src="' + esc(i.thumb || i.url) + '" alt="' + esc(i.alt) + '" loading="lazy"><span>' + esc(i.alt) + '</span></button>'; }).join('') + '</div>',
-      '<button class="btn" data-close>Đóng</button>');
-    var put = function (img, msg) { return api(act, { id: id, img: img }).then(function () { closeModal(); toast(msg); done(); }, function (e) { toast(e.message, true); }); };
-    m.addEventListener('click', function (e) { var b = e.target.closest('[data-zbpick]'); if (!b) return; var u = b.getAttribute('data-zbpick'); put(u, u ? 'Đã đổi ảnh ✓' : 'Đã bỏ ảnh, bài chỉ đăng chữ ✓'); });
-    $('#zbImgFile', m).onchange = function () { var f = this.files && this.files[0]; if (!f) return; toast('Đang tải ảnh lên…'); shrinkImage(f).then(function (src) { return put(src, 'Đã tải ảnh lên ✓'); }, function () { toast('Không đọc được ảnh này, bạn chọn ảnh khác nhé.', true); }); };
+      '<div class="zb-lib">' + lib.map(function (i) { return '<button class="zb-libi" data-ipk="' + esc(i.url) + '" title="' + esc(i.alt) + '"><img src="' + esc(i.thumb || i.url) + '" alt="' + esc(i.alt) + '" loading="lazy"><span>' + esc(i.alt) + '</span></button>'; }).join('') + '</div>';
+    var m = box || modal('🖼 Ảnh kèm bài', body, foot), close = box ? function () { box.innerHTML = ''; } : closeModal;
+    if (box) { box.innerHTML = '<div class="box"><p><b>🖼 Ảnh kèm bài</b></p>' + body + '<div class="lq-btns" style="margin-top:8px">' + foot + '</div></div>'; box.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    var draw = function () {
+      $('#ipkSel', m).innerHTML = imgsSelHtml(sel, th, MAX) + (sel.length ? '<button type="button" class="btn ghost" data-ipkx="all">🚫 Bỏ hết ảnh</button>' : '<span class="small muted">Chưa chọn ảnh: bài chỉ đăng chữ</span>');
+      $$('[data-ipk]', m).forEach(function (b) { var k = sel.indexOf(b.getAttribute('data-ipk')), n = $('.ipk-n', b); b.classList.toggle('on', k >= 0); if (n) n.remove(); if (k >= 0) b.insertAdjacentHTML('afterbegin', '<b class="ipk-n">' + (k + 1) + '</b>'); });
+      $('#ipkSave', m).textContent = sel.length ? '💾 Lưu ' + sel.length + ' ảnh' : '💾 Lưu (không ảnh)';
+      var fi = $('[data-ipkf]', m); if (fi) fi.onchange = function () { imgsAddFiles(fi, sel, MAX, draw); };
+    };
+    draw();
+    m.onclick = function (e) {
+      if (e.target.closest('[data-ipkc]')) return close();
+      var x = e.target.closest('[data-ipkx]'); if (x) { var k = x.getAttribute('data-ipkx'); if (k === 'all') sel.length = 0; else sel.splice(+k, 1); return draw(); }
+      var b = e.target.closest('[data-ipk]'); if (!b) return;
+      var u = b.getAttribute('data-ipk'), at = sel.indexOf(u);
+      if (at >= 0) sel.splice(at, 1); else if (sel.length >= MAX) return toast('Tối đa 10 ảnh mỗi bài', true); else sel.push(u);
+      draw();
+    };
+    $('#ipkSave', m).onclick = function () {
+      var b = this, n = sel.length; b.disabled = true; toast('⏳ Đang lưu ảnh…');
+      (typeof act === 'function' ? act(sel.slice()) : api(act, { id: id, img: sel.slice() })).then(function () { close(); toast(n ? 'Đã lưu ' + n + ' ảnh ✓' : 'Đã bỏ ảnh, bài chỉ đăng chữ ✓'); if (done) done(); }, function (e) { b.disabled = false; toast(e.message, true); });
+    };
   }
   /* ---------------------------------------------------------------- 📘 Trợ lý Fanpage (api/src/fb.js, 26/10/2026)
    * Khách bình luận → bot thích + trả lời + nhắn riêng → An Lành tư vấn trong Messenger → xin số → gửi quà + link nhóm Zalo, CRM có khách hỏi.
@@ -12127,12 +12172,12 @@
       '<h3 class="zb-h" style="font-size:1rem">📝 Bài viết thẳng trong nhóm <span class="muted small">· được nhiều người thấy hơn bài chia sẻ</span></h3>';
     if (!ps.length) return h + '<div class="box"><p class="muted">Chưa có bài. Bài hiện ở đây khi bài nhóm Zalo được ✅ Duyệt (tab 🤖 Trợ lý Zalo).</p></div>';
     ps.slice().sort(function (a, b) { return (!!a.done - !!b.done) || (fbgT(a) - fbgT(b)); }).forEach(function (p) {
-      var img = spfAbs(p.img), past = fbgT(p) < Date.now();
+      var img = imgsOf(p.img).length, past = fbgT(p) < Date.now();
       h += '<div class="box zb-post' + (p.done ? ' zb-sent' : ' zb-need') + '"><div class="zb-ph"><b>' + zbDay(p.day) + ' · ' + esc(p.at) + ' · ' + (p.slot === 'toi' ? 'Bài tối' : 'Bài sáng') + '</b><span class="zb-due">' +
         (p.done ? '✅ Đã đăng' + (p.done.by ? ' · ' + esc(p.done.by) : '') : past ? '⌛ Quá giờ, vẫn đăng được' : '⏳ Chưa đăng vào nhóm') + (p.orders ? ' · 🛒 ' + p.orders + ' đơn' : '') + '</span></div>' +
         (p.topic ? '<p class="small muted" style="margin:0 0 6px">' + esc(p.topic) + '</p>' : '') +
-        '<div class="fp-card">' + (img ? '<img src="' + esc(img) + '" alt="" style="max-height:180px;max-width:100%;border-radius:8px;display:block;margin:0 0 8px">' : '') + '<div class="fp-tx" style="max-height:240px;overflow:auto">' + fpRender(p.text) + '</div></div>' +
-        '<div class="lq-btns" style="margin-top:8px"><button class="btn sm pri" data-fp="gcp|' + esc(p.id) + '">📋 Copy bài</button>' + (img ? '<button class="btn sm" data-fp="gimg|' + esc(p.id) + '">⬇️ Lưu ảnh</button>' : '') +
+        '<div class="fp-card">' + imgsHtml(p.img, 'max-height:180px;max-width:100%;border-radius:8px;display:block;margin:0 0 8px') + '<div class="fp-tx" style="max-height:240px;overflow:auto">' + fpRender(p.text) + '</div></div>' +
+        '<div class="lq-btns" style="margin-top:8px"><button class="btn sm pri" data-fp="gcp|' + esc(p.id) + '">📋 Copy bài</button>' + (img ? '<button class="btn sm" data-fp="gimg|' + esc(p.id) + '">⬇️ Lưu ' + (img > 1 ? img + ' ảnh' : 'ảnh') + '</button>' : '') +
         (p.done ? '<button class="btn sm ghost" data-fp="gundo|' + esc(p.id) + '">↩️ Chưa đăng</button>' : '<button class="btn sm" data-fp="gdone|' + esc(p.id) + '">✅ Đã đăng vào nhóm</button>') + '</div></div>';
     });
     return h;
@@ -12248,7 +12293,7 @@
     var nm = pg.name || '?', lk = String(p.link || ''), dom = lk.replace(/^https?:\/\//, '').split(/[\/?#]/)[0], path = lk.replace(/^https?:\/\/[^\/]+/, '').split(/[?#]/)[0].replace(/\/$/, '');
     return '<div class="fp-card"><div class="fp-hd"><span class="fp-av">' + esc(nm.charAt(0).toUpperCase()) + '</span><span><b>' + esc(nm) + '</b><small>' + (p.sent_at ? fDateTime(p.sent_at) : p.slot + ' ' + zbDay(p.day).toLowerCase()) + ' · 🌐</small></span></div>' +
       '<div class="fp-tx">' + fpRender(p.text) + (p.img && lk ? '<br><br>👉 Xem chi tiết: <span class="fp-lnk">' + esc(lk) + '</span>' : '') + '</div>' +
-      (p.img ? '<img src="' + esc(spfAbs(p.img)) + '" alt="" style="display:block;width:100%;max-height:360px;object-fit:cover">' : '') +
+      imgsHtml(p.img, 'display:block;width:100%;max-height:360px;object-fit:cover') +
       (lk && !p.img ? '<div class="fp-lk"><small>' + esc(dom.toUpperCase()) + '</small><b>' + esc(decodeURIComponent(path.split('/').pop() || dom).replace(/-/g, ' ')) + '</b><span class="small muted">Ảnh xem trước lấy từ trang này</span></div>' : '') +
       '<div class="fp-ft"><span>👍 Thích</span><span>💬 Bình luận</span><span>↗ Chia sẻ</span></div></div>';
   }
@@ -12264,7 +12309,7 @@
       (er ? '<p class="small err">Facebook báo: ' + esc(p.err) + '</p><button class="btn pri zb-act" data-fp="now|' + esc(p.id) + '">📤 Thử đăng lại ngay</button>' : '') +
       (need ? '<button class="btn pri zb-act" data-fp="ok|' + esc(p.id) + '">✅ Duyệt bài này</button>' : '') +
       '<div class="zb-more"><button class="btn sm" data-fp="edit|' + esc(p.id) + '">✏️ Sửa chữ</button>' + (er ? '' : '<button class="btn sm" data-fp="now|' + esc(p.id) + '">📤 Đăng ngay</button>') + '<button class="btn sm" data-fp="regen|' + esc(p.id) + '">🔄 Viết lại</button>' +
-      '<button class="btn sm" data-fp="img|' + esc(p.id) + '">🖼 ' + (p.img ? 'Đổi ảnh' : 'Thêm ảnh') + '</button><button class="btn sm" data-fp="time|' + esc(p.id) + '">🕐 Đổi giờ đăng</button>' +
+      '<button class="btn sm" data-fp="img|' + esc(p.id) + '">🖼 ' + imgsLbl(p.img) + '</button><button class="btn sm" data-fp="time|' + esc(p.id) + '">🕐 Đổi giờ đăng</button>' +
       (p.status === 'ok' ? '<button class="btn sm ghost" data-fp="draft|' + esc(p.id) + '">↩️ Bỏ duyệt</button>' : '') + '<button class="btn sm ghost" data-fp="skip|' + esc(p.id) + '">⏸ Bỏ bài này</button></div>' +
       '<div class="zb-edit"><textarea class="zb-text" id="fpT_' + esc(p.id) + '" rows="' + Math.min(16, Math.max(5, String(p.text).split('\n').length + 1)) + '">' + esc(p.text) + '</textarea>' +
       '<label class="f"><span>Link kèm bài <small class="muted">hiện ảnh xem trước; để trống = không kèm link</small></span><input class="zb-text" id="fpL_' + esc(p.id) + '" value="' + esc(p.link || '') + '"></label>' +

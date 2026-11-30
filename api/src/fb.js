@@ -19,7 +19,7 @@ import { insPick, insBlock, insParse, insLog, insBank, insRisk, insViet, insStyl
 import { mkAdRef } from './mkcamp.js';
 import { kb, safe, workNow, TRUTH_RULES, REF_RULES, REF_TXT, PHONE_RE } from './chat.js';
 import { botRef } from './partner.js';
-import { prodMap, zbotLead, zCfg, imgLib, zImgSave } from './zbot.js';
+import { prodMap, zbotLead, zCfg, imgLib, zImgSave, imgList } from './zbot.js';
 import { edAdd, edBlock, edCount } from './edlearn.js';
 import { gate } from './gate.js';
 import { flHook } from './fblead.js';
@@ -662,7 +662,12 @@ async function publish(x, p, r) {
   await run(x.db, "UPDATE fp_posts SET status = 'sending', sent_at = ? WHERE id = ? AND status = ?", now, r.id, r.status); // chặn đăng trùng
   try {
     // 🖼 có ảnh → đăng bài ảnh (/photos), link sản phẩm để cuối chữ (bài ảnh không có thẻ link); không ảnh → bài chữ kèm thẻ link như cũ
-    const j = r.img ? await graph(p.id + '/photos', p.token, { url: r.img, message: plain(r.text) + (r.link ? '\n\n👉 Xem chi tiết: ' + r.link : '') })
+    const im = imgList(r.img).map(absImg), msg = plain(r.text) + (r.link ? '\n\n👉 Xem chi tiết: ' + r.link : '');
+    let j;
+    if (im.length > 1) { // 30/11/2026 nhiều ảnh: tải từng ảnh lên (chưa đăng) rồi đăng 1 bài gắn cả album
+      const ids = []; for (const u of im) ids.push((await graph(p.id + '/photos', p.token, { url: u, published: false })).id);
+      j = await graph(p.id + '/feed', p.token, { message: msg, attached_media: ids.map(id => ({ media_fbid: id })) });
+    } else j = im.length ? await graph(p.id + '/photos', p.token, { url: im[0], message: msg })
       : await graph(p.id + '/feed', p.token, Object.assign({ message: plain(r.text) }, r.link ? { link: r.link } : {}));
     if (j.post_id) j.id = j.post_id; // /photos trả mã ảnh (id) + mã bài (post_id): lưu mã bài để xem / chia sẻ / đếm tương tác
     await run(x.db, "UPDATE fp_posts SET status = 'sent', fb_id = ?, err = '' WHERE id = ?", String(j.id || ''), r.id);
@@ -692,7 +697,7 @@ async function fpWrite(x, p, day, slot, hint, by, grp, fid) { // fid: viết l�
   const ip = await insPick(x, 'fb', grp || og || (pl ? pl.g : ''), Object.assign({ only: c.aud, f: theme.f }, pl && pl.sp ? { prod: pl.sp } : {}));
   const plTn = pl && pl.tn && ip.g && ip.g.id === pl.g ? pl.tn : '';
   const recent = await all(x.db, "SELECT page, day, topic, img FROM fp_posts WHERE topic != '' AND day >= ? ORDER BY day DESC LIMIT 30", fmtDate(Date.now() - 8 * DAY, 'yyyyMMdd'));
-  const used = new Set(recent.map(r => r.img).filter(Boolean)), lib = (await imgLib()).filter(i => !used.has(i.url)); // 🖼 29/11/2026 (anh Sơn): kèm ảnh thật như bài nhóm Zalo, không lặp ảnh đã dùng gần đây
+  const used = new Set(recent.flatMap(r => imgList(r.img))), lib = (await imgLib()).filter(i => !used.has(i.url)); // 🖼 29/11/2026 (anh Sơn): kèm ảnh thật như bài nhóm Zalo, không lặp ảnh đã dùng gần đây
   const ask = [
     'Viết 1 bài đăng cho fanpage Facebook "' + p.name + '" của Thực Dưỡng Lành.',
     c.voice ? 'Trang này: ' + c.voice : 'Người theo dõi phần lớn là cô chú trung niên, mẹ bỉm, người ăn chay, dân văn phòng quan tâm sống khỏe.',

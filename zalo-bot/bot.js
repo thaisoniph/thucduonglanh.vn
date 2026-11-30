@@ -67,15 +67,19 @@ async function reply(tid, type, text, extra) {
 }
 async function imgFile(url) {
   const r = await fetch(url, { signal: AbortSignal.timeout(30e3) }); if (!r.ok) throw new Error('ảnh ' + r.status);
-  const f = join(TMP, Date.now() + '.jpg');
+  const f = join(TMP, Date.now() + '-' + Math.random().toString(36).slice(2, 7) + '.jpg'); // nhiều ảnh cùng lúc: tên không trùng
   await sharp(Buffer.from(await r.arrayBuffer())).resize({ width: 1280, height: 1280, fit: 'inside', withoutEnlargement: true }).flatten({ background: '#ffffff' }).jpeg({ quality: 86 }).toFile(f);
   return f;
 }
 async function post(gid, text, img, mentions) {
   const ids = [];
-  if (img) {
-    try { const f = await imgFile(img); const r = await queue(() => api.sendMessage({ msg: '', attachments: [f] }, gid, ThreadType.Group)); try { unlinkSync(f); } catch (e) { } for (const a of (r && r.attachment) || []) if (a && a.msgId) ids.push(String(a.msgId)); }
+  const urls = String(img || '').split('\n').map(s => s.trim()).filter(Boolean).slice(0, 10); // 30/11/2026: 1 hay nhiều ảnh, mỗi link 1 dòng
+  if (urls.length) {
+    const fs = [];
+    for (const u of urls) { try { fs.push(await imgFile(u)); } catch (e) { log('ảnh bài đăng', e.message); } } // 1 ảnh lỗi: vẫn gửi các ảnh còn lại
+    try { if (fs.length) { const r = await queue(() => api.sendMessage({ msg: '', attachments: fs }, gid, ThreadType.Group)); for (const a of (r && r.attachment) || []) if (a && a.msgId) ids.push(String(a.msgId)); } }
     catch (e) { log('ảnh bài đăng', e.message); }
+    for (const f of fs) { try { unlinkSync(f); } catch (e) { } }
   }
   const r = await say(gid, ThreadType.Group, text, { mentions });
   if (r && r.message && r.message.msgId) ids.push(String(r.message.msgId));

@@ -4134,3 +4134,11 @@ table.dly-caps td:first-child { position: static; }
 .ytc-li p { margin: 2px 0; }
 .ytc-ch + .ytc-ch { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 8px; }
 .ytc-ch p { margin: 2px 0; }
+/* 🖼 30/11/2026: bài kèm nhiều ảnh (imgsHtml) + khung chọn nhiều ảnh (imgPickOpen) */
+.mimg { display: grid; grid-template-columns: repeat(2, 1fr); gap: 3px; margin: 0 0 8px; }
+.mimg a { display: block; }
+.mimg img, .zb-prev .mimg img { width: 100%; aspect-ratio: 1; height: auto; max-height: none; object-fit: cover; border-radius: 6px; margin: 0; display: block; background: #eef1ea; }
+.ipk-sel, #zbSendImg { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 4px 0 10px; }
+.ipk-n { position: absolute; left: 4px; top: 4px; z-index: 1; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: #2e7d32; color: #fff; font-size: 12px; line-height: 20px; text-align: center; }
+.zb-libi { position: relative; }
+.spkb-n { position: absolute; right: 8px; bottom: 8px; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: rgba(0,0,0,.62); color: #fff; }

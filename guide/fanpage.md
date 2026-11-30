@@ -90,7 +90,7 @@ AI soạn sẵn bài cho **2 ngày tới**, mỗi trang một bài riêng. Bài 
 3. Muốn đăng luôn: bấm **📤 Đăng ngay**.
 4. Muốn AI viết bài khác: bấm **🔄 Viết lại**, gõ ý muốn (ví dụ "nói về mè đen", "ngắn hơn") và chọn **🎯 nhóm khách** bài nhắm tới nếu muốn đổi. Chờ khoảng 30 giây.
 5. Không muốn đăng: bấm **⏸ Bỏ bài này**.
-6. Đổi ảnh: bấm **🖼 Đổi ảnh** (hoặc **🖼 Thêm ảnh**), chọn 1 ảnh trong kho ảnh thật trên web hoặc **📷 Tải ảnh từ máy**. Không muốn kèm ảnh thì bấm **🚫 Không kèm ảnh**.
+6. Đổi ảnh: bấm **🖼 Đổi ảnh** (hoặc **🖼 Thêm ảnh**). Chọn **1 hay nhiều ảnh** (tối đa 10) trong kho ảnh thật trên web hoặc **📷 Tải ảnh từ máy**, rồi bấm **💾 Lưu**. Nhiều ảnh thì Facebook đăng thành 1 bài album. Không muốn kèm ảnh thì bấm **🚫 Bỏ hết ảnh** rồi Lưu.
 7. Đổi giờ đăng bài này: bấm **🕐 Đổi giờ đăng**, chọn giờ mới rồi **Lưu giờ**. Giờ mặc định mỗi ngày (sáng 11:30, tối 19:30) đổi ở thẻ **📄 Fanpage & cài đặt** → bấm tên trang → ô **Giờ đăng**.
 
 Bài đã đăng thu gọn thành 1 dòng ở mục **📤 Đã đăng gần đây**. Bấm vào dòng để xem lại, hoặc bấm **👁 Xem trên Facebook**.

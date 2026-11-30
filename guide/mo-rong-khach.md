@@ -126,7 +126,7 @@ Bấm **📣 Mở kho bài**. Kho hiện sẵn **10 bài gợi ý**, link riêng
 ![Mở 1 bài: Copy bài, Lưu ảnh, chọn nơi đăng](/huong-dan/img/mr-bai.webp)
 
 1. **📋 Copy bài**: chữ của bài vào máy, sẵn để dán.
-2. **⬇️ Lưu ảnh**: trên điện thoại chọn **Lưu hình ảnh**, ảnh vào thư viện ảnh. Bài chưa có ảnh thì không có nút này, xem phần 📸 bên dưới.
+2. **⬇️ Lưu ảnh**: trên điện thoại chọn **Lưu hình ảnh**, ảnh vào thư viện ảnh. Bài có nhiều ảnh thì nút ghi **⬇️ Lưu 3 ảnh**, lưu một lần được cả 3. Bài chưa có ảnh thì không có nút này, xem phần 📸 bên dưới.
 3. **Đăng ở đâu?** Chọn **📘 Cá nhân**, **👥 Hội nhóm** hoặc **💬 Zalo**, rồi làm **lần lượt từng bước** hiện ra bên dưới. Bước xong có dấu ✓.
 
 **📸 Ảnh riêng của bạn: không trùng với bạn khác**

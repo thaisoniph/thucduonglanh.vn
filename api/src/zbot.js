@@ -765,7 +765,7 @@ async function edPairs(x, slot) {
 export async function zWrite(x, day, slot, hint, by, grp, other) { // other = 🔄 Làm bài khác: bỏ chủ đề kế hoạch + nhóm khách cũ, chọn hướng mới
   const know = await kb(), prods = prodMap(know), wd = new Date(slotTime(day, '12:00') + TZ_MS).getUTCDay();
   const recent = await all(x.db, "SELECT day, slot, topic, img FROM zb_posts WHERE topic != '' AND slot != 'chuc' ORDER BY day DESC LIMIT 20");
-  const used = new Set(recent.map(r => r.img).filter(Boolean)), lib = (await imgLib()).filter(i => !used.has(i.url)); // không lặp ảnh đã dùng gần đây
+  const used = new Set(recent.flatMap(r => imgList(r.img))), lib = (await imgLib()).filter(i => !used.has(i.url)); // không lặp ảnh đã dùng gần đây
   // 📅 ngày lễ, rằm, mùng 1 (zday.js) thay chủ đề theo thứ; ngày đôi 11/11, 12/12 chỉ đăng khi có ưu đãi đang chạy. Ưu đãi tính tới ngày đăng (bài soạn trước 2–3 ngày)
   const cfg = await zCfg(x), sang = slot !== 'toi', live = await offersLive(x, slotTime(day, '12:00')), fr = dayTheme(day, sang ? 'sang' : 'toi', baseTheme, live.length > 0), lu = lunar(day);
   // 📋 chủ đề trong kế hoạch (đã duyệt, hoặc nháp khi còn < 24 tiếng): giữ khung theo thứ / dịp, đổi tầng phễu thì bỏ các phần riêng của khung (đố vui, cảm nhận khách)
@@ -1083,8 +1083,16 @@ async function quizWarn(x, p) {
   return m ? 'Bài sáng ' + WD[weekday(nx)] + ' ' + dm(nx) + ' công bố đáp án câu đố của bài này và đã được soạn trước: nhớ bấm 🔄 Viết lại bài sáng đó cho khớp câu đố mới.' : '';
 }
 
+/** Các ảnh của 1 bài (cột img: 1 hay nhiều link, mỗi link 1 dòng, 30/11/2026) */
+export const imgList = v => String(v || '').split('\n').map(s => s.trim()).filter(Boolean);
+
 /** Ảnh kèm bài / tin: link trong kho ảnh web (SITE/…), ảnh đã tải (API_URL/zb-img/…) hoặc data:image… mới tải từ máy (lưu zb_imgs). '' = không ảnh. */
 export async function zImgSave(x, v, now) {
+  if (Array.isArray(v) || String(v || '').includes('\n')) { // 30/11/2026 anh Sơn: 1 bài kèm nhiều ảnh, cột img giữ mỗi link 1 dòng
+    const L = Array.isArray(v) ? v : imgList(v); if (L.length > 10) return { error: 'Tối đa 10 ảnh mỗi bài.' };
+    const out = []; for (const i of L) { const r = await zImgSave(x, String(i || ''), now); if (r.error) return r; if (r.img) out.push(r.img); }
+    return { img: out.join('\n') };
+  }
   let img = String(v || '');
   if (img.startsWith('data:image/')) {
     if (img.length > 1.5e6) return { error: 'Ảnh lớn quá, bạn chọn ảnh khác giúp nhé.' };

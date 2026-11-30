@@ -199,11 +199,11 @@ AI tự chọn ảnh. Bài nói về sản phẩm thì kèm ảnh sản phẩm. 
 
 ![Khung chọn ảnh: 1 ảnh trong kho, 2 Tải ảnh từ máy, 3 Không kèm ảnh](/huong-dan/img/zalo-chon-anh.webp)
 
-2. Chọn 1 trong 3 cách:
-   - **Số 1:** bấm vào một ảnh trong kho.
-   - **Số 2:** bấm **📷 Tải ảnh từ máy** để lấy ảnh trong điện thoại hay máy tính.
-   - **Số 3:** bấm **🚫 Không kèm ảnh** nếu muốn bài chỉ có chữ.
-3. Khung tự đóng. Ảnh mới hiện ngay dưới bài.
+2. Chọn được **1 hay nhiều ảnh** (tối đa 10), Zalo đăng thành 1 album:
+   - **Số 1:** bấm vào ảnh trong kho. Ảnh đã chọn có số thứ tự 1, 2, 3… Bấm lại để bỏ.
+   - **Số 2:** bấm **📷 Tải ảnh từ máy** để lấy ảnh trong điện thoại hay máy tính, chọn nhiều ảnh một lúc được.
+   - Chọn nhầm thì bấm dấu **✕** đỏ trên ảnh. Muốn bài chỉ có chữ thì bấm **🚫 Bỏ hết ảnh**.
+3. Bấm **💾 Lưu**. Ảnh mới hiện ngay dưới bài. Nút đổi thành **🖼 Đổi ảnh (3)** khi bài có 3 ảnh.
 
 Trước khi duyệt, kiểm tra 3 điều:
 
@@ -228,7 +228,7 @@ Dùng khi có thông báo, livestream, khuyến mãi.
 1. Bấm **📣 Gửi tin vào nhóm** (nút xanh trên cùng).
 2. Gõ nội dung.
 3. Chọn **Loại tin** (Thông báo / Tương tác / Tạo niềm tin / Bán hàng) để CRM đo hiệu quả đúng loại.
-4. Muốn kèm ảnh thì bấm **📷 Tải ảnh từ máy** (ảnh trong điện thoại) hoặc **🖼 Chọn trong kho** (ảnh trên web). Không chọn thì chỉ gửi chữ.
+4. Muốn kèm ảnh thì bấm **📷 Tải ảnh từ máy** (ảnh trong điện thoại) hoặc **🖼 Chọn trong kho** (ảnh trên web). Chọn được 1 hay nhiều ảnh (tối đa 10), bấm **✕** để bỏ ảnh. Không chọn thì chỉ gửi chữ.
 5. Muốn gửi lúc khác thì chọn giờ. Để trống thì gửi ngay.
 6. Bấm **Gửi**.
 

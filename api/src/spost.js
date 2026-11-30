@@ -10,7 +10,7 @@ import { run, all, first, kvGet, kvSet, kvJson, fmtDate, nrm, DAY } from './lib.
 import { edAdd, edBlock, edCount } from './edlearn.js';
 import { kb, safe, TRUTH_RULES } from './chat.js';
 import { telegramTo, telegram } from './google.js';
-import { imgLib, prodMap } from './zbot.js';
+import { imgLib, prodMap, imgList } from './zbot.js';
 import { offersLive } from './salemkt.js';
 import { insPick, insBlock, insParse, insLog, insRisk, insViet, insStyle, canIns, INS_HEAD, funOf } from './insight.js';
 
@@ -62,7 +62,7 @@ async function spWrite(x, u, d) {
   const cats = await spCats(x), cat = cats.find(c => c.k === d.c) || null, to = SPF_TO[d.to] ? d.to : 'nhom', hint = cut(d.hint, 600);
   const f = cat ? cat.k : ['MOFU', 'BOFU'].includes(funOf(d.f)) ? funOf(d.f) : 'TOFU';
   const know = await kb(), prods = prodMap(know), pk = Object.keys(prods), libAll = await imgLib();
-  const usedImg = new Set((await all(x.db, "SELECT img FROM sp_posts WHERE img != '' ORDER BY id DESC LIMIT 25")).map(r => String(r.img).replace(/^https?:\/\/[^/]+/, '')));
+  const usedImg = new Set((await all(x.db, "SELECT img FROM sp_posts WHERE img != '' ORDER BY id DESC LIMIT 25")).flatMap(r => imgList(r.img)).map(u => u.replace(/^https?:\/\/[^/]+/, '')));
   // 🖼 tránh ảnh 25 bài gần nhất đã dùng → ảnh không lặp giữa các bài (còn < 15 ảnh mới thì cho dùng lại).
   // 💸 25/11/2026: danh sách ảnh giờ luôn đủ + đánh số cố định, nằm trong phần system được lưu đệm; mỗi bài chỉ gửi các SỐ cần tránh (`skip`), máy chủ cũng tự bỏ số đó (trước: mỗi bài gửi lại cả danh sách đã lọc, không lưu đệm được)
   const pathOf = i => String(i.url || '').replace(/^https?:\/\/[^/]+/, ''), lib = libAll.slice(0, 120);
@@ -224,7 +224,7 @@ export async function crmSpf(x, u, d, crmLog) {
     const prods = prodMap(await kb()), q = await kvJson(x.db, 'spf_q', []), S = await spStats(x, u).catch(e => { console.error('spStats', e.message); return { st: {}, my: [] }; });
     const have = new Set(rows.map(r => r.id)), miss = S.my.map(m => m.id).filter(id => !have.has(id)).slice(0, 40); // bài mình đã đăng mà nay đã ẩn: vẫn hiện ở 📊 Bài tôi đã đăng
     if (miss.length) for (const r of await all(x.db, 'SELECT * FROM sp_posts WHERE id IN (' + miss.map(() => '?').join(',') + ')', ...miss)) rows.push(Object.assign(r, { gone: 1 }));
-    return { ok: true, posts: rows.map(r => Object.assign(shape(r, all_), { th: th[r.img] || '', who: who[String(r.id)] || 0, mine: mine[String(r.id)] ? 1 : 0, s: S.st[r.id] || null, gone: r.gone ? 1 : 0 })), my: S.my, to: Object.fromEntries(Object.entries(SPF_TO).map(([k, v]) => [k, v[1]])),
+    return { ok: true, posts: rows.map(r => Object.assign(shape(r, all_), { th: th[imgList(r.img)[0]] || '', who: who[String(r.id)] || 0, mine: mine[String(r.id)] ? 1 : 0, s: S.st[r.id] || null, gone: r.gone ? 1 : 0 })), my: S.my, to: Object.fromEntries(Object.entries(SPF_TO).map(([k, v]) => [k, v[1]])),
       cats: await spCats(x), prods: Object.keys(prods).map(k => ({ k, n: prods[k].name, img: prods[k].img })), q: Array.isArray(q) ? q.length : 0, show, edit: canEdit(u), write: canIns(u), learnEd: await edCount(x, 'sp') };
   }
   if (a === 'spf_imgs') return { ok: true, list: (await imgLib()).slice(0, 200).map(i => ({ url: i.url, thumb: i.thumb || '', alt: i.alt || '' })) };
@@ -271,9 +271,14 @@ export async function crmSpf(x, u, d, crmLog) {
     if (znk && !/\[LINK\]/.test(znk)) znk += ' [LINK]'; if (zmsg && !/\[LINK\]/.test(zmsg)) zmsg += ' [LINK]';
     let img = row.img || '';
     if (d.img != null) { // 🖼 ảnh: link kho web / ảnh đã tải / data:image mới tải từ máy (lưu zb_imgs) / '' = bỏ
-      img = String(d.img);
-      if (img.startsWith('data:image/')) { if (img.length > 1.5e6) return { ok: false, error: 'Ảnh lớn quá, chọn ảnh khác nhé.' }; const iid = 's' + now.toString(36) + Math.random().toString(36).slice(2, 6); await run(x.db, 'INSERT INTO zb_imgs (id, data, at) VALUES (?, ?, ?)', iid, img, now); img = 'https://api.thucduonglanh.vn/zb-img/' + iid; }
-      else if (img && !/^https:\/\/(api\.)?thucduonglanh\.vn\//.test(img) && !img.startsWith('/')) return { ok: false, error: 'Ảnh không hợp lệ.' };
+      const L = Array.isArray(d.img) ? d.img.map(String) : imgList(d.img), out = []; // 30/11/2026: 1 hay nhiều ảnh (tối đa 10), mỗi link 1 dòng
+      if (L.length > 10) return { ok: false, error: 'Tối đa 10 ảnh mỗi bài.' };
+      for (let im of L) {
+        if (im.startsWith('data:image/')) { if (im.length > 1.5e6) return { ok: false, error: 'Ảnh lớn quá, chọn ảnh khác nhé.' }; const iid = 's' + now.toString(36) + Math.random().toString(36).slice(2, 6); await run(x.db, 'INSERT INTO zb_imgs (id, data, at) VALUES (?, ?, ?)', iid, im, now); im = 'https://api.thucduonglanh.vn/zb-img/' + iid; }
+        else if (im && !/^https:\/\/(api\.)?thucduonglanh\.vn\//.test(im) && !im.startsWith('/')) return { ok: false, error: 'Ảnh không hợp lệ.' };
+        if (im) out.push(im);
+      }
+      img = out.join('\n');
     }
     const cat = d.cat != null ? (SPF_CAT0.some(c => c.k === d.cat) ? d.cat : '') : row.cat || '', prod = d.prod != null ? cut(d.prod, 40) : row.prod || '';
     if (st === 'ok' && !img && prod) { const pi = prodMap(await kb())[prod]; if (pi && pi.img) img = pi.img; } // chưa có ảnh vẫn cho dùng: sale được gợi ý tự chụp ảnh thật
