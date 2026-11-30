@@ -119,6 +119,7 @@ export async function ytcScan(x) {
   const tk = await tokCfg(x), cfg = await ytcCfg(x); if (!tk || !tk.rt || !cfg.on) return { n: 0 };
   await schema(x.db);
   const j = await yt(x, 'commentThreads', { part: 'snippet', allThreadsRelatedToChannelId: tk.ch, maxResults: 50, order: 'time', textFormat: 'plainText' });
+  await kvSet(x.db, 'ytc_last', JSON.stringify({ at: Date.now(), n: (j.items || []).length })); // CRM: "đọc lần cuối lúc … thấy N bình luận"
   const since = Math.max(tk.at || 0, Date.now() - MAX_AGE), fresh = [];
   for (const it of j.items || []) {
     const s = it.snippet, top = s.topLevelComment.snippet, at = Date.parse(top.publishedAt);
@@ -180,7 +181,7 @@ export async function crmYtc(x, u, d, crmLog) {
     const log = await all(x.db, "SELECT * FROM yt_cmts WHERE status != 'draft' ORDER BY COALESCE(done_at, at) DESC LIMIT 30");
     const st7 = await all(x.db, 'SELECT status, count(*) AS n FROM yt_cmts WHERE at > ? GROUP BY status', now - 7 * DAY);
     return { ok: true, admin, aiOn: !!x.env.ANTHROPIC_API_KEY, cfg: await ytcCfg(x), app: { id: app.id, secret: !!app.secret, cb: CB }, auth,
-      ch: tk ? { id: tk.ch, title: tk.title, at: tk.at, by: tk.by } : null, err: await kvGet(x.db, 'ytc_err') || '', drafts, log, st7, learn: await edCount(x, 'reply') };
+      ch: tk ? { id: tk.ch, title: tk.title, at: tk.at, by: tk.by } : null, err: await kvGet(x.db, 'ytc_err') || '', last: await kvJson(x.db, 'ytc_last', null), drafts, log, st7, learn: await edCount(x, 'reply') };
   }
   if (a === 'ytc_app') {
     if (!admin) return { ok: false, error: 'Chỉ Quản trị nối kênh YouTube được.' };
