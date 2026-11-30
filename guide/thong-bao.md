@@ -48,7 +48,12 @@ Chỉ **Quản lý** và **Quản trị** đăng được. Bấm **➕ Đăng th
 
 ### Đăng kèm ảnh
 
-Ở ô **🖼 Ảnh kèm**, bấm **➕ Chọn ảnh từ máy**. Chọn được 1 hay nhiều ảnh một lúc, tối đa 10 ảnh. Muốn thêm thì bấm **➕ Thêm ảnh**, chọn nhầm thì bấm dấu **✕** đỏ trên ảnh.
+![Ô Ảnh kèm: 1 ảnh đã chọn, 2 Thêm ảnh, 3 dấu ✕ bỏ ảnh, 4 Đăng](/huong-dan/img/thong-bao-anh.webp)
+
+1. Ở ô **🖼 Ảnh kèm**, bấm **➕ Chọn ảnh từ máy**. Chọn được 1 hay nhiều ảnh một lúc, tối đa 10 ảnh. Ảnh đã chọn hiện ngay trong ô (**số 1**).
+2. Muốn thêm ảnh thì bấm **➕ Thêm ảnh** (**số 2**).
+3. Chọn nhầm thì bấm dấu **✕** đỏ trên ảnh đó (**số 3**).
+4. Bấm **📢 Đăng** (**số 4**).
 
 - Ảnh hiện ngay trong thông báo, bấm vào ảnh để xem to.
 - Có tích Gửi Telegram thì mọi người nhận tin chữ trước, ngay dưới là album ảnh.

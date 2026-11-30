@@ -197,13 +197,13 @@ AI tự chọn ảnh. Bài nói về sản phẩm thì kèm ảnh sản phẩm. 
 
 1. Bấm **🖼 Đổi ảnh** ở bài cần đổi. Bài chưa có ảnh thì nút ghi **🖼 Thêm ảnh**.
 
-![Khung chọn ảnh: 1 ảnh trong kho, 2 Tải ảnh từ máy, 3 Không kèm ảnh](/huong-dan/img/zalo-chon-anh.webp)
+![Khung chọn ảnh: 1 bấm ảnh trong kho, 2 thêm ảnh từ máy, 3 dấu ✕ bỏ 1 ảnh, 4 Lưu](/huong-dan/img/zalo-chon-anh.webp)
 
-2. Chọn được **1 hay nhiều ảnh** (tối đa 10), Zalo đăng thành 1 album:
-   - **Số 1:** bấm vào ảnh trong kho. Ảnh đã chọn có số thứ tự 1, 2, 3… Bấm lại để bỏ.
-   - **Số 2:** bấm **📷 Tải ảnh từ máy** để lấy ảnh trong điện thoại hay máy tính, chọn nhiều ảnh một lúc được.
-   - Chọn nhầm thì bấm dấu **✕** đỏ trên ảnh. Muốn bài chỉ có chữ thì bấm **🚫 Bỏ hết ảnh**.
-3. Bấm **💾 Lưu**. Ảnh mới hiện ngay dưới bài. Nút đổi thành **🖼 Đổi ảnh (3)** khi bài có 3 ảnh.
+2. Chọn được **1 hay nhiều ảnh** (tối đa 10). Nhiều ảnh thì Zalo đăng thành 1 album.
+   - **Số 1:** bấm vào ảnh trong kho. Ảnh đã chọn có viền xanh và số thứ tự 1, 2, 3… Ảnh số 1 là ảnh chính. Bấm lại để bỏ.
+   - **Số 2:** bấm **📷 Tải ảnh từ máy** (đã có ảnh thì nút ghi **Thêm ảnh từ máy**) để lấy ảnh trong điện thoại hay máy tính. Chọn nhiều ảnh một lúc được.
+   - **Số 3:** chọn nhầm thì bấm dấu **✕** đỏ trên ảnh đó. Muốn bài chỉ có chữ thì bấm **🚫 Bỏ hết ảnh**.
+3. **Số 4:** bấm **💾 Lưu**. Ảnh mới hiện ngay dưới bài. Bài có 3 ảnh thì nút đổi thành **🖼 Đổi ảnh (3)**.
 
 Trước khi duyệt, kiểm tra 3 điều:
 

@@ -90,7 +90,14 @@ AI soạn sẵn bài cho **2 ngày tới**, mỗi trang một bài riêng. Bài 
 3. Muốn đăng luôn: bấm **📤 Đăng ngay**.
 4. Muốn AI viết bài khác: bấm **🔄 Viết lại**, gõ ý muốn (ví dụ "nói về mè đen", "ngắn hơn") và chọn **🎯 nhóm khách** bài nhắm tới nếu muốn đổi. Chờ khoảng 30 giây.
 5. Không muốn đăng: bấm **⏸ Bỏ bài này**.
-6. Đổi ảnh: bấm **🖼 Đổi ảnh** (hoặc **🖼 Thêm ảnh**). Chọn **1 hay nhiều ảnh** (tối đa 10) trong kho ảnh thật trên web hoặc **📷 Tải ảnh từ máy**, rồi bấm **💾 Lưu**. Nhiều ảnh thì Facebook đăng thành 1 bài album. Không muốn kèm ảnh thì bấm **🚫 Bỏ hết ảnh** rồi Lưu.
+6. Đổi ảnh: bấm **🖼 Đổi ảnh** (hoặc **🖼 Thêm ảnh**). Nhiều ảnh thì Facebook đăng thành 1 bài album.
+
+   ![Khung chọn ảnh: 1 bấm ảnh trong kho, 2 thêm ảnh từ máy, 3 dấu ✕ bỏ 1 ảnh, 4 Lưu](/huong-dan/img/zalo-chon-anh.webp)
+
+   - **Số 1:** bấm ảnh trong kho ảnh thật trên web. Ảnh đã chọn có số 1, 2, 3…, bấm lại để bỏ. Chọn được tối đa 10 ảnh.
+   - **Số 2:** **📷 Tải ảnh từ máy**, chọn nhiều ảnh một lúc được.
+   - **Số 3:** chọn nhầm thì bấm **✕** trên ảnh. Không muốn kèm ảnh thì bấm **🚫 Bỏ hết ảnh**.
+   - **Số 4:** bấm **💾 Lưu**.
 7. Đổi giờ đăng bài này: bấm **🕐 Đổi giờ đăng**, chọn giờ mới rồi **Lưu giờ**. Giờ mặc định mỗi ngày (sáng 11:30, tối 19:30) đổi ở thẻ **📄 Fanpage & cài đặt** → bấm tên trang → ô **Giờ đăng**.
 
 Bài đã đăng thu gọn thành 1 dòng ở mục **📤 Đã đăng gần đây**. Bấm vào dòng để xem lại, hoặc bấm **👁 Xem trên Facebook**.
