@@ -47,6 +47,16 @@ assert.ok(w1.includes("'Bữa Ăn VTG'!C3='0922222222") && w1.includes("'Bữa �
 book.sheets['Bữa Ăn VTG'].push([dmy, 'Chị Lan', '0922222222', '', '🤖 Trợ lý Fanpage']);
 r = await S.qcBotRow(x, { phone: '0922222222', name: 'Chị Lan', hints: ['bữa ăn'] }); assert.equal(r.dup, true);
 
+// 📝 30/11: Google lỗi lúc bot ghi → giữ số trong qc_retry, cron ghi bù + báo nhóm
+const fetch0 = globalThis.fetch, qv = () => JSON.parse(raw.prepare("SELECT v FROM kv WHERE k = 'qc_retry'").get().v);
+globalThis.fetch = async (u, i) => String(u).startsWith('https://mock.google/') ? new Response('x', { status: 500 }) : fetch0(u, i);
+await S.qcBotQueue(x, { phone: '0933333333', name: 'Anh Kiên', owner: '', hints: ['bữa ăn'], note: '🤖' }, 'lỗi mạng');
+await S.qcRetryTick(x); globalThis.fetch = fetch0;
+assert.equal(qv().length, 1); assert.equal(qv()[0].n, 1, 'lỗi tiếp → giữ lại, đếm lần');
+tg.length = 0; await S.qcRetryTick(x);
+assert.ok(JSON.parse(env.__mockWrites.pop().body).data.some(d => d.values[0][0] === "'0933333333"), 'đã ghi bù');
+assert.equal(qv().length, 0); assert.ok(tg.some(t => t.includes('Đã ghi bù') && t.includes('0933333333')), 'báo nhóm: ' + tg.join(' | '));
+
 // 🚨 chưa ai nhận ≥ 15 phút → báo Quản trị + Quản lý
 raw.prepare("UPDATE leads SET time = ? WHERE phone = '0922222222'").run(now - 20 * 60e3);
 const sent = []; const send = async (_, n, t) => { sent.push([n, t]); };

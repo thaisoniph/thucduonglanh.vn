@@ -2,7 +2,7 @@
 import { normPhone, esc, fmtDate, startOfDay, all, kvGet, kvSet, kvDel, kvJson, CRM_URL, DAY } from './lib.js';
 import { telegram, telegramTo, gInfo, sheetMeta, sheetClear, sheetWrite, sheetAddTabs, sheetBatch, a1 } from './google.js';
 import { recalcAll, crmUsers, unifyNames, unifyProducts, autoCloseLeads, fixBestTiepNhan, rulesCfg, careTask, groupOf, leadsData, leadDue, adsCfg, usageAlert, poolTick, ownTick, crmLog, telegramUser } from './crm.js';
-import { adsSync, srcAutoTick, fixAdsLeads } from './sync.js';
+import { adsSync, srcAutoTick, fixAdsLeads, qcRetryTick } from './sync.js';
 import { sanSheetTick } from './san.js';
 import { sanAiMorning, sanAiEvening } from './sanai.js';
 import { shpTick } from './sanshp.js';
@@ -194,6 +194,7 @@ export async function scheduled(x, cron) {
     if (L && L.link && now - (L.last || 0) > 3 * 3600e3 && now - (L.errAt || 0) > 3 * 3600e3) { try { await finSync(x); } catch (e) { console.error('finSync', e.message); } }
   }
   try { await dutyTick(x, telegramUser); } catch (e) { console.error('dutyTick', e.message); }
+  try { await qcRetryTick(x); } catch (e) { console.error('qcRetry', e.message); } // 📝 ghi bù số trợ lý Fanpage chưa vào được file số QC (sync.js qcBotQueue)
   const ads = await adsCfg(x);
   if (ads && ads.auto) await adsRun(x, false);
   const lastAuto = Number(await kvGet(x.db, 'auto_tick_last') || 0);

@@ -1026,6 +1026,25 @@ export async function qcBotRow(x, o) {
     return { ok: true, tab, row, owner: alias };
   } finally { await kvDel(x.db, 'qc_lock'); }
 }
+/** 30/11/2026 (chị Thủy): 00:46 bot không ghi được số Kiên Đặng vào file mà sale không biết → giữ số trong kv qc_retry, cron 10 phút ghi lại (tối đa 12 lần ≈ 2 tiếng), xong / bỏ cuộc thì báo nhóm. */
+export async function qcBotQueue(x, o, err) {
+  const q = (await kvJson(x.db, 'qc_retry', null)) || [];
+  if (!q.some(z => z.phone === o.phone)) q.push(Object.assign({}, o, { at: Date.now(), n: 0, err: String(err || '').slice(0, 200) }));
+  await kvSet(x.db, 'qc_retry', JSON.stringify(q.slice(-30)));
+}
+export async function qcRetryTick(x) {
+  const q = (await kvJson(x.db, 'qc_retry', null)) || []; if (!q.length) return;
+  const keep = [];
+  for (const o of q) {
+    const ld = await first(x.db, "SELECT owner FROM leads WHERE phone = ? AND owner != '' ORDER BY rid DESC LIMIT 1", o.phone); // sale có thể đã nhận trong CRM
+    let r; try { r = await qcBotRow(x, Object.assign({}, o, { owner: (ld && ld.owner) || o.owner || '' })); } catch (e) { r = { ok: false, error: e.message }; }
+    const who = '<b>' + esc(o.phone) + '</b> (' + esc(o.name || 'chưa có tên') + ')';
+    if (r.ok) { if (!r.dup) await telegram(x.env, '📝 Đã ghi bù số khách fanpage ' + who + ' vào file số QC, tab <b>' + esc(r.tab) + '</b> dòng ' + r.row + (r.owner ? ' – Sale: ' + esc(r.owner) : '. Sale nhận số điền tên mình vào ô Sale.')); continue; }
+    o.n = (o.n || 0) + 1; o.err = String(r.error || '').slice(0, 200);
+    if (o.n < 12) keep.push(o); else await telegram(x.env, '⚠️ Thử ghi số khách fanpage ' + who + ' vào file số QC 12 lần vẫn lỗi (' + esc(o.err) + ') – chép tay giúp.');
+  }
+  await kvSet(x.db, 'qc_retry', JSON.stringify(keep));
+}
 export async function srcAutoTick(x, force) {
   const now = Date.now(), vn = new Date(now + 7 * 3600e3), h = vn.getUTCHours();
   if (force !== true && (h < 7 || h > 21)) return;
