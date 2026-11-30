@@ -49,6 +49,7 @@
   "serving_unit": "gói",
   "pitch": "Chè vằng – đinh lăng Quảng Trị, pha nước ấm là uống",
   "badges": [
+    "Đạt OCOP 3 sao cấp tỉnh Quảng Trị năm 2026 (Quyết định 5218/QĐ-UBND ngày 27/11/2026)",
     "Rõ nguồn gốc: chè vằng Quảng Trị được Nhà nước bảo hộ Chỉ dẫn địa lý",
     "Nhãn hiệu DILVANG được Cục Sở hữu trí tuệ cấp văn bằng bảo hộ số 630037",
     "An tâm chất lượng: Viện Kiểm nghiệm Quốc gia (NIFC) xác nhận đúng chè vằng, đinh lăng; không phát hiện Aflatoxin, Salmonella",
@@ -61,6 +62,14 @@
     "/assets/uploads/ho-so/dilvang-nhan-hop.webp"
   ],
   "proofs": [
+    {
+      "title": "Quyết định công nhận sản phẩm OCOP 3 sao",
+      "org": "UBND tỉnh Quảng Trị",
+      "number": "5218/QĐ-UBND",
+      "date": "27/11/2026 – giá trị 3 năm (đến 27/11/2029)",
+      "scope": "Trà hòa tan DILVANG – Công ty CP Dược liệu Gold Herbal (Phụ lục 01, số thứ tự 14, nhóm sản phẩm OCOP 3 sao)",
+      "file": "/assets/uploads/ho-so/dilvang-ocop-3-sao-qd-5218.webp"
+    },
     {
       "title": "Bản tự công bố sản phẩm",
       "org": "Công ty CP Dược liệu Gold Herbal",

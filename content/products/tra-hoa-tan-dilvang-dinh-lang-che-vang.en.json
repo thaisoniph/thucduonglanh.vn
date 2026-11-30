@@ -18,6 +18,7 @@
   "serving_unit": "sachet",
   "pitch": "Quang Tri chè vằng & polyscias – just add warm water",
   "badges": [
+    "Certified OCOP 3-star product of Quang Tri province, 2026 (Decision 5218/QĐ-UBND, 27/11/2026)",
     "Clear origin: Quang Tri chè vằng is protected by a state Geographical Indication",
     "Quality you can trust: Vietnam's National Institute for Food Control (NIFC) confirms genuine chè vằng and polyscias; no Aflatoxin or Salmonella detected",
     "Made at Quang Tri's first GMP-standard herbal factory, a certified Science & Technology Enterprise",
@@ -26,11 +27,32 @@
   ],
   "proofs": [
     {
+      "title": "Decision recognizing an OCOP 3-star product",
+      "org": "Quang Tri Provincial People's Committee",
+      "number": "",
+      "date": "27/11/2026 – valid for 3 years (until 27/11/2029)",
+      "scope": "DILVANG Instant Tea – Gold Herbal Joint Stock Company (Appendix 01, item 14, OCOP 3-star products)"
+    },
+    {
       "title": "Product self-declaration",
       "org": "Gold Herbal Joint Stock Company",
       "number": "",
       "date": "",
       "scope": "DILVANG Instant Tea – ingredients, packaging and shelf life per TCCS 14.1:2025/GOLDHERBAL"
+    },
+    {
+      "title": "DILVANG trademark registration certificate",
+      "org": "Intellectual Property Office of Vietnam – Ministry of Science and Technology",
+      "number": "",
+      "date": "28/07/2026 – valid until 22/04/2035",
+      "scope": "Owner: Gold Herbal Joint Stock Company. Classes 05 and 35: tea products (instant powder – health supplement)"
+    },
+    {
+      "title": "Trademark registration certificate (page 2 – trademark sample)",
+      "org": "Intellectual Property Office of Vietnam",
+      "number": "",
+      "date": "28/07/2026",
+      "scope": ""
     },
     {
       "title": "Test report",
