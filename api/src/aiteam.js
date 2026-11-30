@@ -5,6 +5,7 @@
  * Lệnh CRM: aiteam (crm.js). Giao diện: viewAit trong crm/app.js (tab doi-ai). */
 import { all, first, kvGet, kvJson, fmtDate, startOfDay, DAY, TZ_MS } from './lib.js';
 import { MUC } from './aiuse.js';
+import { ytcChans } from './ytc.js'; // ▶️ danh sách kênh YouTube đã nối
 
 const RATE_DEF = 26500;
 /** Chạy câu SQL, bảng chưa có (trợ lý chưa chạy bao giờ) → null thay vì lỗi. */
@@ -143,13 +144,14 @@ export async function aiTeam(x, u) {
 
   /* ▶️ Trợ lý YouTube trả lời bình luận kênh (ytc.js, 30/11/2026) */
   {
-    const tk = await kvJson(x.db, 'ytc_tok', null), lst = await kvJson(x.db, 'ytc_last', null);
+    const L = await ytcChans(x), lst = await kvJson(x.db, 'ytc_last', null), ers = [];
+    for (const c of L) ers.push(errOf(await kvGet(x.db, 'ytc_err_' + c.ch)));
     const cn = async (st, t) => N(await q1(x, "SELECT count(*) n FROM yt_cmts WHERE status IN (" + st + ") AND COALESCE(done_at, at) >= ?", t));
-    cards.push({ id: 'youtube', ic: '▶️', name: 'Trợ lý YouTube', what: 'Đọc bình luận kênh YouTube, soạn câu trả lời để nhân sự duyệt, ghi khách để lại số.',
-      when: '10 phút / lần (7h–22h)', off: !(tk && tk.rt), offTxt: 'Chưa nối kênh YouTube (tab ▶️ Trợ lý YouTube → 🔗 Nối kênh)',
+    cards.push({ id: 'youtube', ic: '▶️', name: 'Trợ lý YouTube', what: 'Đọc bình luận các kênh YouTube, soạn câu trả lời để nhân sự duyệt, ghi khách để lại số.',
+      when: '10 phút / lần (7h–22h)', off: !L.length, offTxt: 'Chưa nối kênh YouTube (tab ▶️ Trợ lý YouTube → 🔗 Nối kênh)',
       last: lst && lst.at, today: await cn("'sent','lead'", d0), d7: await cn("'sent','lead'", d7), unit: 'bình luận đã trả lời',
       res: [['Chờ duyệt', await cn("'draft'", 0)], ['Khách để lại số (7 ngày)', await cn("'lead'", d7)]],
-      cost: costOf(['yt-bl']), err: errOf(await kvGet(x.db, 'ytc_err')), link: 'youtube' });
+      cost: costOf(['yt-bl']), err: newest(ers), link: 'youtube' });
   }
 
   /* ▶️ Báo cáo tuần YouTube (yt.js) */

@@ -4132,3 +4132,5 @@ table.dly-caps td:first-child { position: static; }
 .ytc-q { margin: 6px 0 8px; padding: 8px 10px; background: var(--bg, #f5f4ef); border-radius: 8px; white-space: pre-wrap; }
 .ytc-li { border-top: 1px solid var(--line); padding: 6px 0; }
 .ytc-li p { margin: 2px 0; }
+.ytc-ch + .ytc-ch { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 8px; }
+.ytc-ch p { margin: 2px 0; }

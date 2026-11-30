@@ -12048,10 +12048,10 @@
   /** ▶️ tab Trợ lý YouTube (30/11/2026: tách khỏi tab Fanpage thành trợ lý riêng) */
   function viewYt() {
     var h = '<div class="page-head"><h1>▶️ Trợ lý YouTube</h1></div>' +
-      '<p class="muted small lq-intro">Trợ lý đọc bình luận trên kênh YouTube 10 phút / lần và soạn sẵn câu trả lời. <b>Việc của bạn: đọc lại rồi bấm Gửi.</b> <a href="/huong-dan/youtube/" target="_blank" rel="noopener">Xem hướng dẫn</a></p>';
+      '<p class="muted small lq-intro">Trợ lý đọc bình luận trên các kênh YouTube 10 phút / lần và soạn sẵn câu trả lời. <b>Việc của bạn: đọc lại rồi bấm Gửi.</b> <a href="/huong-dan/youtube/" target="_blank" rel="noopener">Xem hướng dẫn</a></p>';
     var d = YC.d, TD = [];
-    if (d && !d.ch) TD.push(d.admin ? '🔗 <b>Nối kênh YouTube</b>: làm 3 bước ở ô <b>🔗 Nối kênh YouTube</b> cuối trang.' : '🔗 <b>Chưa nối kênh YouTube</b>: nhờ Quản trị nối.');
-    if (d && d.err) TD.push('⚠️ ' + esc(d.err));
+    if (d && !(d.chans || []).length) TD.push(d.admin ? '🔗 <b>Nối kênh YouTube</b>: làm theo ô <b>🔑 Mã ứng dụng Google</b> cuối trang.' : '🔗 <b>Chưa nối kênh YouTube</b>: nhờ Quản trị nối.');
+    if (d) (d.chans || []).forEach(function (k) { if (k.err && k.on) TD.push('⚠️ Kênh <b>' + esc(k.title) + '</b>: ' + esc(k.err)); });
     if (d && (d.drafts || []).length) TD.push('▶️ <b>Duyệt ' + d.drafts.length + ' câu trả lời bình luận</b>: đọc, sửa nếu cần rồi bấm <b>✅ Gửi lên YouTube</b> (ngay bên dưới).');
     if (d) h += aiTodoBox(TD, '🎉 Không có bình luận nào chờ bạn. Có bình luận mới cần duyệt thì việc hiện ở đây và Telegram báo.');
     return h + ytcHtml();
@@ -12060,18 +12060,20 @@
   function ytcHtml() {
     var h = '';
     if (!YC.d) { if (!YC.busy && !YC.err) setTimeout(ytcFetch, 0); return h + '<div class="box"><p class="muted">' + (YC.err ? '⚠️ ' + esc(YC.err) + ' <button class="link" data-ytc="reload">Thử lại</button>' : '⏳ Đang tải…') + '</p></div>'; }
-    var d = YC.d, c = d.cfg, n = {}; (d.st7 || []).forEach(function (r) { n[r.status] = r.n; });
-    h += '<div class="box zb-status ' + (d.ch && c.on && !d.err ? 'ok' : 'bad') + '"><p><b>' + (!d.ch ? '⚪ Chưa nối kênh YouTube' + (d.admin ? ' (làm theo ô 🔗 Nối kênh YouTube bên dưới)' : ': nhờ Quản trị nối') : !c.on ? '⏸ Trợ lý đang tắt' : d.err ? '⚠️ ' + esc(d.err) : '🟢 Đang chạy trên kênh ' + esc(d.ch.title)) + '</b></p>' +
-      (d.ch ? '<p class="small">Chế độ: <b>' + (c.mode === 'auto' ? '🤖 tự gửi câu trả lời' : '⏳ chờ nhân sự duyệt') + '</b> · 7 ngày qua: ' + (n.sent || 0) + ' đã trả lời, ' + (n.draft || 0) + ' chờ duyệt, ' + (n.lead || 0) + ' khách để số, ' + (n.skip || 0) + ' bỏ qua' + (d.last ? ' · đọc kênh lần cuối ' + fDateTime(d.last.at) + ' (' + d.last.n + ' bình luận gần nhất)' : ' · chưa đọc lần nào (tự đọc 10 phút / lần, 7h–22h)') + (d.learn && d.learn.n ? ' · ✍️ trợ lý đang học từ ' + d.learn.n + ' câu nhân sự sửa' : '') + '</p>' +
-        '<div class="lq-btns"><button class="btn sm" data-ytc="scan">🔄 Đọc bình luận ngay</button>' + (c.on ? '<button class="btn sm ghost" data-ytc="cfg|0|' + c.mode + '">⏸ Tạm tắt</button>' : '<button class="btn sm" data-ytc="cfg|1|' + c.mode + '">▶️ Bật lại</button>') +
+    var d = YC.d, c = d.cfg, n = {}, K = d.chans || [], on = K.filter(function (k) { return k.on; }), bad = on.filter(function (k) { return k.err; });
+    var tOf = function (ch) { var k = K.filter(function (z) { return z.id === ch; })[0] || K[0]; return k ? k.title : ''; };
+    (d.st7 || []).forEach(function (r) { n[r.status] = r.n; });
+    h += '<div class="box zb-status ' + (on.length && c.on && !bad.length ? 'ok' : 'bad') + '"><p><b>' + (!K.length ? '⚪ Chưa nối kênh YouTube' + (d.admin ? ' (làm theo ô 🔑 Mã ứng dụng Google bên dưới)' : ': nhờ Quản trị nối') : !c.on ? '⏸ Trợ lý đang tắt' : !on.length ? '⏸ Mọi kênh đang tắt' : bad.length ? '⚠️ ' + bad.length + ' kênh đang lỗi' : '🟢 Đang chạy trên ' + on.length + ' kênh') + '</b></p>' +
+      (K.length ? '<p class="small">Chế độ: <b>' + (c.mode === 'auto' ? '🤖 tự gửi câu trả lời' : '⏳ chờ nhân sự duyệt') + '</b> · 7 ngày qua: ' + (n.sent || 0) + ' đã trả lời, ' + (n.draft || 0) + ' chờ duyệt, ' + (n.lead || 0) + ' khách để số, ' + (n.skip || 0) + ' bỏ qua' + (d.learn && d.learn.n ? ' · ✍️ trợ lý đang học từ ' + d.learn.n + ' câu nhân sự sửa' : '') + '</p>' +
+        '<div class="lq-btns"><button class="btn sm" data-ytc="scan">🔄 Đọc bình luận ngay</button>' + (c.on ? '<button class="btn sm ghost" data-ytc="cfg|0|' + c.mode + '">⏸ Tạm tắt cả trợ lý</button>' : '<button class="btn sm" data-ytc="cfg|1|' + c.mode + '">▶️ Bật lại</button>') +
         (c.mode === 'auto' ? '<button class="btn sm ghost" data-ytc="cfg|1|approve">⏳ Chuyển sang chờ duyệt</button>' : '<button class="btn sm ghost" data-ytc="cfg|1|auto" title="Trợ lý gửi luôn, không chờ duyệt. Nên dùng khi đã thấy trợ lý trả lời đúng 1–2 tuần.">🤖 Cho tự gửi</button>') + '</div>' : '') +
       (!d.aiOn ? '<p class="small">⚠️ Máy chủ chưa có khoá AI nên trợ lý chưa soạn được câu trả lời.</p>' : '') + '</div>';
-    if (d.ch) {
+    if (K.length) {
       var dr = d.drafts || [];
       h += '<h3 class="zb-h" style="font-size:1rem">⏳ Chờ duyệt (' + dr.length + ')</h3>';
       if (!dr.length) h += '<div class="box"><p class="muted">🎉 Không có bình luận nào chờ trả lời.</p></div>';
       dr.forEach(function (r) {
-        h += '<div class="box zb-post zb-need"><div class="zb-ph"><b>' + esc(r.author || 'Người xem') + '</b><span class="zb-due">' + fDateTime(r.at) + ' · <a href="https://www.youtube.com/watch?v=' + esc(r.vid) + '&lc=' + esc(r.cid) + '" target="_blank" rel="noopener">🎬 ' + esc(r.vtitle || 'Xem video') + '</a></span></div>' +
+        h += '<div class="box zb-post zb-need"><div class="zb-ph"><b>' + esc(r.author || 'Người xem') + '</b><span class="zb-due">' + (K.length > 1 ? '📺 ' + esc(tOf(r.ch)) + ' · ' : '') + fDateTime(r.at) + ' · <a href="https://www.youtube.com/watch?v=' + esc(r.vid) + '&lc=' + esc(r.cid) + '" target="_blank" rel="noopener">🎬 ' + esc(r.vtitle || 'Xem video') + '</a></span></div>' +
           '<p class="ytc-q">💬 ' + esc(r.text) + '</p>' +
           '<label class="f"><span>Câu trả lời ' + (r.draft ? '<small class="muted">trợ lý soạn, sửa được</small>' : '<small class="muted">trợ lý chưa soạn được (người gác cổng chặn hoặc lỗi AI), bạn tự viết</small>') + '</span><textarea id="ytcT_' + esc(r.cid) + '" rows="4">' + esc(r.draft || '') + '</textarea></label>' +
           (r.err ? '<p class="small err">⚠️ ' + esc(r.err) + '</p>' : '') +
@@ -12079,26 +12081,34 @@
       });
       var lg = d.log || [];
       if (lg.length) h += '<details class="box"><summary><b>🕘 Đã xử lý gần đây (' + lg.length + ')</b></summary>' + lg.map(function (r) {
-        return '<div class="ytc-li"><p class="small"><b>' + (YC_ST[r.status] || r.status) + '</b> <span class="muted">· ' + fDateTime(r.done_at || r.at) + (r.by_name ? ' · ' + esc(r.by_name) : '') + ' · ' + esc(r.vtitle || '') + '</span></p><p class="small">💬 ' + esc(r.text) + '</p>' + (r.reply ? '<p class="small muted">↪️ ' + esc(r.reply) + '</p>' : '') + '</div>';
+        return '<div class="ytc-li"><p class="small"><b>' + (YC_ST[r.status] || r.status) + '</b> <span class="muted">· ' + fDateTime(r.done_at || r.at) + (r.by_name ? ' · ' + esc(r.by_name) : '') + (K.length > 1 ? ' · 📺 ' + esc(tOf(r.ch)) : '') + ' · ' + esc(r.vtitle || '') + '</span></p><p class="small">💬 ' + esc(r.text) + '</p>' + (r.reply ? '<p class="small muted">↪️ ' + esc(r.reply) + '</p>' : '') + '</div>';
       }).join('') + '</details>';
+      // 📺 từng kênh (30/11/2026: nối nhiều kênh)
+      h += '<h3 class="zb-h" style="font-size:1rem">📺 Kênh đang nối (' + K.length + ')</h3><div class="box">' + K.map(function (k) {
+        return '<div class="ytc-ch"><p><b>' + esc(k.title) + '</b> <span class="small">' + (k.on ? '🟢 đang bật' : '⏸ đang tắt') + '</span></p>' +
+          '<p class="small muted">' + (k.last ? 'Đọc lần cuối ' + fDateTime(k.last.at) + ' (' + k.last.n + ' bình luận gần nhất)' : 'Chưa đọc lần nào (tự đọc 10 phút / lần, 7h–22h)') + ' · nối ' + fDateTime(k.at) + (k.by ? ' bởi ' + esc(k.by) : '') + '</p>' +
+          (k.err ? '<p class="small err">⚠️ ' + esc(k.err) + '</p>' : '') +
+          (d.mgr ? '<div class="lq-btns">' + (k.on ? '<button class="btn sm ghost" data-ytc="ch|' + esc(k.id) + '|0">⏸ Tắt kênh này</button>' : '<button class="btn sm" data-ytc="ch|' + esc(k.id) + '|1">▶️ Bật kênh này</button>') + (d.admin ? '<button class="btn sm ghost" data-ytc="del|' + esc(k.id) + '">🗑 Gỡ kênh</button>' : '') + '</div>' : '') + '</div>';
+      }).join('') + (d.auth ? '<div class="lq-btns"><a class="btn sm pri" href="' + esc(d.auth) + '" target="_blank" rel="noopener">➕ Nối thêm kênh</a></div><p class="small muted">Đăng nhập tài khoản chủ kênh cần thêm, chọn đúng kênh. Xong quay lại bấm <button class="link" data-ytc="reload">Tải lại</button>.</p>' : '') + '</div>';
     }
-    if (d.admin) h += '<details class="box"' + (d.ch ? '' : ' open') + '><summary><b>🔗 Nối kênh YouTube</b> <span class="small muted">chỉ Quản trị · ' + (d.ch ? 'đã nối ' + esc(d.ch.title) + ' lúc ' + fDateTime(d.ch.at) : 'chưa nối') + '</span></summary>' +
+    if (d.admin) h += '<details class="box"' + (d.app.secret ? '' : ' open') + '><summary><b>🔑 Mã ứng dụng Google</b> <span class="small muted">chỉ Quản trị · ' + (d.app.secret ? 'đã có, dùng chung cho mọi kênh' : 'chưa có') + '</span></summary>' +
       '<p class="small">Làm 1 lần, khoảng 10 phút. <a href="/huong-dan/youtube/#noi-kenh" target="_blank" rel="noopener">Xem hướng dẫn từng bước</a>. Ô <b>URI chuyển hướng được phép</b> trong Google Cloud dán đúng: <code>' + esc(d.app.cb) + '</code></p>' +
       '<label class="f"><span>① Client ID</span><input id="ytcId" value="' + esc(d.app.id) + '" placeholder="…apps.googleusercontent.com" autocomplete="off"></label>' +
       '<label class="f"><span>② Client Secret ' + (d.app.secret ? '<small class="muted">đã lưu, để trống nếu không đổi</small>' : '') + '</span><input id="ytcSec" type="password" autocomplete="off" placeholder="GOCSPX-…"></label>' +
-      '<div class="lq-btns"><button class="btn sm" data-ytc="app">💾 Lưu</button>' + (d.auth ? '<a class="btn sm pri" href="' + esc(d.auth) + '" target="_blank" rel="noopener">③ 🔗 Đăng nhập Google bằng tài khoản chủ kênh</a>' : '') + (d.ch ? '<button class="btn sm ghost" data-ytc="off">Gỡ kết nối</button>' : '') + '</div>' +
-      (d.auth ? '<p class="small muted">Đăng nhập xong quay lại đây, bấm <button class="link" data-ytc="reload">Tải lại</button>.</p>' : '') + '</details>';
+      '<div class="lq-btns"><button class="btn sm" data-ytc="app">💾 Lưu</button>' + (d.auth && !K.length ? '<a class="btn sm pri" href="' + esc(d.auth) + '" target="_blank" rel="noopener">③ 🔗 Đăng nhập Google bằng tài khoản chủ kênh</a>' : '') + '</div>' +
+      (d.auth && !K.length ? '<p class="small muted">Đăng nhập xong quay lại đây, bấm <button class="link" data-ytc="reload">Tải lại</button>.</p>' : '') + '</details>';
     return h;
   }
   document.addEventListener('click', function (e) {
     var t = e.target.closest('[data-ytc]'); if (!t) return;
-    var v = t.getAttribute('data-ytc').split('|'), a = v[0], fail = function (er) { t.disabled = false; toast(er.message, true); }, done = function (msg) { return function () { if (msg) toast(msg); YC.d = null; if (FP.d) FP.d = null; render(); }; };
+    var v = t.getAttribute('data-ytc').split('|'), a = v[0], fail = function (er) { t.disabled = false; toast(er.message, true); }, done = function (msg) { return function () { if (msg) toast(msg); YC.d = null; render(); }; };
     if (a === 'reload') { YC.err = ''; YC.d = null; return render(); }
     t.disabled = true;
     if (a === 'scan') return api('ytc_scan', {}).then(done('Đã đọc bình luận mới ✓'), fail);
     if (a === 'cfg') return api('ytc_cfg', { on: v[1] === '1', mode: v[2] }).then(done('Đã lưu ✓'), fail);
-    if (a === 'app') return api('ytc_app', { id: ($('#ytcId') || {}).value || '', secret: ($('#ytcSec') || {}).value || '' }).then(done('Đã lưu, giờ bấm ③ Đăng nhập Google'), fail);
-    if (a === 'off') { if (!confirm('Gỡ kết nối kênh YouTube? Trợ lý sẽ ngừng đọc bình luận.')) { t.disabled = false; return; } return api('ytc_off', {}).then(done('Đã gỡ'), fail); }
+    if (a === 'app') return api('ytc_app', { id: ($('#ytcId') || {}).value || '', secret: ($('#ytcSec') || {}).value || '' }).then(done('Đã lưu ✓'), fail);
+    if (a === 'ch') return api('ytc_ch', { ch: v[1], on: v[2] === '1' }).then(done(v[2] === '1' ? 'Đã bật kênh ✓' : 'Đã tắt kênh'), fail);
+    if (a === 'del') { if (!confirm('Gỡ kênh này? Trợ lý sẽ ngừng đọc và trả lời bình luận của kênh này. Muốn dùng lại thì bấm ➕ Nối thêm kênh.')) { t.disabled = false; return; } return api('ytc_del', { ch: v[1] }).then(done('Đã gỡ kênh'), fail); }
     if (a === 'skip') return api('ytc_skip', { cid: v[1] }).then(done(''), fail);
     if (a === 'send') { var tx = ($('#ytcT_' + v[1]) || {}).value || ''; if (!tx.trim()) { t.disabled = false; return toast('Câu trả lời đang trống.', true); } return api('ytc_send', { cid: v[1], text: tx }).then(done('Đã gửi lên YouTube ✓'), fail); }
   });

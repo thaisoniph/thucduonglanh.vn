@@ -17,6 +17,8 @@ kv('ytc_app', { id: 'abc.apps.googleusercontent.com', secret: 'GOCSPX-x' });
 kv('ytc_tok', { rt: 'RT', ch: CH, title: 'Thực Dưỡng Lành', at: now - 3600e3 });
 
 const thread = (id, ch, text, ago) => ({ id, snippet: { videoId: 'V1', topLevelComment: { snippet: { authorChannelId: { value: ch }, authorDisplayName: '@' + id, textOriginal: text, publishedAt: new Date(now - ago).toISOString() } } } });
+const CH2 = 'UCtra', TOK = { RT: 'AT', RT2: 'AT2' }, CHT = { AT: CH, AT2: CH2 }; // mỗi kênh 1 mã riêng
+let threads2 = [];
 let threads = [
   thread('Ug_hoi', 'UCa', 'Trà này người huyết áp thấp uống được không ạ?', 60e3),
   thread('Ug_so', 'UCb', 'Tư vấn giúp em, sđt 0912 345 678', 120e3),
@@ -28,14 +30,15 @@ const JR = (o, s) => new Response(JSON.stringify(o), { status: s || 200, headers
 globalThis.fetch = async (url, init) => {
   const u = String(url);
   if (u.includes('api.telegram.org')) { tg.push(JSON.parse(init.body)); return JR({ ok: true }); }
-  if (u === 'https://oauth2.googleapis.com/token') return JR({ access_token: 'AT', expires_in: 3600 });
+  if (u === 'https://oauth2.googleapis.com/token') { const b = new URLSearchParams(init.body); const rt = b.get('refresh_token') || (b.get('code') === 'C2' ? 'RT2' : 'RT'); return JR({ access_token: TOK[rt], refresh_token: rt, expires_in: 3600 }); }
   if (u.includes('thucduonglanh.vn/chat-kb.txt')) return new Response('TÀI LIỆU '.repeat(400));
   if (u.startsWith('https://www.googleapis.com/youtube/v3/')) {
-    if (init.headers.Authorization !== 'Bearer AT') return JR({ error: { message: 'no auth' } }, 401);
-    if (u.includes('/commentThreads?')) return JR({ items: threads });
+    const at = String(init.headers.Authorization || '').replace('Bearer ', ''), mine = CHT[at]; if (!mine) return JR({ error: { message: 'no auth' } }, 401);
+    if (u.includes('/channels?')) return JR({ items: [{ id: mine, snippet: { title: mine === CH ? 'Thực Dưỡng Lành' : 'Trà Đỉnh' } }] });
+    if (u.includes('/commentThreads?')) { const want = new URL(u).searchParams.get('allThreadsRelatedToChannelId'); if (want !== mine) return JR({ error: { message: 'sai kênh' } }, 403); return JR({ items: want === CH ? threads : threads2 }); }
     if (u.includes('/videos?')) return JR({ items: [{ snippet: { title: 'Trà DILVANG pha thế nào' } }] });
     if (u.includes('/comments/setModerationStatus?')) { held.push(new URL(u).searchParams.get('id')); return new Response(null, { status: 204 }); }
-    if (u.includes('/comments?')) { posted.push(JSON.parse(init.body).snippet); return JR({ id: 'R' + posted.length }); }
+    if (u.includes('/comments?')) { posted.push(Object.assign({ by: mine }, JSON.parse(init.body).snippet)); return JR({ id: 'R' + posted.length }); }
   }
   throw new Error('fetch thật bị chặn: ' + u);
 };
@@ -58,7 +61,7 @@ r = await Y.ytcScan(x); ok(r.n === 0 && raw.prepare('SELECT count(*) n FROM yt_c
 
 ok((await Y.crmYtc(x, sale, { action: 'ytc_view' }, log)).ok === false, 'Sale không mở được');
 const v = await Y.crmYtc(x, admin, { action: 'ytc_view' }, log);
-ok(v.ok && v.drafts.length === 1 && v.ch.title === 'Thực Dưỡng Lành' && /accounts\.google\.com/.test(v.auth), 'CRM: 1 bình luận chờ duyệt, tên kênh, link đăng nhập Google');
+ok(v.ok && v.drafts.length === 1 && v.chans[0].title === 'Thực Dưỡng Lành' && /accounts\.google\.com/.test(v.auth), 'CRM: 1 bình luận chờ duyệt, tên kênh, link đăng nhập Google');
 ok((await Y.crmYtc(x, admin, { action: 'ytc_send', cid: 'Ug_hoi', text: '' }, log)).ok === false, 'Không gửi câu trống');
 r = await Y.crmYtc(x, admin, { action: 'ytc_send', cid: 'Ug_hoi', text: 'Dạ anh/chị nhắn Zalo 0966 326 522 để chuyên viên tư vấn kỹ nha.' }, log);
 ok(r.ok && posted.some(p => p.parentId === 'Ug_hoi') && raw.prepare("SELECT status FROM yt_cmts WHERE cid = 'Ug_hoi'").get().status === 'sent', 'Gửi lên YouTube, đánh dấu đã trả lời');
@@ -69,5 +72,27 @@ await Y.ytcScan(x);
 ok(raw.prepare("SELECT status FROM yt_cmts WHERE cid = 'Ug_khen'").get().status === 'draft', 'Tự gửi nhưng chưa soạn được câu (không có AI) → vẫn để chờ duyệt, không gửi câu trống');
 ok((await Y.crmYtc(x, admin, { action: 'ytc_skip', cid: 'Ug_khen' }, log)).ok && raw.prepare("SELECT status FROM yt_cmts WHERE cid = 'Ug_khen'").get().status === 'skip', 'Bỏ qua được');
 ok((await Y.crmYtc(x, admin, { action: 'ytc_app', id: 'sai', secret: 'x' }, log)).ok === false, 'Client ID sai dạng thì báo');
+
+// --- nhiều kênh: nối thêm kênh thứ 2 qua đường dẫn đăng nhập Google
+await Y.crmYtc(x, admin, { action: 'ytc_cfg', on: true, mode: 'approve' }, log);
+ok((await Y.ytcChans(x)).length === 1 && !raw.prepare("SELECT v FROM kv WHERE k = 'ytc_tok'").get(), 'Kênh cũ (1 kênh) tự chuyển sang danh sách nhiều kênh');
+const st = raw.prepare("SELECT k FROM kv WHERE k LIKE 'ytc_st_%'").get().k.slice(7);
+const cb = await Y.ytRoute(x, null, '/yt/cb', new URL('https://api.thucduonglanh.vn/yt/cb?state=' + st + '&code=C2'));
+ok(/Đã nối kênh Trà Đỉnh/.test(await cb.text()) && (await Y.ytcChans(x)).length === 2, 'Nối thêm kênh thứ 2 → danh sách có 2 kênh');
+raw.prepare("UPDATE kv SET v = json_replace(v, '$[1].at', ?) WHERE k = 'ytc_chans'").run(now - 3600e3);
+threads = [thread('Ug_k1', 'UCe', 'Mua ở đâu ạ?', 20e3)]; threads2 = [thread('Ug_k2', 'UCf', 'Trà này pha mấy phút?', 20e3)];
+r = await Y.ytcScan(x);
+const R2 = Object.fromEntries(raw.prepare('SELECT cid, ch, status FROM yt_cmts').all().map(z => [z.cid, z]));
+ok(r.n === 2 && R2.Ug_k1.ch === CH && R2.Ug_k2.ch === CH2, 'Mỗi kênh đọc bằng mã của kênh đó, bình luận ghi đúng kênh');
+ok(tg.some(t => /\[Trà Đỉnh\]/.test(t.text)), 'Telegram ghi tên kênh khi có nhiều kênh');
+await Y.crmYtc(x, admin, { action: 'ytc_send', cid: 'Ug_k2', text: 'Dạ pha 5–7 phút ạ.' }, log);
+ok(posted.some(p => p.parentId === 'Ug_k2' && p.by === CH2), 'Trả lời bằng đúng kênh có bình luận');
+const v2 = await Y.crmYtc(x, admin, { action: 'ytc_view' }, log);
+ok(v2.chans.length === 2 && v2.chans.every(c => !('rt' in c)) && v2.chans[1].last, 'CRM thấy 2 kênh, lần đọc cuối từng kênh, không lộ mã');
+await Y.crmYtc(x, admin, { action: 'ytc_ch', ch: CH2, on: false }, log);
+threads2 = [thread('Ug_k3', 'UCg', 'Có ship không?', 10e3)];
+await Y.ytcScan(x); ok(!raw.prepare("SELECT cid FROM yt_cmts WHERE cid = 'Ug_k3'").get(), 'Tắt kênh thì không đọc kênh đó');
+ok((await Y.crmYtc(x, { name: 'Hà', role: 'Marketing', level: 0 }, { action: 'ytc_del', ch: CH2 }, log)).ok === false, 'Marketing không gỡ được kênh');
+await Y.crmYtc(x, admin, { action: 'ytc_del', ch: CH2 }, log); ok((await Y.ytcChans(x)).length === 1, 'Quản trị gỡ được 1 kênh, kênh kia giữ nguyên');
 console.log(bad ? '❌ ' + bad + ' lỗi' : '✅ Tất cả đúng');
 process.exit(bad ? 1 : 0);

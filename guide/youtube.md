@@ -47,9 +47,27 @@ Cần đăng nhập bằng **tài khoản Google chủ kênh YouTube Thực Dư�
 3. Ô tìm kiếm gõ **Google Auth Platform** → **Thương hiệu** (Branding): tên ứng dụng **Trợ lý Thực Dưỡng Lành**, email hỗ trợ là email của anh → Lưu.
 4. **Đối tượng** (Audience): chọn **Bên ngoài** (External), rồi bấm **Xuất bản ứng dụng** (Publish app) để trạng thái là **Đang sản xuất** (In production). Để "Thử nghiệm" (Testing) thì 7 ngày sau Google tự ngắt kết nối.
 5. **Ứng dụng khách** (Clients) → **Tạo ứng dụng khách** → loại **Ứng dụng web** → ô **URI chuyển hướng được phép** dán đúng: `https://api.thucduonglanh.vn/yt/cb` → **Tạo**.
-6. Google hiện **Client ID** và **Client Secret**. Mở CRM → tab **▶️ Trợ lý YouTube** → ô **🔗 Nối kênh YouTube**, dán vào ô ① và ② → **💾 Lưu**. Không gửi 2 mã này qua Zalo hay chat.
+6. Google hiện **Client ID** và **Client Secret**. Mở CRM → tab **▶️ Trợ lý YouTube** → ô **🔑 Mã ứng dụng Google** (cuối trang), dán vào ô ① và ② → **💾 Lưu**. Không gửi 2 mã này qua Zalo hay chat.
 7. Bấm **③ 🔗 Đăng nhập Google bằng tài khoản chủ kênh** → chọn tài khoản → chọn **kênh Thực Dưỡng Lành** nếu Google hỏi.
 8. Google báo **"Google chưa xác minh ứng dụng này"**: đây là ứng dụng của chính công ty mình, bấm **Nâng cao** → **Đi tới api.thucduonglanh.vn** → **Tiếp tục** / **Cho phép**.
 9. Trang báo **✅ Đã nối kênh …** là xong. Quay lại CRM bấm **Tải lại**. Trợ lý chỉ trả lời bình luận **mới hơn lúc nối**.
 
-Google báo lỗi hoặc ô trạng thái hiện ⚠️ "Google đã thu hồi quyền": làm lại bước 7–8.
+Google báo lỗi hoặc kênh hiện ⚠️ "Google đã thu hồi quyền": bấm **➕ Nối thêm kênh** và đăng nhập lại **đúng kênh đó**. Trợ lý nhận ra kênh cũ, chỉ cập nhật quyền, không tạo kênh trùng.
+
+> Đã làm xong 26/11–30/11/2026: dự án Google Cloud **TDL YouTube**, ứng dụng **Trợ lý Thực Dưỡng Lành** (Đang sản xuất), kênh **Thực Dưỡng Lành** đã nối. Các bước 1–6 không phải làm lại khi thêm kênh.
+
+## Nối thêm kênh
+
+Một trợ lý trả lời được **nhiều kênh YouTube** cùng lúc. Mỗi kênh nối 1 lần, khoảng 1 phút:
+
+1. Mở tab **▶️ Trợ lý YouTube** → mục **📺 Kênh đang nối** → bấm **➕ Nối thêm kênh**.
+2. Đăng nhập **tài khoản Google chủ kênh cần thêm** (có thể là tài khoản khác). Google hỏi chọn kênh thì chọn đúng kênh đó.
+3. Google báo "chưa xác minh ứng dụng": bấm **Nâng cao** → **Đi tới api.thucduonglanh.vn** → **Cho phép**.
+4. Trang báo **✅ Đã nối kênh …** là xong. Quay lại CRM bấm **Tải lại**, kênh mới hiện trong danh sách.
+
+Mỗi kênh có nút **⏸ Tắt kênh này** (Quản lý, Quản trị) và **🗑 Gỡ kênh** (Quản trị). Khi có từ 2 kênh, mỗi bình luận chờ duyệt ghi **📺 tên kênh**, trợ lý trả lời bằng đúng kênh đó, Telegram ghi **[tên kênh]**.
+
+**Giới hạn cần biết:**
+- Google cho cả ứng dụng **10.000 đơn vị / ngày**, dùng chung mọi kênh: mỗi câu trả lời tốn 50, đọc bình luận gần như không tốn. Tổng cộng khoảng **150 câu trả lời / ngày** cho mọi kênh. Cần nhiều hơn thì xin Google tăng hạn mức (miễn phí, điền form trong Google Cloud).
+- Ứng dụng chưa được Google xác minh nên tối đa **100 tài khoản** đăng nhập trong suốt đời ứng dụng, đủ cho vài chục kênh.
+- Trợ lý trả lời bằng **giọng Thực Dưỡng Lành** và chỉ theo tài liệu sản phẩm của Thực Dưỡng Lành. Kênh của thương hiệu khác (Trà Đỉnh, web cá nhân) cần trợ lý riêng ở hệ thống Solo, không nối vào đây.
