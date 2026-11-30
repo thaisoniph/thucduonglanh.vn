@@ -19,59 +19,83 @@ export class AiRelay {
 
 const ALERT_KEY = 'ai_alert', ALERT_TTL = 6 * 3600e3;
 const CF_MODEL = '@cf/openai/gpt-oss-120b'; // 30/11/2026 thử 3 mô hình Workers AI bằng câu khách thật: gpt-oss trả lời đúng giá, không bịa quà; Llama 3.3 bịa "được tặng bình lắc"
+const CF_VISION = '@cf/meta/llama-4-scout-17b-16e-instruct'; // lời gọi có ảnh: thử 30/11 đọc ảnh chụp Messenger tiếng Việt đúng dấu hơn Mistral Small 3.1 (Gemma 3 tài khoản không được dùng)
+
+/** PDF → chữ bằng Workers AI toMarkdown. PDF scan (ảnh chụp, CamScanner) không có lớp chữ → null (không đọc được). */
+async function pdfText(env, b64) {
+  try {
+    const bin = Uint8Array.from(atob(b64), ch => ch.charCodeAt(0));
+    const [r] = await env.AI.toMarkdown([{ name: 'file.pdf', blob: new Blob([bin], { type: 'application/pdf' }) }]);
+    const t = String(r && r.data || ''), k = t.indexOf('## Contents'), body = (k > -1 ? t.slice(k) : t).replace(/^#+ .*$/gm, '').trim();
+    return body.replace(/\s/g, '').length >= 30 ? body : null;
+  } catch (e) { console.error('cfBackup pdf', e && e.message); return null; }
+}
 
 /** 🛟 AI dự phòng (30/11/2026, sau buổi sáng hết tiền Anthropic: Fanpage chỉ hẹn "chuyên viên nhắn lại"). Claude hết tiền / khoá hỏng / quá tải / mất kết nối
  * → gửi cùng câu hỏi sang Workers AI của Cloudflare (binding AI, tính tiền theo tài khoản Cloudflare, không trừ tiền Anthropic), trả về đúng dạng Anthropic
- * để mọi trợ lý chạy tiếp không cần sửa. Có cả công cụ (✨ Hỏi số liệu, 30/11/2026): tools / tool_use / tool_result ↔ dạng function calling của gpt-oss.
- * Không thay khi có ảnh / file / stream (trả null → giữ lỗi cũ). */
+ * để mọi trợ lý chạy tiếp không cần sửa. Làm được: chữ, công cụ (✨ Hỏi số liệu: tools / tool_use / tool_result ↔ function calling), ảnh (mô hình đọc ảnh),
+ * PDF có chữ (đổi sang chữ trước), công cụ tìm kiếm của Anthropic (bỏ đi + dặn không bịa số / link). Không làm được: PDF scan, stream → null (giữ lỗi cũ). */
 export async function cfBackup(env, body) {
   if (!env.AI || typeof body !== 'string') return null;
   let j; try { j = JSON.parse(body); } catch (e) { return null; }
-  if (j.stream) return null;
+  if (j.stream || !(j.messages || []).length) return null;
   const blocks = c => typeof c === 'string' ? [{ type: 'text', text: c }] : Array.isArray(c) ? c : [];
-  const SKIP = ['thinking', 'redacted_thinking'], OK = ['text', 'tool_use', 'tool_result'].concat(SKIP);
-  const sysB = j.system == null ? [] : blocks(j.system), all = sysB.concat(...(j.messages || []).map(m => blocks(m.content)));
-  if (!(j.messages || []).length || all.some(b => !b || !OK.includes(b.type))) return null; // ảnh / file → không thay
-  const txt = bs => bs.filter(b => b.type === 'text').map(b => b.text).join('\n\n');
+  for (const m of j.messages) if (Array.isArray(m.content)) for (let k = 0; k < m.content.length; k++) { // PDF / file chữ → khối chữ
+    const b = m.content[k]; if (!b || b.type !== 'document') continue;
+    const sc = b.source || {}, t = sc.type === 'text' ? sc.data : sc.type === 'base64' && /pdf/.test(sc.media_type || '') ? await pdfText(env, sc.data) : null;
+    if (t == null) return null;
+    m.content[k] = { type: 'text', text: '[File' + (b.title ? ' ' + b.title : '') + ']\n' + t };
+  }
+  const isImg = b => b && b.type === 'image' && b.source && (b.source.type === 'base64' || b.source.type === 'url');
+  const im = [].concat(...j.messages.map(m => Array.isArray(m.content) ? m.content.filter(isImg) : [])), MAXI = 12; // thử 30/11: Llama 4 Scout 12 ảnh ổn, 30 ảnh trả JSON hỏng → chấm video (≤45 khung) giữ 12 khung rải đều
+  if (im.length > MAXI) { const keep = new Set(Array.from({ length: MAXI }, (_, n) => im[Math.round(n * (im.length - 1) / (MAXI - 1))])); j.messages.forEach(m => { if (Array.isArray(m.content)) m.content = m.content.filter(b => !isImg(b) || keep.has(b)); }); }
+  const sysB = j.system == null ? [] : blocks(j.system), userB = sysB.concat(...j.messages.filter(m => m.role !== 'assistant').map(m => blocks(m.content)));
+  if (userB.some(b => !b || !(b.type === 'text' || b.type === 'tool_result' || isImg(b)))) return null; // loại khối lạ → không thay
+  const vision = userB.some(isImg), txt = bs => bs.filter(b => b.type === 'text').map(b => b.text).join('\n\n');
+  const part = b => b.type === 'text' ? { type: 'text', text: b.text } : { type: 'image_url', image_url: { url: b.source.type === 'base64' ? 'data:' + b.source.media_type + ';base64,' + b.source.data : b.source.url } };
   const out = [];
   for (const m of j.messages) {
     const bs = blocks(m.content);
-    if (m.role === 'assistant') {
+    if (m.role === 'assistant') { // khối thinking, tìm kiếm của Anthropic… → bỏ qua
       const calls = bs.filter(b => b.type === 'tool_use').map(b => ({ id: b.id, type: 'function', function: { name: b.name, arguments: JSON.stringify(b.input || {}) } }));
       out.push(Object.assign({ role: 'assistant', content: txt(bs) }, calls.length ? { tool_calls: calls } : {}));
-    } else {
-      bs.filter(b => b.type === 'tool_result').forEach(b => out.push({ role: 'tool', tool_call_id: b.tool_use_id, content: typeof b.content === 'string' ? b.content : txt(blocks(b.content)) }));
-      const t = txt(bs); if (t) out.push({ role: 'user', content: t });
+      continue;
     }
+    bs.filter(b => b.type === 'tool_result').forEach(b => out.push({ role: 'tool', tool_call_id: b.tool_use_id, content: typeof b.content === 'string' ? b.content : txt(blocks(b.content)) }));
+    const ps = bs.filter(b => b.type === 'text' || isImg(b));
+    if (ps.some(isImg)) out.push({ role: 'user', content: ps.map(part) }); else { const t = txt(ps); if (t) out.push({ role: 'user', content: t }); }
   }
-  const fmt = j.output_config && j.output_config.format;
-  const sys = txt(sysB) + (fmt && fmt.schema ? '\n\nChỉ trả về đúng 1 khối JSON theo lược đồ sau, không thêm chữ nào khác:\n' + JSON.stringify(fmt.schema) : '');
+  const fmt = j.output_config && j.output_config.format, ct = (j.tools || []).filter(t => t.input_schema), st = (j.tools || []).filter(t => !t.input_schema);
+  const sys = txt(sysB)
+    + (st.length ? '\n\n(Lần này KHÔNG có công cụ tìm trên mạng. Không viết số liệu, nghiên cứu, trích dẫn hay đường link nào em không chắc chắn có thật; thiếu thì bỏ phần đó.)' : '')
+    + (fmt && fmt.schema ? '\n\nChỉ trả về đúng 1 khối JSON theo lược đồ sau, không thêm chữ nào khác:\n' + JSON.stringify(fmt.schema) : '');
+  const model = vision ? CF_VISION : CF_MODEL;
   const inp = { messages: (sys ? [{ role: 'system', content: sys }] : []).concat(out), max_tokens: Math.min(Math.max(Number(j.max_tokens) || 0, 4000), 16000) }; // gpt-oss nghĩ trước khi viết, phần nghĩ cũng tính vào max_tokens
-  if (j.tools && j.tools.length) {
-    if (j.tools.some(t => !t.input_schema)) return null; // công cụ máy chủ Anthropic (web_search…) → không thay
-    inp.tools = j.tools.map(t => ({ type: 'function', function: { name: t.name, description: t.description || '', parameters: t.input_schema } }));
+  if (ct.length) {
+    inp.tools = ct.map(t => ({ type: 'function', function: { name: t.name, description: t.description || '', parameters: t.input_schema } }));
     if (j.tool_choice && j.tool_choice.type === 'none') inp.tool_choice = 'none';
   }
   try {
-    const r = await env.AI.run(CF_MODEL, inp);
-    const c = r && r.choices && r.choices[0], msg = c && c.message || {}, t = String(msg.content || r && r.response || '').trim();
-    const content = (t ? [{ type: 'text', text: t }] : []).concat((msg.tool_calls || []).map((k, n) => {
-      let a = {}; try { a = JSON.parse(k.function && k.function.arguments || '{}'); } catch (e) { }
-      return { type: 'tool_use', id: 'toolu_cf' + Date.now().toString(36) + n, name: k.function && k.function.name, input: a };
+    const r = await env.AI.run(model, inp);
+    const c = r && r.choices && r.choices[0], msg = c && c.message || {};
+    let t = String(msg.content || r && r.response || '').trim();
+    if (t && fmt && fmt.schema) { const s2 = t.replace(/^```(?:json)?\s*|\s*```$/g, ''), a = s2.search(/[{[]/), z = Math.max(s2.lastIndexOf('}'), s2.lastIndexOf(']')); if (a > -1 && z > a) t = s2.slice(a, z + 1); } // bỏ ```json bao ngoài
+    const content = (t ? [{ type: 'text', text: t }] : []).concat((msg.tool_calls || r && r.tool_calls || []).map((k, n) => {
+      const f = k.function || k, raw = f.arguments; let a = {}; try { a = typeof raw === 'string' ? JSON.parse(raw || '{}') : raw || {}; } catch (e) { }
+      return { type: 'tool_use', id: 'toolu_cf' + Date.now().toString(36) + n, name: f.name, input: a };
     }));
     if (!content.length) return null;
     const u = r.usage || {}, tool = content.some(b => b.type === 'tool_use');
-    return new Response(JSON.stringify({ id: 'msg_cf_' + Date.now(), type: 'message', role: 'assistant', model: CF_MODEL, content,
+    return new Response(JSON.stringify({ id: 'msg_cf_' + Date.now(), type: 'message', role: 'assistant', model, content,
       stop_reason: tool ? 'tool_use' : c && c.finish_reason === 'length' ? 'max_tokens' : 'end_turn', stop_sequence: null, usage: { input_tokens: u.prompt_tokens || 0, output_tokens: u.completion_tokens || 0 } }),
       { status: 200, headers: { 'content-type': 'application/json' } });
-  } catch (e) { console.error('cfBackup', e && e.message); return null; }
+  } catch (e) { console.error('cfBackup', model, e && e.message); return null; }
 }
-let alerted = false; // trong 1 phiên máy chủ: đã báo lỗi → lần gọi thành công tiếp theo báo "chạy lại"
 
 /** Nhận ra lỗi cần người xử lý (không phải lỗi tạm): hết tiền (400 credit balance), khoá sai / bị khoá (401, 403 permission). Trả về lời nhắn hoặc ''. */
 function fatalMsg(status, body) {
   const t = String(body || '');
-  if (status === 400 && /credit balance/i.test(t)) return '💳 <b>Tài khoản Anthropic (AI) đã hết tiền.</b>\n🛟 Các trợ lý (Fanpage, Zalo, chat web, ✨ AI trong CRM) đang tự chuyển sang <b>AI dự phòng của Cloudflare</b> (cả ✨ Hỏi số liệu) nên khách vẫn được trả lời, nhưng câu chữ kém hơn Claude. Việc đọc ảnh vẫn dừng.\n👉 Anh Sơn vào console.anthropic.com → Plans & Billing nạp thêm sớm (nên bật tự nạp).';
+  if (status === 400 && /credit balance/i.test(t)) return '💳 <b>Tài khoản Anthropic (AI) đã hết tiền.</b>\n🛟 Các trợ lý (Fanpage, Zalo, chat web, ✨ AI trong CRM) đang tự chuyển sang <b>AI dự phòng của Cloudflare</b> (cả ✨ Hỏi số liệu, đọc ảnh, đọc PDF, viết bài web không tìm trên mạng) nên mọi việc vẫn chạy, nhưng kém chính xác hơn Claude. PDF scan (ảnh chụp) không đọc được.\n👉 Anh Sơn vào console.anthropic.com → Plans & Billing nạp thêm sớm (nên bật tự nạp).';
   if (status === 401 || (status === 403 && /permission|invalid|key/i.test(t))) return '🔑 <b>Khoá AI (ANTHROPIC_API_KEY) không đúng hoặc đã bị khoá</b> (lỗi ' + status + ').\n👉 Anh Sơn tạo khoá mới ở console.anthropic.com → API Keys, rồi dán vào Cloudflare Workers → thucduonglanh-api → Settings → Variables and Secrets.';
   return '';
 }

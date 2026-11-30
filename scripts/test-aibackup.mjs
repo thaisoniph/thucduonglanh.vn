@@ -12,7 +12,8 @@ globalThis.fetch = async () => {
 };
 const env = { AI: { async run(model, inp) { cfCalls.push({ model, inp });
   if (inp.tools && inp.tool_choice !== 'none' && !inp.messages.some(m => m.role === 'tool')) return { choices: [{ message: { content: null, tool_calls: [{ id: 'x', type: 'function', function: { name: 'tra_cuu', arguments: '{"sql":"SELECT 1"}' } }] }, finish_reason: 'tool_calls' }], usage: {} };
-  return { choices: [{ message: { content: 'Dự phòng trả lời' }, finish_reason: 'stop' }], usage: { prompt_tokens: 5, completion_tokens: 3 } }; } } };
+  return { choices: [{ message: { content: 'Dự phòng trả lời' }, finish_reason: 'stop' }], usage: { prompt_tokens: 5, completion_tokens: 3 } }; },
+  async toMarkdown([f]) { const t = await f.blob.text(); return [{ data: t === 'SCAN' ? '# a.pdf\n## Metadata\n- Author=CamScanner\n## Contents\n### Page 1\n' : '# a.pdf\n## Contents\n### Page 1\nHoá đơn số 123, tổng tiền 4.500.000đ, nhà cung cấp Organic' }]; } } };
 const c = new Anthropic({ apiKey: 'x', maxRetries: 0, fetch: aiFetch(env) });
 const ask = extra => c.messages.create(Object.assign({ model: 'claude-haiku-5-5', max_tokens: 500, system: [{ type: 'text', text: 'Bạn là trợ lý' }], messages: [{ role: 'user', content: 'Giá bao nhiêu?' }] }, extra));
 
@@ -32,7 +33,16 @@ r = await ask({ tools, messages: [{ role: 'user', content: 'Doanh số?' }, { ro
 assert.equal(r.content[0].text, 'Dự phòng trả lời');
 const m3 = cfCalls[3].inp.messages; assert.equal(m3[2].tool_calls[0].id, call.id); assert.equal(m3[3].role, 'tool'); assert.equal(m3[3].tool_call_id, call.id);
 r = await ask({ tools, tool_choice: { type: 'none' } }); assert.equal(cfCalls[4].inp.tool_choice, 'none'); assert.equal(r.stop_reason, 'end_turn');
-await assert.rejects(ask({ tools: [{ type: 'web_search_20250305', name: 'web_search' }] })); // công cụ máy chủ Anthropic → không thay
-await assert.rejects(ask({ messages: [{ role: 'user', content: [{ type: 'image', source: { type: 'url', url: 'https://x/y.jpg' } }] }] })); // ảnh → không thay
-assert.equal(cfCalls.length, 5);
-console.log('✅ AI dự phòng: hết tiền + mất kết nối → Workers AI (cả công cụ Hỏi số liệu); Claude chạy / ảnh / công cụ máy chủ → không thay');
+r = await ask({ tools: [{ type: 'web_search_20250305', name: 'web_search' }] }); // 📰 bài web: bỏ tìm kiếm, dặn không bịa
+assert.equal(cfCalls[5].inp.tools, undefined); assert.match(cfCalls[5].inp.messages[0].content, /KHÔNG có công cụ tìm trên mạng/);
+r = await ask({ messages: [{ role: 'user', content: [{ type: 'text', text: 'Chấm ảnh' }, { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: 'QUJD' } }] }] }); // ảnh → mô hình đọc ảnh
+assert.equal(cfCalls[6].model, '@cf/meta/llama-4-scout-17b-16e-instruct'); assert.equal(cfCalls[6].inp.messages[1].content[1].image_url.url, 'data:image/jpeg;base64,QUJD'); assert.equal(r.model, '@cf/meta/llama-4-scout-17b-16e-instruct');
+r = await ask({ messages: [{ role: 'user', content: Array.from({ length: 45 }, (_, n) => ({ type: 'image', source: { type: 'url', url: 'https://x/' + n + '.jpg' } })) }] }); // chấm video 45 khung → giữ 12, có khung đầu + cuối
+const u12 = cfCalls[7].inp.messages[1].content.map(p => p.image_url.url); assert.equal(u12.length, 12); assert.equal(u12[0], 'https://x/0.jpg'); assert.equal(u12[11], 'https://x/44.jpg'); cfCalls.splice(7, 1);
+const pdf = d => ({ messages: [{ role: 'user', content: [{ type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: Buffer.from(d).toString('base64') } }, { type: 'text', text: 'Đọc hoá đơn' }] }] });
+r = await ask(pdf('X')); assert.equal(cfCalls[7].model, '@cf/openai/gpt-oss-120b'); assert.match(cfCalls[7].inp.messages[1].content, /Hoá đơn số 123[\s\S]*Đọc hoá đơn/); // PDF có chữ → đổi sang chữ
+await assert.rejects(ask(pdf('SCAN'))); assert.equal(cfCalls.length, 8); // PDF scan → không đọc được, giữ lỗi cũ
+env.AI.run = async () => ({ choices: [{ message: { content: '```json\n{"diem": 7}\n```' }, finish_reason: 'stop' }], usage: {} });
+r = await ask({ output_config: { format: { type: 'json_schema', schema: { type: 'object', properties: { diem: { type: 'number' } } } } } });
+assert.deepEqual(JSON.parse(r.content[0].text), { diem: 7 }); // bỏ ```json bao ngoài
+console.log('✅ AI dự phòng: chữ, công cụ, ảnh, PDF có chữ, bài web (bỏ tìm kiếm), JSON; Claude chạy / PDF scan → không thay');
