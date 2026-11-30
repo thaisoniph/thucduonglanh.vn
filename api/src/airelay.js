@@ -23,7 +23,7 @@ let alerted = false; // trong 1 phiên máy chủ: đã báo lỗi → lần g�
 /** Nhận ra lỗi cần người xử lý (không phải lỗi tạm): hết tiền (400 credit balance), khoá sai / bị khoá (401, 403 permission). Trả về lời nhắn hoặc ''. */
 function fatalMsg(status, body) {
   const t = String(body || '');
-  if (status === 400 && /credit balance/i.test(t)) return '💳 <b>Tài khoản Anthropic (AI) đã hết tiền.</b>\nTrợ lý Zalo không soạn bài / trả lời, chat An Lành trên web và ✨ AI trong CRM đều dừng cho tới khi nạp.\n👉 Anh Sơn vào console.anthropic.com → Plans & Billing nạp thêm (nên bật tự nạp). Nạp xong, bài Zalo / Fanpage tới giờ sẽ được soạn lại trong 10 phút; bài đã lỡ giờ không đăng bù.';
+  if (status === 400 && /credit balance/i.test(t)) return '💳 <b>Tài khoản Anthropic (AI) đã hết tiền.</b>\nTrợ lý Zalo không soạn bài / trả lời, trợ lý Fanpage không trả lời khách Messenger (khách chỉ nhận 1 câu hẹn chuyên viên nhắn lại), chat An Lành trên web và ✨ AI trong CRM đều dừng cho tới khi nạp.\n👉 Anh Sơn vào console.anthropic.com → Plans & Billing nạp thêm (nên bật tự nạp). Nạp xong, bài Zalo / Fanpage tới giờ sẽ được soạn lại trong 10 phút; bài đã lỡ giờ không đăng bù.';
   if (status === 401 || (status === 403 && /permission|invalid|key/i.test(t))) return '🔑 <b>Khoá AI (ANTHROPIC_API_KEY) không đúng hoặc đã bị khoá</b> (lỗi ' + status + ').\n👉 Anh Sơn tạo khoá mới ở console.anthropic.com → API Keys, rồi dán vào Cloudflare Workers → thucduonglanh-api → Settings → Variables and Secrets.';
   return '';
 }

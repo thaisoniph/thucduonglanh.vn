@@ -12,7 +12,7 @@
  * Luật Facebook: chỉ nhắn trong 24 giờ kể từ tin cuối của khách; quá 24 giờ bot không nhắn (chăm sóc tiếp qua Zalo / CRM). */
 import Anthropic from '@anthropic-ai/sdk';
 import { aiFetch } from './airelay.js';
-import { esc, run, all, first, kvGet, kvSet, kvDel, kvJson, normPhone, nrm, fmtDate, randHex, isVoid, tenKhach, CRM_URL, TZ_MS, DAY } from './lib.js';
+import { esc, run, all, first, kvGet, kvSet, kvDel, kvIncr, kvJson, normPhone, nrm, fmtDate, randHex, isVoid, tenKhach, CRM_URL, TZ_MS, DAY } from './lib.js';
 import { telegram } from './google.js';
 import { addLead, telegramUser, crmUsers, SUPER_ADMIN } from './crm.js';
 import { insPick, insBlock, insParse, insLog, insBank, insRisk, insViet, insStyle, INS_HEAD, FUN } from './insight.js';
@@ -349,7 +349,7 @@ async function sendHuman(x, p, psid, text, qr, t0, spent) {
     await send(x, p, psid, bs[i], i === bs.length - 1 ? qr : null);
   }
 }
-const PAUSE_MS = 12 * 3600e3, AUTO_MS = 20e3; // nhân sự nhắn tay → bot nhường 12 tiếng; tin trang gửi trong 20 giây sau tin khách = tự động của Meta
+const PAUSE_MS = 12 * 3600e3, AUTO_MS = 6e3; // nhân sự nhắn tay → bot nhường 12 tiếng; tin trang gửi trong 6 giây sau tin khách = tự động của Meta (30/11/2026: 20 giây nuốt mất tin Thủy trả lời nhanh → bot vẫn chen)
 const ASK_PHONE = 'Dạ em gửi quà liền ạ 🎁 Mình cho em xin số điện thoại (có Zalo) để em gửi quà và mời mình vào nhóm Sống khỏe trên Zalo nha. Mình bấm số bên dưới cho nhanh, hoặc gõ số cũng được ạ.';
 
 async function onMessage(x, p, m, app, app2) {
@@ -442,6 +442,8 @@ async function onMessage(x, p, m, app, app2) {
   for (let tr = 0; tr < 2 && !reply; tr++) try { // lỗi thì thử lại 1 lần, lần sau gửi ít lịch sử hơn
     const hs = tr ? hist.slice(-6) : hist.slice(); while (hs.length && hs[0].r !== 'u') hs.shift();
     const merged = []; for (const z of hs) { const role = z.r === 'u' ? 'user' : 'assistant'; if (merged.length && merged[merged.length - 1].role === role) merged[merged.length - 1].content += '\n' + z.t; else merged.push({ role, content: z.t }); } // nhiều tin khách liền nhau → 1 lượt
+    while (merged.length && merged[merged.length - 1].role === 'assistant') merged.pop(); // 2 lượt chạy chồng nhau → tin cuối là của bot → Anthropic báo lỗi 400 'prefill'
+    if (!merged.length) return;
     const res = await ai(x.env).messages.create({ model: FAST, max_tokens: 1500, output_config: { effort: 'low' },
       system: [{ type: 'text', text: MSG_RULES + '\n' + REF_RULES + '\n' + TRUTH_RULES.replace(/mời nhắn Zalo/g, 'thêm [[zalo]] để chuyên viên hỗ trợ') },
         { type: 'text', text: 'TÀI LIỆU (thông tin chính thức của Thực Dưỡng Lành):\n\n' + know, cache_control: { type: 'ephemeral' } },
@@ -452,6 +454,7 @@ async function onMessage(x, p, m, app, app2) {
     reply = res.stop_reason === 'refusal' ? 'Câu này em xin phép chưa trả lời được ạ, để chị chuyên viên bên em nhắn lại cho mình nha. [[zalo]]' : textOf(res);
   } catch (e) { aerr = e; console.error('fp ai', e && (e.status || ''), e && e.message, e && e.cause && e.cause.message); }
   const failed = !reply; // 29/11/2026: trợ lý lỗi → khách được hẹn người thật VÀ nhóm Telegram được báo (trước chỉ hẹn, không ai biết)
+  if (failed && await kvIncr(x.db, 'fp_fail_' + psid, 3 * 3600e3) > 1) { await flog(x, p.id, 'error', { name: u.name, text: 'AI lỗi, đã hẹn người thật rồi nên im: ' + lastAsk.slice(0, 120), reply: aerr ? String(aerr.status || '') + ' ' + String(aerr.message || aerr).slice(0, 200) : 'AI không trả lời' }); return; } // 30/11/2026: AI hết tiền → mỗi tin khách lại nhận 1 câu hẹn y hệt + 1 tin Telegram. Giờ chỉ hẹn + báo 1 lần / khách / 3 tiếng
   if (failed) { reply = 'Dạ để chị chuyên viên bên em nhắn lại mình ngay nha 🙏'; await flog(x, p.id, 'error', { name: u.name, text: 'AI lỗi khi trả lời: ' + lastAsk.slice(0, 120), reply: aerr ? String(aerr.status || '') + ' ' + String(aerr.message || aerr).slice(0, 300) + (aerr.cause ? ' · ' + String(aerr.cause.message || aerr.cause).slice(0, 200) : '') : 'AI không trả lời' }); }
   const z = fbText(await gate(x, 'fb', safe(reply), pr.kb ? know + '\n\nCHƯƠNG TRÌNH ĐANG CHẠY:\n' + pr.kb : know, { q: lastAsk, ref: psid }), prodMap(know), p); if (!z.text) return; // 🛡 gate.js
   const qr = !u.phone && !u.gift && asked >= 2 ? [{ content_type: 'text', title: '🎁 Nhận quà', payload: 'GIFT' }] : null; // từ câu hỏi thứ 2: nút nhận quà dưới câu trả lời
