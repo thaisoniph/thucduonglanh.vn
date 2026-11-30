@@ -47,6 +47,22 @@ export function pdfJpegs(bin) {
 }
 const b64of = u8 => { let t = ''; for (let i = 0; i < u8.length; i += 32768) t += String.fromCharCode.apply(null, u8.subarray(i, i + 32768)); return btoa(t); };
 
+const imgUrl = b => b.source.type === 'base64' ? 'data:' + b.source.media_type + ';base64,' + b.source.data : b.source.url;
+/** Bước 1 của việc có ảnh: Llama 4 Scout chỉ tả + chép chữ từng ảnh (gửi riêng ảnh, không kèm tài liệu dài → nhanh). Trả mảng mô tả theo thứ tự ảnh, hoặc null. */
+async function describe(env, imgs) {
+  try {
+    const content = [];
+    imgs.forEach((b, i) => content.push({ type: 'text', text: 'Ảnh ' + (i + 1) + ':' }, { type: 'image_url', image_url: { url: imgUrl(b) } }));
+    content.push({ type: 'text', text: 'Với TỪNG ảnh trên, viết đúng khuôn (tiếng Việt):\n### Ảnh <số>\nCHỮ TRÊN ẢNH: <chép NGUYÊN VĂN mọi chữ, số, giữ dấu tiếng Việt, đúng thứ tự đọc; không có thì ghi "không có">\nMÔ TẢ: <cảnh, người, vật, sản phẩm / bao bì, màu sắc, bố cục, ảnh rõ hay mờ; 2–4 câu, chỉ tả, không nhận xét>' });
+    const r = await env.AI.run(CF_VISION, { messages: [{ role: 'user', content }], max_tokens: Math.min(8000, 700 * imgs.length + 500) });
+    const t = String(r && r.choices && r.choices[0] && r.choices[0].message && r.choices[0].message.content || r && r.response || '').trim();
+    const parts = t.split(/^\**#*\s*Ảnh\s*(\d+)\s*:?\**\s*$/m), out = imgs.map(() => '');
+    for (let i = 1; i < parts.length; i += 2) { const k = Number(parts[i]) - 1; if (k >= 0 && k < imgs.length) out[k] = parts[i + 1].trim(); }
+    if (out.every(Boolean)) return out;
+    return imgs.length === 1 && t ? [t] : null;
+  } catch (e) { console.error('cfBackup tả ảnh', e && e.message); return null; }
+}
+
 /** 🛟 AI dự phòng (30/11/2026, sau buổi sáng hết tiền Anthropic: Fanpage chỉ hẹn "chuyên viên nhắn lại"). Claude hết tiền / khoá hỏng / quá tải / mất kết nối
  * → gửi cùng câu hỏi sang Workers AI của Cloudflare (binding AI, tính tiền theo tài khoản Cloudflare, không trừ tiền Anthropic), trả về đúng dạng Anthropic
  * để mọi trợ lý chạy tiếp không cần sửa. Làm được: chữ, công cụ (✨ Hỏi số liệu: tools / tool_use / tool_result ↔ function calling), ảnh (mô hình đọc ảnh),
@@ -76,10 +92,14 @@ export async function cfBackup(env, body) {
   const isImg = b => b && b.type === 'image' && b.source && (b.source.type === 'base64' || b.source.type === 'url');
   const im = [].concat(...j.messages.map(m => Array.isArray(m.content) ? m.content.filter(isImg) : [])), MAXI = 12; // thử 30/11: Llama 4 Scout 12 ảnh ổn, 30 ảnh trả JSON hỏng → chấm video (≤45 khung) giữ 12 khung rải đều
   if (im.length > MAXI) { const keep = new Set(Array.from({ length: MAXI }, (_, n) => im[Math.round(n * (im.length - 1) / (MAXI - 1))])); j.messages.forEach(m => { if (Array.isArray(m.content)) m.content = m.content.filter(b => !isImg(b) || keep.has(b)); }); }
+  if (im.length) { // 2 bước (30/11/2026): Llama chỉ tả ảnh → gpt-oss làm việc chính. Thử chấm bài: để Llama chấm cả bài thì chấm lỏng (cùng nội dung 80 điểm vs 69, bỏ sót thiếu dòng "không phải là thuốc"), 93 giây
+    const all = [].concat(...j.messages.map(m => Array.isArray(m.content) ? m.content.filter(isImg) : [])), desc = await describe(env, all);
+    if (desc) j.messages.forEach(m => { if (Array.isArray(m.content)) m.content = m.content.map(b => { const k = all.indexOf(b); return k < 0 ? b : { type: 'text', text: '[Ảnh ' + (k + 1) + ' – máy đọc ảnh tả lại]\n' + desc[k] }; }); });
+  } // tả ảnh lỗi → giữ ảnh, Llama làm cả việc như cũ
   const sysB = j.system == null ? [] : blocks(j.system), userB = sysB.concat(...j.messages.filter(m => m.role !== 'assistant').map(m => blocks(m.content)));
   if (userB.some(b => !b || !(b.type === 'text' || b.type === 'tool_result' || isImg(b)))) return null; // loại khối lạ → không thay
   const vision = userB.some(isImg), txt = bs => bs.filter(b => b.type === 'text').map(b => b.text).join('\n\n');
-  const part = b => b.type === 'text' ? { type: 'text', text: b.text } : { type: 'image_url', image_url: { url: b.source.type === 'base64' ? 'data:' + b.source.media_type + ';base64,' + b.source.data : b.source.url } };
+  const part = b => b.type === 'text' ? { type: 'text', text: b.text } : { type: 'image_url', image_url: { url: imgUrl(b) } };
   const out = [];
   for (const m of j.messages) {
     const bs = blocks(m.content);

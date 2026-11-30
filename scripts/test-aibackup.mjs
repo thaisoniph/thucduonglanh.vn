@@ -12,6 +12,7 @@ globalThis.fetch = async () => {
   return new Response(JSON.stringify({ type: 'error', error: { type: 'invalid_request_error', message: 'Your credit balance is too low to access the Anthropic API.' } }), { status: 400, headers: { 'content-type': 'application/json' } });
 };
 const env = { AI: { async run(model, inp) { cfCalls.push({ model, inp });
+  const dsc = inp.messages[0].role === 'user' && Array.isArray(inp.messages[0].content) && /Với TỪNG ảnh/.test(inp.messages[0].content.at(-1).text || ''); if (dsc) { if (globalThis.noDesc) throw new Error('tả ảnh lỗi'); return { choices: [{ message: { content: inp.messages[0].content.filter(p => p.type === 'image_url').map((_, n) => '### Ảnh ' + (n + 1) + '\nCHỮ TRÊN ẢNH: chữ ' + (n + 1)).join('\n') } }], usage: {} }; }
   if (inp.tools && inp.tool_choice !== 'none' && !inp.messages.some(m => m.role === 'tool')) return { choices: [{ message: { content: null, tool_calls: [{ id: 'x', type: 'function', function: { name: 'tra_cuu', arguments: '{"sql":"SELECT 1"}' } }] }, finish_reason: 'tool_calls' }], usage: {} };
   return { choices: [{ message: { content: 'Dự phòng trả lời' }, finish_reason: 'stop' }], usage: { prompt_tokens: 5, completion_tokens: 3 } }; },
   async toMarkdown([f]) { const t = await f.blob.text(); return [{ data: /^SCAN/.test(t) ? '# a.pdf\n## Metadata\n- Author=CamScanner\n## Contents\n### Page 1\n' : '# a.pdf\n## Contents\n### Page 1\nHoá đơn số 123, tổng tiền 4.500.000đ, nhà cung cấp Organic' }]; } } };
@@ -36,19 +37,22 @@ const m3 = cfCalls[3].inp.messages; assert.equal(m3[2].tool_calls[0].id, call.id
 r = await ask({ tools, tool_choice: { type: 'none' } }); assert.equal(cfCalls[4].inp.tool_choice, 'none'); assert.equal(r.stop_reason, 'end_turn');
 r = await ask({ tools: [{ type: 'web_search_20250305', name: 'web_search' }] }); // 📰 bài web: bỏ tìm kiếm, dặn không bịa
 assert.equal(cfCalls[5].inp.tools, undefined); assert.match(cfCalls[5].inp.messages[0].content, /KHÔNG có công cụ tìm trên mạng/);
-r = await ask({ messages: [{ role: 'user', content: [{ type: 'text', text: 'Chấm ảnh' }, { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: 'QUJD' } }] }] }); // ảnh → mô hình đọc ảnh
-assert.equal(cfCalls[6].model, '@cf/meta/llama-4-scout-17b-16e-instruct'); assert.equal(cfCalls[6].inp.messages[1].content[1].image_url.url, 'data:image/jpeg;base64,QUJD'); assert.equal(r.model, '@cf/meta/llama-4-scout-17b-16e-instruct');
+r = await ask({ messages: [{ role: 'user', content: [{ type: 'text', text: 'Chấm ảnh' }, { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: 'QUJD' } }] }] }); // ảnh → 2 bước: Llama tả ảnh → gpt-oss làm việc
+assert.equal(cfCalls[6].model, '@cf/meta/llama-4-scout-17b-16e-instruct'); assert.equal(cfCalls[6].inp.messages[0].content[1].image_url.url, 'data:image/jpeg;base64,QUJD');
+assert.equal(cfCalls[7].model, '@cf/openai/gpt-oss-120b'); assert.match(cfCalls[7].inp.messages[1].content, /Chấm ảnh[\s\S]*\[Ảnh 1 – máy đọc ảnh tả lại\]\nCHỮ TRÊN ẢNH: chữ 1/); assert.equal(r.model, '@cf/openai/gpt-oss-120b');
+globalThis.noDesc = true; r = await ask({ messages: [{ role: 'user', content: [{ type: 'image', source: { type: 'url', url: 'https://x/a.jpg' } }] }] }); globalThis.noDesc = false; // tả ảnh lỗi → Llama làm cả việc như cũ
+assert.equal(cfCalls[9].model, '@cf/meta/llama-4-scout-17b-16e-instruct'); assert.equal(cfCalls[9].inp.messages[1].content[0].image_url.url, 'https://x/a.jpg');
 r = await ask({ messages: [{ role: 'user', content: Array.from({ length: 45 }, (_, n) => ({ type: 'image', source: { type: 'url', url: 'https://x/' + n + '.jpg' } })) }] }); // chấm video 45 khung → giữ 12, có khung đầu + cuối
-const u12 = cfCalls[7].inp.messages[1].content.map(p => p.image_url.url); assert.equal(u12.length, 12); assert.equal(u12[0], 'https://x/0.jpg'); assert.equal(u12[11], 'https://x/44.jpg'); cfCalls.splice(7, 1);
+const u12 = cfCalls[10].inp.messages[0].content.filter(p => p.type === 'image_url').map(p => p.image_url.url); assert.equal(u12.length, 12); assert.equal(u12[0], 'https://x/0.jpg'); assert.equal(u12[11], 'https://x/44.jpg');
+assert.match(cfCalls[11].inp.messages[1].content, /\[Ảnh 12 – máy đọc ảnh tả lại\]\nCHỮ TRÊN ẢNH: chữ 12/);
 const pdf = d => ({ messages: [{ role: 'user', content: [{ type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: Buffer.from(d).toString('base64') } }, { type: 'text', text: 'Đọc hoá đơn' }] }] });
-r = await ask(pdf('X')); assert.equal(cfCalls[7].model, '@cf/openai/gpt-oss-120b'); assert.match(cfCalls[7].inp.messages[1].content, /Hoá đơn số 123[\s\S]*Đọc hoá đơn/); // PDF có chữ → đổi sang chữ
-await assert.rejects(ask(pdf('SCAN'))); assert.equal(cfCalls.length, 8); // PDF scan không có ảnh JPEG → giữ lỗi cũ
+r = await ask(pdf('X')); assert.equal(cfCalls[12].model, '@cf/openai/gpt-oss-120b'); assert.match(cfCalls[12].inp.messages[1].content, /Hoá đơn số 123[\s\S]*Đọc hoá đơn/); // PDF có chữ → đổi sang chữ
+await assert.rejects(ask(pdf('SCAN'))); assert.equal(cfCalls.length, 13); // PDF scan không có ảnh JPEG → giữ lỗi cũ
 const jpg = n => Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(n, 7), Buffer.from([0xff, 0xd9])]);
 const scan = Buffer.concat([Buffer.from('SCAN%PDF-1.7\n1 0 obj <</Filter /DCTDecode>> stream\r\n'), jpg(20000), Buffer.from('\r\nendstream endobj 2 0 obj <</Filter /DCTDecode>> stream\n'), jpg(5000), Buffer.from('\nendstream 3 0 obj stream\n'), jpg(30000), Buffer.from('\nendstream')]);
-r = await ask({ messages: [{ role: 'user', content: [{ type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: scan.toString('base64') } }, { type: 'text', text: 'Đọc giấy tờ' }] }] }); // PDF scan → ảnh từng trang (bỏ ảnh nhỏ 5KB)
-const sc = cfCalls[8].inp.messages[1].content; assert.equal(cfCalls[8].model, '@cf/meta/llama-4-scout-17b-16e-instruct');
-assert.match(sc[0].text, /bản scan 2 trang/); assert.equal(sc.filter(p => p.type === 'image_url').length, 2);
-assert.equal(Buffer.from(sc[1].image_url.url.split(',')[1], 'base64').length, 20006); assert.equal(sc[3].text, 'Đọc giấy tờ');
+r = await ask({ messages: [{ role: 'user', content: [{ type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: scan.toString('base64') } }, { type: 'text', text: 'Đọc giấy tờ' }] }] }); // PDF scan → ảnh từng trang (bỏ ảnh nhỏ 5KB) → tả ảnh → gpt-oss
+const sc = cfCalls[13].inp.messages[0].content.filter(p => p.type === 'image_url'); assert.equal(sc.length, 2); assert.equal(Buffer.from(sc[0].image_url.url.split(',')[1], 'base64').length, 20006);
+assert.match(cfCalls[14].inp.messages[1].content, /bản scan 2 trang[\s\S]*Ảnh 1 – máy đọc ảnh tả lại[\s\S]*Ảnh 2 – máy đọc ảnh tả lại[\s\S]*Đọc giấy tờ/);
 env.AI.run = async () => ({ choices: [{ message: { content: '```json\n{"diem": 7}\n```' }, finish_reason: 'stop' }], usage: {} });
 r = await ask({ output_config: { format: { type: 'json_schema', schema: { type: 'object', properties: { diem: { type: 'number' } } } } } });
 assert.deepEqual(JSON.parse(r.content[0].text), { diem: 7 }); // bỏ ```json bao ngoài
