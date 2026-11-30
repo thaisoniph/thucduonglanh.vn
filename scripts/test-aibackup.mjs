@@ -13,7 +13,7 @@ globalThis.fetch = async () => {
 const env = { AI: { async run(model, inp) { cfCalls.push({ model, inp });
   if (inp.tools && inp.tool_choice !== 'none' && !inp.messages.some(m => m.role === 'tool')) return { choices: [{ message: { content: null, tool_calls: [{ id: 'x', type: 'function', function: { name: 'tra_cuu', arguments: '{"sql":"SELECT 1"}' } }] }, finish_reason: 'tool_calls' }], usage: {} };
   return { choices: [{ message: { content: 'Dự phòng trả lời' }, finish_reason: 'stop' }], usage: { prompt_tokens: 5, completion_tokens: 3 } }; },
-  async toMarkdown([f]) { const t = await f.blob.text(); return [{ data: t === 'SCAN' ? '# a.pdf\n## Metadata\n- Author=CamScanner\n## Contents\n### Page 1\n' : '# a.pdf\n## Contents\n### Page 1\nHoá đơn số 123, tổng tiền 4.500.000đ, nhà cung cấp Organic' }]; } } };
+  async toMarkdown([f]) { const t = await f.blob.text(); return [{ data: /^SCAN/.test(t) ? '# a.pdf\n## Metadata\n- Author=CamScanner\n## Contents\n### Page 1\n' : '# a.pdf\n## Contents\n### Page 1\nHoá đơn số 123, tổng tiền 4.500.000đ, nhà cung cấp Organic' }]; } } };
 const c = new Anthropic({ apiKey: 'x', maxRetries: 0, fetch: aiFetch(env) });
 const ask = extra => c.messages.create(Object.assign({ model: 'claude-haiku-5-5', max_tokens: 500, system: [{ type: 'text', text: 'Bạn là trợ lý' }], messages: [{ role: 'user', content: 'Giá bao nhiêu?' }] }, extra));
 
@@ -41,8 +41,17 @@ r = await ask({ messages: [{ role: 'user', content: Array.from({ length: 45 }, (
 const u12 = cfCalls[7].inp.messages[1].content.map(p => p.image_url.url); assert.equal(u12.length, 12); assert.equal(u12[0], 'https://x/0.jpg'); assert.equal(u12[11], 'https://x/44.jpg'); cfCalls.splice(7, 1);
 const pdf = d => ({ messages: [{ role: 'user', content: [{ type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: Buffer.from(d).toString('base64') } }, { type: 'text', text: 'Đọc hoá đơn' }] }] });
 r = await ask(pdf('X')); assert.equal(cfCalls[7].model, '@cf/openai/gpt-oss-120b'); assert.match(cfCalls[7].inp.messages[1].content, /Hoá đơn số 123[\s\S]*Đọc hoá đơn/); // PDF có chữ → đổi sang chữ
-await assert.rejects(ask(pdf('SCAN'))); assert.equal(cfCalls.length, 8); // PDF scan → không đọc được, giữ lỗi cũ
+await assert.rejects(ask(pdf('SCAN'))); assert.equal(cfCalls.length, 8); // PDF scan không có ảnh JPEG → giữ lỗi cũ
+const jpg = n => Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(n, 7), Buffer.from([0xff, 0xd9])]);
+const scan = Buffer.concat([Buffer.from('SCAN%PDF-1.7\n1 0 obj <</Filter /DCTDecode>> stream\r\n'), jpg(20000), Buffer.from('\r\nendstream endobj 2 0 obj <</Filter /DCTDecode>> stream\n'), jpg(5000), Buffer.from('\nendstream 3 0 obj stream\n'), jpg(30000), Buffer.from('\nendstream')]);
+r = await ask({ messages: [{ role: 'user', content: [{ type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: scan.toString('base64') } }, { type: 'text', text: 'Đọc giấy tờ' }] }] }); // PDF scan → ảnh từng trang (bỏ ảnh nhỏ 5KB)
+const sc = cfCalls[8].inp.messages[1].content; assert.equal(cfCalls[8].model, '@cf/meta/llama-4-scout-17b-16e-instruct');
+assert.match(sc[0].text, /bản scan 2 trang/); assert.equal(sc.filter(p => p.type === 'image_url').length, 2);
+assert.equal(Buffer.from(sc[1].image_url.url.split(',')[1], 'base64').length, 20006); assert.equal(sc[3].text, 'Đọc giấy tờ');
 env.AI.run = async () => ({ choices: [{ message: { content: '```json\n{"diem": 7}\n```' }, finish_reason: 'stop' }], usage: {} });
 r = await ask({ output_config: { format: { type: 'json_schema', schema: { type: 'object', properties: { diem: { type: 'number' } } } } } });
 assert.deepEqual(JSON.parse(r.content[0].text), { diem: 7 }); // bỏ ```json bao ngoài
-console.log('✅ AI dự phòng: chữ, công cụ, ảnh, PDF có chữ, bài web (bỏ tìm kiếm), JSON; Claude chạy / PDF scan → không thay');
+env.AI.run = async () => ({ choices: [{ message: { content: '{"type":"object","properties":{"diem":{"type":"number"}},"value":{"diem":8}}' }, finish_reason: 'stop' }], usage: {} });
+r = await ask({ output_config: { format: { type: 'json_schema', schema: { type: 'object', properties: { diem: { type: 'number' } } } } } });
+assert.deepEqual(JSON.parse(r.content[0].text), { diem: 8 }); // chép lại lược đồ → lấy ô kết quả
+console.log('✅ AI dự phòng: chữ, công cụ, ảnh, PDF có chữ + PDF scan, bài web (bỏ tìm kiếm), JSON; Claude chạy → không thay');

@@ -21,30 +21,56 @@ const ALERT_KEY = 'ai_alert', ALERT_TTL = 6 * 3600e3;
 const CF_MODEL = '@cf/openai/gpt-oss-120b'; // 30/11/2026 thử 3 mô hình Workers AI bằng câu khách thật: gpt-oss trả lời đúng giá, không bịa quà; Llama 3.3 bịa "được tặng bình lắc"
 const CF_VISION = '@cf/meta/llama-4-scout-17b-16e-instruct'; // lời gọi có ảnh: thử 30/11 đọc ảnh chụp Messenger tiếng Việt đúng dấu hơn Mistral Small 3.1 (Gemma 3 tài khoản không được dùng)
 
-/** PDF → chữ bằng Workers AI toMarkdown. PDF scan (ảnh chụp, CamScanner) không có lớp chữ → null (không đọc được). */
-async function pdfText(env, b64) {
+/** PDF → chữ bằng Workers AI toMarkdown. PDF scan (ảnh chụp, CamScanner) không có lớp chữ → null (dùng pdfJpegs). */
+async function pdfText(env, bin) {
   try {
-    const bin = Uint8Array.from(atob(b64), ch => ch.charCodeAt(0));
     const [r] = await env.AI.toMarkdown([{ name: 'file.pdf', blob: new Blob([bin], { type: 'application/pdf' }) }]);
     const t = String(r && r.data || ''), k = t.indexOf('## Contents'), body = (k > -1 ? t.slice(k) : t).replace(/^#+ .*$/gm, '').trim();
     return body.replace(/\s/g, '').length >= 30 ? body : null;
   } catch (e) { console.error('cfBackup pdf', e && e.message); return null; }
 }
 
+/** PDF scan: mỗi trang là 1 ảnh JPEG nằm nguyên trong file (DCTDecode, đã xem 4 file scan thật trên Drive 30/11) → tách ra theo thứ tự.
+ * Bỏ ảnh nhỏ (ảnh thu nhỏ / logo CamScanner). Ảnh nén kiểu khác (Flate, JPX) → không tách được. */
+export function pdfJpegs(bin) {
+  const out = [], s = new TextDecoder('latin1').decode(bin); // 1 byte = 1 ký tự, chỉ để tìm vị trí
+  for (let i = s.indexOf('stream'); i > -1; i = s.indexOf('stream', i + 6)) {
+    let k = i + 6; if (s[k] === '\r') k++; if (s[k] !== '\n') continue; k++;
+    if (bin[k] !== 0xff || bin[k + 1] !== 0xd8) continue;
+    const e = s.indexOf('endstream', k); if (e < 0) break;
+    let z = e; while (z > k && (bin[z - 1] === 10 || bin[z - 1] === 13)) z--;
+    out.push(bin.subarray(k, z)); i = e;
+  }
+  const big = Math.max(0, ...out.map(b => b.length));
+  return out.filter(b => b.length >= 15e3 && b.length >= big * 0.25);
+}
+const b64of = u8 => { let t = ''; for (let i = 0; i < u8.length; i += 32768) t += String.fromCharCode.apply(null, u8.subarray(i, i + 32768)); return btoa(t); };
+
 /** 🛟 AI dự phòng (30/11/2026, sau buổi sáng hết tiền Anthropic: Fanpage chỉ hẹn "chuyên viên nhắn lại"). Claude hết tiền / khoá hỏng / quá tải / mất kết nối
  * → gửi cùng câu hỏi sang Workers AI của Cloudflare (binding AI, tính tiền theo tài khoản Cloudflare, không trừ tiền Anthropic), trả về đúng dạng Anthropic
  * để mọi trợ lý chạy tiếp không cần sửa. Làm được: chữ, công cụ (✨ Hỏi số liệu: tools / tool_use / tool_result ↔ function calling), ảnh (mô hình đọc ảnh),
- * PDF có chữ (đổi sang chữ trước), công cụ tìm kiếm của Anthropic (bỏ đi + dặn không bịa số / link). Không làm được: PDF scan, stream → null (giữ lỗi cũ). */
+ * PDF có chữ (đổi sang chữ trước), PDF scan (tách ảnh JPEG từng trang → mô hình đọc ảnh), công cụ tìm kiếm của Anthropic (bỏ đi + dặn không bịa số / link).
+ * Không làm được: stream, PDF scan nén ảnh kiểu khác (Flate / JPX) → null (giữ lỗi cũ). */
 export async function cfBackup(env, body) {
   if (!env.AI || typeof body !== 'string') return null;
   let j; try { j = JSON.parse(body); } catch (e) { return null; }
   if (j.stream || !(j.messages || []).length) return null;
   const blocks = c => typeof c === 'string' ? [{ type: 'text', text: c }] : Array.isArray(c) ? c : [];
-  for (const m of j.messages) if (Array.isArray(m.content)) for (let k = 0; k < m.content.length; k++) { // PDF / file chữ → khối chữ
-    const b = m.content[k]; if (!b || b.type !== 'document') continue;
-    const sc = b.source || {}, t = sc.type === 'text' ? sc.data : sc.type === 'base64' && /pdf/.test(sc.media_type || '') ? await pdfText(env, sc.data) : null;
-    if (t == null) return null;
-    m.content[k] = { type: 'text', text: '[File' + (b.title ? ' ' + b.title : '') + ']\n' + t };
+  for (const m of j.messages) if (Array.isArray(m.content) && m.content.some(b => b && b.type === 'document')) { // PDF có chữ → khối chữ; PDF scan → ảnh từng trang
+    const nc = [];
+    for (const b of m.content) {
+      if (!b || b.type !== 'document') { nc.push(b); continue; }
+      const sc = b.source || {}, name = '[File' + (b.title ? ' ' + b.title : '') + ']';
+      if (sc.type === 'text') { nc.push({ type: 'text', text: name + '\n' + sc.data }); continue; }
+      if (sc.type !== 'base64' || !/pdf/.test(sc.media_type || '')) return null;
+      let bin; try { bin = Uint8Array.from(atob(sc.data), ch => ch.charCodeAt(0)); } catch (e) { return null; }
+      const t = await pdfText(env, bin);
+      if (t != null) { nc.push({ type: 'text', text: name + '\n' + t }); continue; }
+      const pg = pdfJpegs(bin);
+      if (!pg.length) return null;
+      nc.push({ type: 'text', text: name + ' (bản scan ' + pg.length + ' trang, mỗi trang là 1 ảnh bên dưới: đọc kỹ chữ trên ảnh)' }, ...pg.map(u8 => ({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: b64of(u8) } })));
+    }
+    m.content = nc;
   }
   const isImg = b => b && b.type === 'image' && b.source && (b.source.type === 'base64' || b.source.type === 'url');
   const im = [].concat(...j.messages.map(m => Array.isArray(m.content) ? m.content.filter(isImg) : [])), MAXI = 12; // thử 30/11: Llama 4 Scout 12 ảnh ổn, 30 ảnh trả JSON hỏng → chấm video (≤45 khung) giữ 12 khung rải đều
@@ -79,7 +105,9 @@ export async function cfBackup(env, body) {
     const r = await env.AI.run(model, inp);
     const c = r && r.choices && r.choices[0], msg = c && c.message || {};
     let t = String(msg.content || r && r.response || '').trim();
-    if (t && fmt && fmt.schema) { const s2 = t.replace(/^```(?:json)?\s*|\s*```$/g, ''), a = s2.search(/[{[]/), z = Math.max(s2.lastIndexOf('}'), s2.lastIndexOf(']')); if (a > -1 && z > a) t = s2.slice(a, z + 1); } // bỏ ```json bao ngoài
+    if (t && fmt && fmt.schema) { const s2 = t.replace(/^```(?:json)?\s*|\s*```$/g, ''), a = s2.search(/[{[]/), z = Math.max(s2.lastIndexOf('}'), s2.lastIndexOf(']')); if (a > -1 && z > a) t = s2.slice(a, z + 1);
+      try { const o = JSON.parse(t), sp = fmt.schema.properties || {}; // thử 30/11: Llama 4 Scout có lúc chép lại cả lược đồ, kết quả nằm trong 1 ô con ("value")
+        if (o && o.properties && !sp.properties) { const v = Object.entries(o).filter(([k]) => !['type', 'properties', 'required', 'additionalProperties'].includes(k)).map(e => e[1]).find(x => x && typeof x === 'object' && !Array.isArray(x) && Object.keys(sp).some(k => k in x)); if (v) t = JSON.stringify(v); } } catch (e) { } } // bỏ ```json bao ngoài
     const content = (t ? [{ type: 'text', text: t }] : []).concat((msg.tool_calls || r && r.tool_calls || []).map((k, n) => {
       const f = k.function || k, raw = f.arguments; let a = {}; try { a = typeof raw === 'string' ? JSON.parse(raw || '{}') : raw || {}; } catch (e) { }
       return { type: 'tool_use', id: 'toolu_cf' + Date.now().toString(36) + n, name: f.name, input: a };
@@ -95,7 +123,7 @@ export async function cfBackup(env, body) {
 /** Nhận ra lỗi cần người xử lý (không phải lỗi tạm): hết tiền (400 credit balance), khoá sai / bị khoá (401, 403 permission). Trả về lời nhắn hoặc ''. */
 function fatalMsg(status, body) {
   const t = String(body || '');
-  if (status === 400 && /credit balance/i.test(t)) return '💳 <b>Tài khoản Anthropic (AI) đã hết tiền.</b>\n🛟 Các trợ lý (Fanpage, Zalo, chat web, ✨ AI trong CRM) đang tự chuyển sang <b>AI dự phòng của Cloudflare</b> (cả ✨ Hỏi số liệu, đọc ảnh, đọc PDF, viết bài web không tìm trên mạng) nên mọi việc vẫn chạy, nhưng kém chính xác hơn Claude. PDF scan (ảnh chụp) không đọc được.\n👉 Anh Sơn vào console.anthropic.com → Plans & Billing nạp thêm sớm (nên bật tự nạp).';
+  if (status === 400 && /credit balance/i.test(t)) return '💳 <b>Tài khoản Anthropic (AI) đã hết tiền.</b>\n🛟 Các trợ lý (Fanpage, Zalo, chat web, ✨ AI trong CRM) đang tự chuyển sang <b>AI dự phòng của Cloudflare</b> (cả ✨ Hỏi số liệu, đọc ảnh, đọc PDF, viết bài web không tìm trên mạng) nên mọi việc vẫn chạy, nhưng kém chính xác hơn Claude.\n👉 Anh Sơn vào console.anthropic.com → Plans & Billing nạp thêm sớm (nên bật tự nạp).';
   if (status === 401 || (status === 403 && /permission|invalid|key/i.test(t))) return '🔑 <b>Khoá AI (ANTHROPIC_API_KEY) không đúng hoặc đã bị khoá</b> (lỗi ' + status + ').\n👉 Anh Sơn tạo khoá mới ở console.anthropic.com → API Keys, rồi dán vào Cloudflare Workers → thucduonglanh-api → Settings → Variables and Secrets.';
   return '';
 }
