@@ -389,6 +389,14 @@ export const LAW = 'Luật quảng cáo thực phẩm: chỉ nói công dụng �
 const RISK_RE = /lợi sữa|gọi sữa|giảm cân|co hồi|không đường|thần dược|bài thuốc|an toàn tuyệt đối|không (có )?tác dụng phụ|chuẩn quốc tế|ai dùng cũng|giải độc|thanh lọc|mát gan|hạ huyết áp|hạ mỡ máu|0896 ?869 ?333/gi; // GMP: nhà máy đạt GMP là đúng (anh Sơn 10/11/2026), không cảnh báo · 0896 869 333: hotline cũ, chỉ dùng 0966 326 522
 export function insRisk(text) { return [...new Set((String(text || '').match(RISK_RE) || []).map(w => w.toLowerCase()))].slice(0, 8); }
 /** Các dòng 4Is AI phải ghi ở phần đầu (trước ---) */
+/** Tách phần ghi chú đầu bài (CHỦ ĐỀ, NHÓM KHÁCH, ISSUE… ẢNH) với bài. AI quên dòng "---" (30/11/2026: gpt-oss trên Cloudflare quên cả 2 bài thử) → tách sau dòng ghi chú cuối cùng. Trả [head, body]. */
+export function insSplit(raw) {
+  const parts = raw.split(/\n-{3,}\n/);
+  if (parts.length > 1) return [parts[0], parts.slice(1).join('\n---\n')];
+  const L = raw.split('\n'); let k = -1;
+  for (let i = 0; i < Math.min(L.length, 20); i++) if (/^\**\s*(CHỦ ĐỀ|NHÓM KHÁCH|ISSUE|TENSION|INSIGHT|IDEA|GÓC KỂ|SẢN PHẨM|ẢNH)\s*\**\s*:/i.test(L[i])) k = i;
+  return k < 0 ? ['', raw] : [L.slice(0, k + 1).join('\n'), L.slice(k + 1).join('\n').replace(/^\s*-{3,}\s*$/m, '')];
+}
 export const INS_HEAD = 'NHÓM KHÁCH: <tên nhóm khách>\nISSUE: <vấn đề cụ thể trong 1 cảnh, tối đa 20 chữ>\nTENSION: <điều họ mong> ↔ <điều đang cản họ>\nINSIGHT: <1 câu, lời người trong nhóm, ngôi thứ nhất>\nIDEA: <góc tiếp cận gỡ tension, 1 câu>\nGÓC KỂ: <tên góc kể đã dùng, ngắn>';
 /** Đọc các dòng trên từ phần đầu câu trả lời → { g, gn, is (issue), t (tension), i (insight), d (idea) } (g = id nhóm nếu khớp ngân hàng) */
 export function insParse(head, bank, fb) {

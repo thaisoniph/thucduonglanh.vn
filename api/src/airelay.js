@@ -102,10 +102,11 @@ export async function cfBackup(env, body) {
     inp.tools = ct.map(t => ({ type: 'function', function: { name: t.name, description: t.description || '', parameters: t.input_schema } }));
     if (j.tool_choice && j.tool_choice.type === 'none') inp.tool_choice = 'none';
   }
+  const eff = String(j.output_config && j.output_config.effort || 'medium'); // thử 30/11: gpt-oss nghĩ mức mặc định → bài Zalo sáng hết chỗ, chỉ ra chữ "CHỦ"; mức low vẫn đủ cho viết bài / trả lời
   for (const model of models) try {
-    const r = await env.AI.run(model, inp);
+    const r = await env.AI.run(model, model === CF_MODEL ? Object.assign({ reasoning_effort: /high|max/.test(eff) ? 'medium' : 'low' }, inp) : inp);
     const c = r && r.choices && r.choices[0], msg = c && c.message || {};
-    let t = String(msg.content || r && r.response || '').trim();
+    let t = String(msg.content || r && r.response || '').replace(/[ \t]+$/gm, '').trim(); // gpt-oss hay để 2 dấu cách cuối dòng (xuống dòng kiểu markdown) → "---  " làm trợ lý không tách được phần ghi chú với bài
     if (t && fmt && fmt.schema) { const s2 = t.replace(/^```(?:json)?\s*|\s*```$/g, ''), a = s2.search(/[{[]/), z = Math.max(s2.lastIndexOf('}'), s2.lastIndexOf(']')); if (a > -1 && z > a) t = s2.slice(a, z + 1);
       try { const o = JSON.parse(t), sp = fmt.schema.properties || {}; // thử 30/11: Llama 4 Scout có lúc chép lại cả lược đồ, kết quả nằm trong 1 ô con ("value")
         if (o && o.properties && !sp.properties) { const v = Object.entries(o).filter(([k]) => !['type', 'properties', 'required', 'additionalProperties'].includes(k)).map(e => e[1]).find(x => x && typeof x === 'object' && !Array.isArray(x) && Object.keys(sp).some(k => k in x)); if (v) t = JSON.stringify(v); } } catch (e) { } } // bỏ ```json bao ngoài

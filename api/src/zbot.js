@@ -27,7 +27,7 @@ import { botRef } from './partner.js';
 import { offersLive } from './salemkt.js';
 import { lunar } from './lunar.js';
 import { dayTheme, upcoming, addDay, weekday } from './zday.js';
-import { insPick, insBlock, insParse, insLog, insBank, insRisk, insViet, insStyle, INS_HEAD, FUN, spName } from './insight.js';
+import { insPick, insBlock, insParse, insLog, insBank, insRisk, insViet, insStyle, INS_HEAD, FUN, spName, insSplit } from './insight.js';
 
 const BOT = 'An Lành';
 const FAST = 'claude-haiku-5-5', WRITER = 'claude-sonnet-5-5'; // 13/11/2026 tối ưu chi phí: bài nhóm hằng ngày Opus → Sonnet 5.5 (rẻ ½, văn vẫn tốt, có vòng học từ người sửa). Muốn lại Opus: 'claude-opus-5-5'
@@ -824,10 +824,10 @@ export async function zWrite(x, day, slot, hint, by, grp, other) { // other = �
   try { res = await ai(x.env).beta.messages.create(Object.assign({ betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' }, req), { headers: { 'x-tdl-muc': 'zalo-bai' } }); }
   catch (e) { if (!(e instanceof Anthropic.BadRequestError)) throw e; res = await ai(x.env).messages.create(req, { headers: { 'x-tdl-muc': 'zalo-bai' } }); }
   if (res.stop_reason === 'refusal') throw new Error('AI từ chối viết bài');
-  const raw = textOf(res), parts = raw.split(/\n-{3,}\n/);
-  const head = parts.length > 1 ? parts[0] : '', body = insViet(safe((parts.length > 1 ? parts.slice(1).join('\n---\n') : raw).trim()));
+  const [head, bodyRaw] = insSplit(textOf(res)); // AI quên dòng "---" vẫn tách được ghi chú khỏi bài (30/11/2026)
+  const body = insViet(safe(bodyRaw.trim()));
   const topic = ((head.match(/CHỦ ĐỀ:\s*(.+)/) || [])[1] || body.split('\n')[0]).replace(/\*/g, '').trim().slice(0, 120);
-  const code = ((head.match(/SẢN PHẨM:\s*([a-z0-9-]+)/) || [])[1] || '');
+  const code = ((head.match(/SẢN PHẨM:\s*(?:\[\[sp:)?([a-z0-9-]+)/) || [])[1] || ''); // gpt-oss có lúc ghi [[sp:mã]]
   const pick = lib[Number((head.match(/ẢNH:\s*(\d+)/) || [])[1]) - 1];
   const img = fb && fb.img ? fb.img : prods[code] && prods[code].img ? prods[code].img : pick ? pick.url : '';
   if (!body) throw new Error('AI chưa viết được bài');

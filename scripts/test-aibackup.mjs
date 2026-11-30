@@ -70,5 +70,8 @@ r = await cz.messages.create({ model: 'claude-sonnet-5-5', max_tokens: 100, mess
 const cfa = new Anthropic({ apiKey: 'x', maxRetries: 0, fetch: aiFetch(env2), defaultHeaders: { 'x-tdl-muc': 'fanpage' } }); // việc khác vẫn Claude
 env2.AI.run = async () => ({ choices: [{ message: { content: 'không được gọi' } }] });
 r = await cfa.messages.create({ model: 'claude-haiku-5-5', max_tokens: 100, messages: [{ role: 'user', content: 'Hỏi' }] }); assert.equal(r.content[0].text, 'Claude đây');
+const { insSplit } = await import('../api/src/insight.js'); // bài Zalo / Fanpage: AI quên "---" vẫn tách ghi chú khỏi bài
+assert.deepEqual(insSplit('CHỦ ĐỀ: x\nẢNH: 2\n\nBài').map(v => v.trim()), ['CHỦ ĐỀ: x\nẢNH: 2', 'Bài']);
+assert.deepEqual(insSplit('CHỦ ĐỀ: x\n---\nBài'), ['CHỦ ĐỀ: x', 'Bài']); assert.deepEqual(insSplit('Chỉ bài'), ['', 'Chỉ bài']);
 assert.ok(!errs.some(e => /aiWatch|is not defined/.test(e)), errs.join('\n')); // báo Telegram không được hỏng
 console.log('✅ AI dự phòng: chữ, công cụ, ảnh, PDF có chữ + PDF scan, bài web (bỏ tìm kiếm), JSON, 2 lớp Cloudflare, ☁️ chọn Cloudflare trước cho từng việc; Claude chạy → không thay');

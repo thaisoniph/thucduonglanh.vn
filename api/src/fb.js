@@ -15,7 +15,7 @@ import { aiFetch } from './airelay.js';
 import { esc, run, all, first, kvGet, kvSet, kvDel, kvIncr, kvJson, normPhone, nrm, fmtDate, randHex, isVoid, tenKhach, CRM_URL, TZ_MS, DAY } from './lib.js';
 import { telegram } from './google.js';
 import { addLead, telegramUser, crmUsers, SUPER_ADMIN } from './crm.js';
-import { insPick, insBlock, insParse, insLog, insBank, insRisk, insViet, insStyle, INS_HEAD, FUN } from './insight.js';
+import { insPick, insBlock, insParse, insLog, insBank, insRisk, insViet, insStyle, INS_HEAD, FUN, insSplit } from './insight.js';
 import { mkAdRef } from './mkcamp.js';
 import { kb, safe, workNow, TRUTH_RULES, REF_RULES, REF_TXT, PHONE_RE } from './chat.js';
 import { botRef } from './partner.js';
@@ -723,10 +723,10 @@ async function fpWrite(x, p, day, slot, hint, by, grp, fid) { // fid: viết l�
   try { res = await ai(x.env).beta.messages.create(Object.assign({ betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' }, req), { headers: { 'x-tdl-muc': 'fb-bai' } }); }
   catch (e) { if (!(e instanceof Anthropic.BadRequestError)) throw e; res = await ai(x.env).messages.create(req, { headers: { 'x-tdl-muc': 'fb-bai' } }); }
   if (res.stop_reason === 'refusal') throw new Error('AI từ chối viết bài');
-  const raw = textOf(res), parts = raw.split(/\n-{3,}\n/);
-  const head = parts.length > 1 ? parts[0] : '', body = insViet(plain(safe((parts.length > 1 ? parts.slice(1).join('\n---\n') : raw).trim())));
+  const [head, bodyRaw] = insSplit(textOf(res)); // AI quên dòng "---" vẫn tách được ghi chú khỏi bài (30/11/2026)
+  const body = insViet(plain(safe(bodyRaw.trim())));
   const topic = ((head.match(/CHỦ ĐỀ:\s*(.+)/) || [])[1] || body.split('\n')[0]).replace(/\*/g, '').trim().slice(0, 120);
-  const code = ((head.match(/SẢN PHẨM:\s*([a-z0-9-]+)/) || [])[1] || '');
+  const code = ((head.match(/SẢN PHẨM:\s*(?:\[\[sp:)?([a-z0-9-]+)/) || [])[1] || ''); // gpt-oss có lúc ghi [[sp:mã]]
   const pick = lib[Number((head.match(/ẢNH:\s*(\d+)/) || [])[1]) - 1], img = absImg(prods[code] && prods[code].img ? prods[code].img : pick ? pick.url : '');
   if (!body) throw new Error('AI chưa viết được bài');
   const link = prods[code] ? prods[code].url + '?utm_source=facebook&utm_medium=fanpage&utm_campaign=' + id : ''; // 🛒 29/11/2026: mã bài (như nhóm Zalo) → đơn ghi nguồn "facebook / fanpage / <mã bài>", CRM đếm đơn từng bài
