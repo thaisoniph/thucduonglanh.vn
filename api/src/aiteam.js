@@ -6,6 +6,7 @@
 import { all, first, kvGet, kvJson, fmtDate, startOfDay, DAY, TZ_MS } from './lib.js';
 import { MUC } from './aiuse.js';
 import { ytcChans } from './ytc.js'; // ▶️ danh sách kênh YouTube đã nối
+import { ttcAccs } from './ttc.js'; // 🎵 tài khoản TikTok đã nối
 
 const RATE_DEF = 26500;
 /** Chạy câu SQL, bảng chưa có (trợ lý chưa chạy bao giờ) → null thay vì lỗi. */
@@ -154,6 +155,18 @@ export async function aiTeam(x, u) {
       cost: costOf(['yt-bl']), err: newest(ers), link: 'youtube' });
   }
 
+  /* 🎵 Trợ lý TikTok trả lời bình luận (ttc.js, 30/11/2026) */
+  {
+    const L = await ttcAccs(x), lst = await kvJson(x.db, 'ttc_last', null), ers = [];
+    for (const c of L) ers.push(errOf(await kvGet(x.db, 'ttc_err_' + c.bid)));
+    const cn = async (st, t) => N(await q1(x, "SELECT count(*) n FROM tt_cmts WHERE status IN (" + st + ") AND COALESCE(done_at, at) >= ?", t));
+    cards.push({ id: 'tiktok', ic: '🎵', name: 'Trợ lý TikTok', what: 'Đọc bình luận các tài khoản TikTok, soạn câu trả lời để nhân sự duyệt, ghi khách để lại số.',
+      when: '10 phút / lần (7h–22h)', off: !L.length, offTxt: 'Chưa nối tài khoản TikTok (tab 🎵 Trợ lý TikTok, cần app TikTok được duyệt)',
+      last: lst && lst.at, today: await cn("'sent','lead'", d0), d7: await cn("'sent','lead'", d7), unit: 'bình luận đã trả lời',
+      res: [['Chờ duyệt', await cn("'draft'", 0)], ['Khách để lại số (7 ngày)', await cn("'lead'", d7)]],
+      cost: costOf(['tt-bl']), err: newest(ers), link: 'tiktok' });
+  }
+
   /* ▶️ Báo cáo tuần YouTube (yt.js) */
   {
     const rep = await kvJson(x.db, 'yt_rep', null), key = !!x.env.YOUTUBE_API_KEY || !!(await kvGet(x.db, 'yt_key'));
@@ -187,7 +200,7 @@ export async function aiTeam(x, u) {
   /* Các trợ lý khác trong CRM: chỉ có số lượt gọi AI + chi phí (chưa ghi nhật ký riêng) */
   {
     const OTHER = ['crm', 'hoi', 'video', 'insight', 'insight-anh', 'insight-big', 'insight-kw', 'offer', 'khac'];
-    const known = new Set(['chat', 'zalo', 'zalo-bai', 'zalo-kh', 'fanpage', 'fb-bai', 'fb-kh', 'web-bai', 'loikhach', 'giaoviec', 'youtube', 'yt-bl', 'chamdiem', 'huongdan'].concat(OTHER));
+    const known = new Set(['chat', 'zalo', 'zalo-bai', 'zalo-kh', 'fanpage', 'fb-bai', 'fb-kh', 'web-bai', 'loikhach', 'giaoviec', 'youtube', 'yt-bl', 'tt-bl', 'chamdiem', 'huongdan'].concat(OTHER));
     const extra = Object.keys(cost).filter(k => !known.has(k)), mucs = OTHER.concat(extra);
     const c = costOf(mucs);
     cards.push({ id: 'other', ic: '✨', name: 'AI trong CRM (tóm tắt khách, hỏi số liệu, kịch bản video, tìm insight, viết offer)', what: 'Các nút ✨ nhân sự tự bấm trong CRM.',

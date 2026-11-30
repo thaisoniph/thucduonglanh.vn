@@ -102,6 +102,7 @@
     today: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
     users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
     box: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12"/></svg>',
+    music: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
     play: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3z"/></svg>',
     mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
     gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
@@ -853,7 +854,8 @@
     { id: 'link-qr', label: 'Link & QR', short: 'QR', icon: 'qr', lq: 1 }, // 📍 link / mã QR theo dõi nguồn khách: Marketing, Quản lý, Quản trị (Quản trị vào từ Tổng quan / Marketing)
     { id: 'tro-ly-zalo', label: 'Trợ lý Zalo', short: 'Zalo', icon: 'bot', lq: 1 }, // 🤖 trợ lý An Lành trong nhóm Zalo (api/src/zbot.js): cùng quyền với Link & QR
     { id: 'zalo-sale', label: 'Zalo của sale', short: 'Zalo sale', icon: 'mail', min: 2 }, // 👀 xem sale chăm khách qua Zalo (api/src/zsale.js): chỉ Quản lý, Quản trị
-    { id: 'youtube', label: 'Trợ lý YouTube', short: 'YT', icon: 'play', lq: 1 }, // ▶️ trợ lý YouTube: trả lời bình luận kênh (api/src/ytc.js): cùng quyền với Link & QR
+    { id: 'youtube', label: 'Trợ lý YouTube', short: 'YT', icon: 'play', lq: 1 },
+    { id: 'tiktok', label: 'Trợ lý TikTok', short: 'TT', icon: 'music', lq: 1 }, // 🎵 trợ lý TikTok: trả lời bình luận (api/src/ttc.js): cùng quyền với Link & QR // ▶️ trợ lý YouTube: trả lời bình luận kênh (api/src/ytc.js): cùng quyền với Link & QR
     { id: 'fanpage', label: 'Trợ lý Fanpage', short: 'FB', icon: 'mail', lq: 1 }, // 📘 trợ lý Fanpage: trả lời bình luận, Messenger, bài đăng (api/src/fb.js): cùng quyền với Link & QR
     { id: 'noi-dung', label: 'Insight & nội dung', short: 'Insight', icon: 'aim', lq: 1 }, // 🎯 ngân hàng insight chung + 🎬 kịch bản video (api/src/insight.js): cùng quyền với Link & QR
     { id: 'bai-web', label: 'Trợ lý Website', short: 'Web', icon: 'doc', bw: 1 }, // 📰 trợ lý viết bài cho Góc Sống Lành (api/src/blog.js): Quản lý, Quản trị, người bật Sửa website
@@ -887,7 +889,7 @@
    *  Mỗi vai trò chỉ thấy mục dùng hằng ngày (GON_CORE, chọn theo Mức dùng CRM 02–16/11); mục anh đã bật riêng cho người đó (Marketing, Kho, Trợ lý Zalo, Bài web, Việc tuần) vẫn hiện.
    *  Quản trị mở thêm / ẩn bớt từng mục cho từng người ở Cài đặt → Nhân sự → 🌱 (kv gon_cfg, lệnh gon_save). Chỉ ẩn khỏi menu: link Telegram / nút trong màn khác vẫn mở được. Quản trị không bị ẩn gì. */
   var GON_CORE = { 'Quản trị': ['tong-quan', 'bao-cao', 'marketing', 'don-hang', 'hom-nay', 'tiem-nang', 'hoi-so-lieu'], 'Quản lý': ['hom-nay', 'tiem-nang', 'khach-hang', 'don-hang', 'bao-cao', 'tro-ly-zalo'], 'Marketing': ['marketing', 'tiem-nang', 'noi-dung'] };
-  var GON_LIST = { 'Quản trị': ['tong-quan', 'hom-nay', 'tiem-nang', 'khach-hang', 'don-hang', 'bao-cao', 'marketing', 'hoi-so-lieu', 'ke-toan', 'kho', 'san', 'zalo-sale', 'link-qr', 'tro-ly-zalo', 'fanpage', 'youtube', 'noi-dung', 'bai-web', 'doi-ai', 'nhan-su', 'tuyen-dung', 'giao-viec'], 'Quản lý': ['hom-nay', 'tiem-nang', 'khach-hang', 'don-hang', 'bao-cao', 'marketing', 'tro-ly-zalo', 'zalo-sale', 'kho', 'san', 'link-qr', 'fanpage', 'youtube', 'noi-dung', 'bai-web', 'doi-ai', 'nhan-su', 'tuyen-dung', 'giao-viec'], 'Marketing': ['marketing', 'tiem-nang', 'noi-dung', 'link-qr', 'tro-ly-zalo', 'fanpage', 'youtube', 'bai-web', 'giao-viec'], 'Sale & CSKH': ['hom-nay', 'tiem-nang', 'khach-hang', 'don-hang', 'bao-cao', 'giao-viec'] };
+  var GON_LIST = { 'Quản trị': ['tong-quan', 'hom-nay', 'tiem-nang', 'khach-hang', 'don-hang', 'bao-cao', 'marketing', 'hoi-so-lieu', 'ke-toan', 'kho', 'san', 'zalo-sale', 'link-qr', 'tro-ly-zalo', 'fanpage', 'youtube', 'tiktok', 'noi-dung', 'bai-web', 'doi-ai', 'nhan-su', 'tuyen-dung', 'giao-viec'], 'Quản lý': ['hom-nay', 'tiem-nang', 'khach-hang', 'don-hang', 'bao-cao', 'marketing', 'tro-ly-zalo', 'zalo-sale', 'kho', 'san', 'link-qr', 'fanpage', 'youtube', 'tiktok', 'noi-dung', 'bai-web', 'doi-ai', 'nhan-su', 'tuyen-dung', 'giao-viec'], 'Marketing': ['marketing', 'tiem-nang', 'noi-dung', 'link-qr', 'tro-ly-zalo', 'fanpage', 'youtube', 'tiktok', 'bai-web', 'giao-viec'], 'Sale & CSKH': ['hom-nay', 'tiem-nang', 'khach-hang', 'don-hang', 'bao-cao', 'giao-viec'] };
   function gonBoss(e) { return String(e || '').toLowerCase() === 'thaisoniph@gmail.com'; } // 16/11/2026: chỉ tài khoản anh Sơn luôn đủ; Quản trị khác (anh Hiếu) cũng để gọn lúc đầu
   function gonCfg(email) { return (S.d && S.d.gon || {})[String(email || '').toLowerCase()] || {}; }
   function gonBase(u, id) { if (id === 'marketing' && u.mkv || id === 'kho' && u.kho || id === 'tro-ly-zalo' && u.zb || id === 'bai-web' && u.web && u.role === 'Marketing' || id === 'giao-viec' && u.gv) return true; var c = GON_CORE[u.role]; return !c || c.indexOf(id) >= 0; }
@@ -934,10 +936,10 @@
     'tong-quan': 'Bức tranh kinh doanh cả công ty', 'hom-nay': 'Khách cần gọi, đơn mới hôm nay', 'tiem-nang': 'Người để lại số, chưa mua',
     'khach-hang': 'Hồ sơ, lịch sử mua, chăm sóc', 'don-hang': 'Đơn mới, đang giao, hoàn / huỷ', 'bao-cao': 'Doanh số, mục tiêu, thi đua',
     marketing: 'Quảng cáo, chi phí, giá 1 số điện thoại', 'link-qr': 'Link và mã QR theo dõi nguồn khách', 'tro-ly-zalo': 'Trợ lý An Lành trong nhóm Zalo', 'zalo-sale': 'Xem sale chăm khách qua Zalo',
-    fanpage: 'Trả lời bình luận, tin nhắn Fanpage', youtube: 'Trả lời bình luận kênh YouTube', 'bai-web': 'Trợ lý viết bài cho Góc Sống Lành', 'noi-dung': 'Nhóm khách, tension, phễu; kịch bản video', san: 'Doanh số Shopee, TikTok Shop', kho: 'Hàng còn bao nhiêu, sắp hết, đặt thêm hàng', 'ke-toan': 'Tiền về tài khoản, tiền treo ở hãng, lãi lỗ', 'cai-dat': 'Nhân sự, mục tiêu, mẫu tin, tài khoản',
+    fanpage: 'Trả lời bình luận, tin nhắn Fanpage', youtube: 'Trả lời bình luận kênh YouTube', tiktok: 'Trả lời bình luận tài khoản TikTok', 'bai-web': 'Trợ lý viết bài cho Góc Sống Lành', 'noi-dung': 'Nhóm khách, tension, phễu; kịch bản video', san: 'Doanh số Shopee, TikTok Shop', kho: 'Hàng còn bao nhiêu, sắp hết, đặt thêm hàng', 'ke-toan': 'Tiền về tài khoản, tiền treo ở hãng, lãi lỗ', 'cai-dat': 'Nhân sự, mục tiêu, mẫu tin, tài khoản',
     'hoi-so-lieu': 'Hỏi bằng lời, AI tự tra số và báo cáo', 'giao-viec': '3 việc trọng tâm, nhờ nhau, báo cáo họp thứ Hai', 'tuyen-dung': 'Ứng viên, AI chấm CV, hẹn phỏng vấn, thư mời', 'nhan-su': 'Hồ sơ, sinh nhật, thâm niên, điểm mạnh, giấy tờ', 'doi-ai': 'Trợ lý AI tự chạy · Phòng Marketing AI (Quản trị)'
   };
-  var VIEW_TINT = { 'doi-ai': '#7d4cdb', 'tong-quan': '#1f5f3a', 'hom-nay': '#34a853', 'tiem-nang': '#ff9500', 'khach-hang': '#007aff', 'don-hang': '#a2845e', 'bao-cao': '#5856d6', marketing: '#ff2d55', 'link-qr': '#636366', 'tro-ly-zalo': '#0068ff', 'zalo-sale': '#0b63c4', fanpage: '#1877f2', youtube: '#e62117', 'bai-web': '#24805b', 'noi-dung': '#d9480f', san: '#ee4d2d', kho: '#8e5a2b', 'ke-toan': '#0a7d5a', 'cai-dat': '#8e8e93', 'hoi-so-lieu': '#af52de', 'giao-viec': '#0a84ff', 'tuyen-dung': '#2f7d5b', 'nhan-su': '#3a7bd5' };
+  var VIEW_TINT = { 'doi-ai': '#7d4cdb', 'tong-quan': '#1f5f3a', 'hom-nay': '#34a853', 'tiem-nang': '#ff9500', 'khach-hang': '#007aff', 'don-hang': '#a2845e', 'bao-cao': '#5856d6', marketing: '#ff2d55', 'link-qr': '#636366', 'tro-ly-zalo': '#0068ff', 'zalo-sale': '#0b63c4', fanpage: '#1877f2', youtube: '#e62117', tiktok: '#111111', 'bai-web': '#24805b', 'noi-dung': '#d9480f', san: '#ee4d2d', kho: '#8e5a2b', 'ke-toan': '#0a7d5a', 'cai-dat': '#8e8e93', 'hoi-so-lieu': '#af52de', 'giao-viec': '#0a84ff', 'tuyen-dung': '#2f7d5b', 'nhan-su': '#3a7bd5' };
   function viewMore() {
     var main = navMain(), n = navCounts(), info = navInfo();
     var rest = myViews().filter(function (v) { return !gonHid(v) && main.indexOf(v.id) < 0 && v.id !== 'cai-dat' && v.id !== 'giao-viec'; }), gvV = main.indexOf('giao-viec') < 0 && myViews().filter(function (v) { return v.id === 'giao-viec' && !gonHid(v); })[0]; // ✅ Việc tuần lên đầu màn Thêm (16/11/2026)
@@ -971,7 +973,7 @@
   /** Màn Thêm của Quản trị: Việc của sale / Tiền & hàng / Kênh marketing / Công cụ. */
   function moreCeo(rest, vrow, row, group) {
     var pick = function (ids) { return ids.map(function (id) { return rest.filter(function (v) { return v.id === id; })[0]; }).filter(Boolean).map(vrow).join(''); };
-    var known = ['bao-cao', 'hom-nay', 'tiem-nang', 'khach-hang', 'zalo-sale', 'ke-toan', 'kho', 'san', 'link-qr', 'tro-ly-zalo', 'fanpage', 'youtube', 'noi-dung', 'bai-web', 'hoi-so-lieu', 'doi-ai'];
+    var known = ['bao-cao', 'hom-nay', 'tiem-nang', 'khach-hang', 'zalo-sale', 'ke-toan', 'kho', 'san', 'link-qr', 'tro-ly-zalo', 'fanpage', 'youtube', 'tiktok', 'noi-dung', 'bai-web', 'hoi-so-lieu', 'doi-ai'];
     var k = S.d.kho || {}, no = newOrders().length, hot = hotLeads().length, up = unpaidOrders().length, fb = S.d.fbNew || 0;
     // Khung "Việc cần làm bây giờ" (16/11/2026): mỗi dòng = 1 việc, chữ đầu là động từ, bấm là tới đúng chỗ làm
     var todo = [];
@@ -993,7 +995,7 @@
     return todoH +
       group('① Xem đội sale', pick(['bao-cao', 'hom-nay', 'tiem-nang', 'khach-hang', 'zalo-sale']), 'Sale có đang gọi khách và chốt đơn không?') +
       group('② Kiểm tiền & hàng', pick(['ke-toan', 'kho', 'san']), 'Tiền đã về chưa? Hàng còn đủ bán không?') +
-      group('③ Kênh kéo khách về', pick(['doi-ai', 'link-qr', 'tro-ly-zalo', 'fanpage', 'youtube', 'noi-dung', 'bai-web']), 'Giao việc cho Phòng Marketing AI, và nơi khách tìm đến công ty: Zalo, Fanpage, YouTube, bài viết, mã QR') +
+      group('③ Kênh kéo khách về', pick(['doi-ai', 'link-qr', 'tro-ly-zalo', 'fanpage', 'youtube', 'tiktok', 'noi-dung', 'bai-web']), 'Giao việc cho Phòng Marketing AI, và nơi khách tìm đến công ty: Zalo, Fanpage, YouTube, TikTok, bài viết, mã QR') +
       group('④ Công cụ & trợ giúp',
         pick(['hoi-so-lieu']) +
         row('<a class="mr-row" href="/huong-dan/crm/" target="_blank" rel="noopener">', I.help, '#30b0c7', 'Hướng dẫn sử dụng', 'Từng bước làm, có hình minh hoạ', 0) + '</a>' +
@@ -1276,7 +1278,7 @@
     var keepScroll = lastView === v, y = window.scrollY;
     var el = $('#view');
     var focusId = document.activeElement && document.activeElement.id, selStart = document.activeElement && document.activeElement.selectionStart;
-    el.innerHTML = ({ 'hom-nay': viewToday, 'khach-hang': viewCustomers, 'don-hang': viewOrders, 'tiem-nang': viewLeads, 'bao-cao': viewReport, 'cai-dat': viewSettings, 'tong-quan': viewDash, san: viewSan, marketing: viewMkt, 'link-qr': viewLinks, 'tro-ly-zalo': viewZbot, 'zalo-sale': viewZsale, fanpage: viewFp, youtube: viewYt, 'bai-web': viewBlog, 'noi-dung': viewIns, 'hoi-so-lieu': viewAsk, kho: viewKho, 'ke-toan': viewKtab, 'giao-viec': viewGv, 'tuyen-dung': viewTuy, 'nhan-su': viewHso, 'doi-ai': viewAit, them: viewMore })[v]();
+    el.innerHTML = ({ 'hom-nay': viewToday, 'khach-hang': viewCustomers, 'don-hang': viewOrders, 'tiem-nang': viewLeads, 'bao-cao': viewReport, 'cai-dat': viewSettings, 'tong-quan': viewDash, san: viewSan, marketing: viewMkt, 'link-qr': viewLinks, 'tro-ly-zalo': viewZbot, 'zalo-sale': viewZsale, fanpage: viewFp, youtube: viewYt, tiktok: viewTt, 'bai-web': viewBlog, 'noi-dung': viewIns, 'hoi-so-lieu': viewAsk, kho: viewKho, 'ke-toan': viewKtab, 'giao-viec': viewGv, 'tuyen-dung': viewTuy, 'nhan-su': viewHso, 'doi-ai': viewAit, them: viewMore })[v]();
     if (v === homeView()) { btMount(el); htMount(el); snhMount(el); tbMount(el); vhMount(el); hiwMount(el); gvHomeMount(el); topFold(el); goalNag(); } // ☀️ lời chào + lời chúc trên cùng, ngay dưới là 🌿 điều văn hoá hôm nay (16/11/2026 liền mạch với lời chào), rồi 📢 Thông báo
     el.insertAdjacentHTML('beforeend', updatedLine());
     if (focusId && $('#' + focusId)) { var f = $('#' + focusId); f.focus(); try { f.setSelectionRange(selStart, selStart); } catch (e) { } }
@@ -12083,79 +12085,90 @@
     if (ft === 'pages') h += inTabi('Các fanpage đang theo dõi: bật / tắt trợ lý, chờ duyệt hay tự đăng, giờ đăng của từng trang. <b>Ít khi phải sửa.</b>', ['Bấm tên trang để mở cài đặt trang đó', 'Đổi xong bấm <b>Lưu</b>']) + FPG;
     return h;
   }
-  /* ▶️ Trợ lý YouTube (30/11/2026, api/src/ytc.js): thẻ trong tab Fanpage. Đọc bình luận kênh, AI soạn câu trả lời, nhân sự ✅ Gửi / ⏭ Bỏ qua. Nối kênh: Quản trị */
-  var YC = { d: null, busy: 0, err: '' };
-  function ytcFetch() {
-    YC.busy = 1; YC.err = '';
-    api('ytc_view', {}).then(function (j) { YC.d = j; }, function (e) { YC.err = /Không rõ thao tác/.test(e.message) ? 'Máy chủ đang cập nhật bản mới, thử lại sau 2 phút.' : e.message; })
-      .then(function () { YC.busy = 0; if (route().view === 'youtube') render(); });
+  /* ▶️ 🎵 Trợ lý YouTube (api/src/ytc.js) + Trợ lý TikTok (api/src/ttc.js), 30/11/2026: 2 tab riêng, dùng chung 1 giao diện (SOC[k]).
+   * Máy chủ trả cùng khuôn: { cfg, app, auth, chans[{ id, title, on, last, err, at, by }], drafts, log, st7, learn }. Đọc bình luận, AI soạn, nhân sự ✅ Gửi / ⏭ Bỏ qua; nối kênh / tài khoản: Quản trị */
+  var SOC = {
+    youtube: { k: 'youtube', pre: 'ytc', ic: '▶️', name: 'YouTube', unit: 'kênh', guide: '/huong-dan/youtube/', link: function (r) { return 'https://www.youtube.com/watch?v=' + r.vid + '&lc=' + r.cid; },
+      appT: '🔑 Mã ứng dụng Google', appNote: 'dùng chung cho mọi kênh', cbL: 'URI chuyển hướng được phép', cbW: 'Google Cloud', owner: 'tài khoản chủ kênh',
+      f: [['id', '① Client ID', '…apps.googleusercontent.com'], ['secret', '② Client Secret', 'GOCSPX-…', 1]], d: null, busy: 0, err: '' },
+    tiktok: { k: 'tiktok', pre: 'ttc', ic: '🎵', name: 'TikTok', unit: 'tài khoản', guide: '/huong-dan/tiktok/', link: function (r) { return r.vurl || 'https://www.tiktok.com/'; },
+      appT: '🔑 App TikTok', appNote: 'dùng chung cho mọi tài khoản', cbL: 'TikTok account holder redirect URL', cbW: 'trang app TikTok for Business', owner: 'tài khoản TikTok cần nối',
+      f: [['id', '① App ID', 'dãy số'], ['secret', '② Secret', '', 1], ['auth', '③ TikTok account holder authorization URL', 'https://www.tiktok.com/v2/auth/authorize?…']], d: null, busy: 0, err: '' }
+  };
+  function socFetch(P) {
+    P.busy = 1; P.err = '';
+    api(P.pre + '_view', {}).then(function (j) { P.d = j; }, function (e) { P.err = /Không rõ thao tác/.test(e.message) ? 'Máy chủ đang cập nhật bản mới, thử lại sau 2 phút.' : e.message; })
+      .then(function () { P.busy = 0; if (route().view === P.k) render(); });
   }
-  /** ▶️ tab Trợ lý YouTube (30/11/2026: tách khỏi tab Fanpage thành trợ lý riêng) */
-  function viewYt() {
-    var h = '<div class="page-head"><h1>▶️ Trợ lý YouTube</h1></div>' +
-      '<p class="muted small lq-intro">Trợ lý đọc bình luận trên các kênh YouTube 10 phút / lần và soạn sẵn câu trả lời. <b>Việc của bạn: đọc lại rồi bấm Gửi.</b> <a href="/huong-dan/youtube/" target="_blank" rel="noopener">Xem hướng dẫn</a></p>';
-    var d = YC.d, TD = [];
-    if (d && !(d.chans || []).length) TD.push(d.admin ? '🔗 <b>Nối kênh YouTube</b>: làm theo ô <b>🔑 Mã ứng dụng Google</b> cuối trang.' : '🔗 <b>Chưa nối kênh YouTube</b>: nhờ Quản trị nối.');
-    if (d) (d.chans || []).forEach(function (k) { if (k.err && k.on) TD.push('⚠️ Kênh <b>' + esc(k.title) + '</b>: ' + esc(k.err)); });
-    if (d && (d.drafts || []).length) TD.push('▶️ <b>Duyệt ' + d.drafts.length + ' câu trả lời bình luận</b>: đọc, sửa nếu cần rồi bấm <b>✅ Gửi lên YouTube</b> (ngay bên dưới).');
+  function viewYt() { return viewSoc(SOC.youtube); }
+  function viewTt() { return viewSoc(SOC.tiktok); }
+  function viewSoc(P) {
+    var h = '<div class="page-head"><h1>' + P.ic + ' Trợ lý ' + P.name + '</h1></div>' +
+      '<p class="muted small lq-intro">Trợ lý đọc bình luận trên các ' + P.unit + ' ' + P.name + ' 10 phút / lần và soạn sẵn câu trả lời. <b>Việc của bạn: đọc lại rồi bấm Gửi.</b> <a href="' + P.guide + '" target="_blank" rel="noopener">Xem hướng dẫn</a></p>';
+    var d = P.d, TD = [];
+    if (d && !(d.chans || []).length) TD.push(d.admin ? '🔗 <b>Nối ' + P.unit + ' ' + P.name + '</b>: làm theo ô <b>' + P.appT + '</b> cuối trang.' : '🔗 <b>Chưa nối ' + P.unit + ' ' + P.name + '</b>: nhờ Quản trị nối.');
+    if (d) (d.chans || []).forEach(function (k) { if (k.err && k.on) TD.push('⚠️ ' + P.unit.charAt(0).toUpperCase() + P.unit.slice(1) + ' <b>' + esc(k.title) + '</b>: ' + esc(k.err)); });
+    if (d && (d.drafts || []).length) TD.push(P.ic + ' <b>Duyệt ' + d.drafts.length + ' câu trả lời bình luận</b>: đọc, sửa nếu cần rồi bấm <b>✅ Gửi lên ' + P.name + '</b> (ngay bên dưới).');
     if (d) h += aiTodoBox(TD, '🎉 Không có bình luận nào chờ bạn. Có bình luận mới cần duyệt thì việc hiện ở đây và Telegram báo.');
-    return h + ytcHtml();
+    return h + socHtml(P);
   }
-  var YC_ST = { sent: '✅ Đã trả lời', skip: '⏭ Bỏ qua', lead: '🎁 Khách để số' };
-  function ytcHtml() {
-    var h = '';
-    if (!YC.d) { if (!YC.busy && !YC.err) setTimeout(ytcFetch, 0); return h + '<div class="box"><p class="muted">' + (YC.err ? '⚠️ ' + esc(YC.err) + ' <button class="link" data-ytc="reload">Thử lại</button>' : '⏳ Đang tải…') + '</p></div>'; }
-    var d = YC.d, c = d.cfg, n = {}, K = d.chans || [], on = K.filter(function (k) { return k.on; }), bad = on.filter(function (k) { return k.err; });
+  var SOC_ST = { sent: '✅ Đã trả lời', skip: '⏭ Bỏ qua', lead: '🎁 Khách để số' };
+  function socHtml(P) {
+    var h = '', a = 'data-soc="' + P.k + '|';
+    if (!P.d) { if (!P.busy && !P.err) setTimeout(function () { socFetch(P); }, 0); return h + '<div class="box"><p class="muted">' + (P.err ? '⚠️ ' + esc(P.err) + ' <button class="link" ' + a + 'reload">Thử lại</button>' : '⏳ Đang tải…') + '</p></div>'; }
+    var d = P.d, c = d.cfg, n = {}, K = d.chans || [], on = K.filter(function (k) { return k.on; }), bad = on.filter(function (k) { return k.err; });
     var tOf = function (ch) { var k = K.filter(function (z) { return z.id === ch; })[0] || K[0]; return k ? k.title : ''; };
     (d.st7 || []).forEach(function (r) { n[r.status] = r.n; });
-    h += '<div class="box zb-status ' + (on.length && c.on && !bad.length ? 'ok' : 'bad') + '"><p><b>' + (!K.length ? '⚪ Chưa nối kênh YouTube' + (d.admin ? ' (làm theo ô 🔑 Mã ứng dụng Google bên dưới)' : ': nhờ Quản trị nối') : !c.on ? '⏸ Trợ lý đang tắt' : !on.length ? '⏸ Mọi kênh đang tắt' : bad.length ? '⚠️ ' + bad.length + ' kênh đang lỗi' : '🟢 Đang chạy trên ' + on.length + ' kênh') + '</b></p>' +
+    h += '<div class="box zb-status ' + (on.length && c.on && !bad.length ? 'ok' : 'bad') + '"><p><b>' + (!K.length ? '⚪ Chưa nối ' + P.unit + ' ' + P.name + (d.admin ? ' (làm theo ô ' + P.appT + ' bên dưới)' : ': nhờ Quản trị nối') : !c.on ? '⏸ Trợ lý đang tắt' : !on.length ? '⏸ Mọi ' + P.unit + ' đang tắt' : bad.length ? '⚠️ ' + bad.length + ' ' + P.unit + ' đang lỗi' : '🟢 Đang chạy trên ' + on.length + ' ' + P.unit) + '</b></p>' +
       (K.length ? '<p class="small">Chế độ: <b>' + (c.mode === 'auto' ? '🤖 tự gửi câu trả lời' : '⏳ chờ nhân sự duyệt') + '</b> · 7 ngày qua: ' + (n.sent || 0) + ' đã trả lời, ' + (n.draft || 0) + ' chờ duyệt, ' + (n.lead || 0) + ' khách để số, ' + (n.skip || 0) + ' bỏ qua' + (d.learn && d.learn.n ? ' · ✍️ trợ lý đang học từ ' + d.learn.n + ' câu nhân sự sửa' : '') + '</p>' +
-        '<div class="lq-btns"><button class="btn sm" data-ytc="scan">🔄 Đọc bình luận ngay</button>' + (c.on ? '<button class="btn sm ghost" data-ytc="cfg|0|' + c.mode + '">⏸ Tạm tắt cả trợ lý</button>' : '<button class="btn sm" data-ytc="cfg|1|' + c.mode + '">▶️ Bật lại</button>') +
-        (c.mode === 'auto' ? '<button class="btn sm ghost" data-ytc="cfg|1|approve">⏳ Chuyển sang chờ duyệt</button>' : '<button class="btn sm ghost" data-ytc="cfg|1|auto" title="Trợ lý gửi luôn, không chờ duyệt. Nên dùng khi đã thấy trợ lý trả lời đúng 1–2 tuần.">🤖 Cho tự gửi</button>') + '</div>' : '') +
+        '<div class="lq-btns"><button class="btn sm" ' + a + 'scan">🔄 Đọc bình luận ngay</button>' + (c.on ? '<button class="btn sm ghost" ' + a + 'cfg|0|' + c.mode + '">⏸ Tạm tắt cả trợ lý</button>' : '<button class="btn sm" ' + a + 'cfg|1|' + c.mode + '">▶️ Bật lại</button>') +
+        (c.mode === 'auto' ? '<button class="btn sm ghost" ' + a + 'cfg|1|approve">⏳ Chuyển sang chờ duyệt</button>' : '<button class="btn sm ghost" ' + a + 'cfg|1|auto" title="Trợ lý gửi luôn, không chờ duyệt. Nên dùng khi đã thấy trợ lý trả lời đúng 1–2 tuần.">🤖 Cho tự gửi</button>') + '</div>' : '') +
       (!d.aiOn ? '<p class="small">⚠️ Máy chủ chưa có khoá AI nên trợ lý chưa soạn được câu trả lời.</p>' : '') + '</div>';
     if (K.length) {
       var dr = d.drafts || [];
       h += '<h3 class="zb-h" style="font-size:1rem">⏳ Chờ duyệt (' + dr.length + ')</h3>';
       if (!dr.length) h += '<div class="box"><p class="muted">🎉 Không có bình luận nào chờ trả lời.</p></div>';
       dr.forEach(function (r) {
-        h += '<div class="box zb-post zb-need"><div class="zb-ph"><b>' + esc(r.author || 'Người xem') + '</b><span class="zb-due">' + (K.length > 1 ? '📺 ' + esc(tOf(r.ch)) + ' · ' : '') + fDateTime(r.at) + ' · <a href="https://www.youtube.com/watch?v=' + esc(r.vid) + '&lc=' + esc(r.cid) + '" target="_blank" rel="noopener">🎬 ' + esc(r.vtitle || 'Xem video') + '</a></span></div>' +
+        h += '<div class="box zb-post zb-need"><div class="zb-ph"><b>' + esc(r.author || 'Người xem') + '</b><span class="zb-due">' + (K.length > 1 ? '📺 ' + esc(tOf(r.ch)) + ' · ' : '') + fDateTime(r.at) + ' · <a href="' + esc(P.link(r)) + '" target="_blank" rel="noopener">🎬 ' + esc(r.vtitle || 'Xem video') + '</a></span></div>' +
           '<p class="ytc-q">💬 ' + esc(r.text) + '</p>' +
-          '<label class="f"><span>Câu trả lời ' + (r.draft ? '<small class="muted">trợ lý soạn, sửa được</small>' : '<small class="muted">trợ lý chưa soạn được (người gác cổng chặn hoặc lỗi AI), bạn tự viết</small>') + '</span><textarea id="ytcT_' + esc(r.cid) + '" rows="4">' + esc(r.draft || '') + '</textarea></label>' +
+          '<label class="f"><span>Câu trả lời ' + (r.draft ? '<small class="muted">trợ lý soạn, sửa được</small>' : '<small class="muted">trợ lý chưa soạn được (người gác cổng chặn hoặc lỗi AI), bạn tự viết</small>') + '</span><textarea id="socT_' + P.k + '_' + esc(r.cid) + '" rows="4">' + esc(r.draft || '') + '</textarea></label>' +
           (r.err ? '<p class="small err">⚠️ ' + esc(r.err) + '</p>' : '') +
-          '<div class="lq-btns"><button class="btn sm pri" data-ytc="send|' + esc(r.cid) + '">✅ Gửi lên YouTube</button><button class="btn sm ghost" data-ytc="skip|' + esc(r.cid) + '">⏭ Bỏ qua</button></div></div>';
+          '<div class="lq-btns"><button class="btn sm pri" ' + a + 'send|' + esc(r.cid) + '">✅ Gửi lên ' + P.name + '</button><button class="btn sm ghost" ' + a + 'skip|' + esc(r.cid) + '">⏭ Bỏ qua</button></div></div>';
       });
       var lg = d.log || [];
       if (lg.length) h += '<details class="box"><summary><b>🕘 Đã xử lý gần đây (' + lg.length + ')</b></summary>' + lg.map(function (r) {
-        return '<div class="ytc-li"><p class="small"><b>' + (YC_ST[r.status] || r.status) + '</b> <span class="muted">· ' + fDateTime(r.done_at || r.at) + (r.by_name ? ' · ' + esc(r.by_name) : '') + (K.length > 1 ? ' · 📺 ' + esc(tOf(r.ch)) : '') + ' · ' + esc(r.vtitle || '') + '</span></p><p class="small">💬 ' + esc(r.text) + '</p>' + (r.reply ? '<p class="small muted">↪️ ' + esc(r.reply) + '</p>' : '') + '</div>';
+        return '<div class="ytc-li"><p class="small"><b>' + (SOC_ST[r.status] || r.status) + '</b> <span class="muted">· ' + fDateTime(r.done_at || r.at) + (r.by_name ? ' · ' + esc(r.by_name) : '') + (K.length > 1 ? ' · 📺 ' + esc(tOf(r.ch)) : '') + ' · ' + esc(r.vtitle || '') + '</span></p><p class="small">💬 ' + esc(r.text) + '</p>' + (r.reply ? '<p class="small muted">↪️ ' + esc(r.reply) + '</p>' : '') + '</div>';
       }).join('') + '</details>';
-      // 📺 từng kênh (30/11/2026: nối nhiều kênh)
-      h += '<h3 class="zb-h" style="font-size:1rem">📺 Kênh đang nối (' + K.length + ')</h3><div class="box">' + K.map(function (k) {
+      h += '<h3 class="zb-h" style="font-size:1rem">📺 ' + P.unit.charAt(0).toUpperCase() + P.unit.slice(1) + ' đang nối (' + K.length + ')</h3><div class="box">' + K.map(function (k) {
         return '<div class="ytc-ch"><p><b>' + esc(k.title) + '</b> <span class="small">' + (k.on ? '🟢 đang bật' : '⏸ đang tắt') + '</span></p>' +
           '<p class="small muted">' + (k.last ? 'Đọc lần cuối ' + fDateTime(k.last.at) + ' (' + k.last.n + ' bình luận gần nhất)' : 'Chưa đọc lần nào (tự đọc 10 phút / lần, 7h–22h)') + ' · nối ' + fDateTime(k.at) + (k.by ? ' bởi ' + esc(k.by) : '') + '</p>' +
           (k.err ? '<p class="small err">⚠️ ' + esc(k.err) + '</p>' : '') +
-          (d.mgr ? '<div class="lq-btns">' + (k.on ? '<button class="btn sm ghost" data-ytc="ch|' + esc(k.id) + '|0">⏸ Tắt kênh này</button>' : '<button class="btn sm" data-ytc="ch|' + esc(k.id) + '|1">▶️ Bật kênh này</button>') + (d.admin ? '<button class="btn sm ghost" data-ytc="del|' + esc(k.id) + '">🗑 Gỡ kênh</button>' : '') + '</div>' : '') + '</div>';
-      }).join('') + (d.auth ? '<div class="lq-btns"><a class="btn sm pri" href="' + esc(d.auth) + '" target="_blank" rel="noopener">➕ Nối thêm kênh</a></div><p class="small muted">Đăng nhập tài khoản chủ kênh cần thêm, chọn đúng kênh. Xong quay lại bấm <button class="link" data-ytc="reload">Tải lại</button>.</p>' : '') + '</div>';
+          (d.mgr ? '<div class="lq-btns">' + (k.on ? '<button class="btn sm ghost" ' + a + 'ch|' + esc(k.id) + '|0">⏸ Tắt ' + P.unit + ' này</button>' : '<button class="btn sm" ' + a + 'ch|' + esc(k.id) + '|1">▶️ Bật ' + P.unit + ' này</button>') + (d.admin ? '<button class="btn sm ghost" ' + a + 'del|' + esc(k.id) + '">🗑 Gỡ ' + P.unit + '</button>' : '') + '</div>' : '') + '</div>';
+      }).join('') + (d.auth ? '<div class="lq-btns"><a class="btn sm pri" href="' + esc(d.auth) + '" target="_blank" rel="noopener">➕ Nối thêm ' + P.unit + '</a></div><p class="small muted">Đăng nhập ' + P.owner + ', chọn đúng ' + P.unit + '. Xong quay lại bấm <button class="link" ' + a + 'reload">Tải lại</button>.</p>' : '') + '</div>';
     }
-    if (d.admin) h += '<details class="box"' + (d.app.secret ? '' : ' open') + '><summary><b>🔑 Mã ứng dụng Google</b> <span class="small muted">chỉ Quản trị · ' + (d.app.secret ? 'đã có, dùng chung cho mọi kênh' : 'chưa có') + '</span></summary>' +
-      '<p class="small">Làm 1 lần, khoảng 10 phút. <a href="/huong-dan/youtube/#noi-kenh" target="_blank" rel="noopener">Xem hướng dẫn từng bước</a>. Ô <b>URI chuyển hướng được phép</b> trong Google Cloud dán đúng: <code>' + esc(d.app.cb) + '</code></p>' +
-      '<label class="f"><span>① Client ID</span><input id="ytcId" value="' + esc(d.app.id) + '" placeholder="…apps.googleusercontent.com" autocomplete="off"></label>' +
-      '<label class="f"><span>② Client Secret ' + (d.app.secret ? '<small class="muted">đã lưu, để trống nếu không đổi</small>' : '') + '</span><input id="ytcSec" type="password" autocomplete="off" placeholder="GOCSPX-…"></label>' +
-      '<div class="lq-btns"><button class="btn sm" data-ytc="app">💾 Lưu</button>' + (d.auth && !K.length ? '<a class="btn sm pri" href="' + esc(d.auth) + '" target="_blank" rel="noopener">③ 🔗 Đăng nhập Google bằng tài khoản chủ kênh</a>' : '') + '</div>' +
-      (d.auth && !K.length ? '<p class="small muted">Đăng nhập xong quay lại đây, bấm <button class="link" data-ytc="reload">Tải lại</button>.</p>' : '') + '</details>';
+    if (d.admin) {
+      var ready = d.app.secret && P.f.every(function (f) { return f[3] || d.app[f[0]]; });
+      h += '<details class="box"' + (ready ? '' : ' open') + '><summary><b>' + P.appT + '</b> <span class="small muted">chỉ Quản trị · ' + (ready ? 'đã có, ' + P.appNote : 'chưa có') + '</span></summary>' +
+        '<p class="small">Làm 1 lần. <a href="' + P.guide + '#noi-kenh" target="_blank" rel="noopener">Xem hướng dẫn từng bước</a>. Ô <b>' + P.cbL + '</b> trong ' + P.cbW + ' dán đúng: <code>' + esc(d.app.cb) + '</code></p>' +
+        P.f.map(function (f) { return '<label class="f"><span>' + f[1] + (f[3] && d.app[f[0]] ? ' <small class="muted">đã lưu, để trống nếu không đổi</small>' : '') + '</span><input id="socF_' + P.k + '_' + f[0] + '"' + (f[3] ? ' type="password"' : ' value="' + esc(d.app[f[0]] || '') + '"') + ' autocomplete="off" placeholder="' + esc(f[2]) + '"></label>'; }).join('') +
+        '<div class="lq-btns"><button class="btn sm" ' + a + 'app">💾 Lưu</button>' + (d.auth && !K.length ? '<a class="btn sm pri" href="' + esc(d.auth) + '" target="_blank" rel="noopener">🔗 Đăng nhập bằng ' + P.owner + '</a>' : '') + '</div>' +
+        (d.auth && !K.length ? '<p class="small muted">Đăng nhập xong quay lại đây, bấm <button class="link" ' + a + 'reload">Tải lại</button>.</p>' : '') + '</details>';
+    }
     return h;
   }
   document.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-ytc]'); if (!t) return;
-    var v = t.getAttribute('data-ytc').split('|'), a = v[0], fail = function (er) { t.disabled = false; toast(er.message, true); }, done = function (msg) { return function () { if (msg) toast(msg); YC.d = null; render(); }; };
-    if (a === 'reload') { YC.err = ''; YC.d = null; return render(); }
+    var t = e.target.closest('[data-soc]'); if (!t) return;
+    var v = t.getAttribute('data-soc').split('|'), P = SOC[v[0]], act = v[1]; if (!P) return;
+    var fail = function (er) { t.disabled = false; toast(er.message, true); }, done = function (msg) { return function () { if (msg) toast(msg); P.d = null; render(); }; }, cmd = function (x, body) { return api(P.pre + '_' + x, body); };
+    if (act === 'reload') { P.err = ''; P.d = null; return render(); }
     t.disabled = true;
-    if (a === 'scan') return api('ytc_scan', {}).then(done('Đã đọc bình luận mới ✓'), fail);
-    if (a === 'cfg') return api('ytc_cfg', { on: v[1] === '1', mode: v[2] }).then(done('Đã lưu ✓'), fail);
-    if (a === 'app') return api('ytc_app', { id: ($('#ytcId') || {}).value || '', secret: ($('#ytcSec') || {}).value || '' }).then(done('Đã lưu ✓'), fail);
-    if (a === 'ch') return api('ytc_ch', { ch: v[1], on: v[2] === '1' }).then(done(v[2] === '1' ? 'Đã bật kênh ✓' : 'Đã tắt kênh'), fail);
-    if (a === 'del') { if (!confirm('Gỡ kênh này? Trợ lý sẽ ngừng đọc và trả lời bình luận của kênh này. Muốn dùng lại thì bấm ➕ Nối thêm kênh.')) { t.disabled = false; return; } return api('ytc_del', { ch: v[1] }).then(done('Đã gỡ kênh'), fail); }
-    if (a === 'skip') return api('ytc_skip', { cid: v[1] }).then(done(''), fail);
-    if (a === 'send') { var tx = ($('#ytcT_' + v[1]) || {}).value || ''; if (!tx.trim()) { t.disabled = false; return toast('Câu trả lời đang trống.', true); } return api('ytc_send', { cid: v[1], text: tx }).then(done('Đã gửi lên YouTube ✓'), fail); }
+    if (act === 'scan') return cmd('scan', {}).then(done('Đã đọc bình luận mới ✓'), fail);
+    if (act === 'cfg') return cmd('cfg', { on: v[2] === '1', mode: v[3] }).then(done('Đã lưu ✓'), fail);
+    if (act === 'app') { var body = {}; P.f.forEach(function (f) { body[f[0]] = ($('#socF_' + P.k + '_' + f[0]) || {}).value || ''; }); return cmd('app', body).then(done('Đã lưu ✓'), fail); }
+    if (act === 'ch') return cmd('ch', { ch: v[2], on: v[3] === '1' }).then(done(v[3] === '1' ? 'Đã bật ✓' : 'Đã tắt'), fail);
+    if (act === 'del') { if (!confirm('Gỡ ' + P.unit + ' này? Trợ lý sẽ ngừng đọc và trả lời bình luận của ' + P.unit + ' này. Muốn dùng lại thì bấm ➕ Nối thêm ' + P.unit + '.')) { t.disabled = false; return; } return cmd('del', { ch: v[2] }).then(done('Đã gỡ'), fail); }
+    if (act === 'skip') return cmd('skip', { cid: v[2] }).then(done(''), fail);
+    if (act === 'send') { var el = document.getElementById('socT_' + P.k + '_' + v[2]), tx = el ? el.value : ''; if (!tx.trim()) { t.disabled = false; return toast('Câu trả lời đang trống.', true); } return cmd('send', { cid: v[2], text: tx }).then(done('Đã gửi lên ' + P.name + ' ✓'), fail); }
   });
   /* 👥 Bài cho nhóm Facebook (28/11/2026, api/src/fb.js fbgList): bài nhóm Zalo đã duyệt, link đã đổi mã theo dõi sang Facebook */
   function fbgT(p) { return new Date(p.day.slice(0, 4) + '-' + p.day.slice(4, 6) + '-' + p.day.slice(6, 8) + 'T' + (p.at || '12:00') + ':00+07:00').getTime(); }
