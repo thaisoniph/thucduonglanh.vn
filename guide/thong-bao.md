@@ -46,6 +46,14 @@ Chỉ **Quản lý** và **Quản trị** đăng được. Bấm **➕ Đăng th
 4. Để tích **Gửi Telegram** thì ai đã kết nối Telegram sẽ nhận tin ngay.
 5. Bấm **📢 Đăng**.
 
+### Đăng kèm ảnh
+
+Ở ô **🖼 Ảnh kèm**, bấm **➕ Chọn ảnh từ máy**. Chọn được 1 hay nhiều ảnh một lúc, tối đa 10 ảnh. Muốn thêm thì bấm **➕ Thêm ảnh**, chọn nhầm thì bấm dấu **✕** đỏ trên ảnh.
+
+- Ảnh hiện ngay trong thông báo, bấm vào ảnh để xem to.
+- Có tích Gửi Telegram thì mọi người nhận tin chữ trước, ngay dưới là album ảnh.
+- Ảnh tự thu nhỏ cho nhẹ, chụp bằng điện thoại cứ chọn thẳng.
+
 ### Hẹn giờ, thời gian hiện, ghim
 
 Trong khung đăng có thêm 3 ô, không bắt buộc:

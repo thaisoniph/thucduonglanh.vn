@@ -124,6 +124,12 @@ export async function telegramPhoto(env, chatId, dataUrl, caption) {
     if (!r.ok) await telegramTo(env, chatId, caption);
   } catch (e) { console.error('telegramPhoto', e.message); await telegramTo(env, chatId, caption); }
 }
+/** Gửi 1–10 ảnh theo link (Telegram tự tải về) thành 1 album. Lỗi thì bỏ qua: tin chữ đã gửi trước. */
+export async function telegramPics(env, chatId, urls) {
+  const c = await tgConf(env); if (!c.token || !chatId || !urls || !urls.length || env.MOCK_GOOGLE) return;
+  const one = urls.length === 1, body = one ? { chat_id: String(chatId), photo: urls[0] } : { chat_id: String(chatId), media: urls.slice(0, 10).map(u => ({ type: 'photo', media: u })) };
+  try { await fetch('https://api.telegram.org/bot' + c.token + (one ? '/sendPhoto' : '/sendMediaGroup'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); } catch (e) { console.error('telegramPics', e.message); }
+}
 export async function telegramTo(env, chatId, text) {
   const c = await tgConf(env); if (!c.token || !chatId) return;
   if (env.MOCK_GOOGLE) { console.log('TG', chatId, text); return; }

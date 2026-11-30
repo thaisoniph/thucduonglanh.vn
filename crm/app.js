@@ -16787,6 +16787,7 @@
       (p.pin && !p.gone ? '<span class="tb-tag tb-pin">📌 Ghim đầu</span>' : '') + (p.until && !p.gone && !p.wait ? '<span class="tb-tag">Hiện đến hết ' + fDate(p.until - 1) + '</span>' : '');
     return '<article class="tb-post' + (p.mine || p.wait || p.gone ? ' tb-seen' : '') + (p.pin && !p.gone ? ' tb-pinned' : '') + '">' + (tag ? '<div class="tb-tags">' + tag + '</div>' : '') + '<div class="tb-kind">' + esc(p.kind) + ' · ' + fDateTime(p.at) + ' · ' + esc(p.by) + (p.upd ? ' · đã sửa' : '') + '</div>' +
       '<h3>' + esc(p.title) + '</h3>' + (p.body ? '<p class="tb-body">' + tbText(p.body) + '</p>' : '') +
+      (p.imgs && p.imgs.length ? '<div class="tb-imgs">' + p.imgs.map(function (u) { return '<a href="' + esc(u) + '" target="_blank" rel="noopener"><img src="' + esc(u) + '" alt="Ảnh kèm thông báo" loading="lazy"></a>'; }).join('') + '</div>' : '') +
       (p.link ? '<a class="btn sm tb-link" href="' + esc(p.link) + '" target="_blank" rel="noopener">📄 Mở văn bản / link đính kèm</a>' : '') +
       '<div class="tb-act">' + (p.mine ? '<span class="tb-ok">✅ ' + (p.own ? 'Bạn đăng tin này' : 'Bạn đã đọc lúc ' + fDateTime(p.mine)) + '</span>' : p.wait || p.gone ? '' : '<button class="btn pri" data-tb="read" data-id="' + p.id + '">✅ Tôi đã đọc</button>') +
       (p.read ? '<button class="btn sm" data-tb="who" data-id="' + p.id + '">👁 ' + p.n + '/' + p.total + ' người đã đọc</button>' : '<span class="tb-cnt">' + p.n + ' người đã đọc</span>') +
@@ -16800,11 +16801,31 @@
       '<label>Nội dung<textarea id="tbBodyIn" rows="5" maxlength="4000" placeholder="Viết ngắn gọn: việc gì, ai cần làm gì, hạn khi nào">' + esc(e.body || '') + '</textarea></label>' +
       '<label>Link văn bản (không bắt buộc)<input id="tbLinkIn" maxlength="500" placeholder="Dán link Google Drive / Google Docs của văn bản" value="' + esc(e.link || '') + '"></label>' +
       '<p class="hint" style="margin:2px 0 6px">Văn bản để trên Google Drive, nhớ chia sẻ "Bất kỳ ai có đường liên kết đều xem được" hoặc chia sẻ cho email nhân sự.</p>' +
+      '<div class="tb-imgf"><span>🖼 Ảnh kèm (không bắt buộc, tối đa 10 ảnh)</span><div id="tbImgs">' + tbThumbs() + '</div></div>' +
       '<div class="tb-when"><label>⏰ Bắt đầu hiện lúc<input type="datetime-local" id="tbShowIn" value="' + tbLocal(e.showAt) + '"><small>Để trống = hiện ngay khi bấm Đăng</small></label>' +
       '<label>⌛ Hiện đến hết ngày<input type="date" id="tbUntilIn" value="' + (e.until ? tbLocal(e.until - 1).slice(0, 10) : '') + '"><small>Để trống = hiện 60 ngày. Quá ngày này nhân viên không thấy nữa</small></label></div>' +
       '<label class="tb-chk"><input type="checkbox" id="tbPin"' + (e.pin ? ' checked' : '') + '> 📌 Ghim lên đầu (tin quan trọng, luôn nằm trên các tin khác tới khi hết hạn hiện)</label>' +
       '<label class="tb-chk"><input type="checkbox" id="tbTg" checked> Gửi Telegram riêng cho mọi người (ai đã kết nối Telegram với CRM). Có hẹn giờ thì tới giờ mới gửi</label>' +
       '<div class="tb-act"><button class="btn pri" data-tb="save">' + (e.id ? 'Lưu' : '📢 Đăng') + '</button><button class="btn" data-tb="cancel">Huỷ</button></div></div>';
+  }
+  /** 30/11/2026: ảnh kèm thông báo đang chọn (S.tbImgs: link ảnh đã lưu hoặc data:image mới chọn từ máy) + nút ➕ chọn thêm. */
+  function tbThumbs() {
+    var L = S.tbImgs || [];
+    return L.map(function (u, i) { return '<span class="tb-th"><img src="' + esc(u) + '" alt="Ảnh ' + (i + 1) + '"><button type="button" data-tbi="' + i + '" title="Bỏ ảnh này" aria-label="Bỏ ảnh ' + (i + 1) + '">✕</button></span>'; }).join('') +
+      (L.length < 10 ? '<label class="btn sm tb-addimg">➕ ' + (L.length ? 'Thêm ảnh' : 'Chọn ảnh từ máy') + '<input type="file" id="tbImgIn" accept="image/*" multiple hidden></label>' : '');
+  }
+  function tbThumbsBind() {
+    var box = $('#tbImgs'); if (!box) return;
+    box.innerHTML = tbThumbs();
+    $$('[data-tbi]', box).forEach(function (b) { b.onclick = function () { S.tbImgs.splice(+b.getAttribute('data-tbi'), 1); tbThumbsBind(); }; });
+    var fi = $('#tbImgIn'); if (!fi) return;
+    fi.onchange = function () {
+      var F = Array.prototype.slice.call(fi.files || []).filter(function (f) { return /^image\//.test(f.type); }), room = 10 - S.tbImgs.length;
+      if (F.length > room) toast('Tối đa 10 ảnh, chỉ lấy ' + room + ' ảnh đầu', true);
+      F = F.slice(0, room); if (!F.length) return;
+      toast('⏳ Đang thu nhỏ ' + F.length + ' ảnh…');
+      Promise.all(F.map(shrinkImage)).then(function (A) { S.tbImgs = S.tbImgs.concat(A); tbThumbsBind(); }, function () { toast('Không đọc được ảnh, bạn chọn ảnh khác giúp nhé', true); });
+    };
   }
   /** ms → "2026-11-14T08:00" cho ô datetime-local (giờ máy người dùng). */
   function tbLocal(ms) { if (!ms) return ''; var d = new Date(ms), z = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + 'T' + z(d.getHours()) + ':' + z(d.getMinutes()); }
@@ -16822,21 +16843,22 @@
       (S.tbNew ? tbForm() : '') + (list.length ? list.map(tbPost).join('') : '<p class="hint">Chưa có thông báo nào trong 60 ngày qua.</p>') + more + fam + '</section>';
   }
   function tbBind() {
+    tbThumbsBind();
     $$('#tbBox [data-tb]').forEach(function (b) {
       b.onclick = function () {
         var k = b.getAttribute('data-tb'), id = +b.getAttribute('data-id') || 0;
         if (k === 'open') { S.tbOpen = 1; return tbPaint(); }
         if (k === 'more') { S.tbMore = 1; return tbPaint(); }
         if (k === 'close') { S.tbOpen = 0; S.tbNew = 0; S.tbEdit = 0; return tbPaint(); }
-        if (k === 'new') { S.tbNew = 1; S.tbEdit = 0; tbPaint(); var i = $('#tbTitle'); if (i) i.focus(); return; }
-        if (k === 'edit') { S.tbNew = 1; S.tbEdit = id; S.tbOpen = 1; tbPaint(); $('#tbBox').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+        if (k === 'new') { S.tbNew = 1; S.tbEdit = 0; S.tbImgs = []; tbPaint(); var i = $('#tbTitle'); if (i) i.focus(); return; }
+        if (k === 'edit') { S.tbNew = 1; S.tbEdit = id; S.tbOpen = 1; S.tbImgs = ((S.tb.posts.filter(function (q) { return q.id === id; })[0] || {}).imgs || []).slice(); tbPaint(); $('#tbBox').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
         if (k === 'cancel') { S.tbNew = 0; S.tbEdit = 0; return tbPaint(); }
         if (k === 'who') { S.tbWho = S.tbWho === id ? 0 : id; return tbPaint(); }
         if (k === 'del' && !confirm('Ẩn thông báo này? Mọi người sẽ không thấy nữa.')) return;
         var p = { id: id }, ok = '';
         if (k === 'save') {
           var sv = $('#tbShowIn').value, uv = $('#tbUntilIn').value;
-          p = { id: S.tbEdit || 0, kind: $('#tbKind').value, title: $('#tbTitle').value, body: $('#tbBodyIn').value, link: $('#tbLinkIn').value, tg: $('#tbTg').checked ? 1 : 0, pin: $('#tbPin').checked ? 1 : 0,
+          p = { id: S.tbEdit || 0, kind: $('#tbKind').value, title: $('#tbTitle').value, body: $('#tbBodyIn').value, link: $('#tbLinkIn').value, tg: $('#tbTg').checked ? 1 : 0, pin: $('#tbPin').checked ? 1 : 0, imgs: S.tbImgs || [],
             showAt: sv ? new Date(sv).getTime() : 0, until: uv ? new Date(uv + 'T00:00').getTime() + DAY : 0 }; // hiện đến HẾT ngày đã chọn
           if (!p.title.trim()) return toast('Bạn ghi tiêu đề thông báo nhé', true);
           if (p.until && p.until <= Math.max(Date.now(), p.showAt || 0)) return toast('Ngày "hiện đến" phải sau giờ bắt đầu hiện', true);

@@ -7,7 +7,8 @@
  *   được Telegram nhắc riêng; người đăng nhận danh sách người chưa đọc. Không dùng AI. */
 import { run, all, esc, DAY, CRM_URL, kvGet, kvSet } from './lib.js';
 import { crmUsers, SUPER_ADMIN } from './crm.js';
-import { telegramTo } from './google.js';
+import { telegramTo, telegramPics } from './google.js';
+import { zImgSave } from './zbot.js';
 
 export const TB_KINDS = ['📢 Thông báo', '📄 Văn bản', '📅 Lịch / sự kiện', '🎉 Tin vui'];
 const KEEP = 60 * DAY; // thẻ hiện tin trong 60 ngày gần nhất
@@ -20,13 +21,15 @@ async function schema(db) {
   await run(db, `CREATE TABLE IF NOT EXISTS tb_read (post INTEGER, email TEXT, name TEXT DEFAULT '', at INTEGER, PRIMARY KEY (post, email))`);
   // 14/11/2026 anh Sơn: hẹn giờ hiện (show_at), hiện đến hết ngày (until), 📌 ghim đầu (pin), Telegram chờ tới giờ hẹn mới gửi (tg_wait)
   const cols = (await all(db, 'PRAGMA table_info(tb_posts)')).map(c => c.name);
-  for (const [c, def] of [['show_at', 'INTEGER'], ['until', 'INTEGER'], ['pin', 'INTEGER DEFAULT 0'], ['tg_wait', 'INTEGER DEFAULT 0']]) if (!cols.includes(c)) { try { await run(db, `ALTER TABLE tb_posts ADD COLUMN ${c} ${def}`); } catch (e) { } }
+  for (const [c, def] of [['show_at', 'INTEGER'], ['until', 'INTEGER'], ['pin', 'INTEGER DEFAULT 0'], ['tg_wait', 'INTEGER DEFAULT 0'], ['imgs', "TEXT DEFAULT ''"]]) if (!cols.includes(c)) { try { await run(db, `ALTER TABLE tb_posts ADD COLUMN ${c} ${def}`); } catch (e) { } }
+  await run(db, 'CREATE TABLE IF NOT EXISTS zb_imgs (id TEXT PRIMARY KEY, data TEXT, at INTEGER)'); // 30/11/2026 ảnh kèm thông báo: dùng chung kho ảnh trợ lý Zalo (/zb-img/<id>)
   schemaOk = true;
 }
 
 const staff = async x => (await crmUsers(x)).filter(z => z.active);
 const clean = (s, n) => String(s || '').replace(/\r/g, '').trim().slice(0, n);
 
+const imgsOf = p => { try { return JSON.parse(p.imgs || '[]'); } catch (e) { return []; } };
 const SHOW = 'coalesce(show_at, at)'; // giờ tin bắt đầu hiện (hẹn giờ) hoặc giờ đăng
 /** Danh sách cho thẻ: tin đang hiện (đã tới giờ hẹn, chưa quá ngày "hiện đến", không có hạn thì 60 ngày), 📌 ghim trước rồi mới nhất trước;
  *  mình đã đọc chưa, bao nhiêu người đã đọc. Quản lý trở lên (và người đăng) có thêm danh sách đã đọc / chưa đọc,
@@ -35,14 +38,14 @@ export async function tbList(x, u) {
   await schema(x.db);
   if (u.level >= 2) try { await tbSeed(x); } catch (e) { console.error('tbSeed', e.message); } // tin đăng hộ anh Sơn có ngay khi quản lý mở CRM, không chờ cron 7h
   const now = Date.now(), mgr = u.level >= 2;
-  const posts = await all(x.db, `SELECT id, kind, title, body, link, by_email, by_name, at, upd_at, show_at, until, pin FROM tb_posts WHERE del = 0 AND ${SHOW} > ? AND (? OR by_email = ? OR (${SHOW} <= ? AND (until IS NULL OR until > ?))) ORDER BY (${SHOW} > ?) DESC, (pin = 1 AND (until IS NULL OR until > ?)) DESC, ${SHOW} DESC LIMIT 40`,
+  const posts = await all(x.db, `SELECT id, kind, title, body, link, imgs, by_email, by_name, at, upd_at, show_at, until, pin FROM tb_posts WHERE del = 0 AND ${SHOW} > ? AND (? OR by_email = ? OR (${SHOW} <= ? AND (until IS NULL OR until > ?))) ORDER BY (${SHOW} > ?) DESC, (pin = 1 AND (until IS NULL OR until > ?)) DESC, ${SHOW} DESC LIMIT 40`,
     now - KEEP, mgr ? 1 : 0, u.email, now, now, now, now);
   const ids = posts.map(p => p.id), reads = ids.length ? await all(x.db, `SELECT post, email, name, at FROM tb_read WHERE post IN (${ids.map(() => '?').join(',')})`, ...ids) : [];
   const ppl = await staff(x);
   const out = posts.filter(p => !(p.until && p.until <= now - 14 * DAY)).map(p => {
     const rs = reads.filter(r => r.post === p.id), me = rs.find(r => r.email === u.email), who = ppl.filter(z => z.email !== p.by_email);
     const sh = p.show_at || p.at;
-    const o = { id: p.id, kind: p.kind, title: p.title, body: p.body, link: p.link, by: p.by_name, at: sh, posted: p.at, showAt: p.show_at || null, until: p.until || null, pin: p.pin ? 1 : 0, wait: sh > now ? 1 : 0, gone: p.until && p.until <= now ? 1 : 0, upd: p.upd_at || null, mine: me ? me.at : (p.by_email === u.email ? p.at : null), own: p.by_email === u.email, n: rs.filter(r => r.email !== p.by_email).length, total: who.length };
+    const o = { id: p.id, kind: p.kind, title: p.title, body: p.body, link: p.link, imgs: imgsOf(p), by: p.by_name, at: sh, posted: p.at, showAt: p.show_at || null, until: p.until || null, pin: p.pin ? 1 : 0, wait: sh > now ? 1 : 0, gone: p.until && p.until <= now ? 1 : 0, upd: p.upd_at || null, mine: me ? me.at : (p.by_email === u.email ? p.at : null), own: p.by_email === u.email, n: rs.filter(r => r.email !== p.by_email).length, total: who.length };
     if (mgr || o.own) { const got = {}; rs.forEach(r => { got[r.email] = r.at; }); o.read = who.filter(z => got[z.email]).map(z => ({ name: z.name, at: got[z.email] })); o.unread = who.filter(z => !got[z.email]).map(z => z.name); }
     return o;
   });
@@ -70,13 +73,19 @@ export async function tbSave(x, u, d) {
   if (showAt && showAt <= now + 60e3) showAt = null; // giờ đã qua → hiện ngay
   if (showAt && showAt > now + 90 * DAY) return { ok: false, error: 'Chỉ hẹn giờ trong 90 ngày tới.' };
   if (until && until <= (showAt || now)) return { ok: false, error: 'Ngày "hiện đến" phải sau giờ bắt đầu hiện.' };
+  let imgs = null; // 30/11/2026 anh Sơn: đăng kèm 1 hay nhiều ảnh (tối đa 10 = 1 album Telegram). null = máy cũ không gửi ảnh → giữ ảnh cũ
+  if (Array.isArray(d.imgs)) {
+    if (d.imgs.length > 10) return { ok: false, error: 'Tối đa 10 ảnh mỗi thông báo.' };
+    imgs = [];
+    for (const v of d.imgs) { const im = await zImgSave(x, v, now); if (im.error) return { ok: false, error: im.error }; if (im.img) imgs.push(im.img); }
+  }
   const wait = d.tg && showAt ? 1 : 0; // hẹn giờ + gửi Telegram → tbTick gửi khi tới giờ
-  if (id) await run(x.db, 'UPDATE tb_posts SET kind = ?, title = ?, body = ?, link = ?, upd_at = ?, show_at = ?, until = ?, pin = ?, tg_wait = ? WHERE id = ? AND del = 0', kind, title, body, link, now, showAt, until, pin, wait, id);
-  else await run(x.db, 'INSERT INTO tb_posts (kind, title, body, link, by_email, by_name, at, show_at, until, pin, tg_wait) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', kind, title, body, link, u.email, u.name, now, showAt, until, pin, wait);
+  if (id) await run(x.db, 'UPDATE tb_posts SET kind = ?, title = ?, body = ?, link = ?, upd_at = ?, show_at = ?, until = ?, pin = ?, tg_wait = ?, imgs = coalesce(?, imgs) WHERE id = ? AND del = 0', kind, title, body, link, now, showAt, until, pin, wait, imgs && JSON.stringify(imgs), id);
+  else await run(x.db, 'INSERT INTO tb_posts (kind, title, body, link, by_email, by_name, at, show_at, until, pin, tg_wait, imgs) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', kind, title, body, link, u.email, u.name, now, showAt, until, pin, wait, JSON.stringify(imgs || []));
   let sent = 0;
   if (d.tg && !showAt) {
-    const msg = kind + (id ? ' (đã sửa)' : '') + ': <b>' + esc(title) + '</b>\n' + (body ? esc(body.length > 600 ? body.slice(0, 600) + '…' : body) + '\n' : '') + (link ? '📎 ' + esc(link) + '\n' : '') + '\n— ' + esc(u.name) + '\n👉 Mở CRM bấm <b>✅ Tôi đã đọc</b>: ' + CRM_URL;
-    for (const z of await staff(x)) if (z.tg && z.email !== u.email) { try { await telegramTo(x.env, z.tg, msg); sent++; } catch (e) { console.error('tb tg', e.message); } }
+    const msg = kind + (id ? ' (đã sửa)' : '') + ': <b>' + esc(title) + '</b>\n' + (body ? esc(body.length > 600 ? body.slice(0, 600) + '…' : body) + '\n' : '') + (link ? '📎 ' + esc(link) + '\n' : '') + (imgs && imgs.length ? '🖼 Kèm ' + imgs.length + ' ảnh ngay dưới\n' : '') + '\n— ' + esc(u.name) + '\n👉 Mở CRM bấm <b>✅ Tôi đã đọc</b>: ' + CRM_URL;
+    for (const z of await staff(x)) if (z.tg && z.email !== u.email) { try { await telegramTo(x.env, z.tg, msg); if (imgs && imgs.length) await telegramPics(x.env, z.tg, imgs); sent++; } catch (e) { console.error('tb tg', e.message); } }
   }
   const r = await tbList(x, u); r.sent = sent; r.wait = wait; return r;
 }
@@ -95,13 +104,13 @@ async function tbSeed(x) {
 export async function tbTick(x) {
   await schema(x.db);
   try { await tbSeed(x); } catch (e) { console.error('tbSeed', e.message); }
-  const now = Date.now(), posts = await all(x.db, 'SELECT id, kind, title, body, link, by_email, by_name FROM tb_posts WHERE del = 0 AND tg_wait = 1 AND show_at <= ?', now);
+  const now = Date.now(), posts = await all(x.db, 'SELECT id, kind, title, body, link, imgs, by_email, by_name FROM tb_posts WHERE del = 0 AND tg_wait = 1 AND show_at <= ?', now);
   if (!posts.length) return 0;
   const ppl = await staff(x); let n = 0;
   for (const p of posts) {
     await run(x.db, 'UPDATE tb_posts SET tg_wait = 0 WHERE id = ?', p.id); // đánh dấu trước: lỗi giữa chừng không gửi lặp
-    const msg = p.kind + ': <b>' + esc(p.title) + '</b>\n' + (p.body ? esc(p.body.length > 600 ? p.body.slice(0, 600) + '…' : p.body) + '\n' : '') + (p.link ? '📎 ' + esc(p.link) + '\n' : '') + '\n— ' + esc(p.by_name) + '\n👉 Mở CRM bấm <b>✅ Tôi đã đọc</b>: ' + CRM_URL;
-    for (const z of ppl) if (z.tg && z.email !== p.by_email) { try { await telegramTo(x.env, z.tg, msg); n++; } catch (e) { console.error('tbTick tg', e.message); } }
+    const im = imgsOf(p), msg = p.kind + ': <b>' + esc(p.title) + '</b>\n' + (p.body ? esc(p.body.length > 600 ? p.body.slice(0, 600) + '…' : p.body) + '\n' : '') + (p.link ? '📎 ' + esc(p.link) + '\n' : '') + (im.length ? '🖼 Kèm ' + im.length + ' ảnh ngay dưới\n' : '') + '\n— ' + esc(p.by_name) + '\n👉 Mở CRM bấm <b>✅ Tôi đã đọc</b>: ' + CRM_URL;
+    for (const z of ppl) if (z.tg && z.email !== p.by_email) { try { await telegramTo(x.env, z.tg, msg); if (im.length) await telegramPics(x.env, z.tg, im); n++; } catch (e) { console.error('tbTick tg', e.message); } }
   }
   return n;
 }

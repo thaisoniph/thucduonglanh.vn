@@ -2424,6 +2424,14 @@ b.csx-c-ok { color: var(--primary-2); } b.csx-c-sua { color: var(--orange); } b.
 .tb-post h3 { font-size: 17px; color: var(--ink); margin: 2px 0 4px; }
 .tb-body { margin: 0 0 8px; white-space: normal; overflow-wrap: anywhere; }
 .tb-link { display: inline-block; margin: 0 0 8px; }
+.tb-imgs { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; margin: 0 0 8px; }
+.tb-imgs img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; display: block; }
+.tb-imgf { margin: 6px 0; }
+#tbImgs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 4px; }
+.tb-th { position: relative; width: 84px; height: 84px; }
+.tb-th img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; }
+.tb-th button { position: absolute; top: -6px; right: -6px; width: 24px; height: 24px; border-radius: 50%; border: 0; background: #c0392b; color: #fff; cursor: pointer; font-size: 12px; line-height: 24px; padding: 0; }
+.tb-addimg { cursor: pointer; }
 .tb-act { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .tb-ok { color: var(--primary); font-weight: 600; font-size: 14px; } .tb-cnt { color: var(--muted); font-size: 13px; }
 .tb-who { background: var(--primary-soft); border-radius: 10px; padding: 6px 12px; margin-top: 8px; font-size: 14px; } .tb-who p { margin: 4px 0; }
 .tb-form { background: var(--primary-soft); border-radius: 12px; padding: 10px 12px; margin: 8px 0; } .tb-form label { display: block; font-size: 13px; margin-top: 6px; }
