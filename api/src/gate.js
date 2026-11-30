@@ -116,7 +116,7 @@ async function schema(db) {
   ready = true;
 }
 export async function gateCfg(x) { const c = await kvJson(x.db, 'gate_cfg', null); return { mode: c && c.mode === 'log' ? 'log' : 'block' }; }
-const CHN = { web: '💬 Chat web', zalo: '👥 Nhóm Zalo', zdm: '💬 Zalo tin riêng', fb: '📘 Fanpage tin nhắn' };
+const CHN = { web: '💬 Chat web', zalo: '👥 Nhóm Zalo', zdm: '💬 Zalo tin riêng', fb: '📘 Fanpage tin nhắn', yt: '▶️ YouTube bình luận' };
 /** Gọi ngay trước khi gửi khách. Trả câu được gửi (gốc hoặc GATE_MSG). Ghi nhật ký + Telegram chạy nền (x.later). */
 export async function gate(x, ch, reply, kbText, ctx) {
   let why = []; try { why = gateCheck(reply, kbText, ctx); } catch (e) { console.error('gate', e.message); return reply; }

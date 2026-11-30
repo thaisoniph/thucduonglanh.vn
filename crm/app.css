@@ -4119,3 +4119,8 @@ table.dly-caps td:first-child { position: static; }
 /* 📋 Kế hoạch chủ đề Fanpage (29/11/2026) */
 .fp-plan > summary { cursor: pointer; }
 .fp-plan-r { border-top: 1px solid var(--line, #e5e7eb); padding: 10px 0 4px; }
+
+/* ▶️ Trợ lý YouTube (30/11/2026) */
+.ytc-q { margin: 6px 0 8px; padding: 8px 10px; background: var(--bg, #f5f4ef); border-radius: 8px; white-space: pre-wrap; }
+.ytc-li { border-top: 1px solid var(--line); padding: 6px 0; }
+.ytc-li p { margin: 2px 0; }

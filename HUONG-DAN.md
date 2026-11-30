@@ -691,6 +691,14 @@ Mục đích: Quản lý / Quản trị xem sale chăm khách qua Zalo mà sale 
 - `ytWeekly` (cron 8h thứ Hai, kv `yt_w_<ngày>`, chạy nền `x.later`): chạy + Telegram Quản trị / Quản lý / Marketing đã nối Telegram. Không có khoá thì im lặng.
 - CRM: thẻ 🗣 Lời khách → khối **▶️ Câu hỏi trên YouTube** (`ytbHtml`, biến `YB`, CSS `.ytb-…`): khoá, từ khoá, ▶️ Chạy ngay (`ins_ytrun`, 3 lần / ngày, CRM chờ 180 giây), ➕ đưa chủ đề vào đầu `bl_kw` (`ins_yt { add }`, dùng `kwClean` của insight.js) → trợ lý bài web lấy trước.
 
+### ▶️ Trợ lý YouTube: trả lời bình luận kênh (30/11/2026, api `2026-11-30y`)
+- Code `api/src/ytc.js` (khác `yt.js` báo cáo tuần). CRM: tab 📘 Trợ lý Fanpage → thẻ **▶️ YouTube** (`FP_G` key `yt`, `ytcHtml`, biến `YC`, nút `data-ytc`, CSS `.ytc-…`); dòng ▶️ trong 👉 Việc hôm nay khi `fp_view.ytN` > 0. Lệnh `ytc_view / ytc_cfg / ytc_scan / ytc_send / ytc_skip` (Marketing dùng được), `ytc_app / ytc_off` chỉ Quản trị. Hướng dẫn: guide/fanpage.md#tro-ly-youtube.
+- Nối kênh: OAuth Google (Web client, redirect `https://api.thucduonglanh.vn/yt/cb`, scope `youtube.force-ssl`, `access_type=offline`, `prompt=consent`). kv `ytc_app` {id, secret}, `ytc_tok` {rt, ch, title, at}, mã 1 giờ `ytc_at`, state `ytc_st_<hex.tên>` 30 phút. **Phải đăng nhập tài khoản chủ kênh** (quyền Người chỉnh sửa trong Studio không dùng được API). Màn hình đồng ý OAuth để **In production**, để Testing thì refresh token hết hạn sau 7 ngày → `ytc_err` "Google đã thu hồi quyền".
+- `ytcTick` (cron 10 phút, 7h–22h) → `ytcScan`: `commentThreads allThreadsRelatedToChannelId` 50 mới nhất (1 đơn vị) → bình luận gốc sau `ytc_tok.at`, ≤ 3 ngày, không phải của kênh → bảng `yt_cmts` (tự tạo, không cần SCHEMA_V; status draft / sent / skip / lead) → tối đa 6 bình luận / lượt: Haiku (`RULES` + TRUTH_RULES + chat-kb + `edBlock('reply')`, mục chi phí `youtube`) → `gate(x, 'yt', …)` (bị chặn → draft trống, nhân sự tự viết) → `[KHONG]` = tự bỏ qua. Chế độ kv `ytc_cfg` {on, mode approve|auto}; mặc định chờ duyệt, Telegram Marketing / Quản lý / Quản trị 1 tin / lượt. Tự gửi mà draft trống → vẫn chờ duyệt.
+- Bình luận có số → `addLead` kênh `YouTube` + `comments/setModerationStatus heldForReview` + trả lời câu mẫu `PHONE_REPLY` + Telegram nhóm; số trong `yt_cmts.text` thay bằng [SĐT].
+- Gửi: `comments.insert` (50 đơn vị) `snippet.parentId` = id luồng. Nhân sự sửa rồi gửi → `edAdd('reply', { id: 'yt'+cid, ch: '▶️ YouTube' })`.
+- Thử trên máy: `node scripts/test-ytc.mjs` (D1 + Google + Telegram giả, 14 mục).
+
 ## 6e. Bài học "AI gánh việc, bạn rảnh tay" (14/11/2026, anh Sơn duyệt 3 việc)
 
 - **Việc A – 🎙 Nhận việc từ biên bản họp**: xem mục 6 → "Giao việc qua Telegram" (`POST /gv/import`).

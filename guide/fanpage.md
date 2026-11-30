@@ -4,7 +4,7 @@ nav: Trợ lý Fanpage
 group: marketing
 short: Trợ lý trả lời Facebook, Messenger
 order: 7
-updated: 2026-11-29
+updated: 2026-11-30
 description: Trợ lý An Lành trả lời bình luận, nhắn Messenger, tặng quà, xin số Zalo và soạn bài cho các fanpage. Bạn duyệt bài và lo ca khó. Mỗi việc có hình.
 roles: [mkt, ql]
 ---
@@ -20,6 +20,7 @@ Mở tab **Trợ lý Fanpage**, nhìn ô **👉 Việc hôm nay** và làm từ 
 2. Telegram báo ca cần người thật thì trả lời khách ngay ([bảng bên dưới](#telegram-bao-gi-thi-lam-gi)).
 3. Lướt **🕘 Trợ lý vừa làm gì**, câu nào trả lời chưa đúng ý thì dạy lại ([Việc 5](#viec-5-xem-tro-ly-vua-lam-gi-va-day-tro-ly)).
 4. Dán bài vào nhóm Facebook **Sống khỏe cùng thực dưỡng lành mạnh** ([Việc 6](#viec-6-dan-bai-vao-nhom-facebook)). Mỗi tuần làm 1 lần, hẹn giờ cho cả tuần là đủ.
+5. Duyệt câu trả lời bình luận YouTube khi Telegram báo ([Trợ lý YouTube](#tro-ly-youtube)).
 
 ## Telegram báo gì thì làm gì
 
@@ -31,6 +32,8 @@ Mở tab **Trợ lý Fanpage**, nhìn ô **👉 Việc hôm nay** và làm từ 
 | 📝 Tên khách fanpage | Trợ lý vừa hỏi được tên khách sau khi khách gửi số. CRM và file tự điền tên |
 | 🚨 N SỐ KHÁCH CHƯA CÓ SALE NHẬN | Gửi anh Sơn, Quản lý, người phụ trách chia số. Số đã vào CRM 15 phút mà chưa ai nhận. Quản lý giao ngay: điền tên sale vào ô Sale trong file, hoặc CRM → Hôm nay → 🧺 Kho chung. Còn số chưa nhận thì 30 phút báo lại (7h–22h) |
 | 📘 FANPAGE CẦN NGƯỜI THẬT | Tin ghi **🙋 Giao cho** ai thì người đó mở hộp thư trang trả lời khách (có chữ "trợ lý đang lỗi" thì khách **chưa được trả lời**). Trả lời xong, Quản lý / Marketing bấm **✅ Đã xử lý** ([Việc 2](#viec-2-ca-can-nguoi-that)) |
+| ▶️ N bình luận YouTube chờ duyệt câu trả lời | Mở thẻ **▶️ YouTube**, đọc câu trợ lý soạn, sửa nếu cần rồi bấm **✅ Gửi lên YouTube** ([Trợ lý YouTube](#tro-ly-youtube)) |
+| ▶️ KHÁCH ĐỂ LẠI SỐ QUA YOUTUBE | Trợ lý đã ghi Khách hỏi (kênh YouTube), ẩn bình luận để giữ kín số và trả lời người xem. Sale gọi / nhắn Zalo khách như khách fanpage |
 | 🛡 NGƯỜI GÁC CỔNG ĐÃ CHẶN 1 CÂU · Fanpage | Nhắn lại khách câu đúng, rồi CRM → 🎯 → **🛡 Câu bị giữ** → **✅ Đã xử lý** ([Việc 3](#viec-3-khi-nguoi-gac-cong-chan-1-cau)) |
 
 ## Trợ lý Fanpage làm gì?
@@ -166,6 +169,41 @@ Quảng cáo chưa ghi ưu đãi thì trợ lý chỉ báo **giá web**. Khách 
 Trợ lý chỉ nói đúng chữ bạn ghi, không tự thêm quà hay giá. Trong **🕘 Trợ lý vừa làm gì**, câu trả lời có dùng ưu đãi sẽ có dòng **📣 tên ưu đãi**. Sale xem các ưu đãi này ở tab Khách hỏi (🎁 ưu đãi đang chạy).
 
 Lưu ý: giá trong **mẫu tin nhắn của quảng cáo** (câu chào, câu hỏi bấm sẵn) do người chạy quảng cáo cài trong Trình quản lý quảng cáo. Ghi giá ở đó khớp với ưu đãi ở đây để khách không thấy 2 giá.
+
+## Trợ lý YouTube
+
+Trợ lý đọc **bình luận mới trên mọi video của kênh YouTube Thực Dưỡng Lành** 10 phút / lần (7h–22h) và soạn sẵn câu trả lời theo tài liệu sản phẩm. Câu soạn xong cũng qua **người gác cổng** như Fanpage.
+
+- Mặc định **chờ duyệt**: trợ lý chỉ soạn, bạn bấm gửi. Telegram báo khi có bình luận chờ.
+- Bình luận có **số điện thoại**: trợ lý tự ghi vào **Khách hỏi**, ẩn bình luận (để người khác không thấy số) và trả lời người xem. Bạn không phải làm gì thêm.
+- Bình luận rác, quảng cáo của người khác, chỉ có emoji: trợ lý tự **bỏ qua**.
+- YouTube không có tin nhắn riêng, nên trợ lý mời người xem nhắn **Zalo 0966 326 522** khi cần tư vấn kỹ.
+
+**Duyệt câu trả lời:**
+
+1. Mở tab **Trợ lý Fanpage** → thẻ **▶️ YouTube** (hoặc bấm **Xem** ở dòng ▶️ trong ô 👉 Việc hôm nay).
+2. Mỗi thẻ có **💬 bình luận của người xem** và ô **Câu trả lời** trợ lý đã soạn. Bấm 🎬 tên video để xem bình luận trên YouTube.
+3. Câu chưa đúng ý: **sửa chữ ngay trong ô**. Trợ lý học từ câu bạn sửa cho các lần sau.
+4. Bấm **✅ Gửi lên YouTube**. Bình luận không cần trả lời thì bấm **⏭ Bỏ qua**.
+5. Ô trả lời để trống: người gác cổng đã chặn câu trợ lý định viết (thường là câu nói về bệnh, giá chưa chắc). Bạn tự viết câu trả lời.
+
+Khi trợ lý trả lời đúng ý khoảng 1–2 tuần, Quản lý có thể bấm **🤖 Cho tự gửi**: trợ lý gửi luôn, không chờ duyệt. Muốn quay lại thì bấm **⏳ Chuyển sang chờ duyệt**.
+
+### Dành cho anh Sơn: nối kênh YouTube (làm 1 lần, khoảng 10 phút)
+
+Cần đăng nhập bằng **tài khoản Google chủ kênh YouTube Thực Dưỡng Lành** (hoặc người quản lý tài khoản thương hiệu của kênh). Quyền "Người chỉnh sửa" trong YouTube Studio **không đủ** để trợ lý trả lời thay kênh.
+
+1. Mở [console.cloud.google.com](https://console.cloud.google.com), chọn dự án đang dùng (hoặc tạo dự án mới tên **Thực Dưỡng Lành**).
+2. Ô tìm kiếm trên cùng gõ **YouTube Data API v3** → bấm **Bật** (Enable). Đã bật rồi thì bỏ qua.
+3. Ô tìm kiếm gõ **Google Auth Platform** → **Thương hiệu** (Branding): tên ứng dụng **Trợ lý Thực Dưỡng Lành**, email hỗ trợ là email của anh → Lưu.
+4. **Đối tượng** (Audience): chọn **Bên ngoài** (External), rồi bấm **Xuất bản ứng dụng** (Publish app) để trạng thái là **Đang sản xuất** (In production). Để "Thử nghiệm" (Testing) thì 7 ngày sau Google tự ngắt kết nối.
+5. **Ứng dụng khách** (Clients) → **Tạo ứng dụng khách** → loại **Ứng dụng web** → ô **URI chuyển hướng được phép** dán đúng: `https://api.thucduonglanh.vn/yt/cb` → **Tạo**.
+6. Google hiện **Client ID** và **Client Secret**. Mở CRM → **Trợ lý Fanpage** → thẻ **▶️ YouTube** → ô **🔗 Nối kênh YouTube**, dán vào ô ① và ② → **💾 Lưu**. Không gửi 2 mã này qua Zalo hay chat.
+7. Bấm **③ 🔗 Đăng nhập Google bằng tài khoản chủ kênh** → chọn tài khoản → chọn **kênh Thực Dưỡng Lành** nếu Google hỏi.
+8. Google báo **"Google chưa xác minh ứng dụng này"**: đây là ứng dụng của chính công ty mình, bấm **Nâng cao** → **Đi tới api.thucduonglanh.vn** → **Tiếp tục** / **Cho phép**.
+9. Trang báo **✅ Đã nối kênh …** là xong. Quay lại CRM bấm **Tải lại**. Trợ lý chỉ trả lời bình luận **mới hơn lúc nối**.
+
+Google báo lỗi hoặc ô trạng thái hiện ⚠️ "Google đã thu hồi quyền": làm lại bước 7–8.
 
 ## Chọn trang theo dõi (Quản trị)
 

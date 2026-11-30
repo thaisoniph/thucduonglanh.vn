@@ -27,6 +27,7 @@ import { insWeekly } from './insight.js';
 import { stRemind } from './sotay.js';
 import { vqTick } from './voc.js';
 import { ytWeekly } from './yt.js';
+import { ytcTick } from './ytc.js';
 import { vhLine } from './vanhoa.js';
 import { tbDaily, tbTick } from './thongbao.js';
 import { pmTick } from './phongai.js';
@@ -236,6 +237,7 @@ export async function scheduled(x, cron) {
   try { await zsaleTick(x); } catch (e) { console.error('zsaleTick', e.message); } // 👀 Zalo của sale: báo khách chưa được trả lời, báo người đọc mất kết nối, dọn tin cũ
   try { await aiTick(x); } catch (e) { console.error('aiTick', e.message); } // 💳 tiền AI ước tính sắp hết → nhắc Telegram (aiuse.js)
   try { await flTick(x); } catch (e) { console.error('flTick', e.message); } // 📋 quét biểu mẫu Facebook → CRM + 📡 báo kết quả về Facebook (fblead.js)
+  try { await ytcTick(x); } catch (e) { console.error('ytcTick', e.message); } // ▶️ trợ lý YouTube: đọc bình luận mới, AI soạn trả lời (ytc.js)
   try { await fpTick(x); } catch (e) { console.error('fpTick', e.message); } // 📘 trợ lý Fanpage: nhắc khách chưa để số, đăng bài tới giờ, soạn bài trước
   const last = Number(await kvGet(x.db, 'mirror_last') || 0);
   if (now - last > 6 * 3600e3 - 5 * 60e3) { try { // đọc toàn bộ dữ liệu → 6 tiếng 1 lần

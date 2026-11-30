@@ -22,6 +22,7 @@ import { botRef } from './partner.js';
 import { prodMap, zbotLead, zCfg, imgLib, zImgSave } from './zbot.js';
 import { edAdd, edBlock, edCount } from './edlearn.js';
 import { gate } from './gate.js';
+import { ytcDraftN } from './ytc.js';
 import { flHook } from './fblead.js';
 import { fpPlanSchema, fpPlanGet, fpPlanTick, fpFrame, fpOffers, crmFpPlan } from './fbplan.js'; // 📋 kế hoạch chủ đề + dịp lễ + ưu đãi (29/11/2026)
 import { lunar } from './lunar.js';
@@ -777,7 +778,7 @@ export async function crmFp(x, u, d, crmLog) {
     const stats = await all(x.db, 'SELECT kind, count(*) AS n FROM fp_log WHERE at > ? GROUP BY kind', now - 7 * DAY);
     const talk = await first(x.db, "SELECT count(*) AS n FROM fp_users WHERE last_in > ?", now - 7 * DAY);
     const insG = (await insBank(x)).map(g => ({ id: g.id, name: g.name, on: g.on }));
-    return { ok: true, learnEd: await edCount(x, 'fb'), edR: (await edCount(x, 'reply')).ids, insG, app: { id: app.id, secret: !!app.secret, verify: admin ? app.verify : '', config: app.config, hook: HOOK_URL, cb: CB_URL, verified: Number(await kvGet(x.db, 'fp_verified')) || 0 }, app2: await (async () => { const a2 = await app2Cfg(x); return { id: a2.id, secret: !!a2.secret }; })(),
+    return { ok: true, ytN: await ytcDraftN(x), learnEd: await edCount(x, 'fb'), edR: (await edCount(x, 'reply')).ids, insG, app: { id: app.id, secret: !!app.secret, verify: admin ? app.verify : '', config: app.config, hook: HOOK_URL, cb: CB_URL, verified: Number(await kvGet(x.db, 'fp_verified')) || 0 }, app2: await (async () => { const a2 = await app2Cfg(x); return { id: a2.id, secret: !!a2.secret }; })(),
       pages, trackSet, camps: await fpCamps(x), posts, plan, lib: (await imgLib()).map(i => ({ url: i.url, thumb: i.thumb || i.url, alt: i.alt })), grp: await fbgList(x, now), log, open, stats, talk: talk ? talk.n : 0, err: await kvGet(x.db, 'fp_write_err'), aiOn: !!x.env.ANTHROPIC_API_KEY, admin, now };
   }
   if (a === 'fp_gdone') { // 👥 đánh dấu đã đăng bài vào nhóm Facebook (giữ 14 ngày)

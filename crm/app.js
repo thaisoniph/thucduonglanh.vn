@@ -11410,7 +11410,7 @@
     ['📊 Xem kết quả', 'mỗi tuần 1 lần', [['stat', '📊', 'Kết quả', '7 ngày, giờ đăng tốt']]],
     ['🛠 Chuẩn bị', 'khi cần', [['set', '⚙️', 'Cài đặt', 'bật tắt, giờ đăng']]]]; // 27/11/2026: 📋 Kế hoạch gộp vào 📝 Bài sắp đăng (thẻ cũ 'plan' tự về 'posts' trong aiTab)
   var ZB_GO = { zbPosts: 'posts', zbLog: 'log', zbStat: 'stat', zbPlan: 'posts', zbSet: 'set' };
-  var FP_G = [['📝 Mỗi ngày', 'duyệt bài, trả lời ca khó', [['posts', '📝', 'Bài sắp đăng', 'duyệt trước giờ đăng'], ['grp', '👥', 'Nhóm Facebook', 'dán bài, hẹn giờ'], ['log', '🕘', 'Trợ lý vừa làm gì', 'ca khó, lỗi'], ['offer', '📣', 'Chương trình QC', 'trợ lý báo giá theo']]],
+  var FP_G = [['📝 Mỗi ngày', 'duyệt bài, trả lời ca khó', [['posts', '📝', 'Bài sắp đăng', 'duyệt trước giờ đăng'], ['grp', '👥', 'Nhóm Facebook', 'dán bài, hẹn giờ'], ['log', '🕘', 'Trợ lý vừa làm gì', 'ca khó, lỗi'], ['offer', '📣', 'Chương trình QC', 'trợ lý báo giá theo'], ['yt', '▶️', 'YouTube', 'duyệt trả lời bình luận']]],
     ['📊 Xem kết quả', 'mỗi tuần 1 lần', [['stat', '📊', 'Kết quả', '7 ngày qua']]],
     ['🛠 Chuẩn bị', 'khi cần', [['pages', '📄', 'Fanpage & cài đặt', 'bật trợ lý từng trang']]]];
   var FP_GO = { fpPosts: 'posts', fpPlan: 'posts', fpGrp: 'grp', fpLog: 'log', fpStat: 'stat', fpPages: 'pages' };
@@ -11990,6 +11990,7 @@
     if (nP) TD.push('📝 <b>Duyệt ' + nP + ' bài sắp đăng</b>. Chưa duyệt thì tới giờ bài không được đăng. <button class="link" data-fp="go|fpPosts">Xem</button>');
     if (g('error')) TD.push('⚠️ <b>' + g('error') + ' lỗi</b> trong 7 ngày qua: xem trợ lý vướng gì. <button class="link" data-fp="go|fpLog|err">Xem</button>');
     var plW = (j.plan || []).filter(function (r) { return r.status !== 'ok'; }).length; if (plW) TD.push('📋 <b>Duyệt ' + plW + ' chủ đề Fanpage sắp tới</b>: duyệt trước để trợ lý viết bài đúng ý. <button class="link" data-fp="go|fpPlan">Xem</button>');
+    if (j.ytN) TD.push('▶️ <b>Duyệt ' + j.ytN + ' câu trả lời bình luận YouTube</b>: trợ lý đã soạn sẵn, bạn đọc lại rồi bấm ✅ Gửi. <button class="link" data-fpt="yt">Xem</button>');
     var gN = fbgTodo(j).length; if (gN) TD.push('👥 <b>Dán ' + gN + ' bài vào nhóm Facebook</b> (bài nhóm Zalo đã duyệt, hẹn giờ sẵn trong nhóm). <button class="link" data-fp="go|fpGrp">Xem</button>');
     if (pmPostLine()) TD.push(pmPostLine()); // 27/11/2026: bài Phòng AI đã duyệt có thể đăng lên fanpage
     h += flowStrip([['①', 'Trợ lý soạn bài', 'trước 2 ngày, theo kế hoạch chủ đề', '<button class="link" data-fp="go|fpPosts">Xem bài ›</button>'],
@@ -12032,10 +12033,64 @@
     if (ft === 'grp') h += inTabi('Đăng bài chăm sóc vào nhóm Facebook <b>Sống khỏe cùng thực dưỡng lành mạnh</b>. Facebook không cho trợ lý tự đăng vào nhóm, nên trợ lý soạn sẵn, bạn dán vào.', ['Bấm <b>📋 Copy bài</b> và <b>⬇️ Lưu ảnh</b>', 'Bấm <b>👥 Mở nhóm</b> → Viết bài → dán chữ, thêm ảnh', 'Bấm 🕐 <b>Lên lịch</b> đúng giờ ghi trên thẻ (hoặc đăng luôn)', 'Xong bấm <b>✅ Đã đăng vào nhóm</b>'], 'Mỗi tuần làm 1 lần cho cả tuần là đủ. Muốn sửa nội dung thì sửa ở tab 🤖 Trợ lý Zalo.') + fbgHtml(j);
     if (ft === 'log') h += inTabi('Mọi bình luận, tin nhắn trợ lý vừa trả lời. <b>Ca 🙋 cần người thật</b> ghim trên cùng.', ['Trả lời khách trong hộp thư trang', 'Xong bấm <b>✅ Đã xử lý</b>', 'Trợ lý trả lời chưa đúng: bấm <b>✍️ Dạy trợ lý trả lời</b>']) + '<h2 class="zb-h" id="fpLog">🕘 Trợ lý vừa làm gì</h2>' + fpLogHtml(j);
     if (ft === 'offer') h += inTabi('Khách bấm quảng cáo nào thì trợ lý báo <b>đúng ưu đãi của quảng cáo đó</b>. Quảng cáo chưa ghi ưu đãi thì trợ lý báo giá web.', ['Tìm quảng cáo đang chạy trong trang', 'Bấm <b>＋ Ghi ưu đãi</b>, ghi giá + quà khách thấy trên quảng cáo', 'Quảng cáo khác cùng ưu đãi: bấm <b>＋ Ghi ưu đãi</b> → chọn ưu đãi đã ghi (1 chạm)']) + fpOfferHtml(FP.d);
+    if (ft === 'yt') h += inTabi('Trợ lý đọc bình luận mới trên kênh YouTube Thực Dưỡng Lành 10 phút / lần và <b>soạn sẵn câu trả lời</b>. Bình luận để số điện thoại thì tự ghi vào Khách hỏi.', ['Đọc bình luận và câu trợ lý soạn, cần thì sửa chữ', 'Ưng rồi bấm <b>✅ Gửi lên YouTube</b>', 'Bình luận không cần trả lời: bấm <b>⏭ Bỏ qua</b>']) + ytcHtml();
     if (ft === 'stat') h += inTabi('7 ngày qua trợ lý trả lời bao nhiêu bình luận, tin nhắn, xin được bao nhiêu số; bài đăng được tương tác thế nào.', ['Mỗi tuần xem 1 lần']) + ST7;
     if (ft === 'pages') h += inTabi('Các fanpage đang theo dõi: bật / tắt trợ lý, chờ duyệt hay tự đăng, giờ đăng của từng trang. <b>Ít khi phải sửa.</b>', ['Bấm tên trang để mở cài đặt trang đó', 'Đổi xong bấm <b>Lưu</b>']) + FPG;
     return h;
   }
+  /* ▶️ Trợ lý YouTube (30/11/2026, api/src/ytc.js): thẻ trong tab Fanpage. Đọc bình luận kênh, AI soạn câu trả lời, nhân sự ✅ Gửi / ⏭ Bỏ qua. Nối kênh: Quản trị */
+  var YC = { d: null, busy: 0, err: '' };
+  function ytcFetch() {
+    YC.busy = 1; YC.err = '';
+    api('ytc_view', {}).then(function (j) { YC.d = j; }, function (e) { YC.err = /Không rõ thao tác/.test(e.message) ? 'Máy chủ đang cập nhật bản mới, thử lại sau 2 phút.' : e.message; })
+      .then(function () { YC.busy = 0; if (route().view === 'fanpage') render(); });
+  }
+  var YC_ST = { sent: '✅ Đã trả lời', skip: '⏭ Bỏ qua', lead: '🎁 Khách để số' };
+  function ytcHtml() {
+    var h = '<h2 class="zb-h" id="ytcBox">▶️ Trợ lý YouTube</h2>';
+    if (!YC.d) { if (!YC.busy && !YC.err) setTimeout(ytcFetch, 0); return h + '<div class="box"><p class="muted">' + (YC.err ? '⚠️ ' + esc(YC.err) + ' <button class="link" data-ytc="reload">Thử lại</button>' : '⏳ Đang tải…') + '</p></div>'; }
+    var d = YC.d, c = d.cfg, n = {}; (d.st7 || []).forEach(function (r) { n[r.status] = r.n; });
+    h += '<div class="box zb-status ' + (d.ch && c.on && !d.err ? 'ok' : 'bad') + '"><p><b>' + (!d.ch ? '⚪ Chưa nối kênh YouTube' + (d.admin ? ' (làm theo ô 🔗 Nối kênh YouTube bên dưới)' : ': nhờ Quản trị nối') : !c.on ? '⏸ Trợ lý đang tắt' : d.err ? '⚠️ ' + esc(d.err) : '🟢 Đang chạy trên kênh ' + esc(d.ch.title)) + '</b></p>' +
+      (d.ch ? '<p class="small">Chế độ: <b>' + (c.mode === 'auto' ? '🤖 tự gửi câu trả lời' : '⏳ chờ nhân sự duyệt') + '</b> · 7 ngày qua: ' + (n.sent || 0) + ' đã trả lời, ' + (n.draft || 0) + ' chờ duyệt, ' + (n.lead || 0) + ' khách để số, ' + (n.skip || 0) + ' bỏ qua' + (d.learn && d.learn.n ? ' · ✍️ trợ lý đang học từ ' + d.learn.n + ' câu nhân sự sửa' : '') + '</p>' +
+        '<div class="lq-btns"><button class="btn sm" data-ytc="scan">🔄 Đọc bình luận ngay</button>' + (c.on ? '<button class="btn sm ghost" data-ytc="cfg|0|' + c.mode + '">⏸ Tạm tắt</button>' : '<button class="btn sm" data-ytc="cfg|1|' + c.mode + '">▶️ Bật lại</button>') +
+        (c.mode === 'auto' ? '<button class="btn sm ghost" data-ytc="cfg|1|approve">⏳ Chuyển sang chờ duyệt</button>' : '<button class="btn sm ghost" data-ytc="cfg|1|auto" title="Trợ lý gửi luôn, không chờ duyệt. Nên dùng khi đã thấy trợ lý trả lời đúng 1–2 tuần.">🤖 Cho tự gửi</button>') + '</div>' : '') +
+      (!d.aiOn ? '<p class="small">⚠️ Máy chủ chưa có khoá AI nên trợ lý chưa soạn được câu trả lời.</p>' : '') + '</div>';
+    if (d.ch) {
+      var dr = d.drafts || [];
+      h += '<h3 class="zb-h" style="font-size:1rem">⏳ Chờ duyệt (' + dr.length + ')</h3>';
+      if (!dr.length) h += '<div class="box"><p class="muted">🎉 Không có bình luận nào chờ trả lời.</p></div>';
+      dr.forEach(function (r) {
+        h += '<div class="box zb-post zb-need"><div class="zb-ph"><b>' + esc(r.author || 'Người xem') + '</b><span class="zb-due">' + fDateTime(r.at) + ' · <a href="https://www.youtube.com/watch?v=' + esc(r.vid) + '&lc=' + esc(r.cid) + '" target="_blank" rel="noopener">🎬 ' + esc(r.vtitle || 'Xem video') + '</a></span></div>' +
+          '<p class="ytc-q">💬 ' + esc(r.text) + '</p>' +
+          '<label class="f"><span>Câu trả lời ' + (r.draft ? '<small class="muted">trợ lý soạn, sửa được</small>' : '<small class="muted">trợ lý chưa soạn được (người gác cổng chặn hoặc lỗi AI), bạn tự viết</small>') + '</span><textarea id="ytcT_' + esc(r.cid) + '" rows="4">' + esc(r.draft || '') + '</textarea></label>' +
+          (r.err ? '<p class="small err">⚠️ ' + esc(r.err) + '</p>' : '') +
+          '<div class="lq-btns"><button class="btn sm pri" data-ytc="send|' + esc(r.cid) + '">✅ Gửi lên YouTube</button><button class="btn sm ghost" data-ytc="skip|' + esc(r.cid) + '">⏭ Bỏ qua</button></div></div>';
+      });
+      var lg = d.log || [];
+      if (lg.length) h += '<details class="box"><summary><b>🕘 Đã xử lý gần đây (' + lg.length + ')</b></summary>' + lg.map(function (r) {
+        return '<div class="ytc-li"><p class="small"><b>' + (YC_ST[r.status] || r.status) + '</b> <span class="muted">· ' + fDateTime(r.done_at || r.at) + (r.by_name ? ' · ' + esc(r.by_name) : '') + ' · ' + esc(r.vtitle || '') + '</span></p><p class="small">💬 ' + esc(r.text) + '</p>' + (r.reply ? '<p class="small muted">↪️ ' + esc(r.reply) + '</p>' : '') + '</div>';
+      }).join('') + '</details>';
+    }
+    if (d.admin) h += '<details class="box"' + (d.ch ? '' : ' open') + '><summary><b>🔗 Nối kênh YouTube</b> <span class="small muted">chỉ Quản trị · ' + (d.ch ? 'đã nối ' + esc(d.ch.title) + ' lúc ' + fDateTime(d.ch.at) : 'chưa nối') + '</span></summary>' +
+      '<p class="small">Làm 1 lần, khoảng 10 phút. <a href="/huong-dan/fanpage/#tro-ly-youtube" target="_blank" rel="noopener">Xem hướng dẫn từng bước</a>. Ô <b>URI chuyển hướng được phép</b> trong Google Cloud dán đúng: <code>' + esc(d.app.cb) + '</code></p>' +
+      '<label class="f"><span>① Client ID</span><input id="ytcId" value="' + esc(d.app.id) + '" placeholder="…apps.googleusercontent.com" autocomplete="off"></label>' +
+      '<label class="f"><span>② Client Secret ' + (d.app.secret ? '<small class="muted">đã lưu, để trống nếu không đổi</small>' : '') + '</span><input id="ytcSec" type="password" autocomplete="off" placeholder="GOCSPX-…"></label>' +
+      '<div class="lq-btns"><button class="btn sm" data-ytc="app">💾 Lưu</button>' + (d.auth ? '<a class="btn sm pri" href="' + esc(d.auth) + '" target="_blank" rel="noopener">③ 🔗 Đăng nhập Google bằng tài khoản chủ kênh</a>' : '') + (d.ch ? '<button class="btn sm ghost" data-ytc="off">Gỡ kết nối</button>' : '') + '</div>' +
+      (d.auth ? '<p class="small muted">Đăng nhập xong quay lại đây, bấm <button class="link" data-ytc="reload">Tải lại</button>.</p>' : '') + '</details>';
+    return h;
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-ytc]'); if (!t) return;
+    var v = t.getAttribute('data-ytc').split('|'), a = v[0], fail = function (er) { t.disabled = false; toast(er.message, true); }, done = function (msg) { return function () { if (msg) toast(msg); YC.d = null; if (FP.d) FP.d = null; render(); }; };
+    if (a === 'reload') { YC.err = ''; YC.d = null; return render(); }
+    t.disabled = true;
+    if (a === 'scan') return api('ytc_scan', {}).then(done('Đã đọc bình luận mới ✓'), fail);
+    if (a === 'cfg') return api('ytc_cfg', { on: v[1] === '1', mode: v[2] }).then(done('Đã lưu ✓'), fail);
+    if (a === 'app') return api('ytc_app', { id: ($('#ytcId') || {}).value || '', secret: ($('#ytcSec') || {}).value || '' }).then(done('Đã lưu, giờ bấm ③ Đăng nhập Google'), fail);
+    if (a === 'off') { if (!confirm('Gỡ kết nối kênh YouTube? Trợ lý sẽ ngừng đọc bình luận.')) { t.disabled = false; return; } return api('ytc_off', {}).then(done('Đã gỡ'), fail); }
+    if (a === 'skip') return api('ytc_skip', { cid: v[1] }).then(done(''), fail);
+    if (a === 'send') { var tx = ($('#ytcT_' + v[1]) || {}).value || ''; if (!tx.trim()) { t.disabled = false; return toast('Câu trả lời đang trống.', true); } return api('ytc_send', { cid: v[1], text: tx }).then(done('Đã gửi lên YouTube ✓'), fail); }
+  });
   /* 👥 Bài cho nhóm Facebook (28/11/2026, api/src/fb.js fbgList): bài nhóm Zalo đã duyệt, link đã đổi mã theo dõi sang Facebook */
   function fbgT(p) { return new Date(p.day.slice(0, 4) + '-' + p.day.slice(4, 6) + '-' + p.day.slice(6, 8) + 'T' + (p.at || '12:00') + ':00+07:00').getTime(); }
   function fbgTodo(j) { var d0 = today(); return ((j.grp && j.grp.posts) || []).filter(function (p) { return !p.done && fbgT(p) >= d0 && fbgT(p) < d0 + 3 * DAY; }); }
