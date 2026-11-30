@@ -18,6 +18,7 @@ const PRICE = [
   ['claude-opus-4', 5, 25, 0.50, 6.25],
   ['claude-fable-5-2', 8, 40, 0.20, 10],
   ['claude-fable', 10, 50, 0.25, 12.5],
+  ['@cf/', 0, 0, 0, 0], // 🛟 AI dự phòng Workers AI (airelay.js cfBackup): Cloudflare tính tiền riêng, không trừ vào tiền Anthropic đã nạp
 ];
 const HAIKU_BIG = ['claude-haiku-5-5', 0.50, 2.50, 0.05, 0.625];
 /** Nhãn mục (header x-tdl-muc mỗi client AI gửi kèm). */

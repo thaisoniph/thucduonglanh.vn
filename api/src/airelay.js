@@ -18,12 +18,36 @@ export class AiRelay {
 }
 
 const ALERT_KEY = 'ai_alert', ALERT_TTL = 6 * 3600e3;
+const CF_MODEL = '@cf/openai/gpt-oss-120b'; // 30/11/2026 thử 3 mô hình Workers AI bằng câu khách thật: gpt-oss trả lời đúng giá, không bịa quà; Llama 3.3 bịa "được tặng bình lắc"
+
+/** 🛟 AI dự phòng (30/11/2026, sau buổi sáng hết tiền Anthropic: Fanpage chỉ hẹn "chuyên viên nhắn lại"). Claude hết tiền / khoá hỏng / quá tải / mất kết nối
+ * → gửi cùng câu hỏi sang Workers AI của Cloudflare (binding AI, tính tiền theo tài khoản Cloudflare, không trừ tiền Anthropic), trả về đúng dạng Anthropic
+ * để mọi trợ lý chạy tiếp không cần sửa. Chỉ lời gọi chữ: có tools / ảnh / file / stream thì không thay (trả null → giữ lỗi cũ). */
+export async function cfBackup(env, body) {
+  if (!env.AI || typeof body !== 'string') return null;
+  let j; try { j = JSON.parse(body); } catch (e) { return null; }
+  if (j.stream || (j.tools && j.tools.length)) return null;
+  const txt = c => typeof c === 'string' ? c : Array.isArray(c) && c.every(b => b && b.type === 'text') ? c.map(b => b.text).join('\n\n') : null;
+  const sys = j.system == null ? '' : txt(j.system), msgs = (j.messages || []).map(m => ({ role: m.role, content: txt(m.content) }));
+  if (sys === null || !msgs.length || msgs.some(m => m.content === null)) return null;
+  const fmt = j.output_config && j.output_config.format;
+  const sys2 = sys + (fmt && fmt.schema ? '\n\nChỉ trả về đúng 1 khối JSON theo lược đồ sau, không thêm chữ nào khác:\n' + JSON.stringify(fmt.schema) : '');
+  try {
+    const r = await env.AI.run(CF_MODEL, { messages: (sys2 ? [{ role: 'system', content: sys2 }] : []).concat(msgs), max_tokens: Math.min(Math.max(Number(j.max_tokens) || 0, 4000), 16000) }); // gpt-oss nghĩ trước khi viết, phần nghĩ cũng tính vào max_tokens
+    const c = r && r.choices && r.choices[0], t = String(c && c.message && c.message.content || r && r.response || '').trim();
+    if (!t) return null;
+    const u = r.usage || {};
+    return new Response(JSON.stringify({ id: 'msg_cf_' + Date.now(), type: 'message', role: 'assistant', model: CF_MODEL, content: [{ type: 'text', text: t }],
+      stop_reason: c && c.finish_reason === 'length' ? 'max_tokens' : 'end_turn', stop_sequence: null, usage: { input_tokens: u.prompt_tokens || 0, output_tokens: u.completion_tokens || 0 } }),
+      { status: 200, headers: { 'content-type': 'application/json' } });
+  } catch (e) { console.error('cfBackup', e && e.message); return null; }
+}
 let alerted = false; // trong 1 phiên máy chủ: đã báo lỗi → lần gọi thành công tiếp theo báo "chạy lại"
 
 /** Nhận ra lỗi cần người xử lý (không phải lỗi tạm): hết tiền (400 credit balance), khoá sai / bị khoá (401, 403 permission). Trả về lời nhắn hoặc ''. */
 function fatalMsg(status, body) {
   const t = String(body || '');
-  if (status === 400 && /credit balance/i.test(t)) return '💳 <b>Tài khoản Anthropic (AI) đã hết tiền.</b>\nTrợ lý Zalo không soạn bài / trả lời, trợ lý Fanpage không trả lời khách Messenger (khách chỉ nhận 1 câu hẹn chuyên viên nhắn lại), chat An Lành trên web và ✨ AI trong CRM đều dừng cho tới khi nạp.\n👉 Anh Sơn vào console.anthropic.com → Plans & Billing nạp thêm (nên bật tự nạp). Nạp xong, bài Zalo / Fanpage tới giờ sẽ được soạn lại trong 10 phút; bài đã lỡ giờ không đăng bù.';
+  if (status === 400 && /credit balance/i.test(t)) return '💳 <b>Tài khoản Anthropic (AI) đã hết tiền.</b>\n🛟 Các trợ lý (Fanpage, Zalo, chat web, ✨ AI trong CRM) đang tự chuyển sang <b>AI dự phòng của Cloudflare</b> nên khách vẫn được trả lời, nhưng câu chữ kém hơn Claude. Riêng ✨ Hỏi số liệu (cần công cụ) vẫn dừng.\n👉 Anh Sơn vào console.anthropic.com → Plans & Billing nạp thêm sớm (nên bật tự nạp).';
   if (status === 401 || (status === 403 && /permission|invalid|key/i.test(t))) return '🔑 <b>Khoá AI (ANTHROPIC_API_KEY) không đúng hoặc đã bị khoá</b> (lỗi ' + status + ').\n👉 Anh Sơn tạo khoá mới ở console.anthropic.com → API Keys, rồi dán vào Cloudflare Workers → thucduonglanh-api → Settings → Variables and Secrets.';
   return '';
 }
@@ -71,9 +95,13 @@ export function aiFetch(env) {
       const pick = await aiPick(env.DB, muc);
       if (pick) { try { const j = JSON.parse(body); if (j.model && j.model !== pick) { j.model = pick; body = JSON.stringify(j); swapped = true; } } catch (e) { } }
     }
-    let res = await send(body);
+    const isMsg = /\/v1\/messages(\?|$)/.test(String(url));
+    const backup = async why => { const b = isMsg ? await cfBackup(env, i.body) : null; if (b) { console.log('🛟 AI dự phòng', muc, why); await count(env, url, b, muc); } return b; };
+    let res;
+    try { res = await send(body); } catch (e) { const b = await backup('mất kết nối'); if (b) return b; throw e; } // trạm chuyển tiếp hỏng ("Connection error.")
     if (swapped && res.status === 400 && !/credit balance/i.test(await res.clone().text().catch(() => ''))) { console.log('aiPick lỗi 400 → dùng mô hình gốc', muc); res = await send(i.body); }
     await watch(env, res);
+    if (!res.ok && isMsg && (res.status >= 500 || res.status === 429 || fatalMsg(res.status, await res.clone().text().catch(() => '')))) { const b = await backup(res.status); if (b) return b; } // hết tiền / khoá hỏng / quá tải
     await count(env, url, res, muc);
     return res;
   };
