@@ -75,6 +75,16 @@ export function gateCheck(reply, kbText, ctx) {
   }
   for (const m of R.matchAll(FREE_RE)) for (const v of moneyOf(m[0])) if (!f.free.has(v)) why.push({ k: 'ship', t: 'Mức miễn phí ship ' + v.toLocaleString('vi-VN') + 'đ khác dữ liệu web (' + [...f.free].map(n => n.toLocaleString('vi-VN') + 'đ').join(', ') + ')' });
   for (const m of R.matchAll(FEE_RE)) for (const v of moneyOf(m[0])) if (!f.fee.has(v)) why.push({ k: 'ship', t: 'Phí ship ' + v.toLocaleString('vi-VN') + 'đ khác dữ liệu web' });
+  // 30/11/2026: trợ lý Fanpage báo combo 799k "chưa đủ 300k nên ship 30k" → chặn câu tính phí ship cho đơn đã đủ mức miễn phí
+  const fmin = Math.min(...f.free);
+  if (isFinite(fmin)) for (const s of R.split(/[!?\n;]|\.(?!\d)/)) {
+    const amt = moneyOf(s), fees = [...s.matchAll(FEE_RE)].flatMap(m => moneyOf(m[0])).filter(v => v > 0);
+    const LACK = new RegExp('(?:chưa đủ|chưa đạt|chưa tới|chưa lên|không đủ)\\s*(?:mức\\s*)?' + MONEY_TXT, 'giu');
+    const big = amt.filter(v => v >= fmin && !f.free.has(v) && !fees.includes(v) && !fees.some(e => amt.includes(v - e))); // bỏ "270k + ship 30k = 300k"
+    const bad = s.split(',').map(c => { const lk = [...c.matchAll(LACK)].flatMap(m => moneyOf(m[0])), b = moneyOf(c).find(v => big.includes(v) && lk.length && v >= Math.max(...lk)); return b ? [b, Math.max(...lk)] : null; }).find(Boolean); // cùng 1 vế câu
+    if (bad) why.push({ k: 'ship', t: 'Nói đơn ' + bad[0].toLocaleString('vi-VN') + 'đ chưa đủ ' + bad[1].toLocaleString('vi-VN') + 'đ để miễn phí ship (sai: đã đủ)' });
+    else if (fees.length && big.length && !/miễn|free|không mất/i.test(s)) why.push({ k: 'ship', t: 'Tính phí ship cho đơn ' + big[0].toLocaleString('vi-VN') + 'đ (từ ' + fmin.toLocaleString('vi-VN') + 'đ được miễn phí ship)' });
+  }
   // 2. khuyến mãi
   for (const m of R.matchAll(/(\d+(?:[.,]\d+)?)\s?%/g)) { const v = parseFloat(m[1].replace(',', '.')); if (!f.pct.has(v)) why.push({ k: 'km', t: 'Mức ' + m[0] + ' không có trong dữ liệu web' }); }
   for (const m of R.matchAll(/\b[A-Z][A-Z0-9]{3,}\d\b/g)) if (!f.codes.has(m[0])) why.push({ k: 'km', t: 'Mã ' + m[0] + ' không có trong dữ liệu web' });
