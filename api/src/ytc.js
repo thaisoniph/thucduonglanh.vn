@@ -4,9 +4,9 @@
  *   Màn hình đồng ý OAuth phải để "In production" (Đang sản xuất), để "Testing" thì Google thu hồi mã sau 7 ngày.
  * Mỗi 10 phút (cron, 7h–22h): đọc 50 bình luận mới nhất trên mọi video của kênh (commentThreads allThreadsRelatedToChannelId, 1 đơn vị)
  *   → bình luận gốc mới (sau lúc kết nối, ≤ 3 ngày, không phải của kênh) → bảng yt_cmts → AI (Haiku, tài liệu chat-kb + người gác cổng) soạn câu trả lời
- *   → chế độ "chờ duyệt" (mặc định): nhân sự ✅ Gửi / ✏️ sửa / ⏭ Bỏ qua ở CRM → 📘 Trợ lý Fanpage → thẻ ▶️ YouTube; "tự gửi": gửi ngay.
+ *   → chế độ "chờ duyệt" (mặc định): nhân sự ✅ Gửi / ✏️ sửa / ⏭ Bỏ qua ở CRM → tab ▶️ Trợ lý YouTube (#youtube); "tự gửi": gửi ngay.
  *   Bình luận có số điện thoại → ghi Khách hỏi (kênh YouTube) + Telegram, giữ bình luận lại để duyệt (ẩn số khỏi người khác), trả lời câu mẫu.
- * Hạn mức YouTube 10.000 đơn vị / ngày: quét ~90 lần × 1 + mỗi câu trả lời 50 → đủ ~150 câu / ngày. Chi phí AI ~0,5 nghìn đồng / câu (mục chi phí "youtube").
+ * Hạn mức YouTube 10.000 đơn vị / ngày: quét ~90 lần × 1 + mỗi câu trả lời 50 → đủ ~150 câu / ngày. Chi phí AI ~0,5 nghìn đồng / câu (mục chi phí "yt-bl").
  * Bảng tự tạo (không cần SCHEMA_V, như gate.js). Nhân sự sửa câu trả lời → trợ lý học (edlearn.js kênh 'reply'). */
 import Anthropic from '@anthropic-ai/sdk';
 import { aiFetch } from './airelay.js';
@@ -22,7 +22,7 @@ const FAST = 'claude-haiku-5-5', PER_TICK = 6, MAX_AGE = 3 * DAY;
 const PHONE_REPLY = 'Dạ em đã nhận được số của mình và tạm ẩn bình luận để bảo mật thông tin ạ. Chuyên viên Thực Dưỡng Lành sẽ gọi / nhắn Zalo cho mình sớm nha 💚';
 const cut = (s, n) => String(s == null ? '' : s).trim().slice(0, n);
 let client = null, ready = false;
-function ai(env) { if (!client) client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, maxRetries: 1, timeout: 60e3, fetch: aiFetch(env), defaultHeaders: { 'x-tdl-muc': 'youtube' } }); return client; }
+function ai(env) { if (!client) client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, maxRetries: 1, timeout: 60e3, fetch: aiFetch(env), defaultHeaders: { 'x-tdl-muc': 'yt-bl' } }); return client; }
 
 async function schema(db) {
   if (ready) return;
@@ -62,7 +62,7 @@ async function yt(x, path, q, body, method) {
 /* ---------------------------------------------------------------- đăng nhập Google (index.js: /yt/cb) */
 export async function ytRoute(x, req, path, url) {
   if (path !== '/yt/cb') return null;
-  const page = (t, b) => new Response('<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + t + '</title><style>body{font:16px/1.6 system-ui,sans-serif;max-width:560px;margin:40px auto;padding:0 16px;color:#1f2d24}a{color:#2f7d4f}</style></head><body><h2>' + t + '</h2><p>' + b + '</p><p><a href="' + CRM_URL + '/#fanpage">← Về CRM</a></p></body></html>', { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+  const page = (t, b) => new Response('<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + t + '</title><style>body{font:16px/1.6 system-ui,sans-serif;max-width:560px;margin:40px auto;padding:0 16px;color:#1f2d24}a{color:#2f7d4f}</style></head><body><h2>' + t + '</h2><p>' + b + '</p><p><a href="' + CRM_URL + '/#youtube">← Về CRM</a></p></body></html>', { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
   const st = cut(url.searchParams.get('state'), 40), code = url.searchParams.get('code'), who = st && /^[a-f0-9]+$/.test(st) ? await kvGet(x.db, 'ytc_st_' + st) : null;
   if (!who) return page('Link đã hết hạn', 'Mở lại CRM và bấm 🔗 Đăng nhập Google lần nữa nhé.');
   await kvDel(x.db, 'ytc_st_' + st);
@@ -145,7 +145,7 @@ export async function ytcScan(x) {
   }
   await kvDel(x.db, 'ytc_err');
   if (drafts.length) { // báo 1 tin / lượt quét
-    const m = '▶️ <b>' + drafts.length + ' bình luận YouTube chờ duyệt câu trả lời</b>\n' + drafts.slice(0, 3).map(c => '• ' + esc(c.text.slice(0, 120))).join('\n') + '\n👉 ' + CRM_URL + '/#fanpage (thẻ ▶️ YouTube)';
+    const m = '▶️ <b>' + drafts.length + ' bình luận YouTube chờ duyệt câu trả lời</b>\n' + drafts.slice(0, 3).map(c => '• ' + esc(c.text.slice(0, 120))).join('\n') + '\n👉 ' + CRM_URL + '/#youtube';
     for (const u of await fans(x)) await telegramTo(x.env, u.tg, m);
   }
   return { n: todo.length };

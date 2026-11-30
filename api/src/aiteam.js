@@ -141,6 +141,17 @@ export async function aiTeam(x, u) {
       cost: costOf(['giaoviec']), link: 'giao-viec' });
   }
 
+  /* ▶️ Trợ lý YouTube trả lời bình luận kênh (ytc.js, 30/11/2026) */
+  {
+    const tk = await kvJson(x.db, 'ytc_tok', null), lst = await kvJson(x.db, 'ytc_last', null);
+    const cn = async (st, t) => N(await q1(x, "SELECT count(*) n FROM yt_cmts WHERE status IN (" + st + ") AND COALESCE(done_at, at) >= ?", t));
+    cards.push({ id: 'youtube', ic: '▶️', name: 'Trợ lý YouTube', what: 'Đọc bình luận kênh YouTube, soạn câu trả lời để nhân sự duyệt, ghi khách để lại số.',
+      when: '10 phút / lần (7h–22h)', off: !(tk && tk.rt), offTxt: 'Chưa nối kênh YouTube (tab ▶️ Trợ lý YouTube → 🔗 Nối kênh)',
+      last: lst && lst.at, today: await cn("'sent','lead'", d0), d7: await cn("'sent','lead'", d7), unit: 'bình luận đã trả lời',
+      res: [['Chờ duyệt', await cn("'draft'", 0)], ['Khách để lại số (7 ngày)', await cn("'lead'", d7)]],
+      cost: costOf(['yt-bl']), err: errOf(await kvGet(x.db, 'ytc_err')), link: 'youtube' });
+  }
+
   /* ▶️ Báo cáo tuần YouTube (yt.js) */
   {
     const rep = await kvJson(x.db, 'yt_rep', null), key = !!x.env.YOUTUBE_API_KEY || !!(await kvGet(x.db, 'yt_key'));
@@ -174,7 +185,7 @@ export async function aiTeam(x, u) {
   /* Các trợ lý khác trong CRM: chỉ có số lượt gọi AI + chi phí (chưa ghi nhật ký riêng) */
   {
     const OTHER = ['crm', 'hoi', 'video', 'insight', 'insight-anh', 'insight-big', 'insight-kw', 'offer', 'khac'];
-    const known = new Set(['chat', 'zalo', 'zalo-bai', 'zalo-kh', 'fanpage', 'fb-bai', 'fb-kh', 'web-bai', 'loikhach', 'giaoviec', 'youtube', 'chamdiem', 'huongdan'].concat(OTHER));
+    const known = new Set(['chat', 'zalo', 'zalo-bai', 'zalo-kh', 'fanpage', 'fb-bai', 'fb-kh', 'web-bai', 'loikhach', 'giaoviec', 'youtube', 'yt-bl', 'chamdiem', 'huongdan'].concat(OTHER));
     const extra = Object.keys(cost).filter(k => !known.has(k)), mucs = OTHER.concat(extra);
     const c = costOf(mucs);
     cards.push({ id: 'other', ic: '✨', name: 'AI trong CRM (tóm tắt khách, hỏi số liệu, kịch bản video, tìm insight, viết offer)', what: 'Các nút ✨ nhân sự tự bấm trong CRM.',

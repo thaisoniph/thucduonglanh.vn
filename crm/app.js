@@ -102,6 +102,7 @@
     today: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
     users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
     box: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12"/></svg>',
+    play: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3z"/></svg>',
     mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
     gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
     refresh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>',
@@ -852,6 +853,7 @@
     { id: 'link-qr', label: 'Link & QR', short: 'QR', icon: 'qr', lq: 1 }, // 📍 link / mã QR theo dõi nguồn khách: Marketing, Quản lý, Quản trị (Quản trị vào từ Tổng quan / Marketing)
     { id: 'tro-ly-zalo', label: 'Trợ lý Zalo', short: 'Zalo', icon: 'bot', lq: 1 }, // 🤖 trợ lý An Lành trong nhóm Zalo (api/src/zbot.js): cùng quyền với Link & QR
     { id: 'zalo-sale', label: 'Zalo của sale', short: 'Zalo sale', icon: 'mail', min: 2 }, // 👀 xem sale chăm khách qua Zalo (api/src/zsale.js): chỉ Quản lý, Quản trị
+    { id: 'youtube', label: 'Trợ lý YouTube', short: 'YT', icon: 'play', lq: 1 }, // ▶️ trợ lý YouTube: trả lời bình luận kênh (api/src/ytc.js): cùng quyền với Link & QR
     { id: 'fanpage', label: 'Trợ lý Fanpage', short: 'FB', icon: 'mail', lq: 1 }, // 📘 trợ lý Fanpage: trả lời bình luận, Messenger, bài đăng (api/src/fb.js): cùng quyền với Link & QR
     { id: 'noi-dung', label: 'Insight & nội dung', short: 'Insight', icon: 'aim', lq: 1 }, // 🎯 ngân hàng insight chung + 🎬 kịch bản video (api/src/insight.js): cùng quyền với Link & QR
     { id: 'bai-web', label: 'Trợ lý Website', short: 'Web', icon: 'doc', bw: 1 }, // 📰 trợ lý viết bài cho Góc Sống Lành (api/src/blog.js): Quản lý, Quản trị, người bật Sửa website
@@ -885,7 +887,7 @@
    *  Mỗi vai trò chỉ thấy mục dùng hằng ngày (GON_CORE, chọn theo Mức dùng CRM 02–16/11); mục anh đã bật riêng cho người đó (Marketing, Kho, Trợ lý Zalo, Bài web, Việc tuần) vẫn hiện.
    *  Quản trị mở thêm / ẩn bớt từng mục cho từng người ở Cài đặt → Nhân sự → 🌱 (kv gon_cfg, lệnh gon_save). Chỉ ẩn khỏi menu: link Telegram / nút trong màn khác vẫn mở được. Quản trị không bị ẩn gì. */
   var GON_CORE = { 'Quản trị': ['tong-quan', 'bao-cao', 'marketing', 'don-hang', 'hom-nay', 'tiem-nang', 'hoi-so-lieu'], 'Quản lý': ['hom-nay', 'tiem-nang', 'khach-hang', 'don-hang', 'bao-cao', 'tro-ly-zalo'], 'Marketing': ['marketing', 'tiem-nang', 'noi-dung'] };
-  var GON_LIST = { 'Quản trị': ['tong-quan', 'hom-nay', 'tiem-nang', 'khach-hang', 'don-hang', 'bao-cao', 'marketing', 'hoi-so-lieu', 'ke-toan', 'kho', 'san', 'zalo-sale', 'link-qr', 'tro-ly-zalo', 'fanpage', 'noi-dung', 'bai-web', 'doi-ai', 'nhan-su', 'tuyen-dung', 'giao-viec'], 'Quản lý': ['hom-nay', 'tiem-nang', 'khach-hang', 'don-hang', 'bao-cao', 'marketing', 'tro-ly-zalo', 'zalo-sale', 'kho', 'san', 'link-qr', 'fanpage', 'noi-dung', 'bai-web', 'doi-ai', 'nhan-su', 'tuyen-dung', 'giao-viec'], 'Marketing': ['marketing', 'tiem-nang', 'noi-dung', 'link-qr', 'tro-ly-zalo', 'fanpage', 'bai-web', 'giao-viec'], 'Sale & CSKH': ['hom-nay', 'tiem-nang', 'khach-hang', 'don-hang', 'bao-cao', 'giao-viec'] };
+  var GON_LIST = { 'Quản trị': ['tong-quan', 'hom-nay', 'tiem-nang', 'khach-hang', 'don-hang', 'bao-cao', 'marketing', 'hoi-so-lieu', 'ke-toan', 'kho', 'san', 'zalo-sale', 'link-qr', 'tro-ly-zalo', 'fanpage', 'youtube', 'noi-dung', 'bai-web', 'doi-ai', 'nhan-su', 'tuyen-dung', 'giao-viec'], 'Quản lý': ['hom-nay', 'tiem-nang', 'khach-hang', 'don-hang', 'bao-cao', 'marketing', 'tro-ly-zalo', 'zalo-sale', 'kho', 'san', 'link-qr', 'fanpage', 'youtube', 'noi-dung', 'bai-web', 'doi-ai', 'nhan-su', 'tuyen-dung', 'giao-viec'], 'Marketing': ['marketing', 'tiem-nang', 'noi-dung', 'link-qr', 'tro-ly-zalo', 'fanpage', 'youtube', 'bai-web', 'giao-viec'], 'Sale & CSKH': ['hom-nay', 'tiem-nang', 'khach-hang', 'don-hang', 'bao-cao', 'giao-viec'] };
   function gonBoss(e) { return String(e || '').toLowerCase() === 'thaisoniph@gmail.com'; } // 16/11/2026: chỉ tài khoản anh Sơn luôn đủ; Quản trị khác (anh Hiếu) cũng để gọn lúc đầu
   function gonCfg(email) { return (S.d && S.d.gon || {})[String(email || '').toLowerCase()] || {}; }
   function gonBase(u, id) { if (id === 'marketing' && u.mkv || id === 'kho' && u.kho || id === 'tro-ly-zalo' && u.zb || id === 'bai-web' && u.web && u.role === 'Marketing' || id === 'giao-viec' && u.gv) return true; var c = GON_CORE[u.role]; return !c || c.indexOf(id) >= 0; }
@@ -932,10 +934,10 @@
     'tong-quan': 'Bức tranh kinh doanh cả công ty', 'hom-nay': 'Khách cần gọi, đơn mới hôm nay', 'tiem-nang': 'Người để lại số, chưa mua',
     'khach-hang': 'Hồ sơ, lịch sử mua, chăm sóc', 'don-hang': 'Đơn mới, đang giao, hoàn / huỷ', 'bao-cao': 'Doanh số, mục tiêu, thi đua',
     marketing: 'Quảng cáo, chi phí, giá 1 số điện thoại', 'link-qr': 'Link và mã QR theo dõi nguồn khách', 'tro-ly-zalo': 'Trợ lý An Lành trong nhóm Zalo', 'zalo-sale': 'Xem sale chăm khách qua Zalo',
-    fanpage: 'Trả lời bình luận, tin nhắn Fanpage', 'bai-web': 'Trợ lý viết bài cho Góc Sống Lành', 'noi-dung': 'Nhóm khách, tension, phễu; kịch bản video', san: 'Doanh số Shopee, TikTok Shop', kho: 'Hàng còn bao nhiêu, sắp hết, đặt thêm hàng', 'ke-toan': 'Tiền về tài khoản, tiền treo ở hãng, lãi lỗ', 'cai-dat': 'Nhân sự, mục tiêu, mẫu tin, tài khoản',
+    fanpage: 'Trả lời bình luận, tin nhắn Fanpage', youtube: 'Trả lời bình luận kênh YouTube', 'bai-web': 'Trợ lý viết bài cho Góc Sống Lành', 'noi-dung': 'Nhóm khách, tension, phễu; kịch bản video', san: 'Doanh số Shopee, TikTok Shop', kho: 'Hàng còn bao nhiêu, sắp hết, đặt thêm hàng', 'ke-toan': 'Tiền về tài khoản, tiền treo ở hãng, lãi lỗ', 'cai-dat': 'Nhân sự, mục tiêu, mẫu tin, tài khoản',
     'hoi-so-lieu': 'Hỏi bằng lời, AI tự tra số và báo cáo', 'giao-viec': '3 việc trọng tâm, nhờ nhau, báo cáo họp thứ Hai', 'tuyen-dung': 'Ứng viên, AI chấm CV, hẹn phỏng vấn, thư mời', 'nhan-su': 'Hồ sơ, sinh nhật, thâm niên, điểm mạnh, giấy tờ', 'doi-ai': 'Trợ lý AI tự chạy · Phòng Marketing AI (Quản trị)'
   };
-  var VIEW_TINT = { 'doi-ai': '#7d4cdb', 'tong-quan': '#1f5f3a', 'hom-nay': '#34a853', 'tiem-nang': '#ff9500', 'khach-hang': '#007aff', 'don-hang': '#a2845e', 'bao-cao': '#5856d6', marketing: '#ff2d55', 'link-qr': '#636366', 'tro-ly-zalo': '#0068ff', 'zalo-sale': '#0b63c4', fanpage: '#1877f2', 'bai-web': '#24805b', 'noi-dung': '#d9480f', san: '#ee4d2d', kho: '#8e5a2b', 'ke-toan': '#0a7d5a', 'cai-dat': '#8e8e93', 'hoi-so-lieu': '#af52de', 'giao-viec': '#0a84ff', 'tuyen-dung': '#2f7d5b', 'nhan-su': '#3a7bd5' };
+  var VIEW_TINT = { 'doi-ai': '#7d4cdb', 'tong-quan': '#1f5f3a', 'hom-nay': '#34a853', 'tiem-nang': '#ff9500', 'khach-hang': '#007aff', 'don-hang': '#a2845e', 'bao-cao': '#5856d6', marketing: '#ff2d55', 'link-qr': '#636366', 'tro-ly-zalo': '#0068ff', 'zalo-sale': '#0b63c4', fanpage: '#1877f2', youtube: '#e62117', 'bai-web': '#24805b', 'noi-dung': '#d9480f', san: '#ee4d2d', kho: '#8e5a2b', 'ke-toan': '#0a7d5a', 'cai-dat': '#8e8e93', 'hoi-so-lieu': '#af52de', 'giao-viec': '#0a84ff', 'tuyen-dung': '#2f7d5b', 'nhan-su': '#3a7bd5' };
   function viewMore() {
     var main = navMain(), n = navCounts(), info = navInfo();
     var rest = myViews().filter(function (v) { return !gonHid(v) && main.indexOf(v.id) < 0 && v.id !== 'cai-dat' && v.id !== 'giao-viec'; }), gvV = main.indexOf('giao-viec') < 0 && myViews().filter(function (v) { return v.id === 'giao-viec' && !gonHid(v); })[0]; // ✅ Việc tuần lên đầu màn Thêm (16/11/2026)
@@ -969,7 +971,7 @@
   /** Màn Thêm của Quản trị: Việc của sale / Tiền & hàng / Kênh marketing / Công cụ. */
   function moreCeo(rest, vrow, row, group) {
     var pick = function (ids) { return ids.map(function (id) { return rest.filter(function (v) { return v.id === id; })[0]; }).filter(Boolean).map(vrow).join(''); };
-    var known = ['bao-cao', 'hom-nay', 'tiem-nang', 'khach-hang', 'zalo-sale', 'ke-toan', 'kho', 'san', 'link-qr', 'tro-ly-zalo', 'fanpage', 'noi-dung', 'bai-web', 'hoi-so-lieu', 'doi-ai'];
+    var known = ['bao-cao', 'hom-nay', 'tiem-nang', 'khach-hang', 'zalo-sale', 'ke-toan', 'kho', 'san', 'link-qr', 'tro-ly-zalo', 'fanpage', 'youtube', 'noi-dung', 'bai-web', 'hoi-so-lieu', 'doi-ai'];
     var k = S.d.kho || {}, no = newOrders().length, hot = hotLeads().length, up = unpaidOrders().length, fb = S.d.fbNew || 0;
     // Khung "Việc cần làm bây giờ" (16/11/2026): mỗi dòng = 1 việc, chữ đầu là động từ, bấm là tới đúng chỗ làm
     var todo = [];
@@ -991,7 +993,7 @@
     return todoH +
       group('① Xem đội sale', pick(['bao-cao', 'hom-nay', 'tiem-nang', 'khach-hang', 'zalo-sale']), 'Sale có đang gọi khách và chốt đơn không?') +
       group('② Kiểm tiền & hàng', pick(['ke-toan', 'kho', 'san']), 'Tiền đã về chưa? Hàng còn đủ bán không?') +
-      group('③ Kênh kéo khách về', pick(['doi-ai', 'link-qr', 'tro-ly-zalo', 'fanpage', 'noi-dung', 'bai-web']), 'Giao việc cho Phòng Marketing AI, và nơi khách tìm đến công ty: Zalo, Fanpage, bài viết, mã QR') +
+      group('③ Kênh kéo khách về', pick(['doi-ai', 'link-qr', 'tro-ly-zalo', 'fanpage', 'youtube', 'noi-dung', 'bai-web']), 'Giao việc cho Phòng Marketing AI, và nơi khách tìm đến công ty: Zalo, Fanpage, YouTube, bài viết, mã QR') +
       group('④ Công cụ & trợ giúp',
         pick(['hoi-so-lieu']) +
         row('<a class="mr-row" href="/huong-dan/crm/" target="_blank" rel="noopener">', I.help, '#30b0c7', 'Hướng dẫn sử dụng', 'Từng bước làm, có hình minh hoạ', 0) + '</a>' +
@@ -1274,7 +1276,7 @@
     var keepScroll = lastView === v, y = window.scrollY;
     var el = $('#view');
     var focusId = document.activeElement && document.activeElement.id, selStart = document.activeElement && document.activeElement.selectionStart;
-    el.innerHTML = ({ 'hom-nay': viewToday, 'khach-hang': viewCustomers, 'don-hang': viewOrders, 'tiem-nang': viewLeads, 'bao-cao': viewReport, 'cai-dat': viewSettings, 'tong-quan': viewDash, san: viewSan, marketing: viewMkt, 'link-qr': viewLinks, 'tro-ly-zalo': viewZbot, 'zalo-sale': viewZsale, fanpage: viewFp, 'bai-web': viewBlog, 'noi-dung': viewIns, 'hoi-so-lieu': viewAsk, kho: viewKho, 'ke-toan': viewKtab, 'giao-viec': viewGv, 'tuyen-dung': viewTuy, 'nhan-su': viewHso, 'doi-ai': viewAit, them: viewMore })[v]();
+    el.innerHTML = ({ 'hom-nay': viewToday, 'khach-hang': viewCustomers, 'don-hang': viewOrders, 'tiem-nang': viewLeads, 'bao-cao': viewReport, 'cai-dat': viewSettings, 'tong-quan': viewDash, san: viewSan, marketing: viewMkt, 'link-qr': viewLinks, 'tro-ly-zalo': viewZbot, 'zalo-sale': viewZsale, fanpage: viewFp, youtube: viewYt, 'bai-web': viewBlog, 'noi-dung': viewIns, 'hoi-so-lieu': viewAsk, kho: viewKho, 'ke-toan': viewKtab, 'giao-viec': viewGv, 'tuyen-dung': viewTuy, 'nhan-su': viewHso, 'doi-ai': viewAit, them: viewMore })[v]();
     if (v === homeView()) { btMount(el); htMount(el); snhMount(el); tbMount(el); vhMount(el); hiwMount(el); gvHomeMount(el); topFold(el); goalNag(); } // ☀️ lời chào + lời chúc trên cùng, ngay dưới là 🌿 điều văn hoá hôm nay (16/11/2026 liền mạch với lời chào), rồi 📢 Thông báo
     el.insertAdjacentHTML('beforeend', updatedLine());
     if (focusId && $('#' + focusId)) { var f = $('#' + focusId); f.focus(); try { f.setSelectionRange(selStart, selStart); } catch (e) { } }
@@ -11410,7 +11412,7 @@
     ['📊 Xem kết quả', 'mỗi tuần 1 lần', [['stat', '📊', 'Kết quả', '7 ngày, giờ đăng tốt']]],
     ['🛠 Chuẩn bị', 'khi cần', [['set', '⚙️', 'Cài đặt', 'bật tắt, giờ đăng']]]]; // 27/11/2026: 📋 Kế hoạch gộp vào 📝 Bài sắp đăng (thẻ cũ 'plan' tự về 'posts' trong aiTab)
   var ZB_GO = { zbPosts: 'posts', zbLog: 'log', zbStat: 'stat', zbPlan: 'posts', zbSet: 'set' };
-  var FP_G = [['📝 Mỗi ngày', 'duyệt bài, trả lời ca khó', [['posts', '📝', 'Bài sắp đăng', 'duyệt trước giờ đăng'], ['grp', '👥', 'Nhóm Facebook', 'dán bài, hẹn giờ'], ['log', '🕘', 'Trợ lý vừa làm gì', 'ca khó, lỗi'], ['offer', '📣', 'Chương trình QC', 'trợ lý báo giá theo'], ['yt', '▶️', 'YouTube', 'duyệt trả lời bình luận']]],
+  var FP_G = [['📝 Mỗi ngày', 'duyệt bài, trả lời ca khó', [['posts', '📝', 'Bài sắp đăng', 'duyệt trước giờ đăng'], ['grp', '👥', 'Nhóm Facebook', 'dán bài, hẹn giờ'], ['log', '🕘', 'Trợ lý vừa làm gì', 'ca khó, lỗi'], ['offer', '📣', 'Chương trình QC', 'trợ lý báo giá theo']]],
     ['📊 Xem kết quả', 'mỗi tuần 1 lần', [['stat', '📊', 'Kết quả', '7 ngày qua']]],
     ['🛠 Chuẩn bị', 'khi cần', [['pages', '📄', 'Fanpage & cài đặt', 'bật trợ lý từng trang']]]];
   var FP_GO = { fpPosts: 'posts', fpPlan: 'posts', fpGrp: 'grp', fpLog: 'log', fpStat: 'stat', fpPages: 'pages' };
@@ -11990,7 +11992,6 @@
     if (nP) TD.push('📝 <b>Duyệt ' + nP + ' bài sắp đăng</b>. Chưa duyệt thì tới giờ bài không được đăng. <button class="link" data-fp="go|fpPosts">Xem</button>');
     if (g('error')) TD.push('⚠️ <b>' + g('error') + ' lỗi</b> trong 7 ngày qua: xem trợ lý vướng gì. <button class="link" data-fp="go|fpLog|err">Xem</button>');
     var plW = (j.plan || []).filter(function (r) { return r.status !== 'ok'; }).length; if (plW) TD.push('📋 <b>Duyệt ' + plW + ' chủ đề Fanpage sắp tới</b>: duyệt trước để trợ lý viết bài đúng ý. <button class="link" data-fp="go|fpPlan">Xem</button>');
-    if (j.ytN) TD.push('▶️ <b>Duyệt ' + j.ytN + ' câu trả lời bình luận YouTube</b>: trợ lý đã soạn sẵn, bạn đọc lại rồi bấm ✅ Gửi. <button class="link" data-fpt="yt">Xem</button>');
     var gN = fbgTodo(j).length; if (gN) TD.push('👥 <b>Dán ' + gN + ' bài vào nhóm Facebook</b> (bài nhóm Zalo đã duyệt, hẹn giờ sẵn trong nhóm). <button class="link" data-fp="go|fpGrp">Xem</button>');
     if (pmPostLine()) TD.push(pmPostLine()); // 27/11/2026: bài Phòng AI đã duyệt có thể đăng lên fanpage
     h += flowStrip([['①', 'Trợ lý soạn bài', 'trước 2 ngày, theo kế hoạch chủ đề', '<button class="link" data-fp="go|fpPosts">Xem bài ›</button>'],
@@ -12033,7 +12034,6 @@
     if (ft === 'grp') h += inTabi('Đăng bài chăm sóc vào nhóm Facebook <b>Sống khỏe cùng thực dưỡng lành mạnh</b>. Facebook không cho trợ lý tự đăng vào nhóm, nên trợ lý soạn sẵn, bạn dán vào.', ['Bấm <b>📋 Copy bài</b> và <b>⬇️ Lưu ảnh</b>', 'Bấm <b>👥 Mở nhóm</b> → Viết bài → dán chữ, thêm ảnh', 'Bấm 🕐 <b>Lên lịch</b> đúng giờ ghi trên thẻ (hoặc đăng luôn)', 'Xong bấm <b>✅ Đã đăng vào nhóm</b>'], 'Mỗi tuần làm 1 lần cho cả tuần là đủ. Muốn sửa nội dung thì sửa ở tab 🤖 Trợ lý Zalo.') + fbgHtml(j);
     if (ft === 'log') h += inTabi('Mọi bình luận, tin nhắn trợ lý vừa trả lời. <b>Ca 🙋 cần người thật</b> ghim trên cùng.', ['Trả lời khách trong hộp thư trang', 'Xong bấm <b>✅ Đã xử lý</b>', 'Trợ lý trả lời chưa đúng: bấm <b>✍️ Dạy trợ lý trả lời</b>']) + '<h2 class="zb-h" id="fpLog">🕘 Trợ lý vừa làm gì</h2>' + fpLogHtml(j);
     if (ft === 'offer') h += inTabi('Khách bấm quảng cáo nào thì trợ lý báo <b>đúng ưu đãi của quảng cáo đó</b>. Quảng cáo chưa ghi ưu đãi thì trợ lý báo giá web.', ['Tìm quảng cáo đang chạy trong trang', 'Bấm <b>＋ Ghi ưu đãi</b>, ghi giá + quà khách thấy trên quảng cáo', 'Quảng cáo khác cùng ưu đãi: bấm <b>＋ Ghi ưu đãi</b> → chọn ưu đãi đã ghi (1 chạm)']) + fpOfferHtml(FP.d);
-    if (ft === 'yt') h += inTabi('Trợ lý đọc bình luận mới trên kênh YouTube Thực Dưỡng Lành 10 phút / lần và <b>soạn sẵn câu trả lời</b>. Bình luận để số điện thoại thì tự ghi vào Khách hỏi.', ['Đọc bình luận và câu trợ lý soạn, cần thì sửa chữ', 'Ưng rồi bấm <b>✅ Gửi lên YouTube</b>', 'Bình luận không cần trả lời: bấm <b>⏭ Bỏ qua</b>']) + ytcHtml();
     if (ft === 'stat') h += inTabi('7 ngày qua trợ lý trả lời bao nhiêu bình luận, tin nhắn, xin được bao nhiêu số; bài đăng được tương tác thế nào.', ['Mỗi tuần xem 1 lần']) + ST7;
     if (ft === 'pages') h += inTabi('Các fanpage đang theo dõi: bật / tắt trợ lý, chờ duyệt hay tự đăng, giờ đăng của từng trang. <b>Ít khi phải sửa.</b>', ['Bấm tên trang để mở cài đặt trang đó', 'Đổi xong bấm <b>Lưu</b>']) + FPG;
     return h;
@@ -12043,11 +12043,22 @@
   function ytcFetch() {
     YC.busy = 1; YC.err = '';
     api('ytc_view', {}).then(function (j) { YC.d = j; }, function (e) { YC.err = /Không rõ thao tác/.test(e.message) ? 'Máy chủ đang cập nhật bản mới, thử lại sau 2 phút.' : e.message; })
-      .then(function () { YC.busy = 0; if (route().view === 'fanpage') render(); });
+      .then(function () { YC.busy = 0; if (route().view === 'youtube') render(); });
+  }
+  /** ▶️ tab Trợ lý YouTube (30/11/2026: tách khỏi tab Fanpage thành trợ lý riêng) */
+  function viewYt() {
+    var h = '<div class="page-head"><h1>▶️ Trợ lý YouTube</h1></div>' +
+      '<p class="muted small lq-intro">Trợ lý đọc bình luận trên kênh YouTube 10 phút / lần và soạn sẵn câu trả lời. <b>Việc của bạn: đọc lại rồi bấm Gửi.</b> <a href="/huong-dan/youtube/" target="_blank" rel="noopener">Xem hướng dẫn</a></p>';
+    var d = YC.d, TD = [];
+    if (d && !d.ch) TD.push(d.admin ? '🔗 <b>Nối kênh YouTube</b>: làm 3 bước ở ô <b>🔗 Nối kênh YouTube</b> cuối trang.' : '🔗 <b>Chưa nối kênh YouTube</b>: nhờ Quản trị nối.');
+    if (d && d.err) TD.push('⚠️ ' + esc(d.err));
+    if (d && (d.drafts || []).length) TD.push('▶️ <b>Duyệt ' + d.drafts.length + ' câu trả lời bình luận</b>: đọc, sửa nếu cần rồi bấm <b>✅ Gửi lên YouTube</b> (ngay bên dưới).');
+    if (d) h += aiTodoBox(TD, '🎉 Không có bình luận nào chờ bạn. Có bình luận mới cần duyệt thì việc hiện ở đây và Telegram báo.');
+    return h + ytcHtml();
   }
   var YC_ST = { sent: '✅ Đã trả lời', skip: '⏭ Bỏ qua', lead: '🎁 Khách để số' };
   function ytcHtml() {
-    var h = '<h2 class="zb-h" id="ytcBox">▶️ Trợ lý YouTube</h2>';
+    var h = '';
     if (!YC.d) { if (!YC.busy && !YC.err) setTimeout(ytcFetch, 0); return h + '<div class="box"><p class="muted">' + (YC.err ? '⚠️ ' + esc(YC.err) + ' <button class="link" data-ytc="reload">Thử lại</button>' : '⏳ Đang tải…') + '</p></div>'; }
     var d = YC.d, c = d.cfg, n = {}; (d.st7 || []).forEach(function (r) { n[r.status] = r.n; });
     h += '<div class="box zb-status ' + (d.ch && c.on && !d.err ? 'ok' : 'bad') + '"><p><b>' + (!d.ch ? '⚪ Chưa nối kênh YouTube' + (d.admin ? ' (làm theo ô 🔗 Nối kênh YouTube bên dưới)' : ': nhờ Quản trị nối') : !c.on ? '⏸ Trợ lý đang tắt' : d.err ? '⚠️ ' + esc(d.err) : '🟢 Đang chạy trên kênh ' + esc(d.ch.title)) + '</b></p>' +
@@ -12072,7 +12083,7 @@
       }).join('') + '</details>';
     }
     if (d.admin) h += '<details class="box"' + (d.ch ? '' : ' open') + '><summary><b>🔗 Nối kênh YouTube</b> <span class="small muted">chỉ Quản trị · ' + (d.ch ? 'đã nối ' + esc(d.ch.title) + ' lúc ' + fDateTime(d.ch.at) : 'chưa nối') + '</span></summary>' +
-      '<p class="small">Làm 1 lần, khoảng 10 phút. <a href="/huong-dan/fanpage/#tro-ly-youtube" target="_blank" rel="noopener">Xem hướng dẫn từng bước</a>. Ô <b>URI chuyển hướng được phép</b> trong Google Cloud dán đúng: <code>' + esc(d.app.cb) + '</code></p>' +
+      '<p class="small">Làm 1 lần, khoảng 10 phút. <a href="/huong-dan/youtube/#noi-kenh" target="_blank" rel="noopener">Xem hướng dẫn từng bước</a>. Ô <b>URI chuyển hướng được phép</b> trong Google Cloud dán đúng: <code>' + esc(d.app.cb) + '</code></p>' +
       '<label class="f"><span>① Client ID</span><input id="ytcId" value="' + esc(d.app.id) + '" placeholder="…apps.googleusercontent.com" autocomplete="off"></label>' +
       '<label class="f"><span>② Client Secret ' + (d.app.secret ? '<small class="muted">đã lưu, để trống nếu không đổi</small>' : '') + '</span><input id="ytcSec" type="password" autocomplete="off" placeholder="GOCSPX-…"></label>' +
       '<div class="lq-btns"><button class="btn sm" data-ytc="app">💾 Lưu</button>' + (d.auth ? '<a class="btn sm pri" href="' + esc(d.auth) + '" target="_blank" rel="noopener">③ 🔗 Đăng nhập Google bằng tài khoản chủ kênh</a>' : '') + (d.ch ? '<button class="btn sm ghost" data-ytc="off">Gỡ kết nối</button>' : '') + '</div>' +
