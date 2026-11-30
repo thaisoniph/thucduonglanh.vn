@@ -22,23 +22,47 @@ const CF_MODEL = '@cf/openai/gpt-oss-120b'; // 30/11/2026 thử 3 mô hình Work
 
 /** 🛟 AI dự phòng (30/11/2026, sau buổi sáng hết tiền Anthropic: Fanpage chỉ hẹn "chuyên viên nhắn lại"). Claude hết tiền / khoá hỏng / quá tải / mất kết nối
  * → gửi cùng câu hỏi sang Workers AI của Cloudflare (binding AI, tính tiền theo tài khoản Cloudflare, không trừ tiền Anthropic), trả về đúng dạng Anthropic
- * để mọi trợ lý chạy tiếp không cần sửa. Chỉ lời gọi chữ: có tools / ảnh / file / stream thì không thay (trả null → giữ lỗi cũ). */
+ * để mọi trợ lý chạy tiếp không cần sửa. Có cả công cụ (✨ Hỏi số liệu, 30/11/2026): tools / tool_use / tool_result ↔ dạng function calling của gpt-oss.
+ * Không thay khi có ảnh / file / stream (trả null → giữ lỗi cũ). */
 export async function cfBackup(env, body) {
   if (!env.AI || typeof body !== 'string') return null;
   let j; try { j = JSON.parse(body); } catch (e) { return null; }
-  if (j.stream || (j.tools && j.tools.length)) return null;
-  const txt = c => typeof c === 'string' ? c : Array.isArray(c) && c.every(b => b && b.type === 'text') ? c.map(b => b.text).join('\n\n') : null;
-  const sys = j.system == null ? '' : txt(j.system), msgs = (j.messages || []).map(m => ({ role: m.role, content: txt(m.content) }));
-  if (sys === null || !msgs.length || msgs.some(m => m.content === null)) return null;
+  if (j.stream) return null;
+  const blocks = c => typeof c === 'string' ? [{ type: 'text', text: c }] : Array.isArray(c) ? c : [];
+  const SKIP = ['thinking', 'redacted_thinking'], OK = ['text', 'tool_use', 'tool_result'].concat(SKIP);
+  const sysB = j.system == null ? [] : blocks(j.system), all = sysB.concat(...(j.messages || []).map(m => blocks(m.content)));
+  if (!(j.messages || []).length || all.some(b => !b || !OK.includes(b.type))) return null; // ảnh / file → không thay
+  const txt = bs => bs.filter(b => b.type === 'text').map(b => b.text).join('\n\n');
+  const out = [];
+  for (const m of j.messages) {
+    const bs = blocks(m.content);
+    if (m.role === 'assistant') {
+      const calls = bs.filter(b => b.type === 'tool_use').map(b => ({ id: b.id, type: 'function', function: { name: b.name, arguments: JSON.stringify(b.input || {}) } }));
+      out.push(Object.assign({ role: 'assistant', content: txt(bs) }, calls.length ? { tool_calls: calls } : {}));
+    } else {
+      bs.filter(b => b.type === 'tool_result').forEach(b => out.push({ role: 'tool', tool_call_id: b.tool_use_id, content: typeof b.content === 'string' ? b.content : txt(blocks(b.content)) }));
+      const t = txt(bs); if (t) out.push({ role: 'user', content: t });
+    }
+  }
   const fmt = j.output_config && j.output_config.format;
-  const sys2 = sys + (fmt && fmt.schema ? '\n\nChỉ trả về đúng 1 khối JSON theo lược đồ sau, không thêm chữ nào khác:\n' + JSON.stringify(fmt.schema) : '');
+  const sys = txt(sysB) + (fmt && fmt.schema ? '\n\nChỉ trả về đúng 1 khối JSON theo lược đồ sau, không thêm chữ nào khác:\n' + JSON.stringify(fmt.schema) : '');
+  const inp = { messages: (sys ? [{ role: 'system', content: sys }] : []).concat(out), max_tokens: Math.min(Math.max(Number(j.max_tokens) || 0, 4000), 16000) }; // gpt-oss nghĩ trước khi viết, phần nghĩ cũng tính vào max_tokens
+  if (j.tools && j.tools.length) {
+    if (j.tools.some(t => !t.input_schema)) return null; // công cụ máy chủ Anthropic (web_search…) → không thay
+    inp.tools = j.tools.map(t => ({ type: 'function', function: { name: t.name, description: t.description || '', parameters: t.input_schema } }));
+    if (j.tool_choice && j.tool_choice.type === 'none') inp.tool_choice = 'none';
+  }
   try {
-    const r = await env.AI.run(CF_MODEL, { messages: (sys2 ? [{ role: 'system', content: sys2 }] : []).concat(msgs), max_tokens: Math.min(Math.max(Number(j.max_tokens) || 0, 4000), 16000) }); // gpt-oss nghĩ trước khi viết, phần nghĩ cũng tính vào max_tokens
-    const c = r && r.choices && r.choices[0], t = String(c && c.message && c.message.content || r && r.response || '').trim();
-    if (!t) return null;
-    const u = r.usage || {};
-    return new Response(JSON.stringify({ id: 'msg_cf_' + Date.now(), type: 'message', role: 'assistant', model: CF_MODEL, content: [{ type: 'text', text: t }],
-      stop_reason: c && c.finish_reason === 'length' ? 'max_tokens' : 'end_turn', stop_sequence: null, usage: { input_tokens: u.prompt_tokens || 0, output_tokens: u.completion_tokens || 0 } }),
+    const r = await env.AI.run(CF_MODEL, inp);
+    const c = r && r.choices && r.choices[0], msg = c && c.message || {}, t = String(msg.content || r && r.response || '').trim();
+    const content = (t ? [{ type: 'text', text: t }] : []).concat((msg.tool_calls || []).map((k, n) => {
+      let a = {}; try { a = JSON.parse(k.function && k.function.arguments || '{}'); } catch (e) { }
+      return { type: 'tool_use', id: 'toolu_cf' + Date.now().toString(36) + n, name: k.function && k.function.name, input: a };
+    }));
+    if (!content.length) return null;
+    const u = r.usage || {}, tool = content.some(b => b.type === 'tool_use');
+    return new Response(JSON.stringify({ id: 'msg_cf_' + Date.now(), type: 'message', role: 'assistant', model: CF_MODEL, content,
+      stop_reason: tool ? 'tool_use' : c && c.finish_reason === 'length' ? 'max_tokens' : 'end_turn', stop_sequence: null, usage: { input_tokens: u.prompt_tokens || 0, output_tokens: u.completion_tokens || 0 } }),
       { status: 200, headers: { 'content-type': 'application/json' } });
   } catch (e) { console.error('cfBackup', e && e.message); return null; }
 }
@@ -47,7 +71,7 @@ let alerted = false; // trong 1 phiên máy chủ: đã báo lỗi → lần g�
 /** Nhận ra lỗi cần người xử lý (không phải lỗi tạm): hết tiền (400 credit balance), khoá sai / bị khoá (401, 403 permission). Trả về lời nhắn hoặc ''. */
 function fatalMsg(status, body) {
   const t = String(body || '');
-  if (status === 400 && /credit balance/i.test(t)) return '💳 <b>Tài khoản Anthropic (AI) đã hết tiền.</b>\n🛟 Các trợ lý (Fanpage, Zalo, chat web, ✨ AI trong CRM) đang tự chuyển sang <b>AI dự phòng của Cloudflare</b> nên khách vẫn được trả lời, nhưng câu chữ kém hơn Claude. Riêng ✨ Hỏi số liệu (cần công cụ) vẫn dừng.\n👉 Anh Sơn vào console.anthropic.com → Plans & Billing nạp thêm sớm (nên bật tự nạp).';
+  if (status === 400 && /credit balance/i.test(t)) return '💳 <b>Tài khoản Anthropic (AI) đã hết tiền.</b>\n🛟 Các trợ lý (Fanpage, Zalo, chat web, ✨ AI trong CRM) đang tự chuyển sang <b>AI dự phòng của Cloudflare</b> (cả ✨ Hỏi số liệu) nên khách vẫn được trả lời, nhưng câu chữ kém hơn Claude. Việc đọc ảnh vẫn dừng.\n👉 Anh Sơn vào console.anthropic.com → Plans & Billing nạp thêm sớm (nên bật tự nạp).';
   if (status === 401 || (status === 403 && /permission|invalid|key/i.test(t))) return '🔑 <b>Khoá AI (ANTHROPIC_API_KEY) không đúng hoặc đã bị khoá</b> (lỗi ' + status + ').\n👉 Anh Sơn tạo khoá mới ở console.anthropic.com → API Keys, rồi dán vào Cloudflare Workers → thucduonglanh-api → Settings → Variables and Secrets.';
   return '';
 }
