@@ -63,8 +63,8 @@ async function yt(x, path, q, body, method) {
 export async function ytRoute(x, req, path, url) {
   if (path !== '/yt/cb') return null;
   const page = (t, b) => new Response('<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + t + '</title><style>body{font:16px/1.6 system-ui,sans-serif;max-width:560px;margin:40px auto;padding:0 16px;color:#1f2d24}a{color:#2f7d4f}</style></head><body><h2>' + t + '</h2><p>' + b + '</p><p><a href="' + CRM_URL + '/#fanpage">← Về CRM</a></p></body></html>', { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
-  const st = cut(url.searchParams.get('state'), 40), code = url.searchParams.get('code');
-  if (!st || !await kvGet(x.db, 'ytc_st_' + st)) return page('Link đã hết hạn', 'Mở lại CRM và bấm 🔗 Đăng nhập Google lần nữa nhé.');
+  const st = cut(url.searchParams.get('state'), 40), code = url.searchParams.get('code'), who = st && /^[a-f0-9]+$/.test(st) ? await kvGet(x.db, 'ytc_st_' + st) : null;
+  if (!who) return page('Link đã hết hạn', 'Mở lại CRM và bấm 🔗 Đăng nhập Google lần nữa nhé.');
   await kvDel(x.db, 'ytc_st_' + st);
   if (!code) return page('Chưa nối được', 'Google báo: ' + esc(url.searchParams.get('error') || 'không có mã') + '.');
   const app = await appCfg(x);
@@ -74,7 +74,7 @@ export async function ytRoute(x, req, path, url) {
     await kvSet(x.db, 'ytc_at', JSON.stringify({ t: j.access_token, exp: Date.now() + (Number(j.expires_in) || 3600) * 1000 - 300e3 }), 3600e3);
     const ch = await yt(x, 'channels', { part: 'snippet', mine: true });
     const it = ch.items && ch.items[0]; if (!it) return page('Tài khoản này chưa có kênh', 'Đăng nhập lại và chọn đúng kênh Thực Dưỡng Lành (Google sẽ hỏi chọn kênh nếu tài khoản quản lý nhiều kênh).');
-    await kvSet(x.db, 'ytc_tok', JSON.stringify({ rt: j.refresh_token, ch: it.id, title: it.snippet.title, at: Date.now(), by: st.split('.')[1] || '' }));
+    await kvSet(x.db, 'ytc_tok', JSON.stringify({ rt: j.refresh_token, ch: it.id, title: it.snippet.title, at: Date.now(), by: who === '1' ? '' : who }));
     await kvDel(x.db, 'ytc_err');
     return page('✅ Đã nối kênh ' + esc(it.snippet.title), 'Trợ lý bắt đầu đọc bình luận mới trong 10 phút tới. Bình luận cũ hơn lúc nối không được trả lời.');
   } catch (e) { return page('Chưa nối được', esc(e.message)); }
@@ -173,7 +173,7 @@ export async function crmYtc(x, u, d, crmLog) {
     const app = await appCfg(x), tk = await tokCfg(x);
     let auth = '';
     if (admin && app.id && app.secret) {
-      const st = randHex(8) + '.' + cut(u.name, 20).replace(/[^\p{L}\p{N} ]/gu, ''); await kvSet(x.db, 'ytc_st_' + st, '1', 30 * 60e3);
+      const st = randHex(12); await kvSet(x.db, 'ytc_st_' + st, cut(u.name, 40) || '1', 30 * 60e3); // state chỉ chữ số hex: tên có dấu trong link làm Google dễ lỗi
       auth = 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({ client_id: app.id, redirect_uri: CB, response_type: 'code', scope: SCOPE, access_type: 'offline', prompt: 'consent select_account', state: st }).toString();
     }
     const drafts = await all(x.db, "SELECT * FROM yt_cmts WHERE status = 'draft' ORDER BY at LIMIT 50");
