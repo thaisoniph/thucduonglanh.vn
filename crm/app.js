@@ -15231,14 +15231,19 @@
   /** Đặt / sửa mục tiêu doanh số tháng. */
   // 14/11/2026 anh Sơn: mỗi sale TỰ đặt mục tiêu từ đầu tháng; chưa đặt thì mỗi lần mở CRM hiện hộp nhắc. Mức thấp nhất = max(100 triệu công ty yêu cầu, thực tế tháng trước +10%).
   // 14/11/2026 (lần 2): 🏠 CTV tại nhà = TB 3 tháng gần nhất; Quản lý = tháng trước, không áp 100 triệu; Kho, Kế toán, Marketing không đặt. Phải khớp tgFloorSrv (api/src/crm.js).
-  var TG_MIN = 100e6;
+  var TG_MIN = 100e6, TG_KPI = 200e6; // 01/12/2026 anh Sơn: 100 tr = đủ hoà vốn + lương của chính sale; 200 tr = KPI công ty
   function tgUser(name) { return (S.d.users || []).filter(function (u) { return u.name === name; })[0] || {}; }
   function tgRule(name, month) {
-    var u = tgUser(name), ctv = !!u.ctv, office = u.role === 'Sale & CSKH' && !ctv, k = ctv ? 3 : 1, sum = 0;
-    for (var i = 1; i <= k; i++) sum += perf(name, monthRange(shiftMonth(month, -i))).sales;
-    var base = sum / k, up = function (f) { return Math.ceil(base * f / 1e6) * 1e6; }, lo = function (v) { return office ? Math.max(TG_MIN, v) : v; };
-    return { base: base, ctv: ctv, office: office, floor: lo(up(1.1)), sug: [[1.1, '+10%'], [1.15, '+15%'], [1.2, '+20%']].map(function (x) { return { v: lo(up(x[0])), l: lo(up(x[0])) > up(x[0]) ? 'mức tối thiểu' : x[1] }; }),
-      baseTxt: ctv ? 'Trung bình 3 tháng gần nhất' : 'Tháng trước đạt', why: office ? 'cao hơn trong 2 mức: công ty yêu cầu tối thiểu <b>100 triệu</b>, hoặc tháng trước +10%' : ctv ? 'trung bình 3 tháng +10% (cộng tác viên tại nhà, không áp mức 100 triệu)' : 'tháng trước +10% (quản lý, không áp mức 100 triệu)' };
+    var u = tgUser(name), ctv = !!u.ctv, office = u.role === 'Sale & CSKH' && !ctv, k = ctv ? 3 : 1, sum = 0, cnt = 0;
+    for (var i = 1; i <= k; i++) { var R0 = monthRange(shiftMonth(month, -i)); sum += perf(name, R0).sales; cnt += S.d.orders.filter(function (o) { return !isVoid(o.status) && o.seller === name && o.time >= R0[0] && o.time < R0[1]; }).length; }
+    var base = sum / k, up = function (f) { return Math.ceil(base * f / 1e6) * 1e6; }, lo = function (v) { return office ? Math.max(TG_MIN, v) : v; }, floor = lo(up(1.1)), tiers;
+    if (office && floor < TG_KPI) { // sale văn phòng: 3 bậc 🛡 tối thiểu → 🚀 tăng tốc → ⭐ KPI công ty
+      var mid = Math.round((floor + TG_KPI) / 2 / 10e6) * 10e6;
+      tiers = [{ v: floor, ic: '🛡', l: 'Tối thiểu' }, { v: mid, ic: '🚀', l: 'Tăng tốc' }, { v: TG_KPI, ic: '⭐', l: 'KPI công ty', star: 1 }];
+    } else tiers = [[1.1, '🛡', office ? 'Tối thiểu' : '+10%'], [1.2, '🚀', '+20%'], [1.3, '⭐', office ? 'Kỷ lục mới' : '+30%', 1]].map(function (x) { return { v: lo(up(x[0])), ic: x[1], l: x[2], star: x[3] }; });
+    var seen = {}; tiers = tiers.filter(function (x) { if (!(x.v > 0) || seen[x.v]) return false; seen[x.v] = 1; return true; });
+    return { base: base, avg: cnt ? sum / cnt : 0, ctv: ctv, office: office, floor: floor, kpi: office ? TG_KPI : 0, sug: tiers,
+      baseTxt: ctv ? 'Trung bình 3 tháng gần nhất' : 'Tháng trước', why: office ? (floor > TG_MIN ? 'tháng trước +10%, vì bạn đã vượt mức 100 triệu' : 'mức đủ hoà vốn và đủ phần lương của chính bạn') : ctv ? 'trung bình 3 tháng +10% (cộng tác viên tại nhà, không áp mức 100 triệu)' : 'tháng trước +10% (quản lý, không áp mức 100 triệu)' };
   }
   function goalNag() { // gọi sau mỗi lần vẽ màn hình đầu: 1 lần / lần mở CRM. Sale + Quản lý tự đặt; Quản trị, Kho, Kế toán, Marketing không nhắc
     if (S.tgNag || S.stale || !S.user || (S.user.role !== 'Sale & CSKH' && S.user.role !== 'Quản lý')) return;
@@ -15246,33 +15251,53 @@
     S.tgNag = 1; setTimeout(function () { if ($('.modal')) { S.tgNag = 0; return; } openTarget(S.user.name, mk, true); }, 900);
   }
   function openTarget(name, month, nag) {
-    var t = targetOf(name, month), G = tgRule(name, month), self = name === S.user.name && lvl() < 3, floor = G.floor;
-    var sug = G.sug.filter(function (x) { return x.v > 0; }).map(function (x) { return '<button class="btn ghost sm" type="button" data-tgv="' + x.v + '">' + moneyShort(x.v) + ' <small>(' + x.l + ')</small></button>'; });
-    var body = '<div class="box">' + (nag ? '<p class="notice" style="margin:0 0 10px">🎯 Bạn chưa đặt <b>mục tiêu doanh số ' + monthLabel(month) + '</b>. Đặt ngay để vào bảng thi đua và CRM tính giúp mỗi ngày cần bán bao nhiêu.</p>' : '') +
-      '<p style="margin:0 0 10px">Mục tiêu doanh số <b>' + monthLabel(month) + '</b> của <b>' + esc(name) + '</b>.</p>' +
-      '<p class="hint" style="margin:0 0 8px">' + G.baseTxt + ': <b>' + money(Math.round(G.base)) + '</b> (không tính đơn huỷ / hoàn).' + (floor ? '<br>Mức thấp nhất: <b>' + money(floor) + '</b> = ' + G.why + '.' : '') + '</p>' +
-      (sug.length ? '<p class="hint" style="margin:0 0 6px">Bấm chọn nhanh:</p><div class="chips" style="margin-bottom:10px">' + sug.join('') + '</div>' : '') +
-      '<label class="f"><span>Hoặc gõ số khác (ví dụ 120000000 hoặc 120tr)</span><input type="text" id="tgAmt" inputmode="decimal" value="' + (t && t.amount ? t.amount : '') + '" autocomplete="off"></label>' +
+    var t = targetOf(name, month), G = tgRule(name, month), self = name === S.user.name && lvl() < 3, mine = name === S.user.name, floor = G.floor;
+    var R = monthRange(month), dAll = Math.round((R[1] - R[0]) / DAY), dLeft = month === monthOf(Date.now()) ? Math.max(1, dAll - Math.floor((today() - R[0]) / DAY)) : dAll;
+    var perDay = function (v) { return Math.ceil(v / dLeft / 1e5) * 1e5; }, ordDay = function (v) { return G.avg ? Math.max(1, Math.round(v / dLeft / G.avg)) : 0; };
+    var first = esc(String(name).trim().split(/\s+/).slice(-2).join(' ')), ban = mine ? 'bạn' : esc(name);
+    var tiers = G.sug.map(function (x) { return '<button class="tg-tier' + (x.star ? ' star' : '') + '" type="button" data-tgv="' + x.v + '"><small>' + x.ic + ' ' + x.l + '</small><b>' + moneyShort(x.v) + '</b><em>~' + moneyShort(perDay(x.v)) + '/ngày</em></button>'; }).join('');
+    var why = mine ? '<div class="tg-why"><b>Đặt mục tiêu chỉ mất 10 giây, nhưng giúp bạn cả tháng:</b>' +
+      '<p>🎯 <b>Tập trung hơn</b>: biết rõ mỗi ngày cần bao nhiêu đơn, việc nào ra doanh số thì làm trước.</p>' +
+      '<p>📈 <b>Luôn chủ động</b>: CRM báo tiến độ mỗi ngày, hơi chậm là biết ngay để tăng tốc kịp.</p>' +
+      '<p>🏆 <b>Được ghi nhận</b>: vào bảng thi đua, cả nhóm thấy nỗ lực và kết quả của bạn.</p></div>' : '';
+    var ladder = G.office ? '<div class="tg-ladder"><p>🛡 <b>' + moneyShort(floor) + ' – mức tối thiểu</b>: ' + G.why + '.</p>' +
+      (floor < G.kpi ? '<p>⭐ <b>' + moneyShort(G.kpi) + ' – KPI công ty</b>: mức công ty tin ' + ban + ' làm được, đích của người dẫn đầu.</p>' : '<p>👏 ' + (G.base >= G.kpi ? (mine ? 'Bạn' : esc(name)) + ' đã vượt KPI công ty ' + moneyShort(G.kpi) : 'Mức tối thiểu của ' + ban + ' đã cao hơn KPI công ty ' + moneyShort(G.kpi) + ', đang ở nhóm dẫn đầu') + '. Đặt mục tiêu phá kỷ lục của chính mình nhé!</p>') + '</div>' : '';
+    var gap = G.base > 0 && floor > G.base ? '<p class="hint" style="margin:6px 0 0">💡 Từ ' + moneyShort(G.base) + ' lên ' + moneyShort(floor) + ': mỗi ngày chỉ cần bán thêm khoảng <b>' + moneyShort(Math.ceil((floor - G.base) / dAll / 1e4) * 1e4) + '</b> so với ' + (G.ctv ? 'trung bình' : 'tháng trước') + '.</p>' : '';
+    var body = '<div class="box">' +
+      (nag ? '<p class="tg-hello">💪 ' + first + ' ơi, ' + monthLabel(month) + ' mình chinh phục con số nào?</p>' : '<p style="margin:0 0 10px">Mục tiêu doanh số <b>' + monthLabel(month) + '</b> của <b>' + esc(name) + '</b>.</p>') + why +
+      '<p style="margin:12px 0 6px">📊 ' + G.baseTxt + (mine ? ' bạn' : '') + ' đạt <b>' + money(Math.round(G.base)) + '</b> <span class="small muted">(không tính đơn huỷ / hoàn)</span>.</p>' + ladder + gap +
+      (tiers ? '<p style="margin:12px 0 6px"><b>Chọn mức ' + ban + ' muốn chinh phục:</b></p><div class="tg-tiers">' + tiers + '</div>' : '') +
+      '<label class="f"><span>Hoặc tự gõ con số của ' + ban + ' (vd 150tr)</span><input type="text" id="tgAmt" inputmode="decimal" value="' + (t && t.amount ? t.amount : '') + '" autocomplete="off"></label>' +
       '<p class="hint" id="tgShow"></p>' +
-      (selfOn() ? '<label class="f" style="margin-top:10px"><span>🙋 Khách tự tạo trong tháng (số khách, 0 = không đặt)</span><input type="number" id="tgSelf" min="0" max="999" value="' + (t && t.selfN ? t.selfN : '') + '" placeholder="vd 8"></label>' +
-      '<p class="hint">Khách tự tạo = khách hỏi bạn <b>tự thêm</b> (không từ quảng cáo) + khách do <b>khách cũ của bạn giới thiệu</b>. Ví dụ 8 = mỗi tuần 2 khách. Có khách tự tạo thì không lo quảng cáo hết số.</p>' : '') +
+      (selfOn() ? '<label class="f" style="margin-top:10px"><span>🙋 Khách tự tạo trong tháng (để trống = chưa đặt)</span><input type="number" id="tgSelf" min="0" max="999" value="' + (t && t.selfN ? t.selfN : '') + '" placeholder="vd 8"></label>' +
+      '<p class="hint">Khách ' + ban + ' <b>tự tìm</b> (không từ quảng cáo) + khách do <b>khách cũ giới thiệu</b>. Đặt 8 = mỗi tuần 2 khách. Càng nhiều khách tự tạo, doanh số càng chủ động, không phụ thuộc quảng cáo.</p>' : '') +
       (t && t.by ? '<p class="small muted">Lần sửa gần nhất: ' + esc(t.by) + (t.at ? ', ' + fDateTime(t.at) : '') + '</p>' : '') + '<p class="err" id="tgErr"></p></div>';
-    var m = modal('🎯 Mục tiêu ' + monthLabel(month), body, '<button class="btn" data-close>' + (nag ? 'Để lát nữa' : 'Huỷ') + '</button><button class="btn pri" id="tgSave">Lưu mục tiêu</button>');
+    var m = modal('🎯 Mục tiêu ' + monthLabel(month), body, '<button class="btn" data-close>' + (nag ? 'Để lát nữa' : 'Huỷ') + '</button><button class="btn pri" id="tgSave">🎯 Chốt mục tiêu</button>');
     var inp = $('#tgAmt', m), show = $('#tgShow', m);
     function val() { return moneyIn(inp.value); }
-    function upd() { var v = val(); show.innerHTML = v ? '= <b>' + money(v) + '</b>' + (v < floor ? ' <span style="color:#b42318">· thấp hơn mức tối thiểu ' + moneyShort(floor) + '</span>' : '') : ''; }
+    function upd() {
+      var v = val(), o = ordDay(v), h = '';
+      $$('[data-tgv]', m).forEach(function (b) { b.classList.toggle('on', +b.getAttribute('data-tgv') === v); });
+      if (v) {
+        h = '= <b>' + money(v) + '</b> → mỗi ngày khoảng <b>' + moneyShort(perDay(v)) + '</b>' + (o ? ' ≈ <b>' + o + ' đơn</b>' : '') + (G.base > 0 && v > G.base ? ' · tăng ' + Math.round((v / G.base - 1) * 100) + '% so với ' + (G.ctv ? 'trung bình' : 'tháng trước') : '') + '.';
+        if (v < floor) h += '<br><span style="color:#b42318">Thấp hơn mức tối thiểu ' + moneyShort(floor) + (G.office ? ' (đủ hoà vốn và lương)' : '') + '.</span>';
+        else if (G.kpi && v < G.kpi) h += '<br>👍 Đủ hoà vốn và lương. Thêm <b>' + moneyShort(G.kpi - v) + '</b> nữa là chạm KPI ' + moneyShort(G.kpi) + ' ⭐';
+        else if (G.kpi) h += '<br>🔥 Mục tiêu của người dẫn đầu. CRM sẽ đồng hành cùng ' + ban + ' mỗi ngày!';
+      }
+      show.innerHTML = h;
+    }
     inp.addEventListener('input', upd); upd(); setTimeout(function () { inp.focus(); inp.select(); }, 60);
     $$('[data-tgv]', m).forEach(function (b) { b.onclick = function () { inp.value = b.getAttribute('data-tgv'); upd(); }; });
     $('#tgSave', m).onclick = function () {
       var v = val(), err = $('#tgErr', m); if (!v) { err.textContent = 'Nhập số tiền mục tiêu giúp em nhé.'; return; }
-      if (v < floor && self) { err.innerHTML = 'Mục tiêu cần từ ' + money(floor) + ' trở lên (' + G.why + ').'; return; }
+      if (v < floor && self) { err.innerHTML = 'Mục tiêu cần từ ' + money(floor) + ' trở lên (' + G.why + '). Mình đặt cao hơn chút nhé 💪'; return; }
       if (v < floor && !confirm('Mục tiêu này thấp hơn mức tối thiểu ' + money(floor) + '. Quản lý vẫn lưu?')) return;
       var btn = this; btn.disabled = true; btn.textContent = 'Đang lưu…';
       var sn = $('#tgSelf', m) ? Math.max(0, Math.round(Number($('#tgSelf', m).value) || 0)) : (t && t.selfN) || 0;
       api('target', { month: month, name: name, amount: v, selfN: $('#tgSelf', m) ? sn : undefined }).then(function () {
         S.d.targets = (S.d.targets || []).filter(function (x) { return !(x.name === name && x.month === month); }).concat([{ month: month, name: name, amount: v, selfN: sn, by: S.user.name, at: Date.now() }]);
-        closeModal(); toast('Đã lưu mục tiêu ' + money(v) + ' ✓'); render();
-      }, function (e) { btn.disabled = false; btn.textContent = 'Lưu mục tiêu'; err.textContent = e.message; });
+        closeModal(); toast('🎯 Đã chốt ' + moneyShort(v) + ' · mỗi ngày ~' + moneyShort(perDay(v)) + '. Cố lên nhé!'); render();
+      }, function (e) { btn.disabled = false; btn.textContent = '🎯 Chốt mục tiêu'; err.textContent = e.message; });
     };
   }
 
