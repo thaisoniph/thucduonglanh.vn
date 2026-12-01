@@ -75,11 +75,11 @@ const THEME = {
   toi: [
     { f: 'TOFU', t: 'Tối Chủ nhật: mời mọi người khoe mâm cơm tối cuối tuần của nhà mình (ảnh hoặc kể vài món) + chúc cả nhà tuần mới bình an' },
     { f: 'TOFU', t: 'Câu hỏi tương tác: hỏi thói quen ăn uống / sinh hoạt của mọi người, dễ trả lời 1 dòng' },
-    { f: 'BOFU', t: 'Nhắc nhẹ giữa tuần: ưu đãi đang chạy (nếu có) hoặc hướng dẫn đặt hàng trên web 3 bước (được kiểm hàng trước khi nhận, freeship từ 300k), không thúc ép; để 1 link sản phẩm hợp nhất', link: 1 },
+    { f: 'BOFU', t: 'Nhắc nhẹ giữa tuần: ưu đãi đang chạy (nếu có) hoặc hướng dẫn đặt hàng trên web 3 bước (được kiểm hàng trước khi nhận), không thúc ép; để 1 link sản phẩm hợp nhất', link: 1 },
     { f: 'TOFU', q: 1, t: 'Mini đố vui về dinh dưỡng (1 câu, 3 lựa chọn A/B/C, đáp án là kiến thức phổ thông chắc chắn đúng), mời mọi người trả lời bằng 1 chữ cái, hẹn sáng mai công bố đáp án' },
     { f: 'MOFU', t: 'Câu chuyện khách hàng thật: dựa ĐÚNG vào CẢM NHẬN KHÁCH HÀNG được cung cấp bên dưới (không thêm thắt, không nói về bệnh / công dụng chữa trị), kể ngắn gọn ấm áp, cảm ơn khách đã chia sẻ, mời mọi người kể trải nghiệm của mình', fb: 1 },
     { f: 'TOFU', t: 'Mẹo nhỏ buổi tối: 1 mẹo để ngủ ngon / thư giãn / chuẩn bị bữa sáng mai' },
-    { f: 'BOFU', t: 'Góc sản phẩm cuối tuần: giới thiệu nhẹ nhàng 1 sản phẩm (ai hợp, cách dùng, quy cách, giá đúng tài liệu) + ưu đãi đang chạy nếu có; nhắc đặt trên web được kiểm hàng trước khi nhận, freeship đơn từ 300k; để 1 link sản phẩm', link: 1 }]
+    { f: 'BOFU', t: 'Góc sản phẩm cuối tuần: giới thiệu nhẹ nhàng 1 sản phẩm (ai hợp, cách dùng, quy cách, giá đúng tài liệu) + ưu đãi đang chạy nếu có; nhắc đặt trên web được kiểm hàng trước khi nhận; để 1 link sản phẩm', link: 1 }]
 };
 /** Chủ đề theo thứ trong tuần cho 1 ngày (ngày lễ, rằm, mùng 1 đổi chủ đề ở zday.js) */
 const baseTheme = (day, slot) => THEME[slot === 'toi' ? 'toi' : 'sang'][weekday(day)];
@@ -658,7 +658,7 @@ export async function zPlanMake(x, from, n, opt) {
     '', '# NGÂN HÀNG INSIGHT (id nhóm: tên – chân dung | tension: điều mong ↔ điều cản [SP: sản phẩm riêng, không nhãn = dùng chung])',
     ...bank.map(g => '- ' + g.id + ': ' + g.name + (g.who ? ' – ' + cutS(g.who, 140) : '') + (g.prods.length ? ' | hợp: ' + g.prods.map(spName).join(', ') : '') + '\n  ' + g.tensions.slice(0, 8).join('\n  ')),
     '', '# SẢN PHẨM (mã – tên)', ...Object.entries(prods).map(([c, p]) => '- ' + c + ': ' + p.name),
-    offers.length ? '\n# ƯU ĐÃI ĐANG CHẠY (chỉ dùng đúng như sau)\n' + offers.map(o => '- ' + [o.title, o.prod ? 'sản phẩm: ' + o.prod : '', o.text, o.until ? 'hạn đến ' + o.until : ''].filter(Boolean).join(' · ')).join('\n') : '\nHiện không có ưu đãi riêng: bài 🟠 không bịa khuyến mãi (chỉ freeship đơn từ 300k, được kiểm hàng trước khi nhận).',
+    offers.length ? '\n# ƯU ĐÃI ĐANG CHẠY (chỉ dùng đúng như sau)\n' + offers.map(o => '- ' + [o.title, o.prod ? 'sản phẩm: ' + o.prod : '', o.text, o.until ? 'hạn đến ' + o.until : ''].filter(Boolean).join(' · ')).join('\n') : '\nHiện không có ưu đãi riêng: bài 🟠 không bịa khuyến mãi (chỉ nhắc được kiểm hàng trước khi nhận; KHÔNG nhắc freeship 300k – đó là chương trình riêng của website).',
     done.length ? '\n# BÀI ĐÃ ĐĂNG / ĐÃ CHỐT QUANH KỲ NÀY (không lặp chủ đề, món, nguyên liệu, sản phẩm trong 7 ngày)\n' + done.map(d => d.t).join('\n') : '',
     '', '# CÁC BÀI CẦN LẬP (id · ngày · buổi · tầng · khung chủ đề)' + (mix === 'frame' ? '' : ' – 🔒 = giữ nguyên tầng'),
     ...todo.map(z => { const old = plans[z.id]; return '- ' + z.id + ' · ' + WD[weekday(z.day)] + ' ' + dm(z.day) + ' (âm ' + lunar(z.day).text + ') · ' + (z.slot === 'toi' ? 'tối' : 'sáng') + ' · ' + z.fr.f + (z.lock && mix !== 'frame' ? ' 🔒' : '') + (z.fr.ev ? ' · dịp: ' + z.fr.ev : '') + '\n  khung: ' + cutS(z.fr.t, 400) + (only && old && old.topic ? '\n  chủ đề cũ (cần đổi khác): ' + old.topic : ''); }),
@@ -800,7 +800,7 @@ export async function zWrite(x, day, slot, hint, by, grp, other) { // other = �
     '', insBlock(ip, th.f, { light: !!(th.ev && !th.moved && th.f === 'TOFU') }), plTn ? 'TENSION ĐÃ CHỌN TRONG KẾ HOẠCH (dùng đúng tension này): ' + plTn : '', 'Chủ đề hôm nay là khung bắt buộc: giữ đúng chủ đề, chỉ chọn góc viết (món, mẹo, câu hỏi, sản phẩm) chạm đúng tension của nhóm khách trên.', '',
     quiz ? (th.ev ? 'CÂU ĐỐ TỐI QUA (giữ chủ đề hôm nay, công bố ngắn đáp án đúng ở cuối bài, giải thích 1 câu; bài tối qua không phải câu đố thì bỏ phần này):\n' : 'CÂU ĐỐ TỐI QUA (công bố đáp án đúng, giải thích 1–2 câu; bài tối qua không phải câu đố thì bỏ phần đáp án):\n') + String(quiz.text).slice(0, 1200) : th.quiz && !th.ev ? 'Tối qua không có câu đố: bỏ phần đáp án, chỉ làm phần hỏi đáp.' : '',
     th.fb ? (fb ? 'CẢM NHẬN KHÁCH HÀNG (thật, khách đồng ý chia sẻ; chỉ dùng đúng ý này, không thêm chi tiết, không nêu họ tên đầy đủ – gọi "một chị khách", "anh khách quen"…):\n' + fb.note : 'Chưa có cảm nhận khách hàng mới: thay bằng câu hỏi mời mọi người kể trải nghiệm dùng sản phẩm của mình (không bịa cảm nhận).') : '',
-    th.f === 'BOFU' ? (offers.length ? 'ƯU ĐÃI ĐANG CHẠY (chỉ nói đúng như sau):\n' + offers.map(o => '- ' + [o.title, o.prod ? 'sản phẩm: ' + o.prod : '', o.text, o.until ? 'hạn đến ' + o.until : ''].filter(Boolean).join(' · ')).join('\n') : 'Hiện không có ưu đãi riêng: không bịa khuyến mãi, chỉ nhắc freeship đơn từ 300k và được kiểm hàng trước khi nhận.') : '',
+    th.f === 'BOFU' ? (offers.length ? 'ƯU ĐÃI ĐANG CHẠY (chỉ nói đúng như sau):\n' + offers.map(o => '- ' + [o.title, o.prod ? 'sản phẩm: ' + o.prod : '', o.text, o.until ? 'hạn đến ' + o.until : ''].filter(Boolean).join(' · ')).join('\n') : 'Hiện không có ưu đãi riêng: không bịa khuyến mãi, chỉ nhắc được kiểm hàng trước khi nhận (KHÔNG nhắc freeship 300k – đó là chương trình riêng của website).') : '',
     learn,
     edits,
     recent.length ? 'Các bài gần đây (KHÔNG lặp lại chủ đề / nguyên liệu / món / sản phẩm đã viết trong 7 ngày):\n' + recent.map(r => '- ' + r.day.slice(6, 8) + '/' + r.day.slice(4, 6) + ' ' + (SLOT_NAME[r.slot] || r.slot) + ': ' + r.topic).join('\n') : '',

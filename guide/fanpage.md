@@ -76,8 +76,9 @@ Trợ lý Fanpage làm việc giống Trợ lý Zalo:
 1. **Lập kế hoạch chủ đề 7 ngày** cho từng trang (theo lịch trong tuần + ngày lễ, rằm, mùng 1). Telegram báo "📋 Kế hoạch chủ đề Fanpage…".
 2. Bạn mở thẻ **📝 Bài sắp đăng** → khung **📋 Kế hoạch chủ đề**. Chủ đề ổn thì bấm **✅ Duyệt** (hoặc **✅ Duyệt cả … chủ đề**). Chưa ưng thì **✏️ Sửa chủ đề** (gõ chủ đề của bạn), **🔄 Đổi chủ đề khác** (trợ lý nghĩ hướng mới, có thể gõ ý muốn) hoặc **⏸ Bỏ bài này**. Muốn lập lại cả tuần: **📋 Lập 7 ngày tới**.
 3. **Trợ lý soạn bài trước 2 ngày** đúng chủ đề đã duyệt, kèm ảnh thật. Chủ đề chưa duyệt thì trợ lý vẫn viết theo chủ đề nháp.
-4. Bài bán hàng (🟠) dùng đúng **ưu đãi đang chạy** ở tab Marketing → 🎁 Ưu đãi. Không có ưu đãi thì trợ lý chỉ nhắc freeship và kiểm hàng.
-5. Trợ lý **học từ số đo**: bài nào nhiều thích, bình luận, chia sẻ thì phát huy, bài ít thì tránh. Mỗi bài đã đăng hiện 👍 💬 ↗ và 🛒 số đơn từ link trong bài.
+4. Bài bán hàng (🟠) dùng đúng **ưu đãi đang chạy** ở tab Marketing → 🎁 Ưu đãi. Không có ưu đãi thì trợ lý chỉ nhắc được kiểm hàng trước khi nhận.
+5. **Miễn phí ship đơn từ 300.000đ là chương trình riêng của website.** Trợ lý Fanpage, Zalo, YouTube, TikTok không nhắc tới (cả khi trả lời tin nhắn). Muốn khách ở kênh nào được miễn phí ship thì ghi vào 🎁 Ưu đãi của kênh / quảng cáo đó, trợ lý sẽ báo đúng như vậy. Không có thì trợ lý nói "chuyên viên báo phí ship khi lên đơn".
+6. Trợ lý **học từ số đo**: bài nào nhiều thích, bình luận, chia sẻ thì phát huy, bài ít thì tránh. Mỗi bài đã đăng hiện 👍 💬 ↗ và 🛒 số đơn từ link trong bài.
 
 Fanpage là trang công khai nên trợ lý **không dùng cảm nhận khách hàng** như nhóm Zalo.
 
@@ -212,7 +213,7 @@ Facebook cần **2–4 tuần** để duyệt trợ lý. Trong thời gian đó,
    - Trả lời công khai: `Dạ em gửi quà và thông tin vào tin nhắn rồi ạ, mình xem giúp em nha 💚`
    - Tin nhắn riêng: `Dạ em chào anh/chị 🌿 Em bên Thực Dưỡng Lành ạ. Em có món quà nhỏ tặng mình: cẩm nang “Sống khỏe chủ động” (32 trang, có sách nói) + mã giảm 5% khi đặt hàng trên web. Mình gửi em số điện thoại có Zalo, em gửi quà và mời mình vào nhóm Sống khỏe nha.`
 4. Bật **Trả lời tức thì** (tin chào khi khách nhắn lần đầu): `Dạ em chào anh/chị 🌿 Em đã nhận tin nhắn, chuyên viên Thực Dưỡng Lành trả lời ngay trong giờ làm việc (8h–17h, Thứ 2 – Thứ 7). Mình để lại số Zalo để em gửi quà cẩm nang Sống khỏe chủ động nha.`
-5. Bật **Câu hỏi thường gặp**, thêm 3 câu: phí ship ("30.000đ, miễn phí đơn từ 300.000đ, được kiểm hàng trước khi nhận"), cách đặt ("đặt trên thucduonglanh.vn hoặc nhắn tên + số + địa chỉ"), quà tặng (dán câu ở bước 3).
+5. Bật **Câu hỏi thường gặp**, thêm 3 câu: phí ship ("chuyên viên báo phí ship khi lên đơn, được kiểm hàng trước khi nhận"; miễn phí ship từ 300.000đ chỉ áp dụng khi đặt trên web), cách đặt ("đặt trên thucduonglanh.vn hoặc nhắn tên + số + địa chỉ"), quà tặng (dán câu ở bước 3).
 6. Đăng bài theo lịch: **Lịch (Planner)** → **Tạo bài viết** → **Lên lịch**.
 
 Khách để số trong hộp thư thì sale **tự thêm vào CRM** (tab Khách hỏi, kênh Facebook).

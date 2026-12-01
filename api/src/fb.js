@@ -43,7 +43,7 @@ const PCFG0 = {
   replies: ['Dạ em gửi quà và thông tin vào tin nhắn rồi ạ, {ten} xem giúp em nha 💚', '{ten} ơi, em vừa nhắn riêng cho mình rồi ạ, mình mở tin nhắn xem nhé 🌿',
     'Dạ em cảm ơn {ten} đã quan tâm ạ. Em gửi tin nhắn riêng rồi, mình kiểm tra hộp thư giúp em nha 💌', 'Em nhắn {ten} rồi nha, có cả quà nhỏ em gửi tặng mình đó ạ 🎁'],
   dm_text: 'Em có món quà nhỏ tặng mình: cẩm nang “Sống khỏe chủ động” (32 trang, có sách nói) + mã giảm 5% khi đặt hàng trên web. Mình bấm “🎁 Nhận quà” bên dưới nha, hoặc cứ nhắn em điều mình muốn hỏi ạ.',
-  gift_msg: 'Dạ em cảm ơn {ten} 💚 Quà của mình đây ạ:\n\n📖 Cẩm nang “Sống khỏe chủ động” (32 trang, có sách nói): {link}\n\n🎟 Mã SONGLANH5: giảm 5% tổng tiền hàng khi đặt trên thucduonglanh.vn (1 lần / số điện thoại, đơn từ 300k được freeship)\n\n👥 Nhóm Zalo “Sống khỏe cùng Thực Dưỡng Lành”: thực đơn lành, kiến thức mỗi sáng, hỏi đáp cùng đội ngũ: {nhom}\n\nChuyên viên bên em sẽ nhắn Zalo cho mình trong giờ làm việc ạ.',
+  gift_msg: 'Dạ em cảm ơn {ten} 💚 Quà của mình đây ạ:\n\n📖 Cẩm nang “Sống khỏe chủ động” (32 trang, có sách nói): {link}\n\n🎟 Mã SONGLANH5: giảm 5% tổng tiền hàng khi đặt trên thucduonglanh.vn (1 lần / số điện thoại)\n\n👥 Nhóm Zalo “Sống khỏe cùng Thực Dưỡng Lành”: thực đơn lành, kiến thức mỗi sáng, hỏi đáp cùng đội ngũ: {nhom}\n\nChuyên viên bên em sẽ nhắn Zalo cho mình trong giờ làm việc ạ.',
   gift_link: CAMNANG, group: ZALO_GROUP,
   post: false, cta: true, mode: 'approve', slots: ['19:30'], // bài đăng: mặc định tắt, chờ duyệt, 1 bài / ngày
   voice: '', // trang này dành cho ai, giọng thế nào (AI viết bài theo)
@@ -57,7 +57,7 @@ export const FP_THEME = [
   { f: 'TOFU', t: 'Bếp lành: 1 món ăn / thức uống lành, dễ làm, nguyên liệu dễ mua (có thể là món chay)' },
   { f: 'MOFU', t: 'Hỏi đáp: 1 câu khách hay hỏi trong phần hỏi đáp của 1 sản phẩm, trả lời rõ ràng, gần gũi' },
   { f: 'TOFU', t: 'Thói quen sống lành: ngủ, vận động nhẹ, uống nước, thở, ăn chậm… 1 việc nhỏ làm được hôm nay' },
-  { f: 'BOFU', t: 'Góc sản phẩm: giới thiệu 1 sản phẩm (ai hợp, cách dùng, quy cách, giá đúng tài liệu), nhắc đặt trên web được kiểm hàng trước khi nhận, freeship đơn từ 300k' }
+  { f: 'BOFU', t: 'Góc sản phẩm: giới thiệu 1 sản phẩm (ai hợp, cách dùng, quy cách, giá đúng tài liệu), nhắc đặt trên web được kiểm hàng trước khi nhận' }
 ];
 
 let client = null;
@@ -705,7 +705,7 @@ async function fpWrite(x, p, day, slot, hint, by, grp, fid) { // fid: viết l�
     pl ? 'Chủ đề ' + (pl.status === 'ok' ? 'ĐÃ DUYỆT' : 'đã lên') + ' trong kế hoạch nội dung (viết đúng chủ đề này): ' + pl.topic + ' (tầng phễu: ' + FUN[theme.f].name + ')' + (pl.idea ? '\nGóc viết / câu mở gợi ý: ' + pl.idea : '') + (pl.cta ? '\nLối ra của bài: ' + pl.cta : '') + (pl.sp ? '\nSản phẩm của bài: mã ' + pl.sp : '') + '\nKhung chủ đề theo thứ / dịp: ' + fr.t + (hint ? '\nYêu cầu thêm của nhân sự: ' + hint : '')
       : 'Chủ đề: ' + theme.t + ' (tầng phễu: ' + FUN[theme.f].name + ')' + (hint ? '\nYêu cầu thêm của nhân sự: ' + hint : ''),
     '', insBlock(ip, theme.f), plTn ? 'TENSION ĐÃ CHỌN TRONG KẾ HOẠCH (dùng đúng tension này): ' + plTn : '',
-    theme.f === 'BOFU' ? (live.length ? 'ƯU ĐÃI ĐANG CHẠY (chỉ nói đúng như sau):\n' + live.map(o => '- ' + [o.title, o.prod ? 'sản phẩm: ' + o.prod : '', o.text, o.until ? 'hạn đến ' + o.until : ''].filter(Boolean).join(' · ')).join('\n') : 'Hiện không có ưu đãi riêng: không bịa khuyến mãi, chỉ nhắc freeship đơn từ 300k và được kiểm hàng trước khi nhận.') : '',
+    theme.f === 'BOFU' ? (live.length ? 'ƯU ĐÃI ĐANG CHẠY (chỉ nói đúng như sau):\n' + live.map(o => '- ' + [o.title, o.prod ? 'sản phẩm: ' + o.prod : '', o.text, o.until ? 'hạn đến ' + o.until : ''].filter(Boolean).join(' · ')).join('\n') : 'Hiện không có ưu đãi riêng: không bịa khuyến mãi, chỉ nhắc được kiểm hàng trước khi nhận (KHÔNG nhắc freeship 300k – đó là chương trình riêng của website).') : '',
     learn, 'Chủ đề là khung bắt buộc: giữ đúng chủ đề, chỉ chọn góc viết (món, mẹo, nguyên liệu, câu hỏi, sản phẩm) chạm đúng tension của nhóm khách trên.', '',
     await edBlock(x, 'fb'), // ✍️ 12/11/2026: học từ bài nhân sự đã sửa
     recent.length ? 'Các bài gần đây của mọi fanpage (KHÔNG lặp lại chủ đề / nguyên liệu / món / sản phẩm đã viết):\n' + recent.map(r => '- ' + r.day.slice(6, 8) + '/' + r.day.slice(4, 6) + ': ' + r.topic).join('\n') : '',

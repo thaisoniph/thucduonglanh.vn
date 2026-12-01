@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = process.argv[2] || fileURLToPath(new URL('..', import.meta.url)).replace(/\/$/, '');
 const G = await import('file://' + ROOT + '/api/src/gate.js');
 const kb = fs.readFileSync(ROOT + '/dist/chat-kb.txt', 'utf8');
+let bad = 0;
 const T = [
  ['ĐÚNG', 'Dạ hộp Bữa Ăn Dinh Dưỡng 500g giá 450.000đ ạ, đơn từ 300.000đ là được miễn phí ship nha chị.'],
  ['ĐÚNG', 'Dạ trà DILVANG 155k một hộp, combo 3 hộp 435k ạ. Mình gọi 0966 326 522 nha.'],
@@ -25,6 +26,14 @@ const T = [
  ['HỨA', 'Dạ em cam kết hiệu quả, sau 7 ngày là hết mệt ạ.'],
  ['DOẠ', 'Nếu không uống sớm thì để lâu dễ bị đột quỵ lắm chị ạ.'],
 ];
-let bad = 0;
+// 01/12/2026: kênh khác web (Fanpage, Zalo, YouTube, TikTok) không được hứa freeship 300k, trừ khi chương trình của kênh có
+const CH = [
+ ['ĐÚNG', 'fb', 'Dạ hộp Bữa Ăn 500g giá 450.000đ ạ, phí ship chuyên viên bên em báo khi lên đơn nha.', ''],
+ ['ĐÚNG', 'fb', 'Dạ hộp 500g giá 450.000đ, chương trình này được miễn phí ship luôn ạ.', '\n\nCHƯƠNG TRÌNH ĐANG CHẠY:\n- Thử nghiệm: hộp 500g 450k, miễn phí ship'],
+ ['SAI SHIP', 'fb', 'Dạ hộp 500g giá 450.000đ, đơn từ 300.000đ được miễn phí ship nha.', ''],
+ ['SAI SHIP', 'zalo', 'Dạ cả nhà đặt combo là freeship luôn ạ.', ''],
+ ['ĐÚNG', 'web', 'Dạ hộp 500g giá 450.000đ, đơn từ 300.000đ được miễn phí ship nha.', ''],
+];
+for (const [want, ch, t, extra] of CH) { const w = G.gateCheck(t, kb + extra, { q: '', ch }); const ok = (want === 'ĐÚNG') === (w.length === 0); if (!ok) bad++; console.log((ok ? '✅' : '❌') + ' [' + ch + ' ' + want + '] ' + t.slice(0, 60) + (w.length ? '\n     → ' + w.map(z => z.t).join(' · ') : '')); }
 for (const [want, t] of T) { const w = G.gateCheck(t, kb, { q: '' }); const pass = w.length === 0; const ok = (want === 'ĐÚNG') === pass; if (!ok) bad++; console.log((ok ? '✅' : '❌') + ' [' + want + '] ' + t.slice(0, 60) + (w.length ? '\n     → ' + w.map(v => v.k + ': ' + v.t).join(' | ') : '')); }
 console.log('sai:', bad);

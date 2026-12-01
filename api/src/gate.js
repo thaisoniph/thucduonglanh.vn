@@ -25,6 +25,7 @@ const BENEFIT = ['tiêu hoá', 'tiêu hóa', 'đường ruột', 'giấc ngủ',
 const PROMISE = /cam kết (hiệu quả|khỏi|hết|giảm|tăng|có kết quả)|đảm bảo (hiệu quả|khỏi|hết bệnh|giảm|tăng|100 ?%)|100 ?% (khỏi|hiệu quả|hết|an toàn)|chắc chắn (khỏi|hết|giảm|có hiệu quả|hiệu quả|sẽ khỏe)|hiệu quả (ngay|tức thì|thần kỳ)|sau \d+ (ngày|tuần|tháng) (là |sẽ |thì )?(hết|khỏi|giảm|đỡ|lành)|khỏi hẳn|hết hẳn|dứt điểm|an toàn tuyệt đối|không (hề )?(có )?tác dụng phụ|thần dược|ai dùng cũng (hợp|được|khỏi)|thay (được )?thuốc|thay thế thuốc/i;
 const MONEY_TXT = '\\d[\\d.,]*\\s*(?:₫|đồng|vnđ|vnd|đ|k|nghìn|ngàn|triệu|tr)(?![\\p{L}\\d])';
 const FREE_RE = new RegExp('(?:miễn phí|free|freeship|không mất phí)\\s*(?:ship|giao hàng|vận chuyển|phí ship|phí giao hàng)?[^.!?\\n]{0,30}?(?:từ|trên|cho đơn|đơn)[^\\d.!?\\n]{0,15}' + MONEY_TXT, 'giu');
+const SHIP_FREE = /(?:miễn phí|miễn|free|không mất phí|không tính phí)\s*(?:ship|giao hàng|vận chuyển|phí ship|phí vận chuyển|phí giao hàng)|freeship/iu;
 const FEE_RE = new RegExp('phí (?:ship|giao hàng|vận chuyển)(?:\\s+(?:là|chỉ|chỉ có|có|đồng giá))?\\s*' + MONEY_TXT, 'giu');
 const CURE = /chữa khỏi|chữa dứt|trị dứt|đặc trị|khỏi bệnh|chữa (bệnh|được)|(giúp|hỗ trợ|có thể|có tác dụng|dùng để) (điều )?trị(?![\p{L}])/iu; // "đang điều trị", "phác đồ điều trị" là chuyện của khách, không phải lời hứa
 const THREAT = /(nếu (không|chưa)|không (dùng|uống|ăn|mua)[^.!?]{0,25}(thì|sẽ)|để lâu|bỏ qua)[^.!?]{0,50}(ung thư|đột quỵ|tử vong|chết|nguy hiểm tính mạng|biến chứng|bệnh nặng|suy gan|suy thận|nằm viện|hối hận)|nguy cơ (tử vong|ung thư|đột quỵ)/i;
@@ -68,6 +69,7 @@ const near = (s, i) => NEG.test(s.slice(Math.max(0, i - 40), i).split(/[.!?\n]/)
 /** Kiểm tra 1 câu trả lời → [{ k: loại, t: lý do }] (rỗng = đạt). ctx.q = tin khách vừa gửi (số điện thoại khách tự gửi thì được nhắc lại). */
 export function gateCheck(reply, kbText, ctx) {
   const R = String(reply || '').replace(/\[\[[^\]]*\]\]/g, ' '), f = facts(kbText), why = [], q = String(ctx && ctx.q || '');
+  const low0 = R.toLowerCase();
   // 1. tiền
   for (const v of moneyOf(R)) {
     const r1 = Math.round(v / 1000) * 1000;
@@ -84,6 +86,11 @@ export function gateCheck(reply, kbText, ctx) {
     const bad = s.split(',').map(c => { const lk = [...c.matchAll(LACK)].flatMap(m => moneyOf(m[0])), b = moneyOf(c).find(v => big.includes(v) && lk.length && v >= Math.max(...lk)); return b ? [b, Math.max(...lk)] : null; }).find(Boolean); // cùng 1 vế câu
     if (bad) why.push({ k: 'ship', t: 'Nói đơn ' + bad[0].toLocaleString('vi-VN') + 'đ chưa đủ ' + bad[1].toLocaleString('vi-VN') + 'đ để miễn phí ship (sai: đã đủ)' });
     else if (fees.length && big.length && !/miễn|free|không mất/i.test(s)) why.push({ k: 'ship', t: 'Tính phí ship cho đơn ' + big[0].toLocaleString('vi-VN') + 'đ (từ ' + fmin.toLocaleString('vi-VN') + 'đ được miễn phí ship)' });
+  }
+  // 01/12/2026 (anh Sơn): freeship 300k chỉ của website → kênh khác (Fanpage, Zalo, YouTube, TikTok) chỉ được nói miễn phí ship khi CHƯƠNG TRÌNH ĐANG CHẠY của kênh có
+  if (ctx && ctx.ch && ctx.ch !== 'web') {
+    const prog = String(kbText || '').split('CHƯƠNG TRÌNH ĐANG CHẠY:')[1] || '';
+    if (!SHIP_FREE.test(prog)) for (const m of low0.matchAll(new RegExp(SHIP_FREE.source, 'giu'))) if (!near(low0, m.index)) { why.push({ k: 'ship', t: 'Nói "' + m[0] + '" ở kênh không có chương trình miễn phí ship (freeship 300k chỉ áp dụng trên website)' }); break; }
   }
   // 2. khuyến mãi
   for (const m of R.matchAll(/(\d+(?:[.,]\d+)?)\s?%/g)) { const v = parseFloat(m[1].replace(',', '.')); if (!f.pct.has(v)) why.push({ k: 'km', t: 'Mức ' + m[0] + ' không có trong dữ liệu web' }); }
@@ -119,7 +126,7 @@ export async function gateCfg(x) { const c = await kvJson(x.db, 'gate_cfg', null
 const CHN = { web: '💬 Chat web', zalo: '👥 Nhóm Zalo', zdm: '💬 Zalo tin riêng', fb: '📘 Fanpage tin nhắn', yt: '▶️ YouTube bình luận', tt: '🎵 TikTok bình luận' };
 /** Gọi ngay trước khi gửi khách. Trả câu được gửi (gốc hoặc GATE_MSG). Ghi nhật ký + Telegram chạy nền (x.later). */
 export async function gate(x, ch, reply, kbText, ctx) {
-  let why = []; try { why = gateCheck(reply, kbText, ctx); } catch (e) { console.error('gate', e.message); return reply; }
+  let why = []; try { why = gateCheck(reply, kbText, Object.assign({ ch }, ctx)); } catch (e) { console.error('gate', e.message); return reply; }
   if (!why.length) return reply;
   const cfg = await gateCfg(x), block = cfg.mode === 'block', q = String(ctx && ctx.q || '').replace(PHONE_RE, '[SĐT]').slice(0, 600);
   x.later((async () => {

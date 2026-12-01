@@ -79,7 +79,7 @@ async function spWrite(x, u, d) {
     cat ? 'LOẠI BÀI: ' + cat.n.replace(/^\S+\s/, '') + ' – ' + cat.d + '.' : '',
     prod && f === 'TOFU' ? 'NHU CẦU CỦA BÀI: bài nhận biết dẫn dắt tới đúng nhu cầu / nỗi lo mà sản phẩm "' + prods[prod].name + '" đáp ứng (đọc TÀI LIỆU để biết), nhưng TRONG BÀI KHÔNG nhắc tên sản phẩm, không bán; người đọc thấy chuyện của mình trong bài.' :
     prod ? 'SẢN PHẨM CỦA BÀI: ' + prods[prod].name + ' (chỉ dùng thông tin của sản phẩm này trong TÀI LIỆU, đúng hồ sơ công bố).' : '',
-    f === 'BOFU' ? (offers.length ? 'ƯU ĐÃI ĐANG CHẠY (chỉ nói đúng như sau, không thêm):\n' + offers.map(o => '- ' + [o.title, o.prod ? 'sản phẩm: ' + o.prod : '', o.text, o.until ? 'hạn đến ' + o.until : ''].filter(Boolean).join(' · ')).join('\n') : 'Hiện không có ưu đãi riêng: KHÔNG bịa khuyến mãi, chỉ được nhắc freeship đơn từ 300k và được kiểm hàng trước khi nhận.') : '',
+    f === 'BOFU' ? (offers.length ? 'ƯU ĐÃI ĐANG CHẠY (chỉ nói đúng như sau, không thêm):\n' + offers.map(o => '- ' + [o.title, o.prod ? 'sản phẩm: ' + o.prod : '', o.text, o.until ? 'hạn đến ' + o.until : ''].filter(Boolean).join(' · ')).join('\n') : 'Hiện không có ưu đãi riêng: KHÔNG bịa khuyến mãi, chỉ được nhắc được kiểm hàng trước khi nhận (KHÔNG nhắc freeship 300k – đó là chương trình riêng của website).') : '',
     '', insBlock(p, f), '',
     await edBlock(x, 'sp'), // ✍️ 12/11/2026: học từ bài người duyệt đã sửa
     '# Văn phong: như NGƯỜI THẬT kể chuyện (storytelling), áp dụng cho mọi bản dưới',

@@ -137,7 +137,7 @@ export const INS0 = [
       'Hai trường phái: ăn chay trường hay ăn chay theo ngày rằm, mùng 1, hai cách đều có lý',
       'Nhị đoạn bẻ lái 80/20: chuyện đi ăn liên hoan cơ quan, gọi món chay bị cả bàn nhìn, cuối bài bẻ sang "ăn chay vẫn vui, vẫn đủ"',
       'Hậu trường: ruốc từ rong biển và sườn non chay, xì dầu lên men 99 ngày từ đỗ đen và ngưu bàng, thuần thực vật, đọc được từng nguyên liệu',
-      'Bán hàng (BOFU): ruốc rong biển, xì dầu đỗ đen cho mâm chay rằm, đặt trên thucduonglanh.vn, freeship đơn từ 300.000đ']}],
+      'Bán hàng (BOFU): ruốc rong biển, xì dầu đỗ đen cho mâm chay rằm, đặt trên thucduonglanh.vn']}],
     who: 'Ăn chay trường hoặc ăn chay ngày rằm, mùng 1; nhiều người sinh hoạt ở chùa, đọc về thực dưỡng.',
     want: 'Ăn chay đủ đạm, đủ chất; món chay ngon, thanh nhẹ. Sâu hơn: sống đúng niềm tin, cho người nhà thấy ăn chay vẫn khỏe.',
     block: 'Món chay ngoài hàng nhiều dầu, bột ngọt, đồ giả mặn; ít món, dễ chán; người nhà lo ăn chay thì yếu; chưa biết phối hợp đạm thực vật; nấu riêng tốn thời gian.',
@@ -198,7 +198,7 @@ export const INS0 = [
 export const FUN = {
   TOFU: { name: '🔵 TOFU – Nhận biết', rule: 'Giá trị nằm ở CHÍNH NỘI DUNG: kiến thức, mẹo, checklist, cảnh đời thường chạm đúng tension, hữu ích kể cả khi người đọc chưa từng nghe tên Thực Dưỡng Lành. Đạt ít nhất 3/4 "4 MỚI": mới, chưa ai nói, có giá trị, áp dụng được ngay. Tên sản phẩm KHÔNG ở tiêu đề / câu mở; không bán (tối đa 1 câu cầu nối rất nhẹ ở cuối nếu kênh cho phép). Lối ra nhẹ: mời bình luận, chia sẻ, lưu lại, nhận quà, vào nhóm.' },
   MOFU: { name: '⚪ MOFU – Cân nhắc', rule: 'Giá trị là UY TÍN của Thực Dưỡng Lành: giúp người đang tìm giải pháp biết cách chọn, so sánh thật (vd tự nấu ↔ dùng sẵn), hiểu tiêu chí, giải thích "vì sao mình làm / không làm điều X"; tạo niềm tin bằng bằng chứng CÓ THẬT trong TÀI LIỆU (nguồn gốc nguyên liệu, nhà máy, tiêu chuẩn cơ sở, phiếu kiểm nghiệm, hồ sơ công bố, cách làm, đội ngũ, cảm nhận khách thật đã đồng ý chia sẻ). Sản phẩm xuất hiện như 1 lựa chọn gỡ tension, không ép. Lối ra: xem sản phẩm, hỏi tư vấn, nhận quà / ưu đãi.' },
-  BOFU: { name: '🟠 BOFU – Mua hàng', rule: 'Giá trị nằm ở SẢN PHẨM / ƯU ĐÃI: 1 sản phẩm cụ thể gỡ đúng tension (ai hợp, dùng lúc nào, cách dùng trong ngày, ai nên hỏi bác sĩ), ưu đãi thật đang chạy nếu có, lý do thật để đặt ngay (không bịa khan hiếm, không bịa khuyến mãi). Lối ra: đúng 1 lời mời đặt hàng (web được kiểm hàng trước khi nhận, freeship đơn từ 300.000đ).' }
+  BOFU: { name: '🟠 BOFU – Mua hàng', rule: 'Giá trị nằm ở SẢN PHẨM / ƯU ĐÃI: 1 sản phẩm cụ thể gỡ đúng tension (ai hợp, dùng lúc nào, cách dùng trong ngày, ai nên hỏi bác sĩ), ưu đãi thật đang chạy nếu có, lý do thật để đặt ngay (không bịa khan hiếm, không bịa khuyến mãi). Lối ra: đúng 1 lời mời đặt hàng (được kiểm hàng trước khi nhận; freeship đơn từ 300.000đ CHỈ nhắc trong bài trên website, kênh khác chỉ nói ưu đãi đang chạy của kênh đó).' }
 };
 /** Công thức viết hợp từng tầng (Buổi 6 khoá K133: 11 công thức quảng cáo chuyển đổi) – AI chọn 1 */
 export const FORMULA = {
