@@ -457,18 +457,17 @@ Ví dụ: chị Hoa do bạn tự tìm, mua 350.000đ mỗi tháng trong 6 thán
 
 Mỗi bạn **tự đặt** mục tiêu của mình ngay từ ngày 1 đầu tháng. Chưa đặt thì **mỗi lần mở CRM sẽ hiện hộp nhắc 🎯**: đặt luôn trong hộp đó, hoặc bấm **Để lát nữa** (lần mở sau hộp lại hiện).
 
-**Vì sao nên đặt?** Có con số rõ ràng thì bạn biết mỗi ngày cần bao nhiêu đơn để tập trung đúng việc, CRM báo tiến độ mỗi ngày để kịp tăng tốc, và bạn được ghi nhận trên bảng thi đua.
+**Vì sao nên đặt?** Con số chia nhỏ ra từng ngày thì làm nhẹ hơn nhiều, CRM nhắc tiến độ để bạn biết sớm khi hơi chậm, và mỗi tháng bạn thấy mình tiến bộ hơn tháng trước.
 
-- 🛡 **100 triệu – mức tối thiểu**: đủ hoà vốn cho công ty và đủ phần lương của chính bạn. Nếu tháng trước bạn bán cao hơn thì mức tối thiểu = **doanh số thật tháng trước + 10%** (ví dụ tháng trước 120 triệu thì ít nhất 132 triệu). Đặt thấp hơn thì CRM không cho lưu.
-- ⭐ **200 triệu – KPI công ty**: mức công ty tin bạn làm được, đích của người dẫn đầu.
+**Mục tiêu thấp nhất** = **doanh số thật tháng trước + 10%** (từ 02/12/2026, không còn mức sàn 100 triệu). Ví dụ tháng trước bán 80 triệu thì mục tiêu ít nhất 88 triệu. Đặt thấp hơn thì CRM không cho lưu.
 
-- **🏠 Cộng tác viên tại nhà** (không lương cứng): mục tiêu thấp nhất = **trung bình 3 tháng gần nhất + 10%**, không áp mức 100 triệu.
-- **Quản lý** cũng tự đặt mục tiêu của mình: thấp nhất = **tháng trước + 10%**, không áp mức 100 triệu.
+- **🏠 Cộng tác viên tại nhà** (không lương cứng): mục tiêu thấp nhất = **trung bình 3 tháng gần nhất + 10%**.
+- **Quản lý** cũng tự đặt mục tiêu của mình: thấp nhất = **tháng trước + 10%**.
 - Kho, Kế toán, Marketing không đặt mục tiêu doanh số.
 
 1. Vào tab **Hôm nay** → thẻ **🏁 Mục tiêu & thi đua** (hoặc dùng hộp nhắc tự hiện).
-2. Bấm **🎯 Đặt mục tiêu**. Bấm 1 trong 3 ô: **🛡 Tối thiểu 100 tr**, **🚀 Tăng tốc 150 tr**, **⭐ KPI công ty 200 tr** (mỗi ô ghi sẵn mỗi ngày cần bán bao nhiêu), hoặc tự gõ số khác, ví dụ `150tr`. Bạn nào đã bán trên 200 triệu thì 3 ô là +10%, +20%, +30% so với tháng trước (cộng tác viên tại nhà, quản lý cũng vậy).
-3. Ô **🙋 Khách tự tạo trong tháng** (từ 10/11/2026): gõ số khách bạn sẽ tự tìm, ví dụ `8` (mỗi tuần 2 khách). Khách tự tạo = khách hỏi bạn **tự thêm** vào CRM (không từ quảng cáo) + khách do **khách cũ của bạn giới thiệu**. Để trống nếu chưa đặt.
+2. Bấm **🎯 Đặt mục tiêu**. Bấm 1 trong 3 ô: **🌱 Vững bước** (tháng trước +10%), **🚀 Lên bậc lương** (mốc bậc lương kế tiếp trong cơ chế lương, nếu không quá xa; nếu xa thì là **🚀 Tăng tốc** +20%), **⭐ Bứt phá**. Mỗi ô ghi sẵn mỗi ngày cần bán bao nhiêu và **💰 thu nhập ước tính** (theo cơ chế lương, thâm niên và tỷ lệ khách cũ / mới tháng trước của bạn). Hoặc tự gõ số khác, ví dụ `90tr`.
+3. Ô **🙋 Khách tự tạo**: bấm nhanh **4 / 8 / 12 khách** (1, 2, 3 khách mỗi tuần) hoặc gõ số. Khách tự tạo = khách bạn **tự tìm** (người quen, nhóm Zalo / Facebook, bài đăng cá nhân, sự kiện…, không từ quảng cáo) + khách do **khách cũ của bạn giới thiệu**. Khách này được **hoa hồng riêng** (xem 💰 Thu nhập tạm tính) cho mọi đơn trong những tháng đầu, không phụ thuộc quảng cáo, và mua lại, giới thiệu thêm người nên tệp khách riêng của bạn lớn dần.
 4. Bấm **🎯 Chốt mục tiêu**.
 
 Từ đó, CRM cho bạn biết mỗi ngày cần bán bao nhiêu. Thanh màu chạy qua **vạch đen** (vạch đen là hôm nay) nghĩa là bạn đang **đúng tiến độ**. Dưới thanh có dòng **🙋 Khách tự tạo tháng này: x / 8** để bạn biết mình đã tự tìm được bao nhiêu khách.
