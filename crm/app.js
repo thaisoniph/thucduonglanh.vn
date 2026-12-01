@@ -15272,7 +15272,7 @@
       '<p>📈 <b>Chủ động hơn</b>: CRM nhắc tiến độ, hơi chậm là biết sớm để xoay xở kịp.</p>' +
       '<p>🌱 <b>Thấy mình tiến bộ</b>: mỗi tháng nhích hơn tháng trước một chút là đã thắng chính mình.</p></div>' : '';
     var nt = G.nextTier, ntP = nt && pay(nt);
-    var bonus = nt && ntP ? '<b>bậc lương ' + moneyShort(nt) + '</b>: lương cố định ' + moneyShort(ntP.fixed) + ', hoa hồng ' + String(ntP.rt[0]).replace('.', ',') + '% khách cũ / ' + String(ntP.rt[1]).replace('.', ',') + '% khách mới' : '';
+    var bonus = nt && ntP ? '<b>bậc lương ' + moneyShort(nt) + '</b>: lương cứng ' + moneyShort(ntP.fixed) + ', hoa hồng ' + String(ntP.rt[0]).replace('.', ',') + '% khách cũ / ' + String(ntP.rt[1]).replace('.', ',') + '% khách mới' : '';
     var step = G.base > 0 && bonus && G.near ? '<p class="tg-step">💡 Chỉ thêm <b>' + moneyShort(nt - G.base) + '</b> nữa là lên ' + bonus + '.</p>'
       : G.base > 0 ? '<p class="tg-step">💡 Vững bước = cao hơn ' + so + ' 10%: mỗi ngày chỉ cần bán thêm khoảng <b>' + moneyShort(Math.ceil(G.base * 0.1 / dAll / 1e4) * 1e4) + '</b>.' + (bonus ? '<br>🎯 Mốc phía trước: ' + bonus + '. Mỗi tháng nhích một bước là tới.' : '') + '</p>' : '';
     var ownTxt = P && P.own ? '<p>💰 <b>Hoa hồng ' + P.own + '%</b> mọi đơn bạn bán cho khách đó trong <b>' + (P.ownMonths || 6) + ' tháng</b> đầu' + (P.tiers[0] ? ', cao hơn khách quảng cáo (' + String(P.tiers[0][3][0][1]).replace('.', ',') + '–' + String(P.tiers[P.tiers.length - 1][3][0][1]).replace('.', ',') + '%)' : '') + '.</p>' : '';
@@ -15280,7 +15280,8 @@
       '<p>🛡 <b>Không phụ thuộc quảng cáo</b>: tháng ít số vẫn có doanh số đều.</p>' +
       '<p>🌳 <b>Tệp khách riêng lớn dần</b>: khách tự tạo mua lại, giới thiệu thêm người. Càng làm lâu, thu nhập càng ổn định.</p>' +
       '<p class="small muted" style="margin-top:6px">Gồm khách ' + ban + ' tự tìm (người quen, nhóm Zalo / Facebook, bài đăng cá nhân, sự kiện…) và khách do khách cũ giới thiệu.</p>' +
-      '<div class="tg-selfn">' + [[4, '1 / tuần'], [8, '2 / tuần'], [12, '3 / tuần']].map(function (x) { return '<button type="button" class="btn ghost sm" data-tgs="' + x[0] + '">' + x[0] + ' khách <small>(' + x[1] + ')</small></button>'; }).join('') + '</div>' +
+      '<p class="small" style="margin:8px 0 0"><b>Chọn số khách ' + ban + ' muốn tự tạo:</b> ' + (P && P.own ? '💰 = hoa hồng cộng thêm ước tính từ đơn đầu' : '💰 = doanh số ước tính từ đơn đầu') + ', khách mua lại còn thêm.</p>' +
+      '<div class="tg-selfn">' + [[4, '1 / tuần'], [8, '2 / tuần'], [12, '3 / tuần']].map(function (x) { var ds = x[0] * (G.avg || 1e6); return '<button type="button" class="btn ghost sm" data-tgs="' + x[0] + '">' + x[0] + ' khách <small>(' + x[1] + ')</small><i>💰 +' + moneyShort(P && P.own ? Math.round(ds * P.own / 100 / 1e4) * 1e4 : ds) + '</i></button>'; }).join('') + '</div>' +
       '<label class="f" style="margin:6px 0 0"><span>Số khách tự tạo tháng này (để trống = chưa đặt)</span><input type="number" id="tgSelf" min="0" max="999" value="' + (t && t.selfN ? t.selfN : '') + '" placeholder="vd 8"></label><p class="hint" id="tgSelfShow" style="margin:4px 0 0"></p></div>' : '';
     var body = '<div class="box">' +
       (nag ? '<p class="tg-hello">💪 ' + first + ' ơi, ' + monthLabel(month) + ' mình cùng nhích lên từng bước nhé!</p>' : '<p style="margin:0 0 10px">Mục tiêu doanh số <b>' + monthLabel(month) + '</b> của <b>' + esc(name) + '</b>.</p>') + why +
@@ -15298,7 +15299,7 @@
       $$('[data-tgv]', m).forEach(function (b) { b.classList.toggle('on', +b.getAttribute('data-tgv') === v); });
       if (v) {
         h = '= <b>' + money(v) + '</b> → mỗi ngày khoảng <b>' + moneyShort(perDay(v)) + '</b>' + (o ? ' ≈ <b>' + o + ' đơn</b>' : '') + (G.base > 0 && v > G.base ? ' · tăng ' + Math.round((v / G.base - 1) * 100) + '% so với ' + so : '') + '.';
-        if (p) h += '<br>💰 Thu nhập ước tính <b>~' + moneyShort(p.total) + '</b> (lương cố định ' + moneyShort(p.fixed) + ' + hoa hồng).';
+        if (p) h += '<br>💰 Thu nhập ước tính <b>~' + moneyShort(p.total) + '</b> (lương cứng ' + moneyShort(p.fixed) + ' + hoa hồng).';
         if (v < floor) h += '<br><span style="color:#b42318">Thấp hơn ' + so + ' +10% (' + moneyShort(floor) + '). Mình nhích thêm chút nhé.</span>';
       }
       show.innerHTML = h;
