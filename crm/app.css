@@ -4154,6 +4154,7 @@ table.dly-caps td:first-child { position: static; }
 .tg-selfn { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
 .tg-selfn .btn { padding: 6px 2px; font-size: 13px; flex-direction: column; line-height: 1.25; }
 .tg-selfn .btn small { font-size: 11px; }
+.tg-selfn .btn i { font-style: normal; font-size: 12px; color: var(--primary); font-weight: 700; white-space: nowrap; }
 .tg-selfn .btn.on { border-color: var(--primary); background: var(--primary-light); }
 .tg-tiers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
 .tg-tier { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px; border: 1.5px solid var(--line); border-radius: var(--radius-sm); background: #fff; color: var(--ink); font: inherit; cursor: pointer; text-align: center; }
