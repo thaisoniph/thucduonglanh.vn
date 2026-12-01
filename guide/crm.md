@@ -290,7 +290,10 @@ Doanh số của bạn tính theo **tiền thực thu**. Kế toán xem đơn n�
 
 **Bấm nhầm?** Mở đơn, chọn lại cho đúng. Máy có lưu lịch sử, không sao cả.
 
-> **Phí ship:** đơn dưới 300.000đ cộng thêm 30.000đ. Đơn từ 300.000đ được miễn phí ship.
+> **Phí ship (từ 01/12/2026):**
+> - **Khách tự đặt trên web** (gửi khách link web của bạn, bạn vẫn được ghi công): đơn từ 300.000đ miễn phí ship, dưới 300.000đ phí 30.000đ. Web tự tính.
+> - **Khách đến từ quảng cáo**: theo đúng chương trình của quảng cáo đó (xem 🎁 Ưu đãi ở tab Marketing).
+> - **Bạn tự lên đơn** (khách gọi, nhắn Zalo, không theo quảng cáo): bạn báo phí ship riêng cho khách. Đừng hứa "bên em freeship": muốn khách được miễn ship thì mời khách tự đặt qua link web.
 
 > **🎉 Ngày Đôi (1/1, 2/2 … 12/12):** khách **tự đặt trên web** trong ngày này được miễn ship cho đơn từ 150.000đ và có quà. Đơn có dùng mã giảm giá thì vẫn miễn ship nhưng **không** kèm quà (ghi chú đơn ghi rõ). Máy tự thêm quà vào đơn (dòng có 🎁, giá 0đ) và ghi chú "🎉 Ngày Đôi…". Khi gói hàng nhớ **bỏ quà vào**. Khi gọi xác nhận, chúc mừng khách được quà (nhất là khách "đơn thứ … hôm nay"). Đơn khách gọi điện, nhắn Zalo cho sale **không** có ưu đãi này. Muốn khách được ưu đãi thì gửi khách link web để khách tự đặt.
 

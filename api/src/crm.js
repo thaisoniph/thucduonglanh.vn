@@ -248,7 +248,7 @@ export const DEFAULT_CYCLES = [
   ['Vimy', '900g', 15, 'Ước tính 30g/lần, 2 lần/ngày – chỉnh theo thực tế'], ['Ngũ cốc', '900g', 15, 'Ước tính 30g/lần, 2 lần/ngày – chỉnh theo thực tế'], ['Ngũ cốc', '400g', 7, 'Ước tính 30g/lần, 2 lần/ngày – chỉnh theo thực tế']];
 export const DEFAULT_TEMPLATES = [
   ['1 ngày sau khi đặt', 'Hỏi nhận hàng + hướng dẫn dùng', 'Dạ em chào [Tên] ạ, em là nhân viên Thực Dưỡng Lành. [Tên] đã nhận được [Sản phẩm] chưa ạ? Em gửi mình cách dùng để đạt hiệu quả tốt nhất: … Có gì chưa rõ [Tên] cứ nhắn em nhé ❤️'],
-  ['Trước khi hết sản phẩm', 'Nhắc đặt lại', 'Dạ [Tên] ơi, theo lịch thì [Sản phẩm] của mình sắp hết rồi ạ. [Tên] có muốn em lên đơn tiếp để dùng không bị gián đoạn không ạ? Đơn từ 300.000đ được miễn phí vận chuyển ạ.'],
+  ['Trước khi hết sản phẩm', 'Nhắc đặt lại', 'Dạ [Tên] ơi, theo lịch thì [Sản phẩm] của mình sắp hết rồi ạ. [Tên] có muốn em lên đơn tiếp để dùng không bị gián đoạn không ạ? Hoặc mình tự đặt qua link web em gửi, đơn từ 300.000đ được miễn phí vận chuyển ạ.'],
   ['14 ngày sau khi đặt', 'Xin cảm nhận', 'Dạ em chào [Tên], mình dùng [Sản phẩm] được 2 tuần rồi, [Tên] thấy thế nào ạ? Cảm nhận của [Tên] giúp Thực Dưỡng Lành làm tốt hơn mỗi ngày ạ 🙏'],
   ['30 ngày sau khi đặt', 'Giới thiệu sản phẩm phù hợp', 'Dạ [Tên] ơi, ngoài [Sản phẩm], Thực Dưỡng Lành còn … phù hợp để bữa ăn cân bằng hơn. Em gửi [Tên] tham khảo nhé: https://thucduonglanh.vn/san-pham/'],
   ['60 ngày chưa mua lại', 'Mời quay lại', 'Dạ lâu rồi em chưa được phục vụ [Tên] ạ. Tháng này Thực Dưỡng Lành có ưu đãi dành riêng cho khách cũ … [Tên] cần em tư vấn gì cứ nhắn em nhé ❤️'],

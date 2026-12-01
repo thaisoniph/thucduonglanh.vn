@@ -12,7 +12,7 @@
   var TASKS = {
     callback: { icon: '📞', title: 'Hẹn gọi lại', tip: 'khách đã hẹn đến hôm nay', tpl: '' },
     d1: { icon: '📦', title: 'Hỏi nhận hàng, hướng dẫn dùng', tip: 'khách vừa nhận hàng, hoặc hàng dự kiến đã tới hôm qua (miền Bắc: ngày thứ 4, ở xa: ngày thứ 6 sau khi đặt)', tpl: '1 ngày' },
-    runout: { icon: '⏰', title: 'Sắp hết / đã hết sản phẩm', tip: 'nhắc đặt lại trước khi hết để hàng tới kịp, đơn từ 300K được freeship', tpl: 'hết' },
+    runout: { icon: '⏰', title: 'Sắp hết / đã hết sản phẩm', tip: 'nhắc đặt lại trước khi hết để hàng tới kịp; gửi link web của bạn: khách tự đặt đơn từ 300K được freeship', tpl: 'hết' },
     d7: { icon: '🤝', title: 'Hỏi thăm sau 1 tuần', tip: 'Khách mua lần đầu, 7 ngày sau khi nhận hàng: dùng có khó khăn gì, cần hỗ trợ gì', tpl: '7 ngày' },
     d14: { icon: '💬', title: 'Xin cảm nhận', tip: '14 ngày sau khi nhận hàng', tpl: '14' },
     d30: { icon: '🌿', title: 'Giới thiệu sản phẩm phù hợp', tip: '30 ngày sau khi nhận hàng', tpl: '30' },
@@ -2775,13 +2775,13 @@
     ] },
     runout: { t: 'sắp hết hàng, mời đặt lại', use: 1, s: [
       ['1. Hỏi còn bao nhiêu', 'Dạ em chào anh/chị [Tên], mình dùng [Sản phẩm] đều không ạ? Theo lịch thì sắp hết rồi, nhà mình còn dùng được khoảng mấy hôm nữa ạ?', 'Xem dòng <b>⏰ Dự kiến hết hàng</b> và <b>🔁 ~… ngày mua lại</b> ở trên trước khi gọi.'],
-      ['2. Nói lý do nên đặt sớm', 'Hàng đi đường mất vài ngày, mình đặt bây giờ là vừa nối tiếp, không bị ngắt quãng ạ. Đơn từ 300.000đ được miễn phí ship.', ''],
+      ['2. Nói lý do nên đặt sớm', 'Hàng đi đường mất vài ngày, mình đặt bây giờ là vừa nối tiếp, không bị ngắt quãng ạ. Mình đặt qua link web em gửi thì đơn từ 300.000đ được miễn phí ship.', ''],
       ['3. Gợi ý số lượng', 'Nhà mình dùng đều thì [Tên] lấy luôn 2 hộp cho đủ dùng lâu, đỡ phải đặt nhiều lần ạ.', 'Khách hay mua bao nhiêu thì gợi đúng số đó hoặc thêm 1. Không ép.'],
       ['4. Chốt đơn', '', 'Khách đồng ý: bấm <b>🛒 Khách mua</b> (mở form tạo đơn), hoặc <b>🔗 Link đặt lại</b> để khách tự đặt trên web.']
     ], c: [
       ['“Chị còn nhiều lắm”', 'Dạ vâng ạ. Mỗi ngày mình đang dùng mấy lần ạ? Dùng đều mỗi ngày thì mới thấy rõ, em hẹn [Tên] khoảng 2 tuần nữa em hỏi lại nhé.', 'Khách dùng ít hơn hướng dẫn thì nhắc lại <b>📋 Cách dùng</b>. Bấm <b>📦 Còn hàng</b>.'],
       ['“Chưa có tiền / để tháng sau”', 'Dạ không sao ạ. Đầu tháng sau em nhắn [Tên] nhé, có chương trình ưu đãi gì em báo mình trước ạ.', 'Bấm <b>💸 Hết tiền</b> (30 ngày sau tự nhắc).'],
-      ['“Đắt quá”', 'Dạ em hiểu ạ. Mình lấy đơn từ 300.000đ là được miễn phí ship. Để em xem có ưu đãi nào cho khách cũ rồi báo [Tên] nhé.', 'Hỏi quản lý ưu đãi đang có. Không tự giảm giá. Bấm <b>📅 Mai</b> để gọi lại báo khách.'],
+      ['“Đắt quá”', 'Dạ em hiểu ạ. Mình đặt qua link web em gửi, đơn từ 300.000đ là được miễn phí ship. Để em xem có ưu đãi nào cho khách cũ rồi báo [Tên] nhé.', 'Hỏi quản lý ưu đãi đang có. Không tự giảm giá. Bấm <b>📅 Mai</b> để gọi lại báo khách.'],
       ['“Uống mãi chưa thấy gì”', 'Dạ mình dùng mỗi ngày mấy lần, được bao lâu rồi ạ? Thực phẩm dinh dưỡng cần dùng đều đặn một thời gian, không nhanh như thuốc ạ.', 'Hỏi kỹ cách dùng. Dùng chưa đúng thì hướng dẫn lại, hẹn <b>📅 1 tuần</b>. Khách vẫn không ưng thì gợi sản phẩm khác hợp hơn.'],
       ['“Chị mua chỗ khác / trên Shopee rồi”', 'Dạ vâng ạ, miễn là hàng chính hãng là được. Có gì cần hỏi cách dùng [Tên] cứ nhắn em nhé.', 'Không chê nơi khác. Ghi vào ô <b>Khách nói gì</b>, bấm <b>👍 Dùng ok</b>.'],
       ['“Thôi chị không dùng nữa”', 'Dạ vâng ạ. [Tên] cho em hỏi thật là mình chưa ưng điều gì để bên em làm tốt hơn ạ?', 'Ghi lý do vào ô <b>Khách nói gì</b>, rồi bấm <b>🚫 Không dùng nữa</b>.']
@@ -9152,7 +9152,7 @@
     r: 'Bấm vào nhưng ít nhắn tin: xem lại lời chào, ưu đãi, nội dung có nói đúng điều khách cần không.',
     d: 'Nhắn tin nhưng ít để lại số: trả lời tin nhắn nhanh hơn, xin số khéo hơn (tặng ebook, tư vấn miễn phí).',
     w: 'Data nhiều nhưng ít mua: xem tỷ lệ số rác (chọn sai đối tượng) và nhắc sale gọi sớm, tư vấn kỹ hơn.',
-    v: 'Khách mua ít tiền: gợi ý combo, mua 2 tặng quà, miễn ship từ 300k.'
+    v: 'Khách mua ít tiền: gợi ý combo, mua 2 tặng quà, miễn ship cho đơn đủ mức (ghi rõ trong 🎁 Ưu đãi của quảng cáo).'
   };
   /** Chấm điểm 1 chiến dịch: so giá 1 kết quả (tin nhắn + SĐT) với giá trung bình cả kênh. → { lv: ok|mid|bad|wait|'', tag, why, tired, stop } */
   function mkScore(r, mj) {
@@ -14876,7 +14876,7 @@
     if (sp !== null && sp < 80) C.push({ lv: smkSpeedLv(sp), v: 0, t: '📞 Gọi ngay trong ngày ' + sp + '%, tốt là từ 80%', h: 'Khách vừa để số còn nhớ quảng cáo nên dễ chốt. Có số mới là gọi trong 1 tiếng, gọi xong ghi lên CRM.' + (mb.none ? ' Gọi ngay ' + mb.none + ' số chưa gọi.' : '') + top(Bt.speed, pc) });
     var ref = c.closePct === null ? null : tcl !== null && tcl > c.closePct ? [tcl, 'bằng cả nhóm (' + tcl + '%)'] : p.closePct !== null && p.closePct > c.closePct ? [p.closePct, 'bằng ' + CMP_LABEL + ' (' + p.closePct + '%)'] : null;
     if (ref && c.data >= 5) C.push({ lv: ref[0] - c.closePct >= 3 ? 'bad' : 'mid', v: Math.round(c.data * (ref[0] - c.closePct) / 100 * avg), t: '🎯 Chốt được ' + c.closePct + '%', h: 'Xem khách hay từ chối vì sao (mục 🙅 bên dưới) để chuẩn bị sẵn câu trả lời. Khách đang tư vấn thì gọi lại trong 24 giờ.' + top(Bt.close, pc), g: 'tăng tỷ lệ chốt ' + ref[1] });
-    if (c.orders >= 3 && p.orders && c.avg < p.avg && CMP_LABEL) C.push({ lv: dashTrend(c.avg, p.avg), v: (p.avg - c.avg) * c.orders, t: '🛒 Mỗi đơn ' + moneyShort(c.avg) + ', thấp hơn ' + CMP_LABEL + ' (' + moneyShort(p.avg) + ')', h: 'Gợi ý combo hoặc mua 2–3 hộp cho cả nhà, nhắc khách đơn từ 300.000đ được miễn phí ship.', g: 'đưa mỗi đơn về như ' + CMP_LABEL });
+    if (c.orders >= 3 && p.orders && c.avg < p.avg && CMP_LABEL) C.push({ lv: dashTrend(c.avg, p.avg), v: (p.avg - c.avg) * c.orders, t: '🛒 Mỗi đơn ' + moneyShort(c.avg) + ', thấp hơn ' + CMP_LABEL + ' (' + moneyShort(p.avg) + ')', h: 'Gợi ý combo hoặc mua 2–3 hộp cho cả nhà; gửi link web để khách tự đặt, đơn từ 300.000đ được miễn phí ship.', g: 'đưa mỗi đơn về như ' + CMP_LABEL });
     if (p.repeat && c.repeat < p.repeat && CMP_LABEL) C.push({ lv: dashTrend(c.repeat, p.repeat), v: c.repeat ? Math.round((p.repeat - c.repeat) * c.oldRev / c.repeat) : 0, t: '🔁 Khách cũ mua lại ' + c.repeat + ' khách, ít hơn ' + CMP_LABEL + ' (' + p.repeat + ')', h: 'Mỗi ngày làm hết việc chăm sóc ở tab Hôm nay: hỏi nhận hàng, nhắc sắp hết sản phẩm, mời quay lại.', g: 'có thêm ' + (p.repeat - c.repeat) + ' khách cũ quay lại' });
     if (c.care >= 10 && c.replyPct !== null && c.replyPct < 40) C.push({ lv: 'mid', v: 0, t: '☎️ Chỉ ' + c.replyPct + '% cuộc gọi có khách nghe máy', h: 'Thử gọi giờ khác (12h–13h, sau 19h) hoặc nhắn Zalo trước khi gọi.' });
     var rk = { bad: 2, mid: 1 };
@@ -17517,7 +17517,7 @@
     var ob = [
       ['“Để chị xem đã”', 'Dạ vâng, em cứ gửi sẵn mã cho [Tên]. Khi nào có ai hỏi, [Tên] chỉ cần chuyển tiếp tin là được ạ.'],
       ['“Ngại, sợ giống đi bán hàng”', 'Dạ [Tên] chỉ chia sẻ trải nghiệm thật của mình thôi ạ. Bạn mua hay không là tuỳ, bên em tư vấn nhẹ nhàng, không làm phiền bạn [Tên].'],
-      ['“Bạn chị ở xa”', 'Dạ bên em giao toàn quốc, đơn từ 300.000đ được miễn phí ship ạ.']
+      ['“Bạn chị ở xa”', 'Dạ bên em giao toàn quốc, bạn chị đặt qua link web em gửi thì đơn từ 300.000đ được miễn phí ship ạ.']
     ];
     var f = function (t) { return fillTpl(t, c); };
     return '<details class="rf-script"><summary>💬 Kịch bản gọi: khách hài lòng → mời giới thiệu <small>(bấm để mở)</small></summary>' +
