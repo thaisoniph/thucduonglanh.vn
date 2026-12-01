@@ -76,8 +76,8 @@ Trợ lý Fanpage làm việc giống Trợ lý Zalo:
 1. **Lập kế hoạch chủ đề 7 ngày** cho từng trang (theo lịch trong tuần + ngày lễ, rằm, mùng 1). Telegram báo "📋 Kế hoạch chủ đề Fanpage…".
 2. Bạn mở thẻ **📝 Bài sắp đăng** → khung **📋 Kế hoạch chủ đề**. Chủ đề ổn thì bấm **✅ Duyệt** (hoặc **✅ Duyệt cả … chủ đề**). Chưa ưng thì **✏️ Sửa chủ đề** (gõ chủ đề của bạn), **🔄 Đổi chủ đề khác** (trợ lý nghĩ hướng mới, có thể gõ ý muốn) hoặc **⏸ Bỏ bài này**. Muốn lập lại cả tuần: **📋 Lập 7 ngày tới**.
 3. **Trợ lý soạn bài trước 2 ngày** đúng chủ đề đã duyệt, kèm ảnh thật. Chủ đề chưa duyệt thì trợ lý vẫn viết theo chủ đề nháp.
-4. Bài bán hàng (🟠) dùng đúng **ưu đãi đang chạy** ở tab Marketing → 🎁 Ưu đãi. Không có ưu đãi thì trợ lý chỉ nhắc được kiểm hàng trước khi nhận.
-5. **Miễn phí ship đơn từ 300.000đ là chương trình riêng của website.** Trợ lý Fanpage, Zalo, YouTube, TikTok không nhắc tới (cả khi trả lời tin nhắn). Muốn khách ở kênh nào được miễn phí ship thì ghi vào 🎁 Ưu đãi của kênh / quảng cáo đó, trợ lý sẽ báo đúng như vậy. Không có thì trợ lý nói "chuyên viên báo phí ship khi lên đơn".
+4. Bài bán hàng (🟠) dùng đúng **ưu đãi đang chạy** ở tab Marketing → 🎁 Ưu đãi. Không có ưu đãi thì trợ lý mời đặt trên web: được kiểm hàng trước khi nhận, đơn từ 300.000đ miễn phí ship.
+5. **Miễn phí ship đơn từ 300.000đ là ưu đãi khi khách tự đặt trên web.** Trợ lý ở kênh không chạy quảng cáo (nhóm Zalo, YouTube, TikTok, bài Fanpage, khách tự nhắn Fanpage) dùng ưu đãi này để mời khách về web đặt, luôn kèm link sản phẩm. **Khách bấm từ quảng cáo** thì trợ lý chỉ nói đúng chương trình của quảng cáo đó (ghi ở 🎁 Ưu đãi, nhớ ghi rõ phí ship), không nhắc freeship 300k; chương trình không ghi phí ship thì trợ lý nói "chuyên viên báo phí ship khi lên đơn".
 6. Trợ lý **học từ số đo**: bài nào nhiều thích, bình luận, chia sẻ thì phát huy, bài ít thì tránh. Mỗi bài đã đăng hiện 👍 💬 ↗ và 🛒 số đơn từ link trong bài.
 
 Fanpage là trang công khai nên trợ lý **không dùng cảm nhận khách hàng** như nhóm Zalo.

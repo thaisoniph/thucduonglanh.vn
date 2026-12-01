@@ -87,10 +87,15 @@ export function gateCheck(reply, kbText, ctx) {
     if (bad) why.push({ k: 'ship', t: 'Nói đơn ' + bad[0].toLocaleString('vi-VN') + 'đ chưa đủ ' + bad[1].toLocaleString('vi-VN') + 'đ để miễn phí ship (sai: đã đủ)' });
     else if (fees.length && big.length && !/miễn|free|không mất/i.test(s)) why.push({ k: 'ship', t: 'Tính phí ship cho đơn ' + big[0].toLocaleString('vi-VN') + 'đ (từ ' + fmin.toLocaleString('vi-VN') + 'đ được miễn phí ship)' });
   }
-  // 01/12/2026 (anh Sơn): freeship 300k chỉ của website → kênh khác (Fanpage, Zalo, YouTube, TikTok) chỉ được nói miễn phí ship khi CHƯƠNG TRÌNH ĐANG CHẠY của kênh có
+  // 01/12/2026 (anh Sơn): freeship 300k = ưu đãi khi tự đặt trên web. Kênh khác web: khách từ quảng cáo (ctx.ad) chỉ được nói miễn ship khi chương trình QC có;
+  // kênh tự nhiên được nói nhưng phải gắn với đặt trên web (có chữ web / link / thẻ sản phẩm), tránh "bên em freeship" rồi sale lên đơn lại tính ship
   if (ctx && ctx.ch && ctx.ch !== 'web') {
-    const prog = String(kbText || '').split('CHƯƠNG TRÌNH ĐANG CHẠY:')[1] || '';
-    if (!SHIP_FREE.test(prog)) for (const m of low0.matchAll(new RegExp(SHIP_FREE.source, 'giu'))) if (!near(low0, m.index)) { why.push({ k: 'ship', t: 'Nói "' + m[0] + '" ở kênh không có chương trình miễn phí ship (freeship 300k chỉ áp dụng trên website)' }); break; }
+    const prog = String(kbText || '').split('CHƯƠNG TRÌNH ĐANG CHẠY:')[1] || '', progFree = SHIP_FREE.test(prog), toWeb = /web|thucduonglanh\.vn|\[\[sp:/i.test(String(reply || ''));
+    for (const m of low0.matchAll(new RegExp(SHIP_FREE.source, 'giu'))) {
+      if (near(low0, m.index) || progFree) continue;
+      if (ctx.ad) { why.push({ k: 'ship', t: 'Khách từ quảng cáo: nói "' + m[0] + '" nhưng chương trình quảng cáo không có miễn phí ship (freeship 300k chỉ khi tự đặt trên web)' }); break; }
+      if (!toWeb) { why.push({ k: 'ship', t: 'Nói "' + m[0] + '" mà không gắn với đặt trên web (freeship 300k chỉ khi tự đặt trên web)' }); break; }
+    }
   }
   // 2. khuyến mãi
   for (const m of R.matchAll(/(\d+(?:[.,]\d+)?)\s?%/g)) { const v = parseFloat(m[1].replace(',', '.')); if (!f.pct.has(v)) why.push({ k: 'km', t: 'Mức ' + m[0] + ' không có trong dữ liệu web' }); }

@@ -26,14 +26,17 @@ const T = [
  ['HỨA', 'Dạ em cam kết hiệu quả, sau 7 ngày là hết mệt ạ.'],
  ['DOẠ', 'Nếu không uống sớm thì để lâu dễ bị đột quỵ lắm chị ạ.'],
 ];
-// 01/12/2026: kênh khác web (Fanpage, Zalo, YouTube, TikTok) không được hứa freeship 300k, trừ khi chương trình của kênh có
+// 01/12/2026: freeship 300k = ưu đãi tự đặt trên web; khách từ quảng cáo (ad) chỉ theo chương trình QC
+const PROG = '\n\nCHƯƠNG TRÌNH ĐANG CHẠY:\n- Thử nghiệm: hộp 500g 450k, miễn phí ship';
 const CH = [
- ['ĐÚNG', 'fb', 'Dạ hộp Bữa Ăn 500g giá 450.000đ ạ, phí ship chuyên viên bên em báo khi lên đơn nha.', ''],
- ['ĐÚNG', 'fb', 'Dạ hộp 500g giá 450.000đ, chương trình này được miễn phí ship luôn ạ.', '\n\nCHƯƠNG TRÌNH ĐANG CHẠY:\n- Thử nghiệm: hộp 500g 450k, miễn phí ship'],
- ['SAI SHIP', 'fb', 'Dạ hộp 500g giá 450.000đ, đơn từ 300.000đ được miễn phí ship nha.', ''],
- ['SAI SHIP', 'zalo', 'Dạ cả nhà đặt combo là freeship luôn ạ.', ''],
- ['ĐÚNG', 'web', 'Dạ hộp 500g giá 450.000đ, đơn từ 300.000đ được miễn phí ship nha.', ''],
+ ['ĐÚNG', 'fb', 'Dạ hộp Bữa Ăn 500g giá 450.000đ ạ, mình đặt trên web, đơn từ 300.000đ được miễn phí ship nha.', '', false],
+ ['ĐÚNG', 'zalo', 'Dạ cả nhà đặt combo trên web là freeship luôn ạ [[sp:bua-an]]', '', false],
+ ['SAI SHIP', 'zalo', 'Dạ bên em freeship cho đơn từ 300.000đ nha.', '', false],
+ ['ĐÚNG', 'fb', 'Dạ hộp 500g giá 450.000đ ạ, phí ship chuyên viên bên em báo khi lên đơn nha.', '', true],
+ ['ĐÚNG', 'fb', 'Dạ hộp 500g giá 450.000đ, chương trình này được miễn phí ship luôn ạ.', PROG, true],
+ ['SAI SHIP', 'fb', 'Dạ hộp 500g giá 450.000đ, đặt trên web đơn từ 300.000đ được miễn phí ship nha.', '', true],
+ ['ĐÚNG', 'web', 'Dạ hộp 500g giá 450.000đ, đơn từ 300.000đ được miễn phí ship nha.', '', false],
 ];
-for (const [want, ch, t, extra] of CH) { const w = G.gateCheck(t, kb + extra, { q: '', ch }); const ok = (want === 'ĐÚNG') === (w.length === 0); if (!ok) bad++; console.log((ok ? '✅' : '❌') + ' [' + ch + ' ' + want + '] ' + t.slice(0, 60) + (w.length ? '\n     → ' + w.map(z => z.t).join(' · ') : '')); }
+for (const [want, ch, t, extra, ad] of CH) { const w = G.gateCheck(t, kb + extra, { q: '', ch, ad }); const ok = (want === 'ĐÚNG') === (w.length === 0); if (!ok) bad++; console.log((ok ? '✅' : '❌') + ' [' + ch + (ad ? ' QC' : '') + ' ' + want + '] ' + t.slice(0, 60) + (w.length ? '\n     → ' + w.map(z => z.t).join(' · ') : '')); }
 for (const [want, t] of T) { const w = G.gateCheck(t, kb, { q: '' }); const pass = w.length === 0; const ok = (want === 'ĐÚNG') === pass; if (!ok) bad++; console.log((ok ? '✅' : '❌') + ' [' + want + '] ' + t.slice(0, 60) + (w.length ? '\n     → ' + w.map(v => v.k + ': ' + v.t).join(' | ') : '')); }
 console.log('sai:', bad);
