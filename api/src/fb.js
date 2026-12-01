@@ -17,7 +17,7 @@ import { telegram } from './google.js';
 import { addLead, telegramUser, crmUsers, SUPER_ADMIN } from './crm.js';
 import { insPick, insBlock, insParse, insLog, insBank, insRisk, insViet, insStyle, INS_HEAD, FUN, insSplit } from './insight.js';
 import { mkAdRef } from './mkcamp.js';
-import { kb, safe, workNow, TRUTH_RULES, SHIP_CH, SHIP_AD, REF_RULES, REF_TXT, PHONE_RE } from './chat.js';
+import { kb, safe, workNow, TRUTH_RULES, SHIP_CH, SHIP_FB, REF_RULES, REF_TXT, PHONE_RE } from './chat.js';
 import { botRef } from './partner.js';
 import { prodMap, zbotLead, zCfg, imgLib, zImgSave, imgList } from './zbot.js';
 import { edAdd, edBlock, edCount } from './edlearn.js';
@@ -43,7 +43,7 @@ const PCFG0 = {
   replies: ['Dạ em gửi quà và thông tin vào tin nhắn rồi ạ, {ten} xem giúp em nha 💚', '{ten} ơi, em vừa nhắn riêng cho mình rồi ạ, mình mở tin nhắn xem nhé 🌿',
     'Dạ em cảm ơn {ten} đã quan tâm ạ. Em gửi tin nhắn riêng rồi, mình kiểm tra hộp thư giúp em nha 💌', 'Em nhắn {ten} rồi nha, có cả quà nhỏ em gửi tặng mình đó ạ 🎁'],
   dm_text: 'Em có món quà nhỏ tặng mình: cẩm nang “Sống khỏe chủ động” (32 trang, có sách nói) + mã giảm 5% khi đặt hàng trên web. Mình bấm “🎁 Nhận quà” bên dưới nha, hoặc cứ nhắn em điều mình muốn hỏi ạ.',
-  gift_msg: 'Dạ em cảm ơn {ten} 💚 Quà của mình đây ạ:\n\n📖 Cẩm nang “Sống khỏe chủ động” (32 trang, có sách nói): {link}\n\n🎟 Mã SONGLANH5: giảm 5% tổng tiền hàng khi đặt trên thucduonglanh.vn (1 lần / số điện thoại; đặt trên web đơn từ 300k được miễn phí ship)\n\n👥 Nhóm Zalo “Sống khỏe cùng Thực Dưỡng Lành”: thực đơn lành, kiến thức mỗi sáng, hỏi đáp cùng đội ngũ: {nhom}\n\nChuyên viên bên em sẽ nhắn Zalo cho mình trong giờ làm việc ạ.',
+  gift_msg: 'Dạ em cảm ơn {ten} 💚 Quà của mình đây ạ:\n\n📖 Cẩm nang “Sống khỏe chủ động” (32 trang, có sách nói): {link}\n\n🎟 Mã SONGLANH5: giảm 5% tổng tiền hàng khi đặt trên thucduonglanh.vn (1 lần / số điện thoại)\n\n👥 Nhóm Zalo “Sống khỏe cùng Thực Dưỡng Lành”: thực đơn lành, kiến thức mỗi sáng, hỏi đáp cùng đội ngũ: {nhom}\n\nChuyên viên bên em sẽ nhắn Zalo cho mình trong giờ làm việc ạ.',
   gift_link: CAMNANG, group: ZALO_GROUP,
   post: false, cta: true, mode: 'approve', slots: ['19:30'], // bài đăng: mặc định tắt, chờ duyệt, 1 bài / ngày
   voice: '', // trang này dành cho ai, giọng thế nào (AI viết bài theo)
@@ -57,7 +57,7 @@ export const FP_THEME = [
   { f: 'TOFU', t: 'Bếp lành: 1 món ăn / thức uống lành, dễ làm, nguyên liệu dễ mua (có thể là món chay)' },
   { f: 'MOFU', t: 'Hỏi đáp: 1 câu khách hay hỏi trong phần hỏi đáp của 1 sản phẩm, trả lời rõ ràng, gần gũi' },
   { f: 'TOFU', t: 'Thói quen sống lành: ngủ, vận động nhẹ, uống nước, thở, ăn chậm… 1 việc nhỏ làm được hôm nay' },
-  { f: 'BOFU', t: 'Góc sản phẩm: giới thiệu 1 sản phẩm (ai hợp, cách dùng, quy cách, giá đúng tài liệu), nhắc đặt trên web được kiểm hàng trước khi nhận, đơn từ 300k miễn phí ship khi đặt trên web' }
+  { f: 'BOFU', t: 'Góc sản phẩm: giới thiệu 1 sản phẩm (ai hợp, cách dùng, quy cách, giá đúng tài liệu), nhắc đặt trên web được kiểm hàng trước khi nhận' }
 ];
 
 let client = null;
@@ -122,7 +122,7 @@ export async function promosFor(x, p, psid, now) {
     const r = await first(x.db, 'SELECT ad, camp, at FROM mk_adref WHERE psid = ?', psid);
     if (r && now - r.at < 7 * DAY) { ad = true; cn = String(r.camp || ''); const L = await kvJson(x.db, 'mkt_live', null), c = ((L && L.camps) || []).find(c => (c.ads || []).some(a => String(a.id) === String(r.ad)) || (cn && c.n === cn)); if (c) cid = String(c.id); }
   } catch (e) { }
-  if (!act.length) return { txt: '', kb: '', hit: '', ad }; // ad: khách từ QC → chỉ nói chương trình QC, không freeship web (chat.js SHIP_AD)
+  if (!act.length) return { txt: '', kb: '', hit: '', ad };
   const mine = act.filter(z => (z.camps || []).some(c => (cid && c.id === cid) || (cn && c.n === cn)));
   const gen = mine.length ? [] : act.filter(z => !(z.camps || []).length && (!(z.pages || []).length || z.pages.includes(String(p.id)))); // khách QC có ưu đãi riêng → chỉ báo ưu đãi đó
   if (!mine.length && !gen.length) return { txt: '', kb: '', hit: '', ad };
@@ -256,7 +256,7 @@ async function commentOpener(x, p, name, text, post, hasPhone) {
     try {
       const know = await kb(), pt = await postText(x, p, post);
       const res = await ai(x.env).messages.create({ model: FAST, max_tokens: 800, output_config: { effort: 'low' },
-        system: [{ type: 'text', text: MSG_RULES + '\n' + REF_RULES + '\n' + TRUTH_RULES.replace(/mời nhắn Zalo/g, 'thêm [[zalo]]') },
+        system: [{ type: 'text', text: MSG_RULES + '\n' + REF_RULES + '\n' + TRUTH_FB.replace(/mời nhắn Zalo/g, 'thêm [[zalo]]') },
           { type: 'text', text: 'TÀI LIỆU (thông tin chính thức của Thực Dưỡng Lành):\n\n' + know, cache_control: { type: 'ephemeral' } }, { type: 'text', text: (await edBlock(x, 'reply', { n: 5, len: 400 })) || '(chưa có câu trả lời nào được nhân sự sửa)' }],
         messages: [{ role: 'user', content: (pt ? 'Bài viết trên fanpage "' + p.name + '":\n' + pt + '\n\n' : '') + 'Khách "' + name + '" bình luận dưới bài: "' + text + '"\n\nViết 1–2 câu (dưới 50 chữ) trả lời thẳng điều khách hỏi trong bình luận, để gửi trong tin nhắn riêng. Không chào (đã chào rồi), không mời nhận quà (đã có câu riêng). Bình luận không có câu hỏi thì viết đúng: [KHONG]' }] });
       ans = res.stop_reason === 'refusal' ? '' : textOf(res);
@@ -349,6 +349,7 @@ async function sendHuman(x, p, psid, text, qr, t0, spent) {
     await send(x, p, psid, bs[i], i === bs.length - 1 ? qr : null);
   }
 }
+const TRUTH_FB = TRUTH_RULES.replace(SHIP_CH, SHIP_FB); // 01/12/2026 anh Sơn: trợ lý Fanpage tạm thời không nói miễn phí ship
 const PAUSE_MS = 12 * 3600e3, AUTO_MS = 6e3; // nhân sự nhắn tay → bot nhường 12 tiếng; tin trang gửi trong 6 giây sau tin khách = tự động của Meta (30/11/2026: 20 giây nuốt mất tin Thủy trả lời nhanh → bot vẫn chen)
 const ASK_PHONE = 'Dạ em gửi quà liền ạ 🎁 Mình cho em xin số điện thoại (có Zalo) để em gửi quà và mời mình vào nhóm Sống khỏe trên Zalo nha. Mình bấm số bên dưới cho nhanh, hoặc gõ số cũng được ạ.';
 
@@ -445,7 +446,7 @@ async function onMessage(x, p, m, app, app2) {
     while (merged.length && merged[merged.length - 1].role === 'assistant') merged.pop(); // 2 lượt chạy chồng nhau → tin cuối là của bot → Anthropic báo lỗi 400 'prefill'
     if (!merged.length) return;
     const res = await ai(x.env).messages.create({ model: FAST, max_tokens: 1500, output_config: { effort: 'low' },
-      system: [{ type: 'text', text: MSG_RULES + '\n' + REF_RULES + '\n' + (pr.ad ? TRUTH_RULES.replace(SHIP_CH, SHIP_AD) : TRUTH_RULES).replace(/mời nhắn Zalo/g, 'thêm [[zalo]] để chuyên viên hỗ trợ') }, // khách từ QC: chỉ chương trình QC, không freeship web
+      system: [{ type: 'text', text: MSG_RULES + '\n' + REF_RULES + '\n' + TRUTH_FB.replace(/mời nhắn Zalo/g, 'thêm [[zalo]] để chuyên viên hỗ trợ') }, // không nói miễn phí ship
         { type: 'text', text: 'TÀI LIỆU (thông tin chính thức của Thực Dưỡng Lành):\n\n' + know, cache_control: { type: 'ephemeral' } },
         { type: 'text', text: (await edBlock(x, 'reply', { n: 5, len: 400 })) || '(chưa có câu trả lời nào được nhân sự sửa)' },
         ...(pr.txt ? [{ type: 'text', text: pr.txt }] : []),
@@ -456,7 +457,7 @@ async function onMessage(x, p, m, app, app2) {
   const failed = !reply; // 29/11/2026: trợ lý lỗi → khách được hẹn người thật VÀ nhóm Telegram được báo (trước chỉ hẹn, không ai biết)
   if (failed && await kvIncr(x.db, 'fp_fail_' + psid, 3 * 3600e3) > 1) { await flog(x, p.id, 'error', { name: u.name, text: 'AI lỗi, đã hẹn người thật rồi nên im: ' + lastAsk.slice(0, 120), reply: aerr ? String(aerr.status || '') + ' ' + String(aerr.message || aerr).slice(0, 200) : 'AI không trả lời' }); return; } // 30/11/2026: AI hết tiền → mỗi tin khách lại nhận 1 câu hẹn y hệt + 1 tin Telegram. Giờ chỉ hẹn + báo 1 lần / khách / 3 tiếng
   if (failed) { reply = 'Dạ để chị chuyên viên bên em nhắn lại mình ngay nha 🙏'; await flog(x, p.id, 'error', { name: u.name, text: 'AI lỗi khi trả lời: ' + lastAsk.slice(0, 120), reply: aerr ? String(aerr.status || '') + ' ' + String(aerr.message || aerr).slice(0, 300) + (aerr.cause ? ' · ' + String(aerr.cause.message || aerr.cause).slice(0, 200) : '') : 'AI không trả lời' }); }
-  const z = fbText(await gate(x, 'fb', safe(reply), pr.kb ? know + '\n\nCHƯƠNG TRÌNH ĐANG CHẠY:\n' + pr.kb : know, { q: lastAsk, ref: psid, ad: pr.ad }), prodMap(know), p); if (!z.text) return; // 🛡 gate.js
+  const z = fbText(await gate(x, 'fb', safe(reply), pr.kb ? know + '\n\nCHƯƠNG TRÌNH ĐANG CHẠY:\n' + pr.kb : know, { q: lastAsk, ref: psid }), prodMap(know), p); if (!z.text) return; // 🛡 gate.js
   const qr = !u.phone && !u.gift && asked >= 2 ? [{ content_type: 'text', title: '🎁 Nhận quà', payload: 'GIFT' }] : null; // từ câu hỏi thứ 2: nút nhận quà dưới câu trả lời
   const pz = prodMap(know);
   await sendHuman(x, p, psid, z.text, z.proof ? null : qr, now, Date.now() - t1);
@@ -705,7 +706,7 @@ async function fpWrite(x, p, day, slot, hint, by, grp, fid) { // fid: viết l�
     pl ? 'Chủ đề ' + (pl.status === 'ok' ? 'ĐÃ DUYỆT' : 'đã lên') + ' trong kế hoạch nội dung (viết đúng chủ đề này): ' + pl.topic + ' (tầng phễu: ' + FUN[theme.f].name + ')' + (pl.idea ? '\nGóc viết / câu mở gợi ý: ' + pl.idea : '') + (pl.cta ? '\nLối ra của bài: ' + pl.cta : '') + (pl.sp ? '\nSản phẩm của bài: mã ' + pl.sp : '') + '\nKhung chủ đề theo thứ / dịp: ' + fr.t + (hint ? '\nYêu cầu thêm của nhân sự: ' + hint : '')
       : 'Chủ đề: ' + theme.t + ' (tầng phễu: ' + FUN[theme.f].name + ')' + (hint ? '\nYêu cầu thêm của nhân sự: ' + hint : ''),
     '', insBlock(ip, theme.f), plTn ? 'TENSION ĐÃ CHỌN TRONG KẾ HOẠCH (dùng đúng tension này): ' + plTn : '',
-    theme.f === 'BOFU' ? (live.length ? 'ƯU ĐÃI ĐANG CHẠY (chỉ nói đúng như sau):\n' + live.map(o => '- ' + [o.title, o.prod ? 'sản phẩm: ' + o.prod : '', o.text, o.until ? 'hạn đến ' + o.until : ''].filter(Boolean).join(' · ')).join('\n') : 'Hiện không có ưu đãi riêng: không bịa khuyến mãi, chỉ nhắc đặt trên web: được kiểm hàng trước khi nhận, đơn từ 300k miễn phí ship (luôn gắn với "đặt trên web").') : '',
+    theme.f === 'BOFU' ? (live.length ? 'ƯU ĐÃI ĐANG CHẠY (chỉ nói đúng như sau):\n' + live.map(o => '- ' + [o.title, o.prod ? 'sản phẩm: ' + o.prod : '', o.text, o.until ? 'hạn đến ' + o.until : ''].filter(Boolean).join(' · ')).join('\n') : 'Hiện không có ưu đãi riêng: không bịa khuyến mãi, chỉ nhắc đặt trên web được kiểm hàng trước khi nhận (KHÔNG nói miễn phí ship).') : '',
     learn, 'Chủ đề là khung bắt buộc: giữ đúng chủ đề, chỉ chọn góc viết (món, mẹo, nguyên liệu, câu hỏi, sản phẩm) chạm đúng tension của nhóm khách trên.', '',
     await edBlock(x, 'fb'), // ✍️ 12/11/2026: học từ bài nhân sự đã sửa
     recent.length ? 'Các bài gần đây của mọi fanpage (KHÔNG lặp lại chủ đề / nguyên liệu / món / sản phẩm đã viết):\n' + recent.map(r => '- ' + r.day.slice(6, 8) + '/' + r.day.slice(4, 6) + ': ' + r.topic).join('\n') : '',
@@ -721,7 +722,7 @@ async function fpWrite(x, p, day, slot, hint, by, grp, fid) { // fid: viết l�
     'Trả về đúng định dạng:\nCHỦ ĐỀ: <tóm tắt chủ đề trong 10 chữ, nêu rõ nguyên liệu / món / sản phẩm>\n' + INS_HEAD + '\nSẢN PHẨM: <mã sản phẩm dạng chữ-thường-gạch-ngang nếu bài nói chủ yếu về 1 sản phẩm, không thì ghi "không">\nẢNH: <số ảnh trong KHO ẢNH THẬT, hoặc "không">\n---\n<nội dung bài>'
   ].filter(s => s !== null).join('\n');
   const req = { model: WRITER, max_tokens: 4000, output_config: { effort: 'medium' },
-    system: [{ type: 'text', text: 'Bạn viết bài cho fanpage Facebook của Thực Dưỡng Lành (VitaGreen Nutrition). Tiếng Việt chuẩn, tự nhiên.\n' + TRUTH_RULES },
+    system: [{ type: 'text', text: 'Bạn viết bài cho fanpage Facebook của Thực Dưỡng Lành (VitaGreen Nutrition). Tiếng Việt chuẩn, tự nhiên.\n' + TRUTH_FB },
       { type: 'text', text: 'TÀI LIỆU (thông tin chính thức của Thực Dưỡng Lành):\n\n' + know, cache_control: { type: 'ephemeral' } }],
     messages: [{ role: 'user', content: ask }] };
   let res; // bị bộ lọc an toàn từ chối nhầm → máy chủ Anthropic tự chuyển mô hình dự phòng (như zbot.js)

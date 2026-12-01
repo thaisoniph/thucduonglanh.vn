@@ -7,7 +7,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { aiFetch } from './airelay.js';
 import { run, all, first, kvGet, kvSet, fmtDate, esc, CRM_URL, DAY } from './lib.js';
 import { telegram } from './google.js';
-import { kb, TRUTH_RULES } from './chat.js';
+import { kb, TRUTH_RULES, SHIP_CH, SHIP_FB } from './chat.js';
 import { insBank, FUN, spName } from './insight.js';
 import { prodMap } from './zbot.js';
 import { offersLive } from './salemkt.js';
@@ -78,7 +78,7 @@ export async function fpPlanMake(x, p, from, n, opt) {
     '', '# NGÂN HÀNG INSIGHT (id nhóm: tên – chân dung | tension)',
     ...bank.map(g => '- ' + g.id + ': ' + g.name + (g.who ? ' – ' + cutS(g.who, 140) : '') + (g.prods.length ? ' | hợp: ' + g.prods.map(spName).join(', ') : '') + '\n  ' + g.tensions.slice(0, 8).join('\n  ')),
     '', '# SẢN PHẨM (mã – tên)', ...Object.entries(prods).map(([k, v]) => '- ' + k + ': ' + v.name),
-    offers.length ? '\n# ƯU ĐÃI ĐANG CHẠY (chỉ dùng đúng như sau)\n' + offers.map(o => '- ' + [o.title, o.prod ? 'sản phẩm: ' + o.prod : '', o.text, o.until ? 'hạn đến ' + o.until : ''].filter(Boolean).join(' · ')).join('\n') : '\nHiện không có ưu đãi riêng: bài 🟠 không bịa khuyến mãi (chỉ nhắc đặt trên web: được kiểm hàng trước khi nhận, đơn từ 300k miễn phí ship).',
+    offers.length ? '\n# ƯU ĐÃI ĐANG CHẠY (chỉ dùng đúng như sau)\n' + offers.map(o => '- ' + [o.title, o.prod ? 'sản phẩm: ' + o.prod : '', o.text, o.until ? 'hạn đến ' + o.until : ''].filter(Boolean).join(' · ')).join('\n') : '\nHiện không có ưu đãi riêng: bài 🟠 không bịa khuyến mãi (chỉ nhắc đặt trên web được kiểm hàng trước khi nhận, KHÔNG nói miễn phí ship).',
     done.length ? '\n# BÀI ĐÃ ĐĂNG / ĐÃ CHỐT QUANH KỲ NÀY (không lặp chủ đề, món, nguyên liệu, sản phẩm trong 7 ngày)\n' + done.map(d => d.t).join('\n') : '',
     '', '# CÁC BÀI CẦN LẬP (id · ngày · giờ · tầng · khung chủ đề)',
     ...todo.map(z => { const old = plans[z.id]; return '- ' + z.id + ' · ' + WD[weekday(z.day)] + ' ' + dm(z.day) + ' (âm ' + lunar(z.day).text + ') · ' + z.slot + ' · ' + z.fr.f + (z.fr.ev ? ' · dịp: ' + z.fr.ev : '') + '\n  khung: ' + cutS(z.fr.t, 400) + (only && old && old.topic ? '\n  chủ đề cũ (cần đổi khác): ' + old.topic : ''); }),
@@ -92,7 +92,7 @@ export async function fpPlanMake(x, p, from, n, opt) {
     '[{"id": "<id>", "topic": "<chủ đề cụ thể, tối đa 18 chữ>", "idea": "<góc viết / câu mở gợi ý, 1 câu>", "cta": "<lối ra của bài, tối đa 10 chữ>", "g": "<id nhóm khách>", "tn": "<điều họ mong> ↔ <điều đang cản họ>", "sp": "<mã sản phẩm hoặc rỗng>"}]'
   ].filter(s => s !== '').join('\n');
   const req = { model: WRITER, max_tokens: 8000, output_config: { effort: 'medium' },
-    system: [{ type: 'text', text: 'Bạn là người lập kế hoạch nội dung cho fanpage Facebook của Thực Dưỡng Lành (VitaGreen Nutrition). Tiếng Việt chuẩn, tự nhiên.\n' + TRUTH_RULES },
+    system: [{ type: 'text', text: 'Bạn là người lập kế hoạch nội dung cho fanpage Facebook của Thực Dưỡng Lành (VitaGreen Nutrition). Tiếng Việt chuẩn, tự nhiên.\n' + TRUTH_RULES.replace(SHIP_CH, SHIP_FB) },
       { type: 'text', text: 'TÀI LIỆU (thông tin chính thức của Thực Dưỡng Lành):\n\n' + know, cache_control: { type: 'ephemeral' } }],
     messages: [{ role: 'user', content: ask }] };
   let res;
