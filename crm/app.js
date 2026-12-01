@@ -5358,9 +5358,10 @@
     var o = ((S.d.rules && S.d.rules.opex) || {})[m]; if (!o || !((o.items || []).length || o.kt)) return null; o.items = o.items || [];
     var t = 0; o.items.forEach(function (r) { t += r[1]; }); return { items: o.items, tot: t, at: o.at, by: o.by, kt: o.kt || null };
   }
-  /** Tháng này chưa có chi phí (kế toán gửi file sau khi hết tháng) → tạm lấy tháng gần nhất đã có, lùi tối đa 3 tháng (05/11/2026). Tháng cũ chưa nhập thì không đoán. */
+  /** Tháng này chưa có chi phí (kế toán gửi file sau khi hết tháng) → tạm lấy tháng gần nhất đã có, lùi tối đa 3 tháng (05/11/2026). Tháng cũ hơn chưa nhập thì không đoán.
+   *  01/12/2026: cả tháng vừa qua cũng tạm tính (kế toán chưa kịp gửi file) — trước đó sang 01/12 cả T11 mất hết chi phí cố định, báo lãi 45 tr thay vì lỗ. */
   function opexEst(m) {
-    if (m < monthOf(Date.now())) return null;
+    if (m < shiftMonth(monthOf(Date.now()), -1)) return null;
     for (var i = 1; i <= 3; i++) { var k = shiftMonth(m, -i), x = opexMonth(k); if (x && x.tot) return { x: x, from: k }; }
     return null;
   }
