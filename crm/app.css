@@ -4148,12 +4148,18 @@ table.dly-caps td:first-child { position: static; }
 .tg-hello { margin: 0 0 10px; font-size: 17px; font-weight: 700; color: var(--primary); }
 .tg-why { background: var(--primary-soft); border: 1px solid var(--primary-light); border-radius: var(--radius-sm); padding: 10px 12px; font-size: 14px; }
 .tg-why p { margin: 6px 0 0; }
-.tg-ladder { background: var(--gold-light); border-radius: var(--radius-sm); padding: 8px 12px; font-size: 14px; }
-.tg-ladder p { margin: 4px 0; }
-.tg-tiers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.tg-step { background: var(--gold-light); border-radius: var(--radius-sm); padding: 8px 12px; font-size: 14px; margin: 6px 0 0; }
+.tg-self { margin-top: 14px; background: var(--primary-soft); border: 1px solid var(--primary-light); border-radius: var(--radius-sm); padding: 10px 12px; font-size: 14px; }
+.tg-self > p { margin: 6px 0 0; }
+.tg-selfn { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+.tg-selfn .btn { padding: 6px 2px; font-size: 13px; flex-direction: column; line-height: 1.25; }
+.tg-selfn .btn small { font-size: 11px; }
+.tg-selfn .btn.on { border-color: var(--primary); background: var(--primary-light); }
+.tg-tiers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
 .tg-tier { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px; border: 1.5px solid var(--line); border-radius: var(--radius-sm); background: #fff; color: var(--ink); font: inherit; cursor: pointer; text-align: center; }
 .tg-tier small { font-size: 12px; color: var(--muted); white-space: nowrap; }
 .tg-tier b { font-size: 18px; white-space: nowrap; }
-.tg-tier em { font-style: normal; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.tg-tier em, .tg-tier i { font-style: normal; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.tg-tier i { color: var(--primary); font-weight: 600; white-space: normal; line-height: 1.25; }
 .tg-tier.star { border-color: var(--gold); background: var(--gold-light); }
 .tg-tier.on { border-color: var(--primary); background: var(--primary-light); box-shadow: 0 0 0 2px var(--primary) inset; }

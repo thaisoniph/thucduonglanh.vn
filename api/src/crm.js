@@ -2222,14 +2222,14 @@ async function crmSaveUsers(x, u, d) {
   await crmLog(x, u, 'Nhân sự', '-', '', 'Cập nhật ' + rows.length + ' tài khoản', '');
   return { ok: true, users: await crmUsers(x) };
 }
-/** Mức mục tiêu tối thiểu (14/11/2026 anh Sơn): sale văn phòng = max(100 triệu, tháng trước +10%); 🏠 CTV tại nhà (users.ctv) = TB 3 tháng gần nhất +10%;
- *  Quản lý (không nhận số quảng cáo hằng ngày) = tháng trước +10%, không áp 100 triệu. Phải khớp tgRule trong crm/app.js. */
+/** Mức mục tiêu tối thiểu: tháng trước +10%; 🏠 CTV tại nhà (users.ctv) = TB 3 tháng gần nhất +10%. 02/12/2026 anh Sơn: bỏ mức sàn 100 triệu của sale văn phòng
+ *  (marketing tháng 11 thiếu số, sale nản → nhích từng bước từ chính tháng trước). Phải khớp tgRule trong crm/app.js. */
 async function tgFloorSrv(x, tu, month) {
   const y = +month.slice(0, 4), mo = +month.slice(5, 7) - 1, m = k => Date.UTC(y, mo - k, 1) - TZ_MS;
   const ctv = !!tu.ctv, k = ctv ? 3 : 1;
   const pr = await first(x.db, "SELECT coalesce(sum(total), 0) AS s FROM orders WHERE seller = ? AND time >= ? AND time < ? AND status NOT LIKE '%uỷ%' AND status NOT LIKE '%ủy%' AND status NOT LIKE '%oàn%'", tu.name, m(k), m(0));
-  const base = (Number(pr && pr.s) || 0) / k, up = Math.ceil(base * 1.1 / 1e6) * 1e6, office = tu.role === SALE && !ctv;
-  return { floor: office ? Math.max(100e6, up) : up, why: office ? 'công ty yêu cầu tối thiểu 100 triệu, và cao hơn tháng trước ít nhất 10%' : ctv ? 'trung bình 3 tháng gần nhất +10%' : 'tháng trước +10%' };
+  const base = (Number(pr && pr.s) || 0) / k, up = Math.ceil(base * 1.1 / 1e6) * 1e6;
+  return { floor: up, why: ctv ? 'trung bình 3 tháng gần nhất +10%' : 'tháng trước +10%' };
 }
 async function crmTarget(x, u, d) {
   const month = String(d.month || ''), amount = Math.round(Number(d.amount) || 0), name = String(d.name || u.name).trim();
