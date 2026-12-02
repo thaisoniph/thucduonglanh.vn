@@ -4323,7 +4323,7 @@
       { v: ef.old, n: 1, icon: '😴', t: 'Gọi lại 1 khách từng nói “Không mua”', how: 'Mở lời bằng lý do mới: sản phẩm mới, ưu đãi tháng này, hỏi thăm sức khoẻ.', g: 'Khách đã biết sản phẩm, chỉ là lúc trước chưa đúng lúc: dễ chốt hơn một số lạ.', b: idle.length ? '<button class="btn pri" data-gopen="idle">Gọi lại</button>' : none('chưa có khách tới lượt') }
     ];
     if (isPoolStaff() && poolOn()) T.push({ v: ef.pool, n: 1, icon: '🧺', t: 'Nhận 1 số ở Kho chung', how: 'Đọc ghi chú người trước, bấm ✋ Nhận rồi gọi bằng cách khác. <a href="/huong-dan/kho-chung/" target="_blank" rel="noopener">📖 Luật Kho chung</a> · <button type="button" class="kc-lnk" data-fbpool>💡 Góp ý luật</button>', g: 'Có thêm khách ngay hôm nay, không phải chờ số quảng cáo. Ai chốt người đó được doanh số.', b: pool ? '<button class="btn pri" data-gopen="pool">Nhận số</button>' : none('kho đang trống') });
-    T.push({ v: ef.fb, n: 1, icon: '📣', t: 'Đăng 1 bài lên Facebook cá nhân hoặc hội nhóm', how: 'Kho bài có sẵn ảnh: chọn 1 bài bạn thích → Copy bài + Lưu ảnh → đăng, rồi bình luận câu có link riêng của bạn.', g: 'Bạn bè, người trong nhóm thấy và hỏi bạn: khách tự tìm đến, đặt qua link riêng trong 30 ngày thì đơn tính cho bạn.', b: '<button class="btn pri" data-spf="sale">📣 Mở kho bài</button><button class="btn ghost sm gr-a2" data-spf="my">📊 Bài đã đăng</button>', bd: '<button class="btn" data-spf="sale">📣 Đăng thêm</button><button class="btn ghost sm gr-a2" data-spf="my">📊 Bài đã đăng</button>' }); // 23/11/2026 anh Sơn: xong vẫn đăng thêm được, xem lại hiệu quả
+    T.push({ v: ef.fb, n: 1, icon: '📣', t: 'Đăng 1 bài lên Facebook cá nhân hoặc hội nhóm', how: 'Bấm 📣 Lấy bài hôm nay: CRM chọn sẵn 1 bài hợp, bạn chỉ Copy bài + Lưu ảnh → đăng, rồi làm theo các bước bình luận có link riêng của bạn.', g: 'Bạn bè, người trong nhóm thấy và hỏi bạn: khách tự tìm đến, đặt qua link riêng trong 30 ngày thì đơn tính cho bạn.', b: '<button class="btn pri" data-spf="today">📣 Lấy bài hôm nay</button><button class="btn ghost sm gr-a2" data-spf="sale">🗂 Xem cả kho</button>', bd: '<button class="btn" data-spf="sale">📣 Đăng thêm</button><button class="btn ghost sm gr-a2" data-spf="my">📊 Bài đã đăng</button>' }); // 23/11/2026 anh Sơn: xong vẫn đăng thêm được, xem lại hiệu quả
     var done = growDone(ef);
     var row = function (x, i) { var ok = x.v >= x.n; return '<div class="gr-row' + (ok ? ' ok' : '') + '"><span class="gr-n">' + (ok ? '✓' : i + 1) + '</span><span class="gr-b"><b>' + x.icon + ' ' + x.t + '</b><small>' + x.how + '</small><small class="gr-g">💰 ' + x.g + '</small></span><span class="gr-p">' + (ok ? 'Xong' : Math.min(x.v, x.n) + '/' + x.n) + '</span><span class="gr-a">' + (ok ? (x.bd || '') : x.b) + '</span></div>'; };
     return '<section class="section grow-box" data-grp="grow"><div class="section-h"><h2>🌱 Mở rộng khách: 5 việc mỗi ngày</h2><a class="gr-guide" href="/huong-dan/mo-rong-khach/" target="_blank" rel="noopener">📖 Hướng dẫn có hình</a></div>' +
@@ -9839,9 +9839,10 @@
         '<label class="f"><span>Sản phẩm (không bắt buộc)</span><select id="inVp"><option value="">Không / để AI chọn</option>' + (j.prods || []).map(function (p) { return '<option value="' + esc(p.code) + '">' + esc(p.name) + '</option>'; }).join('') + '</select></label>' +
         '<label class="f"><span>Độ dài</span><select id="inVs">' + [15, 30, 45, 60, 90, 180, 300].map(function (n) { return '<option value="' + n + '"' + (n === 45 ? ' selected' : '') + '>' + (n > 90 ? n / 60 + ' phút (video dài ngang, YouTube)' : n + ' giây') + '</option>'; }).join('') + '</select></label>' +
         '<label class="f"><span>Kiểu quay</span><select id="inVk">' + Object.keys(IN_KIND).map(function (k) { return '<option value="' + k + '">' + IN_KIND[k] + '</option>'; }).join('') + '</select></label>' +
-        '<label class="f"><span>Thể loại</span><select id="inVt">' + Object.keys(IN_GENRE).map(function (k) { return '<option value="' + k + '">' + IN_GENRE[k] + '</option>'; }).join('') + '</select></label></div>' +
+        '<label class="f"><span>Thể loại</span><select id="inVt">' + Object.keys(IN_GENRE).map(function (k) { return '<option value="' + k + '">' + IN_GENRE[k] + '</option>'; }).join('') + '</select></label>' +
+        ((j.khuon || []).length ? '<label class="f"><span>📐 Khuôn từ video nhiều view</span><select id="inVkh"><option value="">Không dùng (mạch AIDA quen thuộc)</option>' + j.khuon.map(function (k) { return '<option value="' + k.id + '">' + esc(k.t) + '</option>'; }).join('') + '</select></label>' : '') + '</div>' +
         '<label class="f"><span>Yêu cầu thêm <small class="muted">không bắt buộc</small></span><textarea id="inVh" rows="2" placeholder="Vd: quay ở bếp buổi sáng, chị Lan nói; nhắc ưu đãi 11/11…"></textarea></label>' +
-        (j.aiOn ? '<button class="btn pri" data-in="vd">🎬 Viết kịch bản</button>' : '<p class="small">⚠️ Máy chủ chưa có khoá AI.</p>') + '</div>';
+        (j.aiOn ? '<button class="btn pri" data-in="vd">🎬 Viết kịch bản</button>' : '<p class="small">⚠️ Máy chủ chưa có khoá AI.</p>') + '</div>' + (ed ? inKhHtml(j) : '');
       var sc = j.scripts || [];
       if (sc.length) h += '<h2 class="zb-h">📂 Kịch bản đã viết (' + sc.length + ')</h2><div class="inx-list">' + sc.map(function (s, i) {
         var open = IN.open ? IN.open === s.id : i === 0;
@@ -9886,7 +9887,7 @@
         inAcc('pp', '🧩 Skill khoá học', (function () { var n = Object.keys(IN_SLOT).filter(function (k) { return (j.skills || {})[k]; }).length; return n ? n + '/' + Object.keys(IN_SLOT).length + ' ô chạy theo skill' : 'chưa tải skill, đang dùng cách mặc định'; })(), inSkillsHtml(j, ed), false);
     }
     if (tab === 'tong') {
-      h += inTabi('Biết 30 ngày qua trợ lý đã viết bao nhiêu bài, cho nhóm khách nào, để không bỏ sót nhóm khách nào.', ['Mỗi tuần mở xem 1 lần', 'Nhóm nào chưa có bài: bấm tên nhóm để viết video']) + inStatsHtml(j) + inLearnHtml(j.learn, j.fpNf);
+      h += inTabi('Biết 30 ngày qua trợ lý đã viết bao nhiêu bài, cho nhóm khách nào, để không bỏ sót nhóm khách nào.', ['Mỗi tuần mở xem 1 lần', 'Nhóm nào chưa có bài: bấm tên nhóm để viết video']) + inStatsHtml(j) + inLearnHtml(j.learn, j.fpNf) + inAngHtml(j.angw);
       h += '<h2 class="mk-why-h" id="inGac">🛡 Câu bị giữ</h2><p class="small muted">Câu trả lời khách mà trợ lý bị chặn lại vì dễ sai luật / sai thông tin. Mở khi Telegram báo.</p>' + gtkHtml(); // 27/11/2026 gộp thẻ 🛡 Câu bị giữ vào 📊 Kết quả
     }
     return h;
@@ -10425,6 +10426,37 @@
       }, function (e) { b.disabled = false; b.textContent = '📸 Viết câu lệnh'; toast(e.message, true); });
     };
   }
+  /** 📐 Khuôn kịch bản dịch ngược từ video nhiều view (khoá K131 Buổi 3–4, 02/12/2026): dán lời thoại 3–5 video của 1 kênh → AI bóc khung → chọn ở form kịch bản */
+  function inKhHtml(j) {
+    var K = j.khuon || [];
+    return '<details class="box inx-kh"' + (K.length ? '' : ' open') + '><summary><b>📐 Khuôn từ video nhiều view</b> <span class="small muted">' + (K.length ? K.length + ' khuôn · chọn ở ô 📐 phía trên khi viết kịch bản' : 'chưa có khuôn nào') + '</span></summary>' +
+      '<p class="small muted">Học cách kể của video đã được thị trường kiểm chứng (khoá K131): lấy <b>3–5 video nhiều lượt xem nhất</b> của 1 kênh cùng ngách, dán lời thoại vào đây, AI bóc ra bộ khung (thứ tự các bước, mỗi bước làm người xem cảm thấy gì). Chỉ mượn khung, không chép nội dung. Mỗi tháng làm 1 lần.</p>' +
+      K.map(function (k) { return '<details class="inx-khs"><summary><b>' + esc(k.t) + '</b> <span class="small muted">· ' + fDate(k.at) + ' · ' + esc(k.by || '') + (k.src ? ' · ' + esc(k.src) : '') + '</span></summary><div class="spf-txt">' + esc(k.steps) + '</div><div class="lq-btns"><button class="btn sm ghost" data-in="khdel|' + k.id + '">🗑 Xoá</button></div></details>'; }).join('') +
+      '<div class="lq-btns"><button class="btn sm pri" data-in="khnew">➕ Bóc khuôn mới</button></div></details>';
+  }
+  function inKhForm() {
+    var m = modal('📐 Bóc khuôn kịch bản từ video nhiều view',
+      '<ol class="small" style="margin-top:0;padding-left:18px"><li>Chọn 1 kênh TikTok / YouTube / Facebook cùng ngách (ăn lành, dinh dưỡng, nấu ăn…), xếp video theo <b>nhiều lượt xem nhất</b>.</li><li>Lấy lời thoại 3–5 video đầu: YouTube bấm <b>Hiện bản chép lời</b>; TikTok dùng phụ đề tự động hoặc nhờ Claude trên Mac (skill quét TikTok).</li><li>Dán hết vào ô dưới, mỗi video ghi 1 dòng đầu: tên + số lượt xem.</li></ol>' +
+      '<label class="f"><span>Nguồn <small class="muted">tên kênh / link, để nhớ</small></span><input type="text" id="inKhS" placeholder="Vd: TikTok @kenhnauan · 5 video 1–3 triệu view"></label>' +
+      '<label class="f"><span>Lời thoại các video</span><textarea id="inKhT" rows="10" placeholder="Video 1 · 2,1 triệu view&#10;(lời thoại)&#10;&#10;Video 2 · 1,4 triệu view&#10;(lời thoại)"></textarea></label><div id="inKhO"></div>',
+      '<button class="btn" data-close>Đóng</button><button class="btn pri" id="inKhGo">📐 Bóc khuôn</button>');
+    $('#inKhGo', m).onclick = function () {
+      var b = this; b.disabled = true; b.textContent = '⏳ AI đang đọc (khoảng 1 phút)…';
+      api('ins_khai', { src: $('#inKhS', m).value.trim(), txt: $('#inKhT', m).value }).then(function (r) {
+        IN.d.khuon = r.khuon; b.textContent = '✓ Đã lưu khuôn'; toast('Đã lưu khuôn “' + r.k.t + '” ✓ Chọn ở ô 📐 khi viết kịch bản');
+        $('#inKhO', m).innerHTML = '<div class="box"><b>' + esc(r.k.t) + '</b><div class="spf-txt">' + esc(r.k.steps) + '</div></div>'; render();
+      }, function (e) { b.disabled = false; b.textContent = '📐 Bóc khuôn'; toast(e.message, true); });
+    };
+  }
+  /** 🏆 Góc kể nào thắng (learn.js angStats): thứ hạng trung bình 0–100 của bài cùng góc trong cùng kênh + tầng phễu; trợ lý dùng góc ≥ 60 cho 7/10 bài */
+  function inAngHtml(A) {
+    var TN = { TOFU: '🔵 Thu hút (TOFU)', MOFU: '⚪ Tạo niềm tin (MOFU)', BOFU: '🟠 Bán hàng (BOFU)' }, ks = ['TOFU', 'MOFU', 'BOFU'].filter(function (f) { return A && A[f] && A[f].length; });
+    var row = function (w) { return '<li><b class="' + (w.p >= 60 ? 'spf-up' : w.p < 40 ? 'spf-down' : '') + '">' + w.p + '</b> · ' + esc(w.a) + ' <span class="muted">(' + w.n + ' bài)</span></li>'; };
+    return '<details class="box spf-learn"><summary><b>🏆 Góc kể nào thắng</b> <span class="small muted">điểm 0–100 so với bài cùng loại, 60 ngày</span></summary>' +
+      (ks.length ? ks.map(function (f) { return '<p class="small" style="margin:8px 0 2px"><b>' + TN[f] + '</b></p><ul class="small inx-lrn">' + A[f].slice(0, 8).map(row).join('') + '</ul>'; }).join('') :
+        '<p class="small muted">Chưa đủ số: mỗi góc kể cần ít nhất 2 bài đã đăng hơn 2 ngày có số tương tác, cùng kênh có từ 4 bài cùng loại trở lên.</p>') +
+      '<p class="small muted" style="margin:8px 0 0">Khoá K131: viết nhiều góc kể rồi đo xem góc nào được khách thích. Góc từ <b>60</b> điểm trở lên (bài của góc này thường xếp nửa trên) được trợ lý dùng cho khoảng 7/10 bài cùng loại; 3/10 bài còn lại vẫn thử góc khác để tiếp tục học.</p></details>';
+  }
   /** 📈 Học từ tương tác (learn.js): 3 bài nhiều / ít tương tác nhất mỗi kênh, 60 ngày; trợ lý viết đọc đúng danh sách này trước khi viết */
   function inLearnHtml(L, nfErr) {
     var CHN = { zalo: '💬 Nhóm Zalo', fb: '📘 Fanpage', web: '🌐 Bài web' }, TN = { TOFU: '🔵 Thu hút (TOFU)', MOFU: '⚪ Tạo niềm tin (MOFU)', BOFU: '🟠 Bán hàng (BOFU)' }, ks = Object.keys(L || {});
@@ -10497,6 +10529,12 @@
     return P.filter(function (p) { return !p.gone && (!f.c || p.cat === f.c) && (!f.g || p.gn === f.g) && (!f.p || p.prod === f.p) && (admin || !f.n || !spfUsed(p)) && (!admin || !f.s || p.status === f.s); });
   }
   /** ⭐ Tầng phễu gợi ý cho sale: so số bài mình đã đăng mỗi tầng với tỉ lệ 60/20/20, tầng nào đang thiếu nhiều nhất (còn bài chưa đăng) thì gợi ý */
+  /** 1 bài gợi ý hôm nay: đúng tầng ⭐ đang thiếu, chưa đăng, có ảnh trước; không còn thì 0 (mở kho như thường) */
+  function spfToday() {
+    var P = (SPF.posts || []).filter(function (p) { return !spfUsed(p); }), sg = spfSuggest(SPF.posts || []), L = sg ? P.filter(function (p) { return p.cat === sg.c.k; }) : [];
+    if (!L.length) L = P; L = L.filter(function (p) { return p.img; }).concat(L.filter(function (p) { return !p.img; }));
+    return L.length ? L[0].id : 0;
+  }
   function spfSuggest(P) {
     var mine = {}, tot = 0, cats = SPF.cats || [], sum = cats.reduce(function (s, c) { return s + (Number(c.p) || 0); }, 0) || 1, best = null, gap = -1e9;
     P.forEach(function (p) { if (spfUsed(p)) { mine[p.cat] = (mine[p.cat] || 0) + 1; tot++; } });
@@ -10534,7 +10572,7 @@
         step('z1', 1, 'Đăng Nhật ký Zalo (đã có link của bạn)', 'Mở Zalo → <b>Nhật ký</b> → dán chữ, ' + imgTip + '.', go('znk', 'Copy nhật ký & mở Zalo', 'zalo'), spfZnk(p)) +
         (p.zmsg ? step('z2', 2, 'Nhắn riêng cho khách cũ, người quen', 'Sửa “anh/chị” cho đúng người nhận.', cp('zmsg', '💬 Copy tin gửi khách', 'zalo'), spfZmsg(p)) : '')
       : step('fb1', 1, 'Mở Facebook, dán bài và ' + imgTip, 'Sửa vài chi tiết cho đúng chuyện của bạn. <b>Không dán link vào bài</b>: bài có link ít người thấy. Nên đăng lúc 9h, 12h hoặc 19–22h.', go('text', 'Copy bài & mở Facebook', 'fb')) +
-        step('fb3', 2, '⏰ Chờ 2–3 tiếng, trả lời từng bình luận', 'Trả lời bạn bè giúp bài lan rộng hơn.', '<button class="btn" data-spf="mark|' + p.id + '|fb3">✓ Đã chờ, làm tiếp</button>') +
+        step('fb3', 2, '⏰ Chờ 2–3 tiếng, trả lời từng bình luận', 'Trả lời bạn bè giúp bài lan rộng hơn. Bài có thêm lượt thích, bình luận rồi mới thả câu có link ở bước 4: bài có tương tác trước thì Facebook đưa đi xa hơn.', '<button class="btn" data-spf="mark|' + p.id + '|fb3">✓ Đã chờ, làm tiếp</button>') +
         step('fb4', 3, 'Viết bình luận dưới bài (không có link)', '', cp('cmt', '📋 Copy bình luận'), p.cmt) +
         step('fb5', 4, 'Trả lời ngay dưới bình luận bước 3 bằng câu có link', 'Link riêng của bạn đã gắn sẵn: khách đặt trong 30 ngày thì đơn tính cho bạn.', cp('reply', '📋 Copy câu có link'), spfReply(p)) +
         step('fb6', 5, '📌 Ghim bình luận bước 3', 'Trên điện thoại: giữ tay vào bình luận → <b>Ghim</b>. Facebook không cho ghim bình luận có link nên link nằm ở câu trả lời.', '<button class="btn" data-spf="mark|' + p.id + '|fb6">✓ Đã ghim</button>');
@@ -10628,7 +10666,7 @@
         '<label class="f"><span>Bình luận ghim mời khách</span><select id="spfTo">' + Object.keys(SPF.to).map(function (k) { return '<option value="' + k + '">' + esc(SPF.to[k]) + '</option>'; }).join('') + '</select></label></div>' +
         '<label class="f"><span>Yêu cầu thêm <small class="muted">không bắt buộc</small></span><input type="text" id="spfH" placeholder="Vd: kể chuyện mùa lạnh, nhắc ngày 20/11"></label><div class="lq-btns"><button class="btn pri" data-spf="write">✨ Viết 1 bài</button></div></details>' : '');
   }
-  function spfOpen(admin, tab) {
+  function spfOpen(admin, tab, pick) {
     SPF.f = SPF.f || {}; SPF.view = 0; SPF.ch = 'fb'; SPF.tab = tab || 'kho';
     var m = modal(admin ? '📣 Kho bài đăng cho sale' : '📣 Kho bài đăng: Facebook, hội nhóm, Zalo', '<div id="spfBody"><p class="muted">⏳ Đang tải…</p></div>', '<button class="btn" data-close>Đóng</button>');
     var draw = function () {
@@ -10654,7 +10692,7 @@
       var t = e.target.closest('[data-spfset]'); if (t) { var v = t.getAttribute('data-spfset').split('|'), q = { id: Number(v[1]) }; q[v[0]] = t.value; api('spf_save', q).then(function (r) { spfPut(r.post); toast('Đã lưu ✓'); }, function (er) { toast(er.message, true); }); }
     });
     m.addEventListener('input', function (e) { if (!e.target.closest('[data-spfm="p"]')) return; var t = 0; $$('[data-spfm="p"]', m).forEach(function (i) { t += Number(i.value) || 0; }); var el = $('#spkTot', m); if (el) el.innerHTML = 'Tổng: <b>' + t + '%</b>' + (t !== 100 ? ' (nên là 100%)' : ''); });
-    api('spf_list', { all: admin ? 1 : 0 }).then(function (r) { SPF.posts = r.posts; SPF.to = r.to; SPF.write = r.write; SPF.learnEd = r.learnEd; SPF.cats = r.cats || []; SPF.prods = r.prods || []; SPF.q = r.q || 0; SPF.show = r.show || 10; SPF.my = r.my || []; draw(); }, function (e) { var b = $('#spfBody', m); if (b) b.innerHTML = '<p class="muted">⚠️ ' + esc(e.message) + '</p>'; });
+    api('spf_list', { all: admin ? 1 : 0 }).then(function (r) { SPF.posts = r.posts; SPF.to = r.to; SPF.write = r.write; SPF.learnEd = r.learnEd; SPF.cats = r.cats || []; SPF.prods = r.prods || []; SPF.q = r.q || 0; SPF.show = r.show || 10; SPF.my = r.my || []; if (pick) SPF.view = spfToday(); draw(); }, function (e) { var b = $('#spfBody', m); if (b) b.innerHTML = '<p class="muted">⚠️ ' + esc(e.message) + '</p>'; });
   }
   function spfTabs() { var n = (SPF.my || []).filter(function (m) { return (SPF.posts || []).some(function (p) { return p.id === m.id; }); }).length; return '<div class="spkb-tabs spkb-top"><button class="spkb-chip big' + (SPF.tab !== 'my' ? ' on' : '') + '" data-spf="tab|0|kho">🗂 Kho bài</button><button class="spkb-chip big' + (SPF.tab === 'my' ? ' on' : '') + '" data-spf="tab|0|my">📊 Bài tôi đã đăng' + (n ? ' (' + n + ')' : '') + '</button></div>'; }
   function spfMixVals() { var o = {}; $$('[data-spfm]').forEach(function (i) { var k = i.getAttribute('data-k'); o[k] = o[k] || { k: k }; o[k][i.getAttribute('data-spfm')] = i.value; }); return Object.keys(o).map(function (k) { return o[k]; }); }
@@ -10669,6 +10707,7 @@
     var v = t.getAttribute('data-spf').split('|'), a = v[0], id = Number(v[1]), p = (SPF.posts || []).filter(function (q) { return q.id === id; })[0];
     if (a === 'admin' || a === 'sale') return spfOpen(a === 'admin');
     if (a === 'my') return spfOpen(false, 'my');
+    if (a === 'today') return spfOpen(false, 'kho', 1); // 02/12/2026 (khoá K131, anh Sơn duyệt): bỏ bước chọn bài, mở thẳng 1 bài gợi ý
     if (a === 'tab') { SPF.tab = v[2]; SPF.view = 0; SPF.y = 0; return SPF.draw(); }
     if (a === 'view') { SPF.yb = (t.closest('.sheet-b') || {}).scrollTop || 0; SPF.view = id; SPF.ch = 'fb'; return SPF.draw(); }
     if (a === 'back') { SPF.view = 0; SPF.y = SPF.yb || 0; return SPF.draw(); }
@@ -10886,6 +10925,8 @@
     if (a === 'gnew') return inGroupForm(null);
     if (a === 'imp') return inImportForm();
     if (a === 'img') return inImgForm();
+    if (a === 'khnew') return inKhForm();
+    if (a === 'khdel') { var kd = (IN.d.khuon || []).filter(function (k) { return k.id === i; })[0]; if (!kd || !confirm('Xoá khuôn “' + kd.t + '”?')) return; t.disabled = true; return api('ins_khsave', { id: i, del: 1 }).then(function (r) { IN.d.khuon = r.khuon; render(); }, function (er) { t.disabled = false; toast(er.message, true); }); }
     if (a === 'kwed') return inKwForm();
     if (a === 'kwai') { t.disabled = true; t.textContent = '⏳ AI đang lập (khoảng 1 phút)…'; return api('ins_kw', {}).then(function (r) { IN.d.kw = r.kw; toast('Đã có ' + r.kw.list.length + ' từ khoá ✓'); render(); }, function (er) { t.disabled = false; t.textContent = '✨ AI lập từ khoá'; toast(er.message, true); }); }
     if (a === 'trai') return inTrendAiForm();
@@ -10910,7 +10951,7 @@
     if (a === 'gdel') { if (!confirm('Xoá nhóm “' + bank[i].name + '” khỏi ngân hàng insight?')) return; bank.splice(i, 1); t.disabled = true; return inSave(bank, 'Đã xoá nhóm'); }
     if (a === 'reset') { if (!confirm('Bỏ mọi chỉnh sửa, dùng lại ngân hàng insight mặc định?')) return; t.disabled = true; return api('ins_save', { reset: 1 }).then(function (r) { IN.d.bank = r.bank; IN.d.custom = false; toast('Đã dùng lại bản mặc định'); render(); }, function (er) { t.disabled = false; toast(er.message, true); }); }
     if (a === 'vd') {
-      var q = { g: $('#inVg').value, f: $('#inVf').value, prod: $('#inVp').value, sec: Number($('#inVs').value), kind: $('#inVk').value, genre: $('#inVt').value, hint: $('#inVh').value.trim() };
+      var q = { g: $('#inVg').value, f: $('#inVf').value, prod: $('#inVp').value, sec: Number($('#inVs').value), kind: $('#inVk').value, genre: $('#inVt').value, kh: ($('#inVkh') || {}).value || '', hint: $('#inVh').value.trim() };
       t.disabled = true; t.textContent = '⏳ AI đang viết (khoảng 30–60 giây)…';
       return api('ins_video', q).then(function (r) { IN.d.scripts = [r.script].concat(IN.d.scripts || []); IN.open = r.script.id; $('#inVh').value = ''; toast('Đã viết xong kịch bản ✓'); render(); inFetch(); },
         function (er) { t.disabled = false; t.textContent = '🎬 Viết kịch bản'; toast(er.message, true); });

@@ -4164,3 +4164,8 @@ table.dly-caps td:first-child { position: static; }
 .tg-tier i { color: var(--primary); font-weight: 600; white-space: normal; line-height: 1.25; }
 .tg-tier.star { border-color: var(--gold); background: var(--gold-light); }
 .tg-tier.on { border-color: var(--primary); background: var(--primary-light); box-shadow: 0 0 0 2px var(--primary) inset; }
+
+/* 📐 khuôn kịch bản từ video nhiều view (02/12/2026) */
+.inx-khs { margin: 6px 0; border-top: 1px solid var(--line, #e5e7eb); padding-top: 6px; }
+.inx-khs summary { cursor: pointer; }
+.inx-khs .spf-txt, #inKhO .spf-txt { white-space: pre-wrap; }

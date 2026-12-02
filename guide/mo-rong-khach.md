@@ -109,7 +109,9 @@ Bấm **＋ Thêm khách được giới thiệu**. Nguồn **🎁 Khách giới
 
 💰 **Lợi ích:** bạn bè, người trong nhóm thấy bài và hỏi bạn. Khách tự tìm đến, đặt qua link riêng của bạn trong 30 ngày thì **đơn tính cho bạn**.
 
-Bấm **📣 Mở kho bài**. Kho hiện sẵn **10 bài gợi ý**, link riêng của bạn đã gắn sẵn. Bài bạn chưa đăng nằm ở trên, bài đã đăng có dấu ✓.
+Cách nhanh nhất: bấm **📣 Lấy bài hôm nay**. CRM chọn sẵn 1 bài hợp (đúng loại bạn đang đăng thiếu, chưa đăng, có ảnh), mở thẳng bài đó: bạn chỉ **📋 Copy bài** + **⬇️ Lưu ảnh** rồi làm theo các bước.
+
+Muốn tự chọn thì bấm **🗂 Xem cả kho**. Kho hiện sẵn **10 bài gợi ý**, link riêng của bạn đã gắn sẵn. Bài bạn chưa đăng nằm ở trên, bài đã đăng có dấu ✓.
 
 **🔎 Muốn tìm bài theo ý mình** (bộ lọc ở trên cùng, tìm trên cả kho):
 

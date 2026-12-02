@@ -85,6 +85,13 @@ Dùng cho TikTok, Reels, Shorts (video dọc), hoặc YouTube (chọn độ dài
 
 > **Khi quay:** người nói được nói bằng lời của mình, miễn đủ ý từng cảnh. Điều bắt buộc là **quay đủ mọi cảnh** và **quay dư cảnh trám** để dễ dựng.
 
+**🎥 Người thật quay hay để AI làm?** Dòng đầu kịch bản ghi sẵn **CÁCH LÀM**:
+- Video cần khách tin (review, trải nghiệm, người nói trước máy, hậu trường nhà máy): **người thật quay**, AI chỉ viết kịch bản.
+- Quảng cáo ngắn dưới 30 giây giới thiệu sản phẩm, ưu đãi: **AI làm được** cảnh vật, cảnh minh hoạ cho nhanh và rẻ.
+- Không bao giờ dùng người do AI tạo ra đóng vai khách, bác sĩ, chuyên gia.
+
+**📐 Khuôn từ video nhiều view** (cuối form kịch bản, Marketing làm mỗi tháng 1 lần): lấy lời thoại **3–5 video nhiều lượt xem nhất** của 1 kênh cùng ngách, bấm **➕ Bóc khuôn mới**, dán vào. AI bóc ra bộ khung (thứ tự các bước, mỗi bước làm người xem cảm thấy gì). Lần sau viết kịch bản, chọn khuôn ở ô **📐**: kịch bản đi đúng các bước đó, chỉ mượn khung chứ không chép nội dung.
+
 ## Việc 3: Chấm bài trước khi đăng
 
 Bạn tự viết bài hoặc quay video? Trước khi đăng hay chạy quảng cáo, cho AI chấm: thẻ **✍️ Tạo & chấm bài** → phần **🧪 Chấm bài** → dán bài (hoặc link video trên Drive) → **🧪 Chấm điểm**. AI chấm 100 điểm, chỉ 3 chỗ cần sửa và viết sẵn bản sửa.
@@ -129,6 +136,8 @@ Có chuyện cả mạng đang bàn tán (phim, sự kiện, câu nói hot)? Ghi
 ## Việc 7: Lên ý lớn (big idea)
 
 **Ý lớn** = 1 câu chạy 2–4 tuần để web, Zalo, Fanpage, video **cùng nói một điều**, khách nghe nhiều lần thì nhớ. Mỗi ý lớn chia thành khoảng **10 góc kể**, mỗi góc là 1 bài. Trợ lý tự xoay vòng góc ít dùng nhất nên các bài không lặp.
+
+**🏆 Góc kể nào thắng** (thẻ 📊 Kết quả): máy so tương tác của các bài cùng loại, chấm mỗi góc kể 0–100. Góc từ 60 điểm trở lên được trợ lý dùng cho khoảng 7/10 bài, 3/10 bài còn lại vẫn thử góc khác để học tiếp.
 
 Ví dụ với mẹ sau sinh: *"Bà vẫn đúng, mẹ vẫn được nghỉ"*.
 

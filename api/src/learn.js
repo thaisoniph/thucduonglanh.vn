@@ -50,11 +50,31 @@ async function rowsOf(x, ch, since, until) {
 }
 const pack = r => ({ ch: r.ch, id: r.id, at: r.at, f: r.f, s: r.s, m: r.m + (r.nf != null ? ', ' + r.nf + '% người chưa theo dõi' : ''), gn: cut(r.ins.gn, 80), t: cut(r.ins.t, 200), a: cut(r.ins.a, 120), text: cut(r.text, 420) });
 export const TIERS = ['TOFU', 'MOFU', 'BOFU'];
+const chans = ch => ch === 'zalo' || ch === 'fb' || ch === 'web' ? [ch] : ch === 'all' ? ['zalo', 'fb', 'web'] : ['zalo', 'fb'];
+
+/** 🏆 Góc kể nào thắng (khoá K131 Buổi 5 "10 bài 10 góc rồi đo", anh Sơn duyệt 02/12/2026): trong từng kênh + tầng phễu (≥ 4 bài), xếp bài theo điểm
+ * thành thứ hạng 0–100 (bài cao nhất 100, hoà điểm lấy trung bình) rồi gom theo góc kể (ins.a, key() đổi về tên góc gọn). Thứ hạng giúp so được
+ * giữa nhóm Zalo, Fanpage, web dù cách chấm điểm khác nhau. Trả { TOFU: [{ a, n, p }], … }: góc có ≥ 2 bài, p cao → thấp. */
+export async function angStats(x, ch, key) {
+  const now = Date.now(), by = {};
+  for (const c of chans(ch)) {
+    const R = await rowsOf(x, c, now - 60 * DAY, now - 2 * DAY);
+    for (const f of TIERS) {
+      const T = R.filter(r => r.f === f); if (T.length < 4) continue;
+      for (const r of T) {
+        const k = r.ins.a && key(r.ins.a); if (!k) continue;
+        const lt = T.filter(q => q.s < r.s).length, eq = T.filter(q => q.s === r.s).length, o = (by[f] = by[f] || {})[k] = by[f][k] || { a: k, n: 0, p: 0 };
+        o.n++; o.p += (lt + (eq - 1) / 2) / (T.length - 1);
+      }
+    }
+  }
+  return Object.fromEntries(Object.entries(by).map(([f, o]) => [f, Object.values(o).filter(v => v.n >= 2).map(v => ({ a: v.a, n: v.n, p: Math.round(100 * v.p / v.n) })).sort((a, b) => b.p - a.p)]));
+}
 
 /** { kênh: { n, tiers: { TOFU: { n, top[], flop[] }, … } } } cho từng kênh có đủ bài. ch = 'zalo' | 'fb' → chỉ kênh đó; kênh khác → cả 2. */
 export async function lrnPosts(x, ch) {
   const now = Date.now(), since = now - 60 * DAY, until = now - 2 * DAY, out = {};
-  for (const c of ch === 'zalo' || ch === 'fb' || ch === 'web' ? [ch] : ch === 'all' ? ['zalo', 'fb', 'web'] : ['zalo', 'fb']) {
+  for (const c of chans(ch)) {
     const all_ = await rowsOf(x, c, since, until), tiers = {};
     for (const f of TIERS) {
       const R = all_.filter(r => r.f === f).sort((a, b) => b.s - a.s);
