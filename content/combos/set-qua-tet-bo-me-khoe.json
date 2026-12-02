@@ -1,6 +1,6 @@
 {
-  "name": "Set Quà Tết Bố Mẹ Khỏe",
-  "short_name": "Set Bố Mẹ Khỏe",
+  "name": "Set Quà Tết An Lành",
+  "short_name": "Set An Lành",
   "published": true,
   "featured": false,
   "home": false,
@@ -10,10 +10,10 @@
   "free_ship": true,
   "web_discount": 0,
   "eyebrow": "Quà Tết Sống khỏe chủ động",
-  "headline": "Set Bố Mẹ Khỏe",
-  "tagline": "Bữa sáng ngũ cốc, chén trà chiều, mâm cơm lành: biếu bố mẹ cả một ngày sống khỏe.",
-  "subline": "Gửi thẳng tới bố mẹ · Thiệp viết tay · Freeship",
-  "cta": "Đặt Set Bố Mẹ Khỏe",
+  "headline": "Set An Lành",
+  "tagline": "Bữa sáng ngũ cốc, chén trà chiều, mâm cơm lành: tặng cả một ngày an lành.",
+  "subline": "Gửi thẳng tới người nhận · Thiệp viết tay · Freeship",
+  "cta": "Đặt Set An Lành",
   "cta_short": "Đặt quà",
   "cta_note": "Đặt trước 27/1/2027 để kịp giao trước Tết.",
   "roadmap_link": "",
@@ -53,15 +53,15 @@
     }
   ],
   "images": [
-    "/assets/img/products/qua-tet-bo-me-khoe.webp",
+    "/assets/img/products/qua-tet-an-lanh.webp",
     "/assets/img/products/bua-an-dinh-duong-1.webp",
     "/assets/img/products/tra-dilvang-2.webp",
     "/assets/img/products/xi-dau-2s-1.webp"
   ],
-  "summary": "Set quà Tết chủ lực biếu bố mẹ: bữa sáng từ hạt, trà chè vằng, xì dầu lên men; gửi thẳng tới bố mẹ kèm thiệp viết tay.",
+  "summary": "Set quà Tết chủ lực, dùng chung cho mọi người nhận (bố mẹ, nhân viên, hội viên, Phật tử): bữa sáng từ hạt, trà chè vằng, xì dầu lên men; gửi thẳng tới người nhận kèm thiệp viết tay.",
   "hero": {
     "eyebrow": "Quà Tết 2027 · Sống khỏe chủ động",
-    "title": "Set Bố Mẹ Khỏe\nbiếu bố mẹ một thói quen",
+    "title": "Set An Lành\nchúc một năm an lành, mỗi sáng một bữa ấm",
     "sub": "Bữa sáng 12 loại hạt ngọt bằng cỏ ngọt, 2 hộp trà chè vằng Quảng Trị, xì dầu lên men 99 ngày.\nGửi thẳng tới bố mẹ, kèm thiệp viết tay lời con.",
     "desc": "Tết này biếu bố mẹ một thói quen, không biếu thêm một món để dành."
   },

@@ -2556,7 +2556,7 @@ def page_qtet():
     opts = "".join(f'<label><input type="radio" name="pack" value="{esc(x["name"])}"{" checked" if i == 1 else ""}><span><b>{esc(x.get("short_name") or x["name"])}</b><em>{vnd(x["price"])} / set</em></span></label>' for i, x in enumerate(sets))
     disc = "Bữa Ăn Dinh Dưỡng VitaGreen và Dinh Dưỡng Từ Hạt &amp; Curcumin là thực phẩm bổ sung. Sản phẩm này không phải là thuốc và không có tác dụng thay thế thuốc chữa bệnh."
     hero = img_url(sets[min(1, len(sets) - 1)]["images"][0], 900)
-    early = (f'<p class="qtet-early">🧧 <b>Quà đặt sớm:</b> đơn set quà Tết từ {vnd(849000)} (vd 1 set Bố Mẹ Khỏe) đặt đến hết 15/12 được tặng kèm <b>{esc(QTET["early_gift"])}</b>, đóng chung hộp.</p>'
+    early = (f'<p class="qtet-early">🧧 <b>Quà đặt sớm:</b> đơn set quà Tết từ {vnd(849000)} (vd 1 Set An Lành) đặt đến hết 15/12 được tặng kèm <b>{esc(QTET["early_gift"])}</b>, đóng chung hộp.</p>'
              if datetime.date.today().isoformat() <= QTET["early_end"] else "")
     body = f"""<div class="ocx qtet">
 <section class="ocx-band qtet-hero"><div class="ocx-wrap qtet-hg">
