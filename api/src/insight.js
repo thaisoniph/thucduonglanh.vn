@@ -817,7 +817,7 @@ export async function crmIns(x, u, d, crmLog) {
       trend = await kvJson(x.db, 'ins_trend', null);
     const fpNf = await kvJson(x.db, 'fp_nf_err', null), kwb = await kwBank(x);
     let st = null; try { st = await stInfo(x); } catch (e) { } // 📗 Sổ tay doanh nghiệp (sotay.js)
-    return { ok: true, now, st, bank, kw: kwb, custom, upd, learn, angw, khuon: await khList(x), evs, trend, fpNf, sp: SP, skills: await skillsInfo(x), skUsed: SK_USED, skHint: SK_HINT, drafts: await offerDrafts(x), log: log.slice(-300), scripts, prods, aiOn: !!x.env.ANTHROPIC_API_KEY, fun: Object.fromEntries(Object.entries(FUN).map(([k, v]) => [k, v.name])) };
+    return { ok: true, now, st, bank, kw: kwb, custom, upd, learn, angw, khuon: await khList(x), auto: await kvJson(x.db, 'ins_auto', null), evs, trend, fpNf, sp: SP, skills: await skillsInfo(x), skUsed: SK_USED, skHint: SK_HINT, drafts: await offerDrafts(x), log: log.slice(-300), scripts, prods, aiOn: !!x.env.ANTHROPIC_API_KEY, fun: Object.fromEntries(Object.entries(FUN).map(([k, v]) => [k, v.name])) };
   }
   if (a === 'ins_save') {
     if (u.level < 2 && u.role !== 'Marketing') return { ok: false, error: 'Chỉ Marketing, Quản lý, Quản trị sửa được ngân hàng insight.' };
@@ -904,6 +904,7 @@ export async function crmIns(x, u, d, crmLog) {
     await crmLog(x, u, 'Insight & nội dung', '-', '', a === 'ins_kw' ? 'AI lập từ khoá bài web' : 'Sửa từ khoá bài web', out.list.length + ' từ khoá');
     return { ok: true, kw: out };
   }
+  if (a === 'ins_autodone') { await kvDel(x.db, 'ins_auto'); return { ok: true }; } // 🔍 đã xem / bỏ qua đề xuất tension đầu tháng (inskill.js insMonthly)
   if (a === 'ins_khai' || a === 'ins_khsave') { // 📐 khuôn kịch bản dịch ngược từ video nhiều view (khoá K131 Buổi 3–4, anh Sơn duyệt 02/12/2026)
     if (u.level < 2 && u.role !== 'Marketing') return { ok: false, error: 'Chỉ Marketing, Quản lý, Quản trị dùng được.' };
     if (a === 'ins_khsave') {

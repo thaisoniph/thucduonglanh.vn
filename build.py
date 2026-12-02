@@ -2515,6 +2515,22 @@ QTET = {
     "until_far": "27/1/2027", "until_hn": "30/1/2027",  # hạn đặt: giao tỉnh / nội thành Hà Nội. Sau Tết: đặt published=false cho 3 set để tắt trang
     "early_end": "2026-12-15", "early_gift": "1 hũ Ruốc Rong Biển Vị Sườn Non",  # 🧧 quà đặt sớm (anh Sơn chốt 11/11/2026): set từ 849k, đặt hết 15/12; máy chủ tự thêm quà (api/src/ngaydoi.js qtetApply)
     "tiers": [("10–29 set", "giảm thêm 5%"), ("30–49 set", "giảm thêm 8%"), ("Từ 50 set", "giảm thêm 10%")],
+    # 🏢 Lời chào riêng cho từng tệp cửa ngõ (khoá K133 Buổi 4: 6 thư mời riêng cho 6 hiệp hội → 6/6 đăng ký; anh Sơn duyệt 02/12/2026).
+    # Link /qua-tet/?tep=<mã> (main.js initQtet đổi chữ đầu trang + phần mua chung, form ghi thêm dòng "🏷 Tệp"). Thư mời Zalo gửi kèm: Drive 09_Phòng Marketing AI.
+    "tep": {
+        "cong-ty": {"n": "Công ty", "eye": "Quà Tết cho nhân viên, đối tác",
+                    "h1": 'Quà Tết cho nhân viên: <span class="nw">món cả nhà họ dùng</span> <span class="nw">được mỗi sáng</span>',
+                    "lead": "Thay giỏ bánh kẹo để dành bằng set quà Sống khỏe chủ động: bữa sáng từ hạt, trà chè vằng Quảng Trị, xì dầu lên men 99 ngày. In tên công ty lên thiệp, giao về 1 điểm hoặc tận nhà từng người.",
+                    "h2": 'Báo giá quà Tết <span class="nw">cho công ty trong ngày</span>', "org": "Ví dụ: Công ty TNHH An Phát, 45 nhân viên"},
+        "clb": {"n": "CLB / hội", "eye": "Quà Tết cho hội viên CLB, hội người cao tuổi",
+                "h1": 'Quà Tết cho hội viên: <span class="nw">món dùng mỗi ngày,</span> <span class="nw">có hướng dẫn chữ to</span>',
+                "lead": "Chủ nhiệm CLB dưỡng sinh, hưu trí, hội người cao tuổi chọn quà cho cả hội: ngũ cốc từ hạt ngọt bằng cỏ ngọt, trà chè vằng pha nước ấm, xì dầu lên men 99 ngày. Người đứng ra gom đơn được tặng 1 Set Sum Vầy cho mỗi 20 set.",
+                "h2": 'Mua chung cho cả hội <span class="nw">giá riêng theo số lượng</span>', "org": "Ví dụ: CLB dưỡng sinh phường Yên Hòa, 40 hội viên"},
+        "chua": {"n": "Đạo tràng", "eye": "Quà Tết thuần chay cho đạo tràng, nhóm Phật tử",
+                 "h1": 'Quà Tết thuần chay <span class="nw">cho đạo tràng,</span> <span class="nw">thêm món cho mâm cỗ chay</span>',
+                 "lead": "Set Sum Vầy toàn món thuần chay: trà chè vằng, xì dầu lên men từ đỗ đen và ngưu bàng, ruốc rong biển chay. Hợp người ăn chay trường lẫn ăn chay ngày rằm, mùng 1. Giao về chùa hoặc tận nhà từng người.",
+                 "h2": 'Mua chung cho đạo tràng <span class="nw">giá riêng theo số lượng</span>', "org": "Ví dụ: Đạo tràng chùa X, 30 Phật tử"},
+    },
 }
 def on_home(p):
     """Có hiện ở trang chủ không. Sản phẩm lẻ: ô "Sản phẩm nổi bật" (featured). Gói / set: ô "Hiện ở trang chủ" (home, mặc định bật).
@@ -2536,6 +2552,7 @@ def page_qtet():
     lo = min(x["price"] for x in sets)
     vnd = lambda x: f"{int(x):,}".replace(",", ".") + "đ"
     tiers = "".join(f'<li><b>{esc(a)}</b>: {esc(b)}</li>' for a, b in QTET["tiers"])
+    tep_js = json.dumps(QTET["tep"], ensure_ascii=False).replace("</", "<\\/")
     opts = "".join(f'<label><input type="radio" name="pack" value="{esc(x["name"])}"{" checked" if i == 1 else ""}><span><b>{esc(x.get("short_name") or x["name"])}</b><em>{vnd(x["price"])} / set</em></span></label>' for i, x in enumerate(sets))
     disc = "Bữa Ăn Dinh Dưỡng VitaGreen và Dinh Dưỡng Từ Hạt &amp; Curcumin là thực phẩm bổ sung. Sản phẩm này không phải là thuốc và không có tác dụng thay thế thuốc chữa bệnh."
     hero = img_url(sets[min(1, len(sets) - 1)]["images"][0], 900)
@@ -2632,7 +2649,8 @@ def page_qtet():
   <p class="ocx-disc">{disc}</p>
 </div></section>
 </div>
-<div class="ocx-bar"><span><b>Từ {vnd(lo)}</b> · set quà Tết, freeship</span><a class="ocx-btn" href="#set" data-cta="qtet_bar">Chọn set</a></div>"""
+<div class="ocx-bar"><span><b>Từ {vnd(lo)}</b> · set quà Tết, freeship</span><a class="ocx-btn" href="#set" data-cta="qtet_bar">Chọn set</a></div>
+<script type="application/json" id="qtetTep">{tep_js}</script>"""
     return layout(QTET_PATH, "Quà Tết 2027 cho bố mẹ: set quà sức khỏe dùng mỗi ngày",
                   f"Tết này biếu bố mẹ một thói quen: 3 set quà Tết từ {vnd(lo)} gồm ngũ cốc từ hạt, trà chè vằng Quảng Trị, xì dầu lên men 99 ngày. Gửi thẳng tới bố mẹ, thiệp viết tay, freeship. Mua chung cho hội, công ty giá riêng.",
                   body, og=img_url(sets[min(1, len(sets) - 1)]["images"][0], 1000), body_class="page-ocx page-qtet")

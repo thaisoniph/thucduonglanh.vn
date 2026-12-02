@@ -9762,6 +9762,7 @@
     var L = [], on = (j.bank || []).filter(function (g) { return g.on; }), has = {}, ev = (j.evs || []).filter(inEvNow)[0];
     (j.log || []).forEach(function (r) { has[r.g || r.gn] = 1; });
     var zero = on.filter(function (g) { return !has[g.id]; });
+    if (ed && j.auto && (j.auto.groups || []).length) L.push(['🔍 Đầu tháng máy đã đọc <b>' + (j.auto.voc || 0) + ' câu khách thật</b>, tìm được tension mới cho ' + esc(j.auto.groups.map(function (g) { return g.name; }).slice(0, 2).join(', ')) + '. Tích dòng đúng rồi thêm vào ngân hàng.', 'auto', '🔍 Xem &amp; chọn']); // 02/12/2026 khoá K133: đào nỗi đau mới mỗi tháng
     if (ed && j.upd) L.push(['📚 Bản insight mặc định có cập nhật mới từ tài liệu khoá học. Gộp vào không xoá gì anh chị đã sửa.', 'merge', '📚 Gộp ngay']);
     if (lvl() >= 3 && j.st && j.st.n > j.st.ok) L.push(['📗 <b>' + (j.st.n - j.st.ok) + ' mục Sổ tay</b> chờ anh xác nhận: trợ lý đang dùng tạm, xác nhận để chắc nội dung đúng.', 'tab|nen|sot', '✅ Xác nhận']);
     if (ev) L.push(['📅 <b>' + esc(ev.n) + '</b> ' + (ev.in ? 'còn ' + ev.in + ' ngày' : 'là hôm nay') + ': đến lúc chuẩn bị bài gắn dịp.', 'tab|tao', '✍️ Tạo nội dung']);
@@ -10926,6 +10927,7 @@
     if (a === 'imp') return inImportForm();
     if (a === 'img') return inImgForm();
     if (a === 'khnew') return inKhForm();
+    if (a === 'auto' && IN.d.auto) { var au = IN.d.auto; IN.d.auto = null; api('ins_autodone', {}).catch(function () { }); render(); return inImportPreview(au.groups || [], null, inFindForm, '🔍 Tension mới đầu tháng · máy đọc ' + (au.voc || 0) + ' câu khách thật'); }
     if (a === 'khdel') { var kd = (IN.d.khuon || []).filter(function (k) { return k.id === i; })[0]; if (!kd || !confirm('Xoá khuôn “' + kd.t + '”?')) return; t.disabled = true; return api('ins_khsave', { id: i, del: 1 }).then(function (r) { IN.d.khuon = r.khuon; render(); }, function (er) { t.disabled = false; toast(er.message, true); }); }
     if (a === 'kwed') return inKwForm();
     if (a === 'kwai') { t.disabled = true; t.textContent = '⏳ AI đang lập (khoảng 1 phút)…'; return api('ins_kw', {}).then(function (r) { IN.d.kw = r.kw; toast('Đã có ' + r.kw.list.length + ' từ khoá ✓'); render(); }, function (er) { t.disabled = false; t.textContent = '✨ AI lập từ khoá'; toast(er.message, true); }); }

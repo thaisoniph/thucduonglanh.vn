@@ -57,7 +57,7 @@ export const FP_THEME = [
   { f: 'TOFU', t: 'Bếp lành: 1 món ăn / thức uống lành, dễ làm, nguyên liệu dễ mua (có thể là món chay)' },
   { f: 'MOFU', t: 'Hỏi đáp: 1 câu khách hay hỏi trong phần hỏi đáp của 1 sản phẩm, trả lời rõ ràng, gần gũi' },
   { f: 'TOFU', t: 'Thói quen sống lành: ngủ, vận động nhẹ, uống nước, thở, ăn chậm… 1 việc nhỏ làm được hôm nay' },
-  { f: 'BOFU', t: 'Góc sản phẩm: giới thiệu 1 sản phẩm (ai hợp, cách dùng, quy cách, giá đúng tài liệu), nhắc đặt trên web được kiểm hàng trước khi nhận' }
+  { f: 'BOFU', t: 'Góc sản phẩm: giới thiệu 1 sản phẩm (ai hợp, cách dùng, quy cách, giá đúng tài liệu), rồi mời vào nhóm Zalo để được tư vấn riêng và nhận ưu đãi thành viên' } // 02/12/2026 khoá K133 (anh Sơn duyệt): Facebook chỉ thu hút + tạo niềm tin, chốt ở nhóm Zalo; thử 4 tuần tới ~30/12 rồi so số
 ];
 
 let client = null;
@@ -663,7 +663,7 @@ async function publish(x, p, r) {
   await run(x.db, "UPDATE fp_posts SET status = 'sending', sent_at = ? WHERE id = ? AND status = ?", now, r.id, r.status); // chặn đăng trùng
   try {
     // 🖼 có ảnh → đăng bài ảnh (/photos), link sản phẩm để cuối chữ (bài ảnh không có thẻ link); không ảnh → bài chữ kèm thẻ link như cũ
-    const im = imgList(r.img).map(absImg), msg = plain(r.text) + (r.link ? '\n\n👉 Xem chi tiết: ' + r.link : '');
+    const im = imgList(r.img).map(absImg), msg = plain(r.text) + (r.link ? (/\/nhom-zalo\//.test(r.link) ? '\n\n💬 Vào nhóm Zalo: ' : '\n\n👉 Xem chi tiết: ') + r.link : '');
     let j;
     if (im.length > 1) { // 30/11/2026 nhiều ảnh: tải từng ảnh lên (chưa đăng) rồi đăng 1 bài gắn cả album
       const ids = []; for (const u of im) ids.push((await graph(p.id + '/photos', p.token, { url: u, published: false })).id);
@@ -712,7 +712,7 @@ async function fpWrite(x, p, day, slot, hint, by, grp, fid) { // fid: viết l�
     recent.length ? 'Các bài gần đây của mọi fanpage (KHÔNG lặp lại chủ đề / nguyên liệu / món / sản phẩm đã viết):\n' + recent.map(r => '- ' + r.day.slice(6, 8) + '/' + r.day.slice(4, 6) + ': ' + r.topic).join('\n') : '',
     '',
     'Cách viết cho Facebook: dòng đầu là câu mở thu hút (câu hỏi, điều bất ngờ, hình ảnh gần gũi), không giật tít, không hù dọa bệnh tật. 100–200 chữ, đoạn ngắn 1–2 câu, mỗi ý bắt đầu bằng 1 emoji. KHÔNG dùng dấu ** hay # (Facebook không hiện). Giọng ấm áp, gần gũi, kính trọng, xưng "Thực Dưỡng Lành" hoặc "em".',
-    theme.f === 'BOFU' ? 'Lối ra: mời xem và đặt sản phẩm qua link (hệ thống tự gắn link sản phẩm dưới bài, bài phải ghi mã SẢN PHẨM)' + (c.cta && c.reply ? ', có thể thêm "bình luận để được tư vấn riêng".' : '.') :
+    theme.f === 'BOFU' ? 'Lối ra (khoá K133: không chốt đơn trên Facebook, người lạ thấy bài bán dễ bỏ theo dõi): mời vào nhóm Zalo "Sống khỏe cùng Thực Dưỡng Lành" để được tư vấn riêng, hỏi đáp mỗi ngày và nhận ưu đãi dành cho thành viên (hệ thống tự gắn link vào nhóm dưới bài, bài vẫn ghi mã SẢN PHẨM). Không giục mua, không ghi "đặt ngay"' + (c.cta && c.reply ? '; có thể thêm "bình luận ZALO để em gửi link nhóm".' : '.') :
     c.cta && c.reply ? 'Kết bài bằng 1 dòng mời bình luận để nhận quà, đổi cách nói mỗi bài, ví dụ: "Bình luận “QUÀ” để em gửi tặng cẩm nang Sống khỏe chủ động miễn phí nha 🎁".' : 'Kết bằng 1 câu hỏi nhẹ mời mọi người chia sẻ.',
     'Đúng sự thật: thông tin sản phẩm, thành phần, giá, ưu đãi CHỈ lấy từ TÀI LIỆU. Kiến thức chung chỉ nói điều phổ thông, an toàn, không số liệu nghiên cứu, không trích dẫn chuyên gia, không bịa câu chuyện / cảm nhận khách hàng.',
     'Không dùng các từ "chữa", "điều trị", "khỏi bệnh", "đặc trị", "thay thuốc", "thần dược". Nếu bài nói về sản phẩm: thêm 1 dòng cuối "Sản phẩm là thực phẩm, không phải là thuốc và không có tác dụng thay thế thuốc chữa bệnh."',
@@ -735,7 +735,7 @@ async function fpWrite(x, p, day, slot, hint, by, grp, fid) { // fid: viết l�
   const code = ((head.match(/SẢN PHẨM:\s*(?:\[\[sp:)?([a-z0-9-]+)/) || [])[1] || ''); // gpt-oss có lúc ghi [[sp:mã]]
   const pick = lib[Number((head.match(/ẢNH:\s*(\d+)/) || [])[1]) - 1], img = absImg(prods[code] && prods[code].img ? prods[code].img : pick ? pick.url : '');
   if (!body) throw new Error('AI chưa viết được bài');
-  const link = prods[code] ? prods[code].url + '?utm_source=facebook&utm_medium=fanpage&utm_campaign=' + id : ''; // 🛒 29/11/2026: mã bài (như nhóm Zalo) → đơn ghi nguồn "facebook / fanpage / <mã bài>", CRM đếm đơn từng bài
+  const link = theme.f === 'BOFU' ? 'https://thucduonglanh.vn/nhom-zalo/?utm_source=facebook&utm_medium=fanpage&utm_campaign=' + id : prods[code] ? prods[code].url + '?utm_source=facebook&utm_medium=fanpage&utm_campaign=' + id : ''; // 💬 02/12/2026 khoá K133: bài bán dẫn vào nhóm Zalo (cổng /nhom-zalo/ xin số trước, ghi nguồn), bài khác giữ link sản phẩm. 🛒 29/11/2026: mã bài (như nhóm Zalo) → đơn ghi nguồn "facebook / fanpage / <mã bài>", CRM đếm đơn từng bài
   const now = Date.now(), ins = Object.assign(insParse(head, ip.bank, ip.g), { w: insRisk(body), v: insStyle(body), b: ip.big ? ip.big.t : '' }); if (ip.angle) ins.a = ip.angle;
   await run(x.db, `INSERT INTO fp_posts (id, page, day, slot, topic, text, link, prod, status, by_name, at, funnel, ins, img) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'draft', ?, ?, ?, ?, ?)
     ON CONFLICT(id) DO UPDATE SET topic = excluded.topic, text = excluded.text, link = excluded.link, prod = excluded.prod, img = excluded.img, status = 'draft', by_name = excluded.by_name, at = excluded.at, err = '', funnel = excluded.funnel, ins = excluded.ins`,

@@ -161,6 +161,17 @@ async function insFind_(x, u, d) {
   return { ok: true, groups, voc: V.length, skill: sk ? sk.name : '' };
 }
 
+/** 🔍 Tự đào nỗi đau mới mỗi tháng (khoá K133 tổng kết "tối ưu liên tục: đào sâu nỗi đau, tinh chỉnh chân dung", anh Sơn duyệt 02/12/2026):
+ * mùng 1 (cron.js) chạy Tìm insight trên lời khách thật 60 ngày cho mọi nhóm đang bật → kv ins_auto (45 ngày) → Telegram Marketing / Quản lý / Quản trị
+ * → CRM 🎯 hiện 👉 "xem & chọn" (cùng bản xem trước của 🔍 Tìm insight). Không tự ghi vào ngân hàng: người duyệt tích dòng rồi mới thêm. Trả câu Telegram hoặc ''. */
+export async function insMonthly(x) {
+  const r = await insFind_(x, { name: '🤖 Tự tìm đầu tháng' }, { goal: 'ca2', note: 'Lần tự chạy đầu tháng: so lời khách thật mới với ngân hàng hiện có, chỉ đưa tension MỚI có câu khách làm bằng chứng (ưu tiên DK), gắn đúng nhóm có sẵn; nhóm khách mới chỉ khi lời khách cho thấy rõ một nhóm chưa có (ghi chân dung, mong muốn, rào cản).' });
+  if (!r.ok) return '';
+  const n = r.groups.reduce((s, g) => s + g.tensions.filter(t => !t.dup).length, 0); if (!n) return '';
+  await kvSet(x.db, 'ins_auto', JSON.stringify({ at: Date.now(), groups: r.groups, voc: r.voc }), 45 * DAY);
+  return '🔍 Tension mới tháng này (máy tự đọc ' + r.voc + ' câu khách thật): ' + n + ' dòng cho ' + r.groups.map(g => g.name).join(', ') + '.\nVào CRM → 🎯 Insight & nội dung → 👉 "Xem & chọn" để tích dòng đúng rồi thêm vào ngân hàng (không duyệt thì trợ lý không dùng).';
+}
+
 /* ---------------------------------------------------------------- 🎁 Viết offer */
 const M_OFFER = `PHƯƠNG PHÁP MẶC ĐỊNH (tóm từ skill viết offer Hormozi của anh Sơn):
 - Value Equation: Giá trị = (Kết quả mơ ước × Khả năng đạt được cảm nhận) ÷ (Thời gian chờ × Công sức & hy sinh). Offer tốt đẩy 2 thứ trên lên, kéo 2 thứ dưới xuống.

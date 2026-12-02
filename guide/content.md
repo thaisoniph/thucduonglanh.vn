@@ -137,6 +137,8 @@ Có chuyện cả mạng đang bàn tán (phim, sự kiện, câu nói hot)? Ghi
 
 **Ý lớn** = 1 câu chạy 2–4 tuần để web, Zalo, Fanpage, video **cùng nói một điều**, khách nghe nhiều lần thì nhớ. Mỗi ý lớn chia thành khoảng **10 góc kể**, mỗi góc là 1 bài. Trợ lý tự xoay vòng góc ít dùng nhất nên các bài không lặp.
 
+**🔍 Nỗi đau mới mỗi tháng**: mùng 1 máy tự đọc lời khách thật (chat, Zalo, Fanpage, ghi chú sale) và tìm tension mới. Telegram báo, trong 👉 Việc hôm nay có dòng **🔍 Xem & chọn**: tích dòng đúng rồi **💾 Thêm vào ngân hàng**. Không ai duyệt thì trợ lý không dùng.
+
 **🏆 Góc kể nào thắng** (thẻ 📊 Kết quả): máy so tương tác của các bài cùng loại, chấm mỗi góc kể 0–100. Góc từ 60 điểm trở lên được trợ lý dùng cho khoảng 7/10 bài, 3/10 bài còn lại vẫn thử góc khác để học tiếp.
 
 Ví dụ với mẹ sau sinh: *"Bà vẫn đúng, mẹ vẫn được nghỉ"*.

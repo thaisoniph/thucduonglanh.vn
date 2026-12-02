@@ -24,6 +24,7 @@ import { refAuto, refSaleAuto } from './partner.js';
 import { finSync, finMorning } from './fin.js';
 import { khoTick, khoMorning } from './kho.js';
 import { insWeekly } from './insight.js';
+import { insMonthly } from './inskill.js';
 import { stRemind } from './sotay.js';
 import { vqTick } from './voc.js';
 import { ytWeekly } from './yt.js';
@@ -178,6 +179,8 @@ export async function scheduled(x, cron) {
     const kk = 'kho_' + fmtDate(now, 'yyyyMMdd'); // 📦 tin kho buổi sáng: cần đặt NCC, hàng trễ, thứ 6 kiểm kho (kho.js)
     if (!await kvGet(x.db, kk)) { await kvSet(x.db, kk, '1', 2 * DAY); try { await khoMorning(x); } catch (e) { console.error('khoMorning', e.message); } }
     const wk = 'insw_' + fmtDate(now, 'yyyyMMdd'); // 📊 thứ Hai: tin content tuần (insight.js insWeekly) cho Quản trị, Quản lý, Marketing
+    const imk = 'insm_' + fmtDate(now, 'yyyyMM'); // 🔍 mùng 1: tự tìm tension mới từ lời khách (inskill.js insMonthly, 02/12/2026)
+    if (vn.getUTCDate() === 1 && !await kvGet(x.db, imk)) { await kvSet(x.db, imk, '1', 40 * DAY); x.later((async () => { const t = await insMonthly(x); if (t) for (const u of await crmUsers(x)) if (u.active && u.tg && (u.level >= 2 || u.role === 'Marketing')) await telegramTo(x.env, u.tg, t); })().catch(e => console.error('insMonthly', e.message))); }
     if (vn.getUTCDay() === 1 && !await kvGet(x.db, wk)) { await kvSet(x.db, wk, '1', 2 * DAY); try { const t = await insWeekly(x); for (const u of await crmUsers(x)) if (u.active && u.tg && (u.level >= 2 || u.role === 'Marketing')) await telegramTo(x.env, u.tg, t); } catch (e) { console.error('insWeekly', e.message); } }
     x.later(ytWeekly(x).catch(e => console.error('ytWeekly', e.message))); // ▶️ thứ Hai: báo cáo YouTube (yt.js), chạy nền 1–2 phút
     try { await stRemind(x); } catch (e) { console.error('stRemind', e.message); } // 📗 thứ Hai: Sổ tay doanh nghiệp còn mục chưa xác nhận / quá 90 ngày → Telegram Quản trị (sotay.js)
