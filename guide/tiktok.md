@@ -26,7 +26,7 @@ Trợ lý đọc **bình luận mới trên 5 video gần nhất có bình luậ
 - Mặc định **chờ duyệt**: trợ lý chỉ soạn, bạn bấm gửi.
 - Bình luận có **số điện thoại**: trợ lý tự ghi vào **Khách hỏi**, ẩn bình luận và trả lời người xem.
 - Bình luận rác, chỉ có emoji: trợ lý tự **bỏ qua**.
-- Trợ lý **chưa** nhắn tin riêng và **chưa** tự đăng video. TikTok chỉ cho trả lời công khai, nên khách cần tư vấn kỹ thì trợ lý mời nhắn **Zalo 0966 326 522**.
+- Trợ lý **soạn và đăng bài ảnh** (xem [Bài đăng TikTok](#bai-dang-tiktok)). Trợ lý **chưa** nhắn tin riêng: khách cần tư vấn kỹ thì trợ lý mời nhắn **Zalo 0966 326 522**.
 
 ## Duyệt câu trả lời
 
@@ -37,6 +37,18 @@ Trợ lý đọc **bình luận mới trên 5 video gần nhất có bình luậ
 5. Ô trả lời để trống: người gác cổng đã chặn câu trợ lý định viết. Bạn tự viết câu trả lời.
 
 Khi trợ lý trả lời đúng ý khoảng 1–2 tuần, Quản lý có thể bấm **🤖 Cho tự gửi**.
+
+## Bài đăng TikTok
+
+Trợ lý soạn **bài ảnh** (nhiều ảnh lướt ngang, TikTok tự gắn nhạc) trước 2 ngày, theo lịch chủ đề trong tuần giống Fanpage và đúng 1 nhóm khách + 1 tầng phễu. Ảnh lấy từ ảnh thật trong các bài viết trên web.
+
+1. Mở tab **🎵 Trợ lý TikTok** → kéo xuống mục **📝 Bài đăng TikTok** (hoặc bấm **Xem** ở dòng 📝 trong ô 👉 Việc hôm nay).
+2. Xem ảnh, đọc **Tiêu đề** (câu mở để người xem dừng lướt) và **Mô tả**. Sửa chữ ngay trong ô nếu cần: trợ lý học theo bài bạn sửa.
+3. Bấm **✅ Duyệt**. Tới giờ trợ lý tự đăng. Muốn đăng luôn thì bấm **📤 Đăng ngay**.
+4. Bài chưa ưng: bấm **✍️ Viết lại** và ghi ý muốn sửa. Không đăng: bấm **⏭ Bỏ**.
+5. Bài đã đăng hiện số **👁 lượt xem · ❤️ thích · 💬 bình luận · 🔁 chia sẻ** (cập nhật mỗi sáng). Trợ lý học từ bài nhiều / ít hưởng ứng.
+
+**Bật / cài đặt (Quản lý, Quản trị):** ô **⚙️ Cài đặt đăng bài**: tích **Bật trợ lý soạn bài**, giờ đăng (mặc định 19:00, tối đa 3 giờ / ngày), chế độ **chờ duyệt** hay **tự đăng**. Chỉ bật khi app TikTok đã có quyền đăng bài và tên miền thucduonglanh.vn đã xác minh với TikTok. TikTok cho tối đa 15 bài / ngày mỗi tài khoản.
 
 ## Nối kênh
 

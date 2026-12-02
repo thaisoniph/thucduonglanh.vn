@@ -14,13 +14,15 @@ const DB = { prepare(sql) { const st = raw.prepare(sql); let a = []; const o = {
 const now = Date.now(), sec = t => String(Math.floor(t / 1000));
 const JR = o => new Response(JSON.stringify(o), { headers: { 'content-type': 'application/json' } }), OK = data => JR({ code: 0, message: 'OK', data });
 // TikTok giả: 2 tài khoản (mã RT1 → open_id B1, RT2 → B2); mã làm mới đổi sau mỗi lần làm mới
-const ACC = { C1: 'B1', C2: 'B2' }, AT = {}, RT = {}, tg = [], replied = [], hidden = [], calls = [];
+const aiAsk = [], ACC = { C1: 'B1', C2: 'B2' }, AT = {}, RT = {}, tg = [], replied = [], hidden = [], calls = [], published = [];
 let cm = { B1: [], B2: [] }, refreshN = 0;
 const cmt = (id, text, ago, o) => Object.assign({ comment_id: id, text, create_time: sec(now - ago), owner: false, display_name: 'Chị ' + id, username: 'u' + id }, o || {});
 globalThis.fetch = async (url, init) => {
   const u = new URL(String(url)), p = u.pathname.replace('/open_api/v1.3/', ''), b = init && init.body ? JSON.parse(init.body) : {}, tok = init && init.headers && init.headers['Access-Token'];
   if (u.host === 'api.telegram.org') { tg.push(b); return JR({ ok: true }); }
+  if (u.host === 'thucduonglanh.vn' && u.pathname === '/anh-zalo.json') return JR([{ url: 'https://thucduonglanh.vn/assets/uploads/to.jpg', alt: 'Ảnh quá to' }, { url: 'https://thucduonglanh.vn/assets/uploads/tra.jpg', alt: 'Ấm trà DILVANG buổi tối', tt: 1 }, { url: 'https://thucduonglanh.vn/assets/uploads/bep.jpg', alt: 'Bếp nhà', tt: 1 }]);
   if (u.host === 'thucduonglanh.vn') return new Response('TÀI LIỆU '.repeat(400));
+  if (u.host === 'api.anthropic.com') { aiAsk.push(JSON.parse(init.body)); return JR({ id: 'm', type: 'message', role: 'assistant', model: 'claude-sonnet-5-5', stop_reason: 'end_turn', usage: { input_tokens: 10, output_tokens: 10 }, content: [{ type: 'text', text: 'CHỦ ĐỀ: Trà DILVANG cho giấc ngủ buổi tối\nTIÊU ĐỀ: Uống trà buổi tối có mất ngủ không?\nNHÓM KHÁCH: Dân văn phòng\nẢNH: 1, 2\n---\nTối nay pha 1 ấm trà nhé 🌿\n#thucduonglanh #songkhoe' }] }); }
   if (u.host !== 'tt.test') throw new Error('fetch thật bị chặn: ' + u);
   calls.push(p);
   if (p === 'tt_user/oauth2/token/') { const bid = ACC[b.auth_code]; if (!bid || b.redirect_uri !== 'https://api.thucduonglanh.vn/tt/cb/') return JR({ code: 40001, message: 'bad code' }); AT[bid] = 'AT_' + bid; RT[bid] = 'RT_' + bid + '_0'; return OK({ access_token: AT[bid], refresh_token: RT[bid], open_id: bid, expires_in: 86400 }); }
@@ -28,6 +30,9 @@ globalThis.fetch = async (url, init) => {
   const bid = u.searchParams.get('business_id') || b.business_id;
   if (!tok || AT[bid] !== tok) return JR({ code: 40105, message: 'access token invalid' });
   if (p === 'business/get/') return OK({ display_name: bid === 'B1' ? 'Thực Dưỡng Lành' : 'Trà DILVANG', username: bid === 'B1' ? 'thucduonglanh' : 'dilvang' });
+  if (p === 'business/photo/publish/') { published.push(b); return OK({ share_id: 'p_pub~' + published.length }); }
+  if (p === 'business/publish/status/') return OK({ status: 'PUBLISH_COMPLETE', post_ids: ['POST' + u.searchParams.get('publish_id').split('~')[1]] });
+  if (p === 'business/video/list/' && /video_views/.test(u.searchParams.get('fields') || '')) return OK({ videos: [{ item_id: 'POST1', video_views: 1500, likes: 40, comments: 6, shares: 3 }] });
   if (p === 'business/video/list/') return OK({ videos: [{ item_id: 'V' + bid, caption: 'Pha trà DILVANG', share_url: 'https://www.tiktok.com/@x/video/V' + bid, comments: cm[bid].length }, { item_id: 'V0', caption: 'cũ', comments: 0 }], has_more: false, cursor: 0 });
   if (p === 'business/comment/list/') return OK({ comments: u.searchParams.get('video_id') === 'V' + bid ? cm[bid] : [], has_more: false, cursor: 0 });
   if (p === 'business/comment/reply/create/') { replied.push(Object.assign({ bid }, b)); return OK({ comment_id: 'R' + replied.length }); }
@@ -103,5 +108,42 @@ raw.prepare("DELETE FROM kv WHERE k LIKE 'ttc_at_%'").run(); RT.B1 = 'đã thu h
 await T.ttcScan(x);
 v = await T.crmTtc(x, admin, { action: 'ttc_view' }, log);
 ok(/thu hồi quyền/.test(v.chans[0].err), 'Quyền bị thu hồi → tài khoản hiện ⚠️ hướng dẫn nối lại');
+
+// 8) 📝 đăng bài (ttp.js)
+const P = await import('file://' + ROOT + '/api/src/ttp.js');
+RT.B1 = (await T.ttcAccs(x))[0].rt; // nối lại sau mục 7
+raw.prepare("DELETE FROM kv WHERE k LIKE 'ttc_err_%'").run();
+ok((await P.crmTtp(x, mkt, { action: 'ttp_cfg', on: true }, log)).ok === false, 'Marketing không đổi cài đặt đăng bài');
+const vn = new Date(Date.now() + 7 * 3600e3 - 5 * 60e3), day = vn.toISOString().slice(0, 10).replace(/-/g, ''), slot = vn.toISOString().slice(11, 16);
+await P.crmTtp(x, admin, { action: 'ttp_cfg', on: true, slots: slot, mode: 'approve' }, log);
+await P.crmTtp(x, admin, { action: 'ttp_view' }, log); // tạo bảng
+const img = 'https://thucduonglanh.vn/assets/uploads/a.jpg';
+raw.prepare("INSERT INTO tt_posts (id, bid, day, slot, topic, title, text, imgs, status, at, funnel) VALUES (?, 'B1', ?, ?, 'Trà DILVANG buổi tối', 'Uống trà buổi tối có mất ngủ?', 'Bài AI viết', ?, 'draft', ?, 'MOFU')").run('B1_' + day + '_' + slot.replace(':', ''), day, slot, JSON.stringify([img]), Date.now());
+raw.prepare("INSERT INTO tt_posts (id, bid, day, slot, topic, text, imgs, status, at) VALUES ('noimg', 'B1', ?, '23:59', 'Bài thiếu ảnh', 'x', '[]', 'draft', ?)").run(day, Date.now());
+const pid = 'B1_' + day + '_' + slot.replace(':', '');
+await P.ttpTick(x);
+ok(!published.length, 'Chờ duyệt: chưa duyệt thì tới giờ không đăng');
+ok((await P.crmTtp(x, mkt, { action: 'ttp_save', id: 'noimg', text: 'x' }, log)).ok === false, 'Bài chưa có ảnh thì không duyệt được');
+r = await P.crmTtp(x, mkt, { action: 'ttp_save', id: pid, title: 'Uống trà buổi tối có mất ngủ?', text: 'Bài nhân sự sửa lại' }, log);
+ok(r.ok && raw.prepare('SELECT status FROM tt_posts WHERE id = ?').get(pid).status === 'ok' && /Bài nhân sự sửa lại/.test(raw.prepare("SELECT v FROM kv WHERE k = 'ed_tt-bai'").get().v), 'Marketing duyệt + sửa → trợ lý học bản sửa');
+await P.ttpTick(x);
+const pb = published[0] || {};
+ok(published.length === 1 && pb.business_id === 'B1' && pb.photo_images[0] === img && pb.post_info.caption === 'Bài nhân sự sửa lại' && pb.post_info.privacy_level === 'PUBLIC_TO_EVERYONE', 'Tới giờ: đăng bài ảnh đúng tài khoản, đúng ảnh, đúng chữ đã duyệt');
+ok(pb.post_info.is_brand_organic === false, 'Bài không bán hàng: không gắn nhãn quảng bá');
+await P.ttpTick(x);
+const row = raw.prepare('SELECT status, post_id FROM tt_posts WHERE id = ?').get(pid);
+ok(row.status === 'sent' && row.post_id === 'POST1', 'Theo dõi trạng thái: TikTok xong → Đã đăng, có mã bài');
+raw.prepare("DELETE FROM kv WHERE k LIKE 'ttp_eng_%'").run(); await P.ttpTick(x);
+const eg = raw.prepare('SELECT eng_view, eng_like, eng_cmt, eng_share FROM tt_posts WHERE id = ?').get(pid);
+ok(new Date(Date.now() + 7 * 3600e3).getUTCHours() < 9 || (eg.eng_view === 1500 && eg.eng_like === 40 && eg.eng_share === 3), 'Đọc số đo bài đã đăng (lượt xem, thích, chia sẻ)');
+ok((await P.crmTtp(x, admin, { action: 'ttp_save', id: pid, text: 'sửa' }, log)).ok === false, 'Bài đã đăng không sửa được nữa');
+const pv = await P.crmTtp(x, mkt, { action: 'ttp_view' }, log);
+ok(pv.ok && pv.posts.some(p => p.id === pid && p.acc.startsWith('Thực Dưỡng Lành')), 'CRM thấy danh sách bài + tên tài khoản');
+x.env.ANTHROPIC_API_KEY = 'test';
+const w = await P.ttpWrite(x, (await T.ttcAccs(x))[0], day, '23:58', '', 'Hà');
+const wr = raw.prepare('SELECT * FROM tt_posts WHERE id = ?').get(w.id);
+ok(wr.topic === 'Trà DILVANG cho giấc ngủ buổi tối' && wr.title === 'Uống trà buổi tối có mất ngủ không?' && /#thucduonglanh/.test(wr.text) && wr.status === 'draft', 'AI soạn bài: đọc đúng chủ đề, tiêu đề, mô tả, chờ duyệt');
+ok(JSON.stringify(JSON.parse(wr.imgs)) === JSON.stringify(['https://thucduonglanh.vn/assets/uploads/tra.jpg', 'https://thucduonglanh.vn/assets/uploads/bep.jpg']) && !/Ảnh quá to/.test(aiAsk[0].messages[0].content), 'Chỉ đưa AI ảnh đạt chuẩn TikTok (bỏ ảnh quá to), lấy đúng ảnh AI chọn');
+ok(/Bài nhân sự sửa lại/.test(aiAsk[0].messages[0].content) && /TikTok/.test(aiAsk[0].messages[0].content), 'Lời dặn AI có bài nhân sự đã sửa (học theo)');
 console.log(bad ? '❌ ' + bad + ' lỗi' : '✅ Tất cả đúng');
 process.exit(bad ? 1 : 0);

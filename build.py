@@ -3988,7 +3988,16 @@ def zalo_imgs():
             return
         seen.add(src)
         # ảnh gốc: đường dẫn không đổi giữa các lần build (ảnh tối ưu ở assets/img/auto đổi mã mỗi lần build → bài hẹn đăng hôm sau mất ảnh); thumb chỉ để CRM xem nhanh
-        out.append({"url": DOMAIN + src, "thumb": DOMAIN + img_url(src, 400), "alt": html.unescape(alt).strip(), "bai": title})
+        it = {"url": DOMAIN + src, "thumb": DOMAIN + img_url(src, 400), "alt": html.unescape(alt).strip(), "bai": title}
+        try:  # 🎵 TikTok bài ảnh chỉ nhận JPG / WebP tối đa 1080 × 1920 (api/src/ttp.js chỉ chọn ảnh có tt)
+            from PIL import Image
+            with Image.open(ROOT / src.lstrip("/")) as im:
+                w, h = im.size
+            if src.lower().endswith((".jpg", ".jpeg", ".webp")) and max(w, h) <= 1920 and min(w, h) <= 1080:
+                it["tt"] = 1
+        except Exception:
+            pass
+        out.append(it)
     for p in POSTS["posts"]:
         add(p["image"], p["title"], p["title"])
         for m in re.finditer(r'<img[^>]*?src="([^"]+)"[^>]*?alt="([^"]*)"|<img[^>]*?alt="([^"]*)"[^>]*?src="([^"]+)"', p["content"]):

@@ -25,7 +25,7 @@ import { crmYt } from './yt.js';
 
 const WRITER = 'claude-sonnet-5-5'; // 27/11/2026 anh Sơn: tối ưu chi phí Opus → Sonnet 5.5 (rẻ ½); muốn Opus lại thì chọn ở CRM → Cài đặt → 🤖 Chi phí AI → 🎛 (kịch bản video, big idea)
 const LITE = 'claude-sonnet-5-5'; // 13/11/2026: việc đọc / lọc / liệt kê (nhập insight, câu lệnh ảnh, từ khoá) → Sonnet 5.5, rẻ ½
-export const CH = { web: '🌐 Web', zalo: '💬 Zalo', fb: '📘 Fanpage', video: '🎬 Video', fbcn: '📣 FB cá nhân' };
+export const CH = { web: '🌐 Web', zalo: '💬 Zalo', fb: '📘 Fanpage', video: '🎬 Video', fbcn: '📣 FB cá nhân', tt: '🎵 TikTok' };
 
 /** Mã ngắn sản phẩm để gắn nhãn (10/11/2026, anh Sơn: "insight / tension phân theo từng sản phẩm, cái nào dùng chung thì ghi lại").
  * Cuối dòng tension ghi [SP: dilvang, bua-an] = tension riêng của sản phẩm đó; không ghi = DÙNG CHUNG cho mọi sản phẩm (và hợp nhất cho bài TOFU).

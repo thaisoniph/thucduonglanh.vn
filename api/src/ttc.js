@@ -9,13 +9,14 @@
  *   → bình luận gốc mới (không phải của chủ video, sau lúc nối, ≤ 3 ngày) → bảng tt_cmts → AI soạn (draftFor của ytc.js, gác cổng kênh 'tt', mục chi phí 'tt-bl').
  *   Bình luận có số điện thoại → Khách hỏi kênh TikTok + /business/comment/hide/ (ẩn số) + trả lời câu mẫu + Telegram.
  * Trả lời: /business/comment/reply/create/ { business_id, video_id, comment_id, text ≤ 1.200 ký tự }. Giới hạn TikTok: không nêu rõ cho Accounts API; quét ít (≤ 6 lệnh / tài khoản / 10 phút).
- * Chưa làm: webhook comment.update (cần đăng ký /business/webhook/update/), tự đăng video (/business/video/publish/), tin nhắn (Business Messaging API, hạn chế vùng). */
+ * Đăng bài: ttp.js (02/12/2026). Chưa làm: webhook comment.update (cần đăng ký /business/webhook/update/), tin nhắn (Business Messaging API: cần duyệt bảo mật riêng). */
 import { esc, run, all, first, kvGet, kvSet, kvDel, kvJson, normPhone, fmtDate, randHex, CRM_URL, TZ_MS, DAY } from './lib.js';
 import { addLead, crmUsers } from './crm.js';
 import { telegram, telegramTo } from './google.js';
 import { PHONE_RE } from './chat.js';
 import { edAdd, edCount } from './edlearn.js';
 import { draftFor } from './ytc.js';
+import { ttpTick } from './ttp.js';
 
 let API = 'https://business-api.tiktok.com/open_api/v1.3/';
 const CB = 'https://api.thucduonglanh.vn/tt/cb/', PER_TICK = 6, MAX_AGE = 3 * DAY, AI_O = { plat: 'TikTok', ch: 'tt', muc: 'tt-bl' };
@@ -38,7 +39,7 @@ const accOf = (L, bid) => L.find(a => a.bid === bid) || null;
 export async function ttcCfg(x) { const c = await kvJson(x.db, 'ttc_cfg', {}) || {}; return { on: c.on !== false, mode: c.mode === 'auto' ? 'auto' : 'approve' }; }
 
 /** Gọi TikTok. TikTok trả HTTP 200 kèm code ≠ 0 khi lỗi → ném lỗi có e.code. */
-async function tt(path, o) {
+export async function tt(path, o) {
   const u = new URL(API + path);
   if (o.q) Object.entries(o.q).forEach(([k, v]) => u.searchParams.set(k, typeof v === 'string' ? v : JSON.stringify(v)));
   const h = { 'Content-Type': 'application/json' }; if (o.tok) h['Access-Token'] = o.tok;
@@ -57,7 +58,7 @@ async function token(x, A) {
   await kvSet(x.db, k, JSON.stringify({ t: d.access_token, exp: Date.now() + (Number(d.expires_in) || 86400) * 1000 - 600e3 }), DAY);
   return d.access_token;
 }
-const ttA = async (x, A, path, o) => tt(path, Object.assign({}, o, { tok: await token(x, A) }));
+export const ttA = async (x, A, path, o) => tt(path, Object.assign({}, o, { tok: await token(x, A) }));
 
 /* ---------------------------------------------------------------- nối tài khoản (index.js: /tt/cb/) */
 export async function ttRoute(x, req, path, url) {
@@ -150,6 +151,7 @@ async function phoneLead(x, A, c, ph) {
 export async function ttcTick(x) {
   const h = new Date(Date.now() + TZ_MS).getUTCHours(); if (h < 7 || h >= 22) return;
   try { await ttcScan(x); } catch (e) { console.error('ttcScan', e.message); }
+  try { await ttpTick(x); } catch (e) { console.error('ttpTick', e.message); } // 📝 đăng bài TikTok (ttp.js)
 }
 
 /* ---------------------------------------------------------------- CRM (crm.js /^ttc_/): Quản lý, Quản trị, Marketing; nối tài khoản: Quản trị. Trả cùng khuôn với ytc_view để CRM dùng chung giao diện */
