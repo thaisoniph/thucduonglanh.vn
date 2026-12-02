@@ -29,6 +29,7 @@ import { vqTick } from './voc.js';
 import { ytWeekly } from './yt.js';
 import { ytcTick } from './ytc.js';
 import { ttcTick } from './ttc.js';
+import { ttmTick } from './ttm.js';
 import { vhLine } from './vanhoa.js';
 import { tbDaily, tbTick } from './thongbao.js';
 import { pmTick } from './phongai.js';
@@ -157,7 +158,7 @@ export async function adsFast(x) {
   const ads = await adsCfg(x); if (ads && ads.auto) { await adsRun(x, true); await kvSet(x.db, 'ads_fast_at', String(Date.now())); } // ads_fast_at: biết lượt 1 phút có chạy
 }
 export async function scheduled(x, cron) {
-  if (cron === '* * * * *') return adsFast(x);
+  if (cron === '* * * * *') { try { await ttmTick(x); } catch (e) { console.error('ttmTick', e.message); } return adsFast(x); } // 💬 tin nhắn TikTok mỗi phút, cả đêm (ttm.js)
   if (!await kvGet(x.db, 'migrated')) return;
   const now = Date.now(), vn = new Date(now + 7 * 3600e3);
   try { await mkSchTick(x, { mktFbEdit, crmLog, crmUsers, telegramUser }); } catch (e) { console.error('mkSchTick', e.message); } // 🕛 áp thay đổi quảng cáo lúc 0h theo múi giờ tài khoản (mksch.js), chạy cả đêm

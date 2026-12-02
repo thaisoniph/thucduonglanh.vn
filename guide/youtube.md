@@ -2,9 +2,9 @@
 title: Trợ lý YouTube
 nav: Trợ lý YouTube
 group: marketing
-short: Trợ lý trả lời bình luận YouTube
+short: Trợ lý YouTube – bình luận và đăng Shorts
 order: 7
-updated: 2026-11-30
+updated: 2026-12-02
 description: Trợ lý An Lành đọc bình luận kênh YouTube, soạn sẵn câu trả lời để bạn duyệt, ghi khách để lại số. Cách duyệt và cách nối kênh.
 roles: [mkt, ql]
 ---
@@ -27,6 +27,7 @@ Trợ lý đọc **bình luận mới trên mọi video của kênh YouTube Th�
 - Bình luận có **số điện thoại**: trợ lý tự ghi vào **Khách hỏi**, ẩn bình luận (để người khác không thấy số) và trả lời người xem. Bạn không phải làm gì thêm.
 - Bình luận rác, quảng cáo của người khác, chỉ có emoji: trợ lý tự **bỏ qua**.
 - YouTube không có tin nhắn riêng, nên trợ lý mời người xem nhắn **Zalo 0966 326 522** khi cần tư vấn kỹ.
+- Trợ lý **viết tiêu đề, mô tả, thẻ và đăng video Shorts** bạn quay (xem [Đăng video Shorts](#dang-video-shorts)).
 
 ## Duyệt câu trả lời
 
@@ -37,6 +38,15 @@ Trợ lý đọc **bình luận mới trên mọi video của kênh YouTube Th�
 5. Ô trả lời để trống: người gác cổng đã chặn câu trợ lý định viết (thường là câu nói về bệnh, giá chưa chắc). Bạn tự viết câu trả lời.
 
 Khi trợ lý trả lời đúng ý khoảng 1–2 tuần, Quản lý có thể bấm **🤖 Cho tự gửi**: trợ lý gửi luôn, không chờ duyệt. Muốn quay lại thì bấm **⏳ Chuyển sang chờ duyệt**.
+
+## Đăng video Shorts
+
+1. Quay video **dọc, dưới 3 phút** (YouTube tự xếp vào Shorts). Để file trên **Google Drive** → chuột phải → **Chia sẻ** → **Bất kỳ ai có đường liên kết** → sao chép link.
+2. Tab **▶️ Trợ lý YouTube** → mục **🎬 Đăng video YouTube Shorts** → **➕ Thêm video mới**: dán link, ghi 1–2 câu video nói về gì, chọn kênh, ngày giờ → **✨ Nhờ trợ lý viết mô tả**.
+3. Đọc **Tiêu đề** (có từ khoá người ta hay tìm + #Shorts), **Mô tả**, **Thẻ**. Sửa nếu cần → **✅ Duyệt**. Tới giờ trợ lý tải video từ Drive lên kênh. Muốn đăng luôn: **📤 Đăng ngay** (1–2 phút).
+4. Video đã đăng hiện **👁 lượt xem · ❤️ thích · 💬 bình luận**, cập nhật mỗi sáng.
+
+> ⚠️ Khi dự án Google của công ty **chưa được YouTube kiểm duyệt API**, YouTube tự để video ở chế độ **Riêng tư**. CRM sẽ nhắc: mở **YouTube Studio** → video đó → **Chế độ hiển thị** → **Công khai**. Anh Sơn nộp đơn kiểm duyệt một lần là hết phải mở tay.
 
 ## Nối kênh
 

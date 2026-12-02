@@ -18,6 +18,7 @@ import { telegram, telegramTo } from './google.js';
 import { kb, safe, TRUTH_RULES, PHONE_RE } from './chat.js';
 import { edAdd, edBlock, edCount } from './edlearn.js';
 import { gate, GATE_MSG } from './gate.js';
+import { vpTick } from './vpost.js';
 
 const API = 'https://www.googleapis.com/youtube/v3/', CB = 'https://api.thucduonglanh.vn/yt/cb', SCOPE = 'https://www.googleapis.com/auth/youtube.force-ssl';
 const FAST = 'claude-haiku-5-5', PER_TICK = 6, MAX_AGE = 3 * DAY;
@@ -63,6 +64,7 @@ async function token(x, C) {
   await kvSet(x.db, k, JSON.stringify({ t: j.access_token, exp: Date.now() + (Number(j.expires_in) || 3600) * 1000 - 300e3 }), 3600e3);
   return j.access_token;
 }
+export const ytTok = token; // 🎬 vpost.js tải video lên kênh
 const yt = async (x, C, path, q, body, method) => ytRaw(await token(x, C), path, q, body, method);
 async function ytRaw(tok, path, q, body, method) {
   const u = new URL(API + path); Object.entries(q || {}).forEach(([k, v]) => u.searchParams.set(k, String(v)));
@@ -192,6 +194,7 @@ async function phoneLead(x, C, c, ph) {
 export async function ytcTick(x) {
   const h = new Date(Date.now() + TZ_MS).getUTCHours(); if (h < 7 || h >= 22) return;
   try { await ytcScan(x); } catch (e) { console.error('ytcScan', e.message); }
+  try { await vpTick(x, 'yt'); } catch (e) { console.error('vpTick yt', e.message); } // 🎬 đăng Shorts đã duyệt (vpost.js)
 }
 
 /* ---------------------------------------------------------------- CRM (crm.js /^ytc_/): Quản lý, Quản trị, Marketing; nối kênh: Quản trị */

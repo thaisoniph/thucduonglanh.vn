@@ -14,6 +14,8 @@ const DB = { prepare(sql) { const st = raw.prepare(sql); let a = []; const o = {
 const now = Date.now(), sec = t => String(Math.floor(t / 1000));
 const JR = o => new Response(JSON.stringify(o), { headers: { 'content-type': 'application/json' } }), OK = data => JR({ code: 0, message: 'OK', data });
 // TikTok giả: 2 tài khoản (mã RT1 → open_id B1, RT2 → B2); mã làm mới đổi sau mỗi lần làm mới
+const vPub = [], dIds = { PUB111111111111111111111: 1 };
+const dmSent = [], CV = { B1: [] }, MS = {}; let dmDeny = false;
 const aiAsk = [], ACC = { C1: 'B1', C2: 'B2' }, AT = {}, RT = {}, tg = [], replied = [], hidden = [], calls = [], published = [];
 let cm = { B1: [], B2: [] }, refreshN = 0;
 const cmt = (id, text, ago, o) => Object.assign({ comment_id: id, text, create_time: sec(now - ago), owner: false, display_name: 'Chị ' + id, username: 'u' + id }, o || {});
@@ -22,6 +24,9 @@ globalThis.fetch = async (url, init) => {
   if (u.host === 'api.telegram.org') { tg.push(b); return JR({ ok: true }); }
   if (u.host === 'thucduonglanh.vn' && u.pathname === '/anh-zalo.json') return JR([{ url: 'https://thucduonglanh.vn/assets/uploads/to.jpg', alt: 'Ảnh quá to' }, { url: 'https://thucduonglanh.vn/assets/uploads/tra.jpg', alt: 'Ấm trà DILVANG buổi tối', tt: 1 }, { url: 'https://thucduonglanh.vn/assets/uploads/bep.jpg', alt: 'Bếp nhà', tt: 1 }]);
   if (u.host === 'thucduonglanh.vn') return new Response('TÀI LIỆU '.repeat(400));
+  if (u.host === 'drive.usercontent.google.com') return dIds[u.searchParams.get('id')] ? new Response('VIDEOBYTES', { status: init && init.headers && init.headers.Range ? 206 : 200, headers: { 'content-type': 'video/mp4', 'content-length': '10' } }) : new Response('<html>login</html>', { headers: { 'content-type': 'text/html' } });
+  if (u.host === 'api.anthropic.com' && /chữ đăng kèm 1 VIDEO/.test(init.body)) return JR({ id: 'm', type: 'message', role: 'assistant', model: 'claude-sonnet-5-5', stop_reason: 'end_turn', usage: { input_tokens: 10, output_tokens: 10 }, content: [{ type: 'text', text: '---\nTối nay pha trà cùng em nha 🌿\n#thucduonglanh #songkhoe' }] });
+  if (u.host === 'api.anthropic.com' && /nhắn tin riêng với khách trên TikTok/.test(init.body)) return JR({ id: 'm', type: 'message', role: 'assistant', model: 'claude-haiku-5-5', stop_reason: 'end_turn', usage: { input_tokens: 10, output_tokens: 10 }, content: [{ type: 'text', text: 'Dạ trà uống buổi tối được ạ, mình xem thử nha [[sp:dilvang]]' + (/muốn đổi trả đơn/.test(init.body) ? ' [[zalo]]' : '') }] });
   if (u.host === 'api.anthropic.com') { aiAsk.push(JSON.parse(init.body)); return JR({ id: 'm', type: 'message', role: 'assistant', model: 'claude-sonnet-5-5', stop_reason: 'end_turn', usage: { input_tokens: 10, output_tokens: 10 }, content: [{ type: 'text', text: 'CHỦ ĐỀ: Trà DILVANG cho giấc ngủ buổi tối\nTIÊU ĐỀ: Uống trà buổi tối có mất ngủ không?\nNHÓM KHÁCH: Dân văn phòng\nẢNH: 1, 2\n---\nTối nay pha 1 ấm trà nhé 🌿\n#thucduonglanh #songkhoe' }] }); }
   if (u.host !== 'tt.test') throw new Error('fetch thật bị chặn: ' + u);
   calls.push(p);
@@ -29,7 +34,12 @@ globalThis.fetch = async (url, init) => {
   if (p === 'tt_user/oauth2/refresh_token/') { const bid = Object.keys(RT).find(k => RT[k] === b.refresh_token); if (!bid) return JR({ code: 40102, message: 'refresh token invalid' }); refreshN++; AT[bid] = 'AT_' + bid + '_' + refreshN; RT[bid] = 'RT_' + bid + '_' + refreshN; return OK({ access_token: AT[bid], refresh_token: RT[bid], open_id: bid, expires_in: 86400 }); }
   const bid = u.searchParams.get('business_id') || b.business_id;
   if (!tok || AT[bid] !== tok) return JR({ code: 40105, message: 'access token invalid' });
+  if (/^business\/message\//.test(p) && dmDeny) return JR({ code: 40001, message: 'No permission to operate business messaging' });
+  if (p === 'business/message/conversation/list/') return OK({ conversations: u.searchParams.get('conversation_type') === 'SINGLE' ? CV[bid] || [] : [] });
+  if (p === 'business/message/content/list/') return OK({ messages: MS[u.searchParams.get('conversation_id')] || [] });
+  if (p === 'business/message/send/') { dmSent.push(b); return OK({ message: { message_id: 'MM' + dmSent.length } }); }
   if (p === 'business/get/') return OK({ display_name: bid === 'B1' ? 'Thực Dưỡng Lành' : 'Trà DILVANG', username: bid === 'B1' ? 'thucduonglanh' : 'dilvang' });
+  if (p === 'business/video/publish/') { vPub.push(b); return OK({ share_id: 'v_pub~' + vPub.length }); }
   if (p === 'business/photo/publish/') { published.push(b); return OK({ share_id: 'p_pub~' + published.length }); }
   if (p === 'business/publish/status/') return OK({ status: 'PUBLISH_COMPLETE', post_ids: ['POST' + u.searchParams.get('publish_id').split('~')[1]] });
   if (p === 'business/video/list/' && /video_views/.test(u.searchParams.get('fields') || '')) return OK({ videos: [{ item_id: 'POST1', video_views: 1500, likes: 40, comments: 6, shares: 3 }] });
@@ -145,5 +155,64 @@ const wr = raw.prepare('SELECT * FROM tt_posts WHERE id = ?').get(w.id);
 ok(wr.topic === 'Trà DILVANG cho giấc ngủ buổi tối' && wr.title === 'Uống trà buổi tối có mất ngủ không?' && /#thucduonglanh/.test(wr.text) && wr.status === 'draft', 'AI soạn bài: đọc đúng chủ đề, tiêu đề, mô tả, chờ duyệt');
 ok(JSON.stringify(JSON.parse(wr.imgs)) === JSON.stringify(['https://thucduonglanh.vn/assets/uploads/tra.jpg', 'https://thucduonglanh.vn/assets/uploads/bep.jpg']) && !/Ảnh quá to/.test(aiAsk[0].messages[0].content), 'Chỉ đưa AI ảnh đạt chuẩn TikTok (bỏ ảnh quá to), lấy đúng ảnh AI chọn');
 ok(/Bài nhân sự sửa lại/.test(aiAsk[0].messages[0].content) && /TikTok/.test(aiAsk[0].messages[0].content), 'Lời dặn AI có bài nhân sự đã sửa (học theo)');
+// 9) 💬 tin nhắn riêng (ttm.js)
+const M = await import('file://' + ROOT + '/api/src/ttm.js');
+const msg = (t, ago, o) => Object.assign({ message_id: 'm' + Math.random(), timestamp: now - ago, from_user: { role: 'PERSONAL_ACCOUNT' }, message_tag: { source: 'APP' }, sender: 'mai.nguyen', message_type: 'TEXT', text: { body: t } }, o || {});
+const shop = (t, ago, src) => msg(t, ago, { from_user: { role: 'BUSINESS_ACCOUNT' }, message_tag: { source: src || 'APP' }, sender: 'thucduonglanh' });
+CV.B1 = [{ conversation_id: 'K1+a==', update_time: now - 50e3 }, { conversation_id: 'K2', update_time: now - 40e3 }, { conversation_id: 'K3', update_time: now - 30e3 }, { conversation_id: 'K4', update_time: now - 5 * 3600e3 }];
+MS['K1+a=='] = [msg('Chào shop', 70e3), msg('Trà DILVANG uống buổi tối được không ạ?', 50e3)];
+MS.K2 = [msg('Tư vấn giúp mình, số mình 0987 654 321', 40e3, { sender: 'lan.tran' })];
+MS.K3 = [msg('Còn hàng không shop?', 35e3, { sender: 'hoa' }), shop('Dạ còn ạ, chị cần mấy hộp?', 30e3)];
+MS.K4 = [msg('Tin cũ trước lúc nối', 5 * 3600e3)];
+await M.ttmTick(x);
+const D = Object.fromEntries(raw.prepare('SELECT conv, status, phone, name, pause FROM tt_dms').all().map(z => [z.conv, z]));
+const s1 = dmSent.find(z => z.recipient === 'K1+a==');
+ok(s1 && s1.recipient_type === 'CONVERSATION' && s1.message_type === 'TEXT' && /Dạ trà uống buổi tối/.test(s1.text.body) && !/\[\[/.test(s1.text.body) && D['K1+a=='].status === 'ok', 'Tin nhắn khách → AI trả lời gộp, gửi đúng hội thoại, bỏ thẻ [[…]]');
+ok(D.K2 && D.K2.status === 'lead' && D.K2.phone === '0987654321' && raw.prepare("SELECT channel FROM leads WHERE phone = '0987654321'").get().channel === 'TikTok' && dmSent.some(z => z.recipient === 'K2' && /cảm ơn/.test(z.text.body)), 'Khách gửi số trong tin nhắn → Khách hỏi kênh TikTok + cảm ơn khách');
+ok(tg.some(t => /QUA TIN NHẮN TIKTOK/.test(t.text) && /0987654321/.test(t.text)), 'Telegram báo số mới từ tin nhắn TikTok');
+ok(D.K3 && D.K3.status === 'human' && D.K3.pause > now && !dmSent.some(z => z.recipient === 'K3'), 'Nhân sự đã trả lời tay trong app → trợ lý nhường, không chen');
+ok(!D.K4 && !dmSent.some(z => z.recipient === 'K4'), 'Tin trước lúc nối tài khoản: không trả lời');
+let n0 = dmSent.length; raw.prepare("DELETE FROM kv WHERE k = 'ttm_seen_B1'").run(); await M.ttmTick(x);
+ok(dmSent.length === n0, 'Đọc lại cùng tin: không trả lời trùng');
+MS['K1+a=='].push(shop('Dạ trà uống buổi tối được ạ', 45e3, 'API'), msg('Mình muốn đổi trả đơn hôm trước', 2e3)); CV.B1[0].update_time = now - 2e3;
+n0 = tg.length; await M.ttmTick(x);
+ok(dmSent.filter(z => z.recipient === 'K1+a==').length === 2 && tg.slice(n0).some(t => /CẦN NGƯỜI THẬT/.test(t.text)), 'Khách nhắn tiếp → trả lời tiếp; câu cần người thật → báo Telegram');
+ok((await M.crmTtm(x, sale, { action: 'ttm_view' }, log)).ok === false, 'Sale không mở được tin nhắn TikTok');
+await M.crmTtm(x, mkt, { action: 'ttm_cfg', on: true, mode: 'approve' }, log);
+CV.B1.push({ conversation_id: 'K5', update_time: now - 1e3 }); MS.K5 = [msg('Giá trà bao nhiêu ạ?', 1e3, { sender: 'binh' })];
+n0 = dmSent.length; await M.ttmTick(x);
+const k5 = raw.prepare("SELECT status, draft FROM tt_dms WHERE conv = 'K5'").get();
+ok(dmSent.length === n0 && k5.status === 'draft' && /Dạ trà/.test(k5.draft), 'Chế độ chờ duyệt: soạn sẵn, chưa gửi');
+let mv = await M.crmTtm(x, mkt, { action: 'ttm_view' }, log);
+ok(mv.ok && mv.rows[0].conv === 'K5' && mv.rows[0].msgs.length && mv.cfg.mode === 'approve', 'CRM: tin chờ duyệt lên đầu, có lịch sử tin');
+r = await M.crmTtm(x, mkt, { action: 'ttm_send', conv: 'K5', text: 'Dạ trà DILVANG 150.000đ / hộp ạ.' }, log);
+ok(r.ok && dmSent.some(z => z.recipient === 'K5' && /150.000/.test(z.text.body)) && /150.000/.test(raw.prepare("SELECT v FROM kv WHERE k = 'ed_reply'").get().v), 'Duyệt + sửa → gửi TikTok, trợ lý học bản sửa');
+dmDeny = true; raw.prepare("DELETE FROM kv WHERE k = 'ttm_seen_B1'").run(); CV.B1.push({ conversation_id: 'K6', update_time: now }); MS.K6 = [msg('Alo', 500)];
+await M.ttmTick(x); const nc = calls.length; await M.ttmTick(x);
+mv = await M.crmTtm(x, mkt, { action: 'ttm_view' }, log);
+ok(/No permission/.test(mv.errs[0].err) && calls.length === nc, 'TikTok chưa mở quyền tin nhắn → báo lỗi trong CRM, nghỉ 1 tiếng (không gọi mỗi phút)');
+dmDeny = false; await M.crmTtm(x, mkt, { action: 'ttm_cfg', on: true, mode: 'auto' }, log);
+const A1 = (await T.ttcAccs(x))[0];
+ok(await M.ttmDirect(x, A1, { cid: 'c9', text: 'Giá bao nhiêu vậy shop?', author: 'Chị Mai' }) && dmSent.some(z => z.direct_reply && z.direct_reply.comment_reply.comment_id === 'c9' && !z.recipient), 'Bình luận hỏi giá → nhắn riêng cho người bình luận (Comment-to-Message)');
+ok(!(await M.ttmDirect(x, A1, { cid: 'c10', text: 'Video hay quá' })), 'Bình luận khen thường: không nhắn riêng');
+// 10) 🎬 đăng video TikTok (vpost.js)
+const V = await import('file://' + ROOT + '/api/src/vpost.js');
+const tmr = new Date(Date.now() + 7 * 3600e3 + 86400e3).toISOString().slice(0, 10);
+ok((await V.crmVp(x, sale, { action: 'vp_view', plat: 'tt' }, log)).ok === false, 'Sale không đăng video được');
+ok(/link Google Drive/.test((await V.crmVp(x, mkt, { action: 'vp_add', plat: 'tt', link: 'https://youtube.com/x', note: 'Pha trà buổi tối', acc: 'B1', day: tmr, slot: '19:00' }, log)).error), 'Link không phải Drive → báo');
+ok(/Bất kỳ ai có đường liên kết/.test((await V.crmVp(x, mkt, { action: 'vp_add', plat: 'tt', link: 'https://drive.google.com/file/d/PRIV11111111111111111111/view', note: 'Pha trà buổi tối', acc: 'B1', day: tmr, slot: '19:00' }, log)).error), 'File Drive chưa chia sẻ công khai → chỉ cách mở chia sẻ');
+r = await V.crmVp(x, mkt, { action: 'vp_add', plat: 'tt', link: 'https://drive.google.com/file/d/PUB111111111111111111111/view?usp=sharing', note: 'Chị Thủy pha trà DILVANG buổi tối', acc: 'B1', day: tmr, slot: '19:00' }, log);
+const vid = r.id, vr = () => raw.prepare('SELECT * FROM v_posts WHERE id = ?').get(vid);
+ok(r.ok && vr().status === 'draft' && /pha trà cùng em/.test(vr().text) && vr().fid === 'PUB111111111111111111111', 'Thêm video: đọc được mã file Drive, trợ lý soạn mô tả, chờ duyệt');
+ok((await V.vpRoute(x, new Request('https://a/v/' + vid + '.mp4'), '/v/' + vid + '.mp4')).status === 404, 'Video chưa duyệt: link /v/ không mở (không thành chỗ tải file tự do)');
+r = await V.crmVp(x, mkt, { action: 'vp_save', plat: 'tt', id: vid, text: 'Mô tả nhân sự sửa #thucduonglanh', day: new Date(Date.now() + 7 * 3600e3 - 60e3).toISOString().slice(0, 10), slot: new Date(Date.now() + 7 * 3600e3 - 60e3).toISOString().slice(11, 16) }, log);
+ok(r.ok && vr().status === 'ok' && /Mô tả nhân sự sửa/.test(raw.prepare("SELECT v FROM kv WHERE k = 'ed_tt-video'").get().v), 'Duyệt + sửa → trợ lý học bản sửa');
+await V.vpTick(x, 'tt');
+ok(vPub.length === 1 && vPub[0].video_url === 'https://api.thucduonglanh.vn/v/' + vid + '.mp4' && vPub[0].post_info.caption === 'Mô tả nhân sự sửa #thucduonglanh' && vPub[0].post_info.is_branded_content === false && vr().status === 'sending', 'Tới giờ: gửi TikTok link video qua tên miền của mình + mô tả đã duyệt');
+const vres = await V.vpRoute(x, new Request('https://a/v/' + vid + '.mp4', { headers: { Range: 'bytes=0-3' } }), '/v/' + vid + '.mp4');
+ok(vres.status === 206 && vres.headers.get('content-type') === 'video/mp4' && await vres.text() === 'VIDEOBYTES', 'TikTok kéo video: lấy thẳng từ Drive, giữ Range');
+await V.vpTick(x, 'tt');
+ok(vr().status === 'sent' && vr().post_id === 'POST1', 'TikTok xử lý xong → Đã đăng, có mã bài');
+ok((await V.crmVp(x, mkt, { action: 'vp_save', plat: 'tt', id: vid, text: 'x', day: tmr, slot: '19:00' }, log)).ok === false, 'Video đã đăng không sửa được');
 console.log(bad ? '❌ ' + bad + ' lỗi' : '✅ Tất cả đúng');
 process.exit(bad ? 1 : 0);

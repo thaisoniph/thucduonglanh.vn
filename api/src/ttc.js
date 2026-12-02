@@ -9,7 +9,7 @@
  *   → bình luận gốc mới (không phải của chủ video, sau lúc nối, ≤ 3 ngày) → bảng tt_cmts → AI soạn (draftFor của ytc.js, gác cổng kênh 'tt', mục chi phí 'tt-bl').
  *   Bình luận có số điện thoại → Khách hỏi kênh TikTok + /business/comment/hide/ (ẩn số) + trả lời câu mẫu + Telegram.
  * Trả lời: /business/comment/reply/create/ { business_id, video_id, comment_id, text ≤ 1.200 ký tự }. Giới hạn TikTok: không nêu rõ cho Accounts API; quét ít (≤ 6 lệnh / tài khoản / 10 phút).
- * Đăng bài: ttp.js (02/12/2026). Chưa làm: webhook comment.update (cần đăng ký /business/webhook/update/), tin nhắn (Business Messaging API: cần duyệt bảo mật riêng). */
+ * Đăng bài: ttp.js (02/12/2026). Chưa làm: webhook comment.update (cần đăng ký /business/webhook/update/), tin nhắn riêng: ttm.js (02/12/2026, cần TikTok duyệt bảo mật riêng). */
 import { esc, run, all, first, kvGet, kvSet, kvDel, kvJson, normPhone, fmtDate, randHex, CRM_URL, TZ_MS, DAY } from './lib.js';
 import { addLead, crmUsers } from './crm.js';
 import { telegram, telegramTo } from './google.js';
@@ -17,6 +17,8 @@ import { PHONE_RE } from './chat.js';
 import { edAdd, edCount } from './edlearn.js';
 import { draftFor } from './ytc.js';
 import { ttpTick } from './ttp.js';
+import { ttmDirect } from './ttm.js';
+import { vpTick } from './vpost.js';
 
 let API = 'https://business-api.tiktok.com/open_api/v1.3/';
 const CB = 'https://api.thucduonglanh.vn/tt/cb/', PER_TICK = 6, MAX_AGE = 3 * DAY, AI_O = { plat: 'TikTok', ch: 'tt', muc: 'tt-bl' };
@@ -25,6 +27,7 @@ const REVOKED = 'TikTok đã thu hồi quyền (gỡ ứng dụng trong TikTok, 
 const cut = (s, n) => String(s == null ? '' : s).trim().slice(0, n);
 let ready = false;
 const useEnv = x => { if (x.env.TT_API) API = x.env.TT_API; }; // chạy thử trên máy: TikTok giả
+export const ttEnv = useEnv;
 
 async function schema(db) {
   if (ready) return;
@@ -130,7 +133,7 @@ async function scanOne(x, A, cfg, max, drafts) {
     let d = ''; try { d = await draftFor(x, c, AI_O); } catch (e) { console.error('ttc ai', e.message); }
     if (d === '[KHONG]') { await run(x.db, "UPDATE tt_cmts SET status = 'skip', by_name = 'Trợ lý (không cần trả lời)', done_at = ? WHERE cid = ?", Date.now(), c.cid); continue; }
     if (cfg.mode === 'auto' && d) {
-      try { await reply(x, A, c, d); await run(x.db, "UPDATE tt_cmts SET draft = ?, reply = ?, status = 'sent', by_name = 'Trợ lý tự gửi', done_at = ? WHERE cid = ?", d, d, Date.now(), c.cid); continue; }
+      try { await reply(x, A, c, d); await run(x.db, "UPDATE tt_cmts SET draft = ?, reply = ?, status = 'sent', by_name = 'Trợ lý tự gửi', done_at = ? WHERE cid = ?", d, d, Date.now(), c.cid); await ttmDirect(x, A, c); continue; } // 💬 bình luận hỏi mua → nhắn riêng thêm 1 tin (ttm.js)
       catch (e) { await run(x.db, 'UPDATE tt_cmts SET err = ? WHERE cid = ?', cut(e.message, 300), c.cid); }
     }
     await run(x.db, "UPDATE tt_cmts SET draft = ?, status = 'draft' WHERE cid = ?", d, c.cid);
@@ -152,6 +155,7 @@ export async function ttcTick(x) {
   const h = new Date(Date.now() + TZ_MS).getUTCHours(); if (h < 7 || h >= 22) return;
   try { await ttcScan(x); } catch (e) { console.error('ttcScan', e.message); }
   try { await ttpTick(x); } catch (e) { console.error('ttpTick', e.message); } // 📝 đăng bài TikTok (ttp.js)
+  try { await vpTick(x, 'tt'); } catch (e) { console.error('vpTick tt', e.message); } // 🎬 đăng video đã duyệt (vpost.js)
 }
 
 /* ---------------------------------------------------------------- CRM (crm.js /^ttc_/): Quản lý, Quản trị, Marketing; nối tài khoản: Quản trị. Trả cùng khuôn với ytc_view để CRM dùng chung giao diện */

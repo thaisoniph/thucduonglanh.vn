@@ -10,6 +10,8 @@ import { fbSchema, crmFp } from './fb.js';
 import { crmYtc } from './ytc.js';
 import { crmTtc } from './ttc.js';
 import { crmTtp } from './ttp.js';
+import { crmTtm } from './ttm.js';
+import { crmVp } from './vpost.js';
 import { mkCampSchema, mkCampCol } from './mkcamp.js';
 import { mkSchSchema, mkSchEdit, mkSchAct } from './mksch.js';
 import { crmFl } from './fblead.js';
@@ -2742,7 +2744,7 @@ async function crmKhoFind(x, u, d) {
     Date.now() - 180 * DAY, like, like, like, dg.length >= 4 ? dg : '', '%' + dg);
   return { ok: true, list: rows.map(khoRetOut) };
 }
-const MKT_ACTIONS = { mk_today: 1, pm_done: 1, pm_post: 1, guide_ask: 1, link_list: 1, link_save: 1, link_active: 1, load: 1, mktv: 1, mkt_tg_test: 1, mkt_goal: 1, mkt_import: 1, mkt_add: 1, mkt_list: 1, mkt_kpi: 1, mkt_fb_edit: 1, mk_camp_col: 1, mk_sch_act: 1, quiz_cms: 1, web_prods: 1, cms_sso: 1, mkt_del: 1, prefs: 1, tg_link: 1, tg_check: 1, tg_off: 1, perf: 1, usage: 1, feedback: 1, fb_list: 1, fb_img: 1, offers: 1, offer_save: 1, offer_del: 1, wall_hide: 1, zb_view: 1, zb_cfg: 1, zb_post: 1, zb_regen: 1, zb_other: 1, zb_send: 1, zb_cancel: 1, zb_recall: 1, zb_img: 1, zb_hist: 1, zb_logmore: 1, zb_done: 1, zb_time: 1, zb_plan_make: 1, zb_plan_set: 1, zb_plan_redo: 1, fl_view: 1, fl_scan: 1, fp_view: 1, ytc_view: 1, ytc_cfg: 1, ytc_scan: 1, ytc_send: 1, ytc_skip: 1, ttc_view: 1, ttc_cfg: 1, ttc_scan: 1, ttc_send: 1, ttc_skip: 1, ttp_view: 1, ttp_save: 1, ttp_skip: 1, ttp_regen: 1, ttp_now: 1, fp_page: 1, fp_resub: 1, fp_scan: 1, fp_post: 1, fp_now: 1, fp_regen: 1, fp_send: 1, fp_logmore: 1, fp_done: 1, fp_gdone: 1, fp_img: 1, fp_time: 1, fp_plan_make: 1, fp_plan_set: 1, fp_plan_redo: 1, bl_view: 1, bl_post: 1, bl_act: 1, bl_cfg: 1, bl_stats: 1, ins_view: 1, ins_save: 1, ins_st: 1, ins_stsave: 1, ins_stok: 1, ins_stdel: 1, ins_stcfg: 1, ins_video: 1, ins_vdel: 1, ins_merge: 1, ins_import: 1, ins_skill: 1, ins_skilldel: 1, ins_skillview: 1, ins_odel: 1, ins_find: 1, ins_big: 1, ins_kw: 1, ins_kwsave: 1, ins_trend: 1, ins_trendai: 1, ins_img: 1, spf_list: 1, spf_imgs: 1, spf_used: 1, spf_write: 1, spf_save: 1, spf_okall: 1, spf_fill: 1, spf_mix: 1, spf_del: 1, ins_offer: 1, ins_sview: 1, ins_score: 1, ins_stt: 1, ins_sres: 1, ins_sdel: 1, ins_vqlist: 1, ins_vqsave: 1, ins_vqdel: 1, ins_vqadd: 1, ins_vqrun: 1, ins_gate: 1, ins_yt: 1, ins_ytcfg: 1, ins_ytrun: 1, ins_khai: 1, ins_khsave: 1 };
+const MKT_ACTIONS = { mk_today: 1, pm_done: 1, pm_post: 1, guide_ask: 1, link_list: 1, link_save: 1, link_active: 1, load: 1, mktv: 1, mkt_tg_test: 1, mkt_goal: 1, mkt_import: 1, mkt_add: 1, mkt_list: 1, mkt_kpi: 1, mkt_fb_edit: 1, mk_camp_col: 1, mk_sch_act: 1, quiz_cms: 1, web_prods: 1, cms_sso: 1, mkt_del: 1, prefs: 1, tg_link: 1, tg_check: 1, tg_off: 1, perf: 1, usage: 1, feedback: 1, fb_list: 1, fb_img: 1, offers: 1, offer_save: 1, offer_del: 1, wall_hide: 1, zb_view: 1, zb_cfg: 1, zb_post: 1, zb_regen: 1, zb_other: 1, zb_send: 1, zb_cancel: 1, zb_recall: 1, zb_img: 1, zb_hist: 1, zb_logmore: 1, zb_done: 1, zb_time: 1, zb_plan_make: 1, zb_plan_set: 1, zb_plan_redo: 1, fl_view: 1, fl_scan: 1, fp_view: 1, ytc_view: 1, ytc_cfg: 1, ytc_scan: 1, ytc_send: 1, ytc_skip: 1, ttc_view: 1, ttc_cfg: 1, ttc_scan: 1, ttc_send: 1, ttc_skip: 1, ttp_view: 1, ttp_save: 1, ttp_skip: 1, ttp_regen: 1, ttp_now: 1, ttm_view: 1, ttm_cfg: 1, ttm_send: 1, ttm_skip: 1, vp_view: 1, vp_add: 1, vp_save: 1, vp_now: 1, vp_skip: 1, vp_regen: 1, fp_page: 1, fp_resub: 1, fp_scan: 1, fp_post: 1, fp_now: 1, fp_regen: 1, fp_send: 1, fp_logmore: 1, fp_done: 1, fp_gdone: 1, fp_img: 1, fp_time: 1, fp_plan_make: 1, fp_plan_set: 1, fp_plan_redo: 1, bl_view: 1, bl_post: 1, bl_act: 1, bl_cfg: 1, bl_stats: 1, ins_view: 1, ins_save: 1, ins_st: 1, ins_stsave: 1, ins_stok: 1, ins_stdel: 1, ins_stcfg: 1, ins_video: 1, ins_vdel: 1, ins_merge: 1, ins_import: 1, ins_skill: 1, ins_skilldel: 1, ins_skillview: 1, ins_odel: 1, ins_find: 1, ins_big: 1, ins_kw: 1, ins_kwsave: 1, ins_trend: 1, ins_trendai: 1, ins_img: 1, spf_list: 1, spf_imgs: 1, spf_used: 1, spf_write: 1, spf_save: 1, spf_okall: 1, spf_fill: 1, spf_mix: 1, spf_del: 1, ins_offer: 1, ins_sview: 1, ins_score: 1, ins_stt: 1, ins_sres: 1, ins_sdel: 1, ins_vqlist: 1, ins_vqsave: 1, ins_vqdel: 1, ins_vqadd: 1, ins_vqrun: 1, ins_gate: 1, ins_yt: 1, ins_ytcfg: 1, ins_ytrun: 1, ins_khai: 1, ins_khsave: 1 };
 export async function crmApi(x, d, sync, mgr) {
   await ensureSchema(x.db);
   const a = d.action;
@@ -2871,6 +2873,8 @@ export async function crmApi(x, d, sync, mgr) {
   if (/^fl_/.test(a)) return crmFl(x, u, d, crmLog); // 📋 biểu mẫu Facebook + 📡 báo kết quả về Facebook (fblead.js)
   if (/^ytc_/.test(a)) return crmYtc(x, u, d, crmLog); // ▶️ Trợ lý YouTube (tab riêng #youtube)
   if (/^ttc_/.test(a)) return crmTtc(x, u, d, crmLog);
+  if (/^ttm_/.test(a)) return crmTtm(x, u, d, crmLog);
+  if (/^vp_/.test(a)) return crmVp(x, u, d, crmLog); // 🎬 đăng video TikTok + YouTube Shorts
   if (/^ttp_/.test(a)) return crmTtp(x, u, d, crmLog); // 📝 Trợ lý TikTok đăng bài (ttp.js) // 🎵 Trợ lý TikTok (tab riêng #tiktok)
   if (/^fp_/.test(a)) return crmFp(x, u, d, crmLog); // 📘 Trợ lý Fanpage (Quản lý, Quản trị, Marketing; kết nối: Quản trị)
   if (/^spf_/.test(a)) return crmSpf(x, u, d, crmLog); // 📣 bài viết sẵn cho sale đăng Facebook cá nhân (spost.js)

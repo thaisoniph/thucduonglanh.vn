@@ -152,7 +152,7 @@ export async function aiTeam(x, u) {
       when: '10 phút / lần (7h–22h)', off: !L.length, offTxt: 'Chưa nối kênh YouTube (tab ▶️ Trợ lý YouTube → 🔗 Nối kênh)',
       last: lst && lst.at, today: await cn("'sent','lead'", d0), d7: await cn("'sent','lead'", d7), unit: 'bình luận đã trả lời',
       res: [['Chờ duyệt', await cn("'draft'", 0)], ['Khách để lại số (7 ngày)', await cn("'lead'", d7)]],
-      cost: costOf(['yt-bl']), err: newest(ers), link: 'youtube' });
+      cost: costOf(['yt-bl', 'yt-video']), err: newest(ers), link: 'youtube' });
   }
 
   /* 🎵 Trợ lý TikTok trả lời bình luận (ttc.js, 30/11/2026) */
@@ -164,7 +164,7 @@ export async function aiTeam(x, u) {
       when: '10 phút / lần (7h–22h)', off: !L.length, offTxt: 'Chưa nối tài khoản TikTok (tab 🎵 Trợ lý TikTok, cần app TikTok được duyệt)',
       last: lst && lst.at, today: await cn("'sent','lead'", d0), d7: await cn("'sent','lead'", d7), unit: 'bình luận đã trả lời',
       res: [['Chờ duyệt', await cn("'draft'", 0)], ['Khách để lại số (7 ngày)', await cn("'lead'", d7)], ['Bài đã đăng (7 ngày)', N(await q1(x, "SELECT count(*) n FROM tt_posts WHERE status = 'sent' AND sent_at >= ?", d7))]],
-      cost: costOf(['tt-bl', 'tt-bai']), err: newest(ers), link: 'tiktok' });
+      cost: costOf(['tt-bl', 'tt-bai', 'tt-tn', 'tt-video']), err: newest(ers), link: 'tiktok' });
   }
 
   /* ▶️ Báo cáo tuần YouTube (yt.js) */
@@ -200,7 +200,7 @@ export async function aiTeam(x, u) {
   /* Các trợ lý khác trong CRM: chỉ có số lượt gọi AI + chi phí (chưa ghi nhật ký riêng) */
   {
     const OTHER = ['crm', 'hoi', 'video', 'insight', 'insight-anh', 'insight-big', 'insight-kw', 'offer', 'khac'];
-    const known = new Set(['chat', 'zalo', 'zalo-bai', 'zalo-kh', 'fanpage', 'fb-bai', 'fb-kh', 'web-bai', 'loikhach', 'giaoviec', 'youtube', 'yt-bl', 'tt-bl', 'tt-bai', 'chamdiem', 'huongdan'].concat(OTHER));
+    const known = new Set(['chat', 'zalo', 'zalo-bai', 'zalo-kh', 'fanpage', 'fb-bai', 'fb-kh', 'web-bai', 'loikhach', 'giaoviec', 'youtube', 'yt-bl', 'tt-bl', 'tt-bai', 'tt-tn', 'tt-video', 'yt-video', 'chamdiem', 'huongdan'].concat(OTHER));
     const extra = Object.keys(cost).filter(k => !known.has(k)), mucs = OTHER.concat(extra);
     const c = costOf(mucs);
     cards.push({ id: 'other', ic: '✨', name: 'AI trong CRM (tóm tắt khách, hỏi số liệu, kịch bản video, tìm insight, viết offer)', what: 'Các nút ✨ nhân sự tự bấm trong CRM.',

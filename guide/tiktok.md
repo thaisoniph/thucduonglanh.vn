@@ -2,10 +2,10 @@
 title: Trợ lý TikTok
 nav: Trợ lý TikTok
 group: marketing
-short: Trợ lý trả lời bình luận TikTok
+short: Trợ lý TikTok – bình luận, tin nhắn, bài ảnh, video
 order: 7
-updated: 2026-11-30
-description: Trợ lý An Lành đọc bình luận các tài khoản TikTok của công ty, soạn sẵn câu trả lời để bạn duyệt, ghi khách để lại số. Cách duyệt và cách nối tài khoản.
+updated: 2026-12-02
+description: Trợ lý An Lành trả lời bình luận và tin nhắn riêng trên TikTok, soạn bài ảnh, viết mô tả và đăng video bạn quay. Cách duyệt, đăng video và nối tài khoản.
 roles: [mkt, ql]
 ---
 Trang này dành cho bạn **làm marketing**, **quản lý** và **anh Sơn** (phần nối tài khoản ở cuối trang).
@@ -17,6 +17,9 @@ Trang này dành cho bạn **làm marketing**, **quản lý** và **anh Sơn** (
 | Telegram báo | Bạn làm |
 | --- | --- |
 | 🎵 N bình luận TikTok chờ duyệt câu trả lời | Mở tab **🎵 Trợ lý TikTok**, đọc câu trợ lý soạn, sửa nếu cần rồi bấm **✅ Gửi lên TikTok** |
+| 🎵 TIN NHẮN TIKTOK CẦN NGƯỜI THẬT | Khách nhắn riêng hỏi điều trợ lý không tự trả lời được (đổi trả, đơn đã đặt, giá sỉ…). Mở **hộp thư TikTok** trả lời khách. Bạn nhắn tay thì trợ lý tự nhường khách đó 12 tiếng |
+| 🎵 KHÁCH ĐỂ LẠI SỐ QUA TIN NHẮN TIKTOK | Trợ lý đã ghi Khách hỏi (kênh TikTok) và cảm ơn khách. Sale gọi / nhắn Zalo khách |
+| 🎬 Video TikTok chưa đăng được | Đọc lỗi, thường do file Drive chưa chia sẻ công khai. Sửa rồi bấm **📤 Đăng ngay** |
 | 🎵 KHÁCH ĐỂ LẠI SỐ QUA TIKTOK | Trợ lý đã ghi Khách hỏi (kênh TikTok), ẩn bình luận để giữ kín số và trả lời người xem. Sale gọi / nhắn Zalo khách như khách fanpage |
 
 ## Trợ lý làm gì?
@@ -26,7 +29,8 @@ Trợ lý đọc **bình luận mới trên 5 video gần nhất có bình luậ
 - Mặc định **chờ duyệt**: trợ lý chỉ soạn, bạn bấm gửi.
 - Bình luận có **số điện thoại**: trợ lý tự ghi vào **Khách hỏi**, ẩn bình luận và trả lời người xem.
 - Bình luận rác, chỉ có emoji: trợ lý tự **bỏ qua**.
-- Trợ lý **soạn và đăng bài ảnh** (xem [Bài đăng TikTok](#bai-dang-tiktok)). Trợ lý **chưa** nhắn tin riêng: khách cần tư vấn kỹ thì trợ lý mời nhắn **Zalo 0966 326 522**.
+- Trợ lý **trả lời tin nhắn riêng** của khách (xem [Tin nhắn TikTok](#tin-nhan-tiktok)). Bình luận hỏi giá / hỏi mua: trợ lý còn **nhắn riêng 1 tin** cho người đó để tư vấn kỹ hơn.
+- Trợ lý **soạn và đăng bài ảnh** (xem [Bài đăng TikTok](#bai-dang-tiktok)) và **viết mô tả, đăng video** bạn quay (xem [Đăng video](#dang-video)).
 
 ## Duyệt câu trả lời
 
@@ -37,6 +41,19 @@ Trợ lý đọc **bình luận mới trên 5 video gần nhất có bình luậ
 5. Ô trả lời để trống: người gác cổng đã chặn câu trợ lý định viết. Bạn tự viết câu trả lời.
 
 Khi trợ lý trả lời đúng ý khoảng 1–2 tuần, Quản lý có thể bấm **🤖 Cho tự gửi**.
+
+## Tin nhắn TikTok
+
+Khách nhắn riêng cho tài khoản TikTok của công ty thì trợ lý **đọc mỗi phút, cả ngày lẫn đêm** và trả lời như trợ lý Fanpage: đúng tài liệu sản phẩm, qua người gác cổng, mời đặt trên web.
+
+- Mặc định **tự trả lời**. Câu khó (đổi trả, đơn đã đặt, giá sỉ, khách bực…) trợ lý báo Telegram để người thật vào.
+- **Bạn nhắn tay** trong app TikTok cho khách nào thì trợ lý **nhường khách đó 12 tiếng**, không chen ngang.
+- Khách gửi **số điện thoại**: trợ lý ghi **Khách hỏi** và cảm ơn khách.
+- TikTok chỉ cho trả lời trong **48 giờ** sau tin cuối của khách, và không cho nhắn trước cho người chưa nhắn mình.
+
+Xem lại: tab **🎵 Trợ lý TikTok** → mục **💬 Tin nhắn TikTok** (6 tin gần nhất mỗi khách). Muốn trợ lý soạn sẵn rồi chờ bạn duyệt: bấm **⏳ Chuyển sang chờ duyệt**, khi đó mỗi tin có ô trả lời + nút **✅ Gửi tin nhắn**.
+
+> Phần này chạy khi TikTok **mở quyền tin nhắn** cho app (phải qua bước duyệt bảo mật riêng của TikTok). Chưa mở thì ô 💬 hiện ⚠️ và trợ lý tự thử lại mỗi giờ.
 
 ## Bài đăng TikTok
 
@@ -49,6 +66,18 @@ Trợ lý soạn **bài ảnh** (nhiều ảnh lướt ngang, TikTok tự gắn 
 5. Bài đã đăng hiện số **👁 lượt xem · ❤️ thích · 💬 bình luận · 🔁 chia sẻ** (cập nhật mỗi sáng). Trợ lý học từ bài nhiều / ít hưởng ứng.
 
 **Bật / cài đặt (Quản lý, Quản trị):** ô **⚙️ Cài đặt đăng bài**: tích **Bật trợ lý soạn bài**, giờ đăng (mặc định 19:00, tối đa 3 giờ / ngày), chế độ **chờ duyệt** hay **tự đăng**. Chỉ bật khi app TikTok đã có quyền đăng bài và tên miền thucduonglanh.vn đã xác minh với TikTok. TikTok cho tối đa 15 bài / ngày mỗi tài khoản.
+
+## Đăng video
+
+Bạn quay video, trợ lý viết mô tả và đăng đúng giờ.
+
+1. Để file video trên **Google Drive**. Chuột phải file → **Chia sẻ** → Quyền truy cập chung → **Bất kỳ ai có đường liên kết** → **Sao chép đường liên kết**.
+2. Tab **🎵 Trợ lý TikTok** → mục **🎬 Đăng video TikTok** → **➕ Thêm video mới**.
+3. Dán link, ghi **1–2 câu video nói về gì**, chọn tài khoản, ngày giờ đăng → bấm **✨ Nhờ trợ lý viết mô tả** (khoảng 30 giây).
+4. Đọc mô tả, sửa nếu cần (trợ lý học theo bản bạn sửa) → bấm **✅ Duyệt**. Tới giờ trợ lý tự đăng. Muốn đăng luôn: **📤 Đăng ngay**.
+5. Video đã đăng hiện **👁 lượt xem · ❤️ thích · 💬 bình luận**, cập nhật mỗi sáng.
+
+Video cần dài 3 giây – 10 phút, file MP4 hoặc MOV. Đăng xong vẫn để nguyên file trên Drive vài ngày.
 
 ## Nối kênh
 

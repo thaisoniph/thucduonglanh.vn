@@ -25,12 +25,16 @@ let threads = [
   thread('Ug_kenh', CH, 'Cảm ơn cả nhà đã xem', 30e3), // bình luận của chính kênh
   thread('Ug_cu', 'UCc', 'Bình luận trước lúc nối kênh', 2 * 3600e3)
 ];
-const tg = [], posted = [], held = [];
+const tg = [], posted = [], held = [], ups = [];
 const JR = (o, s) => new Response(JSON.stringify(o), { status: s || 200, headers: { 'content-type': 'application/json' } });
 globalThis.fetch = async (url, init) => {
   const u = String(url);
   if (u.includes('api.telegram.org')) { tg.push(JSON.parse(init.body)); return JR({ ok: true }); }
   if (u === 'https://oauth2.googleapis.com/token') { const b = new URLSearchParams(init.body); const rt = b.get('refresh_token') || (b.get('code') === 'C2' ? 'RT2' : 'RT'); return JR({ access_token: TOK[rt], refresh_token: rt, expires_in: 3600 }); }
+  if (u.startsWith('https://drive.usercontent.google.com/')) return new Response('VIDEO', { headers: { 'content-type': 'video/mp4', 'content-length': '5' } });
+  if (u.includes('api.anthropic.com')) return JR({ id: 'm', type: 'message', role: 'assistant', model: 'claude-sonnet-5-5', stop_reason: 'end_turn', usage: { input_tokens: 1, output_tokens: 1 }, content: [{ type: 'text', text: 'TIÊU ĐỀ: Pha trà DILVANG buổi tối #Shorts\nTHẺ: tra dilvang, song khoe\n---\nMô tả Shorts AI' }] });
+  if (u.startsWith('https://www.googleapis.com/upload/youtube/v3/videos')) { const m = JSON.parse(init.body); ups.push({ m, at: init.headers.Authorization }); return new Response('', { headers: { location: 'https://up.test/session1' } }); }
+  if (u === 'https://up.test/session1') { ups.push({ body: await new Response(init.body).text() }); return JR({ id: 'YTV1', status: { privacyStatus: 'private' } }); }
   if (u.includes('thucduonglanh.vn/chat-kb.txt')) return new Response('TÀI LIỆU '.repeat(400));
   if (u.startsWith('https://www.googleapis.com/youtube/v3/')) {
     const at = String(init.headers.Authorization || '').replace('Bearer ', ''), mine = CHT[at]; if (!mine) return JR({ error: { message: 'no auth' } }, 401);
@@ -94,5 +98,16 @@ threads2 = [thread('Ug_k3', 'UCg', 'Có ship không?', 10e3)];
 await Y.ytcScan(x); ok(!raw.prepare("SELECT cid FROM yt_cmts WHERE cid = 'Ug_k3'").get(), 'Tắt kênh thì không đọc kênh đó');
 ok((await Y.crmYtc(x, { name: 'Hà', role: 'Marketing', level: 0 }, { action: 'ytc_del', ch: CH2 }, log)).ok === false, 'Marketing không gỡ được kênh');
 await Y.crmYtc(x, admin, { action: 'ytc_del', ch: CH2 }, log); ok((await Y.ytcChans(x)).length === 1, 'Quản trị gỡ được 1 kênh, kênh kia giữ nguyên');
+// 🎬 đăng Shorts (vpost.js)
+const V = await import('file://' + ROOT + '/api/src/vpost.js');
+x.env.ANTHROPIC_API_KEY = 'test';
+const mk = { name: 'Hà', role: 'Marketing', level: 0 }, nowD = new Date(Date.now() + 7 * 3600e3 - 60e3).toISOString();
+let vr = await V.crmVp(x, mk, { action: 'vp_add', plat: 'yt', link: 'https://drive.google.com/file/d/PUB222222222222222222222/view', note: 'Pha trà DILVANG buổi tối', acc: CH, day: nowD.slice(0, 10), slot: nowD.slice(11, 16) }, log);
+const yr = () => raw.prepare('SELECT * FROM v_posts WHERE id = ?').get(vr.id);
+ok(vr.ok && yr().title === 'Pha trà DILVANG buổi tối #Shorts' && yr().tags === 'tra dilvang, song khoe' && yr().text === 'Mô tả Shorts AI', 'Shorts: trợ lý soạn tiêu đề + thẻ + mô tả');
+await V.crmVp(x, mk, { action: 'vp_save', plat: 'yt', id: vr.id, title: yr().title, text: yr().text, tags: yr().tags, day: nowD.slice(0, 10), slot: nowD.slice(11, 16) }, log);
+await V.vpTick(x, 'yt');
+ok(ups.length === 2 && ups[0].at === 'Bearer AT' && ups[0].m.snippet.title === 'Pha trà DILVANG buổi tối #Shorts' && ups[0].m.snippet.tags.length === 2 && ups[0].m.status.privacyStatus === 'public' && ups[1].body === 'VIDEO', 'Tới giờ: tải video từ Drive lên đúng kênh (resumable), tiêu đề + thẻ đã duyệt');
+ok(yr().status === 'sent' && yr().post_id === 'YTV1' && /Riêng tư/.test(yr().err), 'Đã đăng; YouTube để Riêng tư thì CRM nhắc cách mở Công khai');
 console.log(bad ? '❌ ' + bad + ' lỗi' : '✅ Tất cả đúng');
 process.exit(bad ? 1 : 0);

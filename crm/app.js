@@ -12141,18 +12141,24 @@
     P.busy = 1; P.err = '';
     api(P.pre + '_view', {}).then(function (j) { P.d = j; }, function (e) { P.err = /Không rõ thao tác/.test(e.message) ? 'Máy chủ đang cập nhật bản mới, thử lại sau 2 phút.' : e.message; })
       .then(function () { return P.k === 'tiktok' && P.d ? api('ttp_view', {}).then(function (j) { P.pd = j; }, function () { P.pd = null; }) : null; }) // 📝 bài đăng TikTok (ttp.js)
+      .then(function () { return P.k === 'tiktok' && P.d ? api('ttm_view', {}).then(function (j) { P.md = j; }, function () { P.md = null; }) : null; }) // 💬 tin nhắn TikTok (ttm.js)
+      .then(function () { return P.d ? api('vp_view', { plat: P.k === 'tiktok' ? 'tt' : 'yt' }).then(function (j) { P.vd = j; }, function () { P.vd = null; }) : null; }) // 🎬 đăng video (vpost.js)
       .then(function () { P.busy = 0; if (route().view === P.k) render(); });
   }
   function viewYt() { return viewSoc(SOC.youtube); }
   function viewTt() { return viewSoc(SOC.tiktok); }
   function viewSoc(P) {
     var h = '<div class="page-head"><h1>' + P.ic + ' Trợ lý ' + P.name + '</h1></div>' +
-      '<p class="muted small lq-intro">Trợ lý đọc bình luận trên các ' + P.unit + ' ' + P.name + ' 10 phút / lần và soạn sẵn câu trả lời. <b>Việc của bạn: đọc lại rồi bấm Gửi.</b> <a href="' + P.guide + '" target="_blank" rel="noopener">Xem hướng dẫn</a></p>';
+      '<p class="muted small lq-intro">Trợ lý đọc bình luận trên các ' + P.unit + ' ' + P.name + ' 10 phút / lần và soạn sẵn câu trả lời' + (P.k === 'tiktok' ? ', trả lời tin nhắn riêng mỗi phút và soạn bài đăng' : '') + '. <b>Việc của bạn: đọc lại rồi bấm Gửi.</b> <a href="' + P.guide + '" target="_blank" rel="noopener">Xem hướng dẫn</a></p>';
     var d = P.d, TD = [];
     if (d && !(d.chans || []).length) TD.push(d.admin ? '🔗 <b>Nối ' + P.unit + ' ' + P.name + '</b>: làm theo ô <b>' + P.appT + '</b> cuối trang.' : '🔗 <b>Chưa nối ' + P.unit + ' ' + P.name + '</b>: nhờ Quản trị nối.');
     if (d) (d.chans || []).forEach(function (k) { if (k.err && k.on) TD.push('⚠️ ' + P.unit.charAt(0).toUpperCase() + P.unit.slice(1) + ' <b>' + esc(k.title) + '</b>: ' + esc(k.err)); });
     var pn = P.pd ? (P.pd.posts || []).filter(function (p) { return p.status === 'draft'; }).length : 0;
     if (pn) TD.push('📝 <b>Duyệt ' + pn + ' bài đăng TikTok</b>: chưa duyệt thì tới giờ bài không được đăng. <button class="link" data-ttp="go">Xem</button>');
+    var mn = P.md ? (P.md.rows || []).filter(function (r) { return r.status === 'draft'; }).length : 0;
+    var vn = P.vd ? (P.vd.rows || []).filter(function (r) { return r.status === 'draft'; }).length : 0;
+    if (vn) TD.push('🎬 <b>Duyệt ' + vn + ' video</b>: đọc mô tả trợ lý soạn, sửa nếu cần rồi bấm ✅ Duyệt. <button class="link" data-vp="go">Xem</button>');
+    if (mn) TD.push('💬 <b>Trả lời ' + mn + ' tin nhắn TikTok</b>: khách chờ quá 48 giờ thì TikTok không cho gửi nữa. <button class="link" data-ttm="go">Xem</button>');
     if (d && (d.drafts || []).length) TD.push(P.ic + ' <b>Duyệt ' + d.drafts.length + ' câu trả lời bình luận</b>: đọc, sửa nếu cần rồi bấm <b>✅ Gửi lên ' + P.name + '</b> (ngay bên dưới).');
     if (d) h += aiTodoBox(TD, '🎉 Không có bình luận nào chờ bạn. Có bình luận mới cần duyệt thì việc hiện ở đây và Telegram báo.');
     return h + socHtml(P);
@@ -12199,8 +12205,8 @@
         '<div class="lq-btns"><button class="btn sm" ' + a + 'app">💾 Lưu</button>' + (d.auth && !K.length ? '<a class="btn sm pri" href="' + esc(d.auth) + '" target="_blank" rel="noopener">🔗 Đăng nhập bằng ' + P.owner + '</a>' : '') + '</div>' +
         (d.auth && !K.length ? '<p class="small muted">Đăng nhập xong quay lại đây, bấm <button class="link" ' + a + 'reload">Tải lại</button>.</p>' : '') + '</details>';
     }
-    if (P.k === 'tiktok') h += ttpHtml(P);
-    return h;
+    if (P.k === 'tiktok') h += ttmHtml(P) + ttpHtml(P);
+    return h + vpHtml(P);
   }
   document.addEventListener('click', function (e) {
     var t = e.target.closest('[data-soc]'); if (!t) return;
@@ -12215,6 +12221,80 @@
     if (act === 'del') { if (!confirm('Gỡ ' + P.unit + ' này? Trợ lý sẽ ngừng đọc và trả lời bình luận của ' + P.unit + ' này. Muốn dùng lại thì bấm ➕ Nối thêm ' + P.unit + '.')) { t.disabled = false; return; } return cmd('del', { ch: v[2] }).then(done('Đã gỡ'), fail); }
     if (act === 'skip') return cmd('skip', { cid: v[2] }).then(done(''), fail);
     if (act === 'send') { var el = document.getElementById('socT_' + P.k + '_' + v[2]), tx = el ? el.value : ''; if (!tx.trim()) { t.disabled = false; return toast('Câu trả lời đang trống.', true); } return cmd('send', { cid: v[2], text: tx }).then(done('Đã gửi lên ' + P.name + ' ✓'), fail); }
+  });
+  /* 🎬 Đăng video TikTok + YouTube Shorts (02/12/2026, api/src/vpost.js: vp_view / vp_add / vp_save / vp_now / vp_skip / vp_regen): dữ liệu ở SOC[k].vd */
+  var VP_ST = { draft: '⏳ Chờ duyệt', ok: '✅ Đã duyệt, chờ tới giờ', sending: '📤 Đang đăng', sent: '🟢 Đã đăng', err: '⚠️ Lỗi', skip: '⏭ Đã bỏ' };
+  function vpHtml(P) {
+    var vd = P.vd; if (!vd) return '';
+    var yt = vd.plat === 'yt', A = vd.accs || [], k = P.k, d0 = new Date(Date.now() + 7 * 3600e3 + DAY).toISOString().slice(0, 10);
+    var h = '<h3 class="zb-h" style="font-size:1rem" id="vpBox_' + k + '">🎬 Đăng video ' + (yt ? 'YouTube Shorts' : 'TikTok') + ' <span class="muted small">· bạn quay, trợ lý viết ' + (yt ? 'tiêu đề + mô tả' : 'mô tả') + ' và đăng đúng giờ</span></h3>';
+    if (!A.length) return h + '<div class="box"><p class="muted">Nối ' + (yt ? 'kênh YouTube' : 'tài khoản TikTok') + ' trước (phía trên) rồi mới đăng video được.</p></div>';
+    h += '<details class="box"' + ((vd.rows || []).length ? '' : ' open') + '><summary><b>➕ Thêm video mới</b></summary>' +
+      '<p class="small muted">① Để file video trên Google Drive, chuột phải → Chia sẻ → Quyền truy cập chung → <b>Bất kỳ ai có đường liên kết</b> → Sao chép đường liên kết. ' + (yt ? 'Video dọc, dưới 3 phút = Shorts.' : 'Video 3 giây – 10 phút, MP4 / MOV.') + '</p>' +
+      '<label class="f"><span>② Link video trên Drive</span><input id="vpL_' + k + '" placeholder="https://drive.google.com/file/d/…"></label>' +
+      '<label class="f"><span>③ Video nói về gì? <small class="muted">1–2 câu, trợ lý dựa vào đây để viết</small></span><textarea id="vpN_' + k + '" rows="2" placeholder="Vd: chị Thủy pha trà DILVANG buổi tối, kể chuyện ngủ ngon hơn từ khi bỏ cà phê chiều"></textarea></label>' +
+      '<label class="f"><span>④ Đăng lên</span><select id="vpA_' + k + '">' + A.map(function (a) { return '<option value="' + esc(a.id) + '">' + esc(a.name) + '</option>'; }).join('') + '</select></label>' +
+      '<div style="display:flex;gap:8px"><label class="f" style="flex:1"><span>⑤ Ngày</span><input type="date" id="vpD_' + k + '" value="' + d0 + '"></label><label class="f" style="flex:1"><span>Giờ</span><input type="time" id="vpS_' + k + '" value="19:00"></label></div>' +
+      '<button class="btn sm pri" data-vp="add|' + k + '">✨ Nhờ trợ lý viết mô tả</button></details>';
+    (vd.rows || []).forEach(function (r) {
+      var ed = r.status === 'draft' || r.status === 'ok' || r.status === 'err', id = esc(r.id);
+      h += '<div class="box zb-post' + (r.status === 'draft' ? ' zb-need' : '') + '"><div class="zb-ph"><b>' + zbDay(r.day) + ' · ' + esc(r.slot) + ' · ' + esc(r.accName) + '</b><span class="zb-due">' + (VP_ST[r.status] || r.status) +
+        (r.status === 'sent' ? ' · 👁 ' + (r.eng_view || 0) + ' · ❤️ ' + (r.eng_like || 0) + ' · 💬 ' + (r.eng_cmt || 0) + (r.post_id ? ' · <a href="' + esc(yt ? 'https://youtube.com/shorts/' + r.post_id : 'https://www.tiktok.com/') + '" target="_blank" rel="noopener">Xem</a>' : '') : '') + '</span></div>' +
+        '<p class="small muted" style="margin:0 0 6px">🎬 ' + esc(r.note) + ' · <a href="' + esc(r.src) + '" target="_blank" rel="noopener">Mở video</a>' + (r.by_name ? ' · ' + esc(r.by_name) : '') + '</p>' +
+        (ed ? (yt ? '<label class="f"><span>Tiêu đề</span><input id="vpTi_' + id + '" value="' + esc(r.title) + '" maxlength="100"></label>' : '') +
+          '<label class="f"><span>Mô tả' + (r.text ? '' : ' <small class="muted">trợ lý chưa viết được, bạn tự viết hoặc bấm ✍️ Viết lại</small>') + '</span><textarea id="vpTx_' + id + '" rows="5">' + esc(r.text) + '</textarea></label>' +
+          (yt ? '<label class="f"><span>Thẻ <small class="muted">cách nhau dấu phẩy</small></span><input id="vpTg_' + id + '" value="' + esc(r.tags) + '"></label>' : '') +
+          '<div style="display:flex;gap:8px"><label class="f" style="flex:1"><span>Ngày đăng</span><input type="date" id="vpD_' + id + '" value="' + r.day.slice(0, 4) + '-' + r.day.slice(4, 6) + '-' + r.day.slice(6, 8) + '"></label><label class="f" style="flex:1"><span>Giờ</span><input type="time" id="vpS_' + id + '" value="' + esc(r.slot) + '"></label></div>'
+          : (r.title ? '<p class="small"><b>' + esc(r.title) + '</b></p>' : '') + '<p class="small" style="white-space:pre-wrap">' + esc(r.text) + '</p>') +
+        (r.err ? '<p class="small err">⚠️ ' + esc(r.err) + '</p>' : '') +
+        (ed ? '<div class="lq-btns"><button class="btn sm pri" data-vp="save|' + k + '|' + id + '">' + (r.status === 'ok' ? '💾 Lưu sửa' : '✅ Duyệt') + '</button><button class="btn sm" data-vp="now|' + k + '|' + id + '">📤 Đăng ngay</button><button class="btn sm ghost" data-vp="regen|' + k + '|' + id + '">✍️ Viết lại</button><button class="btn sm ghost" data-vp="skip|' + k + '|' + id + '">⏭ Bỏ</button></div>' : '') + '</div>';
+    });
+    return h;
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-vp]'); if (!t) return;
+    var v = t.getAttribute('data-vp').split('|'), a = v[0], P = SOC[v[1]] || SOC[route().view] || SOC.tiktok, id = v[2], plat = P.k === 'tiktok' ? 'tt' : 'yt', val = function (p) { var el = document.getElementById(p + id); return el ? el.value : ''; };
+    var fail = function (er) { t.disabled = false; t.textContent = t.getAttribute('data-l') || t.textContent; toast(er.message, true); }, done = function (msg) { return function () { if (msg) toast(msg); P.vd = null; P.d = null; render(); }; };
+    if (a === 'go') { var bx = document.getElementById('vpBox_' + P.k); if (bx) bx.scrollIntoView({ behavior: 'smooth' }); return; }
+    var body = function () { return { plat: plat, id: id, title: val('vpTi_'), text: val('vpTx_'), tags: val('vpTg_'), day: val('vpD_'), slot: val('vpS_') }; };
+    if (a === 'regen') { var hint = prompt('Muốn trợ lý viết lại thế nào? (để trống = viết cách khác)'); if (hint === null) return; t.disabled = true; t.setAttribute('data-l', t.textContent); t.textContent = '⏳ Đang viết…'; return api('vp_regen', { plat: plat, id: id, hint: hint }).then(done('Đã viết lại ✓'), fail); }
+    if (a === 'now' && !confirm('Đăng video này lên ' + (plat === 'tt' ? 'TikTok' : 'YouTube') + ' ngay bây giờ?' + (plat === 'yt' ? ' (tải video lên mất 1–2 phút)' : ''))) return;
+    t.disabled = true; t.setAttribute('data-l', t.textContent);
+    if (a === 'add') { var g = function (p) { var el = document.getElementById(p + P.k); return el ? el.value : ''; }; t.textContent = '⏳ Trợ lý đang viết (30 giây)…'; return api('vp_add', { plat: plat, link: g('vpL_'), note: g('vpN_'), acc: g('vpA_'), day: g('vpD_'), slot: g('vpS_') }).then(done('Đã thêm video, đọc lại mô tả rồi bấm ✅ Duyệt'), fail); }
+    if (a === 'save') return api('vp_save', body()).then(done('Đã duyệt ✓ Tới giờ trợ lý tự đăng'), fail);
+    if (a === 'skip') return api('vp_skip', { plat: plat, id: id }).then(done('Đã bỏ video'), fail);
+    if (a === 'now') { t.textContent = '⏳ Đang đăng…'; return api('vp_now', body()).then(done(plat === 'tt' ? 'Đã gửi TikTok, vài phút sau video lên ✓' : 'Đã tải lên YouTube ✓'), fail); }
+  });
+  /* 💬 Tin nhắn TikTok (02/12/2026, api/src/ttm.js: ttm_view / ttm_cfg / ttm_send / ttm_skip): chỉ ở tab 🎵, dữ liệu ở SOC.tiktok.md */
+  var TTM_ST = { ok: '✅ Trợ lý đã trả lời', draft: '⏳ Chờ duyệt', handoff: '🙋 Cần người thật', lead: '🎁 Khách để số', human: '👤 Nhân sự đang nhắn', skip: '⏭ Bỏ qua' };
+  function ttmHtml(P) {
+    var md = P.md; if (!md) return '';
+    var c = md.cfg, R = md.rows || [], er = (md.errs || []).filter(function (z) { return z.err; });
+    var h = '<h3 class="zb-h" style="font-size:1rem" id="ttmBox">💬 Tin nhắn TikTok <span class="muted small">· trợ lý đọc mỗi phút, cả đêm</span></h3>' +
+      '<div class="box"><p class="small">' + (c.on ? '🟢 Đang bật · ' + (c.mode === 'auto' ? '🤖 tự trả lời, câu khó báo Telegram người thật' : '⏳ soạn sẵn, chờ bạn duyệt') : '⏸ Đang tắt') + '. Bạn nhắn tay trong app TikTok thì trợ lý tự nhường khách đó 12 tiếng.</p>' +
+      er.map(function (z) { return '<p class="small err">⚠️ ' + esc(z.name) + ': ' + esc(z.err) + (/permission|scope|access|quyền/i.test(z.err) ? ' <span class="muted">(TikTok chưa mở quyền tin nhắn: chờ duyệt, trợ lý tự thử lại mỗi giờ)</span>' : '') + '</p>'; }).join('') +
+      '<div class="lq-btns">' + (c.on ? '<button class="btn sm ghost" data-ttm="cfg|0|' + c.mode + '">⏸ Tắt trả lời tin nhắn</button>' : '<button class="btn sm" data-ttm="cfg|1|' + c.mode + '">▶️ Bật</button>') +
+      (c.mode === 'auto' ? '<button class="btn sm ghost" data-ttm="cfg|1|approve">⏳ Chuyển sang chờ duyệt</button>' : '<button class="btn sm ghost" data-ttm="cfg|1|auto">🤖 Cho tự trả lời</button>') + '</div></div>';
+    if (!R.length) return h + '<div class="box"><p class="muted">Chưa có tin nhắn nào. Khi TikTok mở quyền tin nhắn, khách nhắn là trợ lý trả lời và hiện ở đây.</p></div>';
+    R.forEach(function (r) {
+      var need = r.status === 'draft';
+      h += '<div class="box zb-post' + (need ? ' zb-need' : '') + '"><div class="zb-ph"><b>' + esc(r.name) + (r.phone ? ' · 📞 ' + esc(r.phone) : '') + '</b><span class="zb-due">' + (TTM_ST[r.status] || '') + (r.paused ? ' · ⏸ trợ lý nhường' : '') + ' · ' + fDateTime(r.at) + (r.acc ? ' · ' + esc(r.acc) : '') + '</span></div>' +
+        (r.msgs || []).map(function (m) { return '<p class="small' + (m.r === 'a' ? ' muted' : '') + '">' + (m.r === 'a' ? '↪️ ' : '💬 ') + esc(m.t) + '</p>'; }).join('') +
+        (need ? '<label class="f"><span>Trả lời <small class="muted">trợ lý soạn, sửa được</small></span><textarea id="ttmT_' + esc(r.conv) + '" rows="4">' + esc(r.draft || '') + '</textarea></label>' : '') +
+        (r.err ? '<p class="small err">⚠️ ' + esc(r.err) + '</p>' : '') +
+        (need ? '<div class="lq-btns"><button class="btn sm pri" data-ttm="send|' + esc(r.conv) + '">✅ Gửi tin nhắn</button><button class="btn sm ghost" data-ttm="skip|' + esc(r.conv) + '">⏭ Bỏ qua</button></div>' : '') + '</div>';
+    });
+    return h;
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-ttm]'); if (!t) return;
+    var v = t.getAttribute('data-ttm').split('|'), a = v[0], P = SOC.tiktok;
+    var fail = function (er) { t.disabled = false; toast(er.message, true); }, done = function (msg) { return function () { if (msg) toast(msg); P.d = null; P.md = null; render(); }; };
+    if (a === 'go') { var bx = document.getElementById('ttmBox'); if (bx) bx.scrollIntoView({ behavior: 'smooth' }); return; }
+    t.disabled = true;
+    if (a === 'cfg') return api('ttm_cfg', { on: v[1] === '1', mode: v[2] }).then(done('Đã lưu ✓'), fail);
+    if (a === 'skip') return api('ttm_skip', { conv: v[1] }).then(done(''), fail);
+    if (a === 'send') { var el = document.getElementById('ttmT_' + v[1]), tx = el ? el.value : ''; if (!tx.trim()) { t.disabled = false; return toast('Tin nhắn đang trống.', true); } return api('ttm_send', { conv: v[1], text: tx }).then(done('Đã gửi tin nhắn ✓'), fail); }
   });
   /* 📝 Bài đăng TikTok (02/12/2026, api/src/ttp.js: ttp_view / ttp_save / ttp_skip / ttp_regen / ttp_now / ttp_cfg): chỉ ở tab 🎵, dữ liệu ở SOC.tiktok.pd */
   var TTP_ST = { draft: '⏳ Chờ duyệt', ok: '✅ Đã duyệt, chờ tới giờ', sending: '📤 Đang đăng', sent: '🟢 Đã đăng', err: '⚠️ Lỗi', skip: '⏭ Đã bỏ' };
