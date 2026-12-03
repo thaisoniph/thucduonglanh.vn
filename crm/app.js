@@ -3190,7 +3190,7 @@
       '<div class="rw-2">' + (pv ? '<b class="prov">📍 ' + esc(pv.old) + '</b> · ' : '') + when(o.time) + ' · ' + esc(o.payment) + (isBank(o) && !isVoid(o.status) ? (o.paid ? ' ✓' : ' <span class="warn-line">chưa nhận tiền</span>') : '') + ' · ' + esc(itemNames(o.items).join(', ')) + '</div>' +
       trkLine(o) + (kn ? '<div class="keynote">📌 ' + esc(nt.length > 140 ? nt.slice(0, 140) + '…' : nt) + '</div>' : '') +
       '<div class="rw-3">' + (o.oflag ? '<span class="tag st-late" title="' + esc(o.oflag) + '">' + (/^🕐/.test(o.oflag) ? '🕐 Chờ duyệt giờ chốt' : '⚠️ Kiểm tra loại đơn') + '</span> ' : o.enteredAt ? '<span class="tag" title="Chốt ' + esc(fDateTime(o.time)) + ', lên đơn ' + esc(fDateTime(o.enteredAt)) + '">🕐 Lùi giờ chốt</span> ' : '') + (o.tracking ? trackLink(o) + ' · ' : carrierOf(o) ? '<span class="muted">🚚 ' + esc(carrierOf(o)) + '</span> · ' : '') + '<span class="muted">' + cp(o.id) + ' · ' + (isWebOrder(o) ? '<span class="tag st-giao" title="' + esc('Khách tự đặt trên website · nguồn: ' + (o.source || 'Truy cập trực tiếp')) + '">🌐 Web · ' + esc(webSrc(o)) + '</span>' : esc(otLabel(otypeOf(o)))) + '</span>' + (o.seller && (lvl() >= 2 || o.seller !== S.user.name) ? ' · 👤 ' + esc(o.seller) : '') + (nt && !kn ? ' · 📝 ' + esc(nt.length > 60 ? nt.slice(0, 60) + '…' : nt) : '') + '</div></div>' +
-      '<div class="rw-a">' + (lvl() >= 2 && o.status === 'Mới' ? oAssignSel(o) : '') + act + '<a class="btn" href="tel:' + o.phone + '" aria-label="Gọi">📞<small>Gọi</small></a></div></div>';
+      '<div class="rw-a">' + (lvl() >= 2 && o.status === 'Mới' ? oAssignSel(o) : '') + act + (o.phone ? '<a class="btn" href="tel:' + o.phone + '" aria-label="Gọi">📞<small>Gọi</small></a>' : '') + '</div></div>';
   }
   /** Quản lý: giao đơn mới cho nhân sự (ghi vào NV bán) – nhân sự đó mới thấy đơn ở Hôm nay. */
   function oAssignSel(o) {
@@ -3282,7 +3282,8 @@
     var o = findOrder(id); if (!o) return;
     if (!fromRoute) history.pushState(null, '', '#don-hang/' + encodeURIComponent(o.id));
     var c = cust(o.phone), logs = logOf(o.id);
-    var body = '<div class="acts steps" style="margin-bottom:12px"><a class="btn" href="tel:' + o.phone + '">📞 Gọi</a><a class="btn zalo" href="' + zalo(o.phone) + '" target="_blank" rel="noopener">Zalo</a>' +
+    var body = '<div class="acts steps" style="margin-bottom:12px">' + (o.phone ? '<a class="btn" href="tel:' + o.phone + '">📞 Gọi</a><a class="btn zalo" href="' + zalo(o.phone) + '" target="_blank" rel="noopener">Zalo</a>' : '') + // 🙋 khách lẻ văn phòng không có số
+
       (c ? '<button class="btn" data-cust="' + c.phone + '">👤 Xem khách (' + c.orders + ' đơn)</button>' : '') + '<button class="btn" id="oCopy">📋 Copy thông tin giao hàng</button><button class="btn" id="oEdit">✏️ Sửa đơn</button></div>' +
       (o.oflag && /^🕐/.test(o.oflag) ? (function () { var to = (o.oflag.match(/→ ([^:]+):/) || [])[1] || 'Ngoài giờ'; // 🕐 16/11/2026: sale lùi giờ chốt làm đơn thành Ngoài giờ / Ngày lễ → quản lý duyệt
         return '<div class="notice" id="oOtBox">🕐 <b>Chờ duyệt giờ chốt:</b> ' + esc(o.oflag.replace(/^🕐 Lùi giờ chốt → [^:]+: /, '')) + '.<br>Đang tính tạm: <b>' + esc(otLabel(otypeOf(o))) + '</b>.' +
@@ -8292,7 +8293,8 @@
     var P = productOptions(), by = {}; P.forEach(function (p) { by[norm(p.label)] = p; });
     var row = '<div class="item2 ofc-it"><input type="text" class="iName" list="ofcProds" placeholder="Gõ tên sản phẩm"><input type="number" class="iQty" min="1" max="999" inputmode="numeric" value="1" aria-label="Số lượng"><button type="button" class="rm" aria-label="Bỏ">✕</button></div>';
     var body = '<p class="small muted" style="margin:0 0 10px">Khách mua trực tiếp ở văn phòng. Đơn tính vào <b>doanh thu công ty</b> và <b>tự trừ kho</b>, không tính vào doanh số của sale nào.</p>' +
-      '<div class="row2c"><label class="f"><span>Số điện thoại khách *</span><input type="tel" id="ofcPh" inputmode="tel" autocomplete="off"></label><label class="f"><span>Tên khách *</span><input type="text" id="ofcNm" autocomplete="off"></label></div>' +
+      '<div class="row2c"><label class="f" id="ofcPhL"><span>Số điện thoại khách *</span><input type="tel" id="ofcPh" inputmode="tel" autocomplete="off"></label><label class="f"><span id="ofcNmT">Tên khách *</span><input type="text" id="ofcNm" autocomplete="off"></label></div>' +
+      '<label class="switch" style="margin:-4px 0 12px"><input type="checkbox" id="ofcLone"> 🙋 Khách lẻ, không cho số điện thoại</label>' +
       '<datalist id="ofcProds">' + P.map(function (p) { return '<option value="' + esc(p.label) + '">'; }).join('') + '</datalist>' +
       '<div class="f"><span class="lbl">Sản phẩm *</span><div class="items" id="ofcItems">' + row + '</div><button type="button" class="btn sm" id="ofcAdd" style="margin-top:6px">＋ Thêm sản phẩm</button></div>' +
       '<label class="f"><span>Số tiền khách trả *</span><input type="text" id="ofcTot" inputmode="decimal" autocomplete="off" placeholder="vd 450000 hoặc 450k"></label><p class="hint" id="ofcHint"></p>' +
@@ -8305,20 +8307,21 @@
     $$('.ofc-it', m).forEach(wire);
     $('#ofcAdd', m).onclick = function () { $('#ofcItems', m).insertAdjacentHTML('beforeend', row); var r = $$('.ofc-it', m).pop(); wire(r); $('.iName', r).focus(); };
     $('#ofcTot', m).oninput = function () { edited = !!this.value.trim(); calc(); };
+    $('#ofcLone', m).onchange = function () { var on = this.checked; $('#ofcPhL', m).hidden = on; $('#ofcNm', m).placeholder = on ? 'Khách lẻ' : ''; $('#ofcNmT', m).textContent = on ? 'Tên khách (không bắt buộc)' : 'Tên khách *'; if (!on) $('#ofcPh', m).focus(); }; // 03/12/2026 anh Sơn: khách lẻ không cho số
     $('#ofcPh', m).onchange = function () { var v = normPhone(this.value); if (/^0\d{9,10}$/.test(v)) { this.value = v; var c = cust(v); if (c && !$('#ofcNm', m).value.trim()) $('#ofcNm', m).value = c.name || ''; } };
     var save = function (btn, force) {
-      var e = $('#ofcE', m), ph = normPhone($('#ofcPh', m).value), L = list(), tot = moneyIn($('#ofcTot', m).value); e.textContent = '';
-      if (!/^0\d{9,10}$/.test(ph)) { e.textContent = 'Số điện thoại chưa đúng (10 số, bắt đầu bằng 0).'; return; }
-      if (!$('#ofcNm', m).value.trim()) { e.textContent = 'Ghi tên khách.'; return; }
+      var e = $('#ofcE', m), lone = $('#ofcLone', m).checked, ph = lone ? '' : normPhone($('#ofcPh', m).value), L = list(), tot = moneyIn($('#ofcTot', m).value); e.textContent = '';
+      if (!lone && !/^0\d{9,10}$/.test(ph)) { e.textContent = 'Số điện thoại chưa đúng (10 số, bắt đầu bằng 0). Khách không cho số thì tích ô 🙋 Khách lẻ.'; return; }
+      if (!lone && !$('#ofcNm', m).value.trim()) { e.textContent = 'Ghi tên khách.'; return; }
       if (!L.length) { e.textContent = 'Chọn ít nhất 1 sản phẩm.'; return; }
       if (!(tot > 0)) { e.textContent = 'Gõ số tiền khách trả.'; return; }
       L.forEach(function (i) { if (!i.price) i.price = Math.round(tot / L.length / i.qty); });
       btn.disabled = true; btn.textContent = 'Đang lưu…';
-      api('kt_office', { customer: { phone: ph, name: $('#ofcNm', m).value.trim() }, items: L, total: tot, payment: ($('input[name=ofcPay]:checked', m) || {}).value, day: $('#ofcDay', m).value, note: $('#ofcNote', m).value.trim(), force: !!force }).then(function (j) {
+      api('kt_office', { noPhone: lone, customer: { phone: ph, name: $('#ofcNm', m).value.trim() }, items: L, total: tot, payment: ($('input[name=ofcPay]:checked', m) || {}).value, day: $('#ofcDay', m).value, note: $('#ofcNote', m).value.trim(), force: !!force }).then(function (j) {
         closeModal(true); toast('Đã ghi đơn ' + j.id + ' · ' + money(tot) + ' ✓'); load(true);
       }, function (er) {
         btn.disabled = false; btn.textContent = '💾 Lưu đơn';
-        if (/đã có đơn bán tại văn phòng/.test(er.message) && confirm(er.message + '\n\nVẫn ghi thêm đơn mới?')) { save(btn, true); return; }
+        if (/đã có đơn bán tại văn phòng|Đã có đơn khách lẻ/.test(er.message) && confirm(er.message + '\n\nVẫn ghi thêm đơn mới?')) { save(btn, true); return; }
         e.textContent = er.message;
       });
     };

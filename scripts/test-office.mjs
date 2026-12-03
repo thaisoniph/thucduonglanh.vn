@@ -40,6 +40,13 @@ o = raw.prepare('SELECT * FROM orders WHERE id = ?').get(r.id); assert.equal(o.p
 // 4. ngày tương lai → hôm nay; thiếu tiền → lỗi
 assert.equal((await call('a', 'kt_office', { customer: { phone: '0912345679', name: 'A' }, items: it, total: 0 })).ok, false);
 
+// 4b. 🙋 khách lẻ không cho số: không cần SĐT / tên, không tạo hồ sơ khách
+r = await call('a', 'kt_office', { noPhone: true, customer: { phone: '', name: '' }, items: it, total: 400000 });
+assert.ok(r.ok, JSON.stringify(r));
+o = raw.prepare('SELECT * FROM orders WHERE id = ?').get(r.id); assert.equal(o.phone, ''); assert.equal(o.name, 'Khách lẻ'); assert.equal(o.status, 'Đã giao');
+assert.equal(raw.prepare("SELECT count(*) n FROM customers WHERE phone = ''").get().n, 0, 'không có hồ sơ khách rỗng');
+assert.ok(!(await call('a', 'kt_office', { noPhone: true, customer: {}, items: it, total: 400000 })).ok, 'khách lẻ cùng tiền cùng ngày → hỏi lại');
+
 // 5. 🔁 đổi hàng: đơn sale đã ghi đổi hàng chưa có mã mới → lưu mã; đơn chưa ghi → nhắn Telegram sale
 const ins = raw.prepare("INSERT INTO orders (id, phone, name, time, total, status, seller, adj_type, adj_trk) VALUES (?, ?, ?, ?, 500000, ?, 'Lương', ?, '')");
 ins.run('Luong1', '0908164462', 'Văn Mai', Date.now() - 10 * 864e5, 'Đổi hàng', 'Đổi hàng');

@@ -1910,26 +1910,26 @@ async function crmOrderCreate(x, u, d) {
 export const OFFICE_SELLER = 'Bán tại văn phòng', OFFICE_CAR = 'Tại văn phòng';
 async function crmOfficeOrder(x, u, d) {
   if (u.level < 2 && u.role !== 'Kế toán') return { ok: false, error: 'Chỉ Kế toán, Quản lý, Quản trị ghi được đơn bán tại văn phòng.' };
-  const c = d.customer || {}, raw = normPhone(c.phone), name = String(c.name || '').trim().slice(0, 80);
-  if (!/^0\d{9,10}$/.test(raw)) return { ok: false, error: 'Số điện thoại chưa đúng.' };
+  const lone = !!d.noPhone, c = d.customer || {}, raw = lone ? '' : normPhone(c.phone), name = String(c.name || '').trim().slice(0, 80) || (lone ? 'Khách lẻ' : ''); // 🙋 khách lẻ không cho số (anh Sơn 03/12/2026): đơn không gắn hồ sơ khách
+  if (!lone && !/^0\d{9,10}$/.test(raw)) return { ok: false, error: 'Số điện thoại chưa đúng.' };
   if (!name) return { ok: false, error: 'Thiếu tên khách.' };
   const items = cleanItems(d.items); if (!items.length) return { ok: false, error: 'Chưa chọn sản phẩm.' };
   const sub = applyTotal(items, d.total, 0); if (!(sub > 0)) return { ok: false, error: 'Gõ số tiền khách trả.' };
   const now = Date.now(), td = fmtDate(now, 'yyyy-MM-dd'), day = /^\d{4}-\d{2}-\d{2}$/.test(d.day || '') && d.day <= td ? d.day : td;
   if (day < fmtDate(now - 62 * DAY, 'yyyy-MM-dd')) return { ok: false, error: 'Chỉ ghi được đơn trong 2 tháng gần đây.' };
-  const t = day === td ? now : new Date(day + 'T12:00:00+07:00').getTime(), phone = await mainPhone(x, raw), cash = d.payment !== 'bank';
+  const t = day === td ? now : new Date(day + 'T12:00:00+07:00').getTime(), phone = lone ? '' : await mainPhone(x, raw), cash = d.payment !== 'bank';
   if (!d.force) {
     const dup = await first(x.db, 'SELECT id FROM orders WHERE phone = ? AND total = ? AND seller = ? AND time > ? AND time < ?', phone, sub, OFFICE_SELLER, t - DAY, t + DAY);
-    if (dup) return { ok: false, dupOf: dup.id, error: 'Khách này đã có đơn bán tại văn phòng ' + dup.id + ' cùng số tiền ' + fmt(sub) + ' gần ngày này. Có thể đã ghi rồi.' };
+    if (dup) return { ok: false, dupOf: dup.id, error: (lone ? 'Đã có đơn khách lẻ ' : 'Khách này đã có đơn bán tại văn phòng ') + dup.id + ' cùng số tiền ' + fmt(sub) + ' gần ngày này. Có thể đã ghi rồi.' };
   }
   const base = 'VP' + fmtDate(t, 'ddMMyy') + '-'; let n = 0;
   for (const r of await all(x.db, 'SELECT id FROM orders WHERE substr(id, 1, ?) = ?', base.length, base)) n = Math.max(n, +(r.id.slice(base.length).match(/^\d+/) || [0])[0]);
   const id = base + (n < 9 ? '0' : '') + (n + 1), note = String(d.note || '').trim().slice(0, 300);
   await saveOrder(x, { id, customer: { name, phone: raw, note }, items, subtotal: sub, shipping: 0, total: sub, payment: cash ? 'cod' : 'bank', source: OFFICE_CAR, first_source: OFFICE_CAR },
-    { by: OFFICE_SELLER, status: 'Đã giao', time: t });
+    { by: OFFICE_SELLER, status: 'Đã giao', time: t, otype: lone ? 'Khách mới' : '' });
   await run(x.db, "UPDATE orders SET carrier = ?, received_at = ?, payment = ?, cash_at = ?, cash_amt = ?, cash_src = ?, cash_acct = ? WHERE id = ? AND phone = ?",
     OFFICE_CAR, t, cash ? 'Tiền mặt' : 'Chuyển khoản', cash ? t : null, cash ? sub : null, cash ? 'Tiền mặt – ' + u.name : '', cash ? 'Tiền mặt' : '', id, phone);
-  await crmLog(x, u, 'Tạo đơn', id, name, fmt(sub), '🏢 Bán tại văn phòng · ' + (cash ? 'tiền mặt' : 'chuyển khoản'));
+  await crmLog(x, u, 'Tạo đơn', id, name, fmt(sub), '🏢 Bán tại văn phòng · ' + (cash ? 'tiền mặt' : 'chuyển khoản') + (lone ? ' · khách lẻ không cho số' : ''));
   return { ok: true, id };
 }
 

@@ -171,6 +171,7 @@ Khách đến văn phòng mua trực tiếp thì ghi đơn ở CRM (từ 03/12/2
 
 - **Tiền mặt**: máy ghi luôn là tiền đã về (tài khoản *Tiền mặt*).
 - **Chuyển khoản**: đơn nằm ở **🏦 Chuyển khoản chờ tích**; tải sao kê là máy tự khớp như đơn khác.
+- **🙋 Khách lẻ không cho số điện thoại**: tích ô này ở bước 2, tên khách không bắt buộc (để trống máy ghi *Khách lẻ*). Đơn vẫn tính doanh thu và trừ kho, nhưng không có hồ sơ khách nên không ai chăm sóc lại sau.
 - Mã đơn có dạng **VP031226-01**. Bảng **📋 Chốt doanh số theo sale** có cột riêng **Bán tại văn phòng**.
 
 ## Tải sao kê VCB / MB: máy tự khớp tiền về, xếp khoản chi
