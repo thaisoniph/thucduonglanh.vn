@@ -1581,7 +1581,15 @@ async function crmReconApply(x, u, d) {
     }
   }
   for (let i = 0; i < ups.length; i += 100) await x.db.batch(ups.slice(i, i + 100));
-  await crmLog(x, u, 'Đối soát', '-', '', tag + ': ' + items.length + ' đơn, ghi phí ' + fee + ', đổi trạng thái ' + st, errs.length ? 'Lỗi: ' + errs.slice(0, 20).join(', ') : '');
+  // 🔁 03/12/2026 (Trang kế toán): file Best có "Đơn đổi hàng" → đơn gốc sale đã ghi đổi hàng thì lưu mã vận đơn mới; chưa ghi thì nhắn sale ghi
+  let swN = 0; const nag = {};
+  for (const s of (Array.isArray(d.sw) ? d.sw : []).slice(0, 200)) {
+    const o = await orderFind(x, s), wb = String(s.wb || '').trim().slice(0, 40); if (!o || !wb) continue;
+    if (o.adj_type === 'Đổi hàng') { if (!o.adj_trk) { await run(x.db, 'UPDATE orders SET adj_trk = ? WHERE rid = ?', wb, o.rid); swN++; } }
+    else if (o.seller) (nag[o.seller] = nag[o.seller] || []).push('• Đơn <b>' + esc(o.id) + '</b> · ' + esc(o.name) + ' · mã đổi hàng ' + esc(wb));
+  }
+  for (const k in nag) await telegramUser(x, k, '🔁 <b>Best có đơn đổi hàng, CRM chưa ghi</b>\n' + nag[k].join('\n') + '\n\n👉 Mở đơn → ✏️ Ghi hạ COD / ký 1 phần / đổi hàng → chọn 🔁 Đổi hàng (ghi hàng gửi, hàng lấy về, mã vận đơn mới) để kế toán xuất hoá đơn: ' + CRM_URL + '/#don-hang').catch(() => {});
+  await crmLog(x, u, 'Đối soát', '-', '', tag + ': ' + items.length + ' đơn, ghi phí ' + fee + ', đổi trạng thái ' + st + (swN || Object.keys(nag).length ? ', đổi hàng: ghi mã mới ' + swN + ', nhắc sale ' + Object.values(nag).reduce((a, v) => a + v.length, 0) : ''), errs.length ? 'Lỗi: ' + errs.slice(0, 20).join(', ') : '');
   return { ok: true, fee, status: st, errors: errs };
 }
 async function crmOrderEdit(x, u, d) {
@@ -1895,6 +1903,34 @@ async function crmOrderCreate(x, u, d) {
   const rl = ld && ld.ref_phone ? ld : await first(x.db, "SELECT ref_phone FROM leads WHERE phone = ? AND coalesce(ref_phone, '') != '' ORDER BY rid DESC LIMIT 1", phone);
   if (rl && rl.ref_phone) { try { await run(x.db, "UPDATE orders SET ref_phone = ? WHERE id = ? AND coalesce(ref_phone, '') = '' AND NOT EXISTS (SELECT 1 FROM orders o2 WHERE o2.phone = ? AND coalesce(o2.ref_phone, '') != '')", rl.ref_phone, id, phone); } catch (e) { } }
   return { ok: true, id, otype, oflag, time: t, dl: dlx ? dlx.tierName + ' −' + dlx.pct + '%' : '' };
+}
+/** 🏢 Đơn bán tại văn phòng (03/12/2026, Trang kế toán góp ý): khách mua trực tiếp ở văn phòng. Người bán = OFFICE_SELLER (như Kênh đại lý):
+ *  vào doanh thu công ty + tự trừ kho, đứng ngoài doanh số / hoa hồng / thi đua của sale, không đổi người phụ trách khách. Đơn Đã giao luôn;
+ *  tiền mặt = tiền đã về (cash_at); chuyển khoản → chờ khớp sao kê như đơn chuyển khoản khác. */
+export const OFFICE_SELLER = 'Bán tại văn phòng', OFFICE_CAR = 'Tại văn phòng';
+async function crmOfficeOrder(x, u, d) {
+  if (u.level < 2 && u.role !== 'Kế toán') return { ok: false, error: 'Chỉ Kế toán, Quản lý, Quản trị ghi được đơn bán tại văn phòng.' };
+  const c = d.customer || {}, raw = normPhone(c.phone), name = String(c.name || '').trim().slice(0, 80);
+  if (!/^0\d{9,10}$/.test(raw)) return { ok: false, error: 'Số điện thoại chưa đúng.' };
+  if (!name) return { ok: false, error: 'Thiếu tên khách.' };
+  const items = cleanItems(d.items); if (!items.length) return { ok: false, error: 'Chưa chọn sản phẩm.' };
+  const sub = applyTotal(items, d.total, 0); if (!(sub > 0)) return { ok: false, error: 'Gõ số tiền khách trả.' };
+  const now = Date.now(), td = fmtDate(now, 'yyyy-MM-dd'), day = /^\d{4}-\d{2}-\d{2}$/.test(d.day || '') && d.day <= td ? d.day : td;
+  if (day < fmtDate(now - 62 * DAY, 'yyyy-MM-dd')) return { ok: false, error: 'Chỉ ghi được đơn trong 2 tháng gần đây.' };
+  const t = day === td ? now : new Date(day + 'T12:00:00+07:00').getTime(), phone = await mainPhone(x, raw), cash = d.payment !== 'bank';
+  if (!d.force) {
+    const dup = await first(x.db, 'SELECT id FROM orders WHERE phone = ? AND total = ? AND seller = ? AND time > ? AND time < ?', phone, sub, OFFICE_SELLER, t - DAY, t + DAY);
+    if (dup) return { ok: false, dupOf: dup.id, error: 'Khách này đã có đơn bán tại văn phòng ' + dup.id + ' cùng số tiền ' + fmt(sub) + ' gần ngày này. Có thể đã ghi rồi.' };
+  }
+  const base = 'VP' + fmtDate(t, 'ddMMyy') + '-'; let n = 0;
+  for (const r of await all(x.db, 'SELECT id FROM orders WHERE substr(id, 1, ?) = ?', base.length, base)) n = Math.max(n, +(r.id.slice(base.length).match(/^\d+/) || [0])[0]);
+  const id = base + (n < 9 ? '0' : '') + (n + 1), note = String(d.note || '').trim().slice(0, 300);
+  await saveOrder(x, { id, customer: { name, phone: raw, note }, items, subtotal: sub, shipping: 0, total: sub, payment: cash ? 'cod' : 'bank', source: OFFICE_CAR, first_source: OFFICE_CAR },
+    { by: OFFICE_SELLER, status: 'Đã giao', time: t });
+  await run(x.db, "UPDATE orders SET carrier = ?, received_at = ?, payment = ?, cash_at = ?, cash_amt = ?, cash_src = ?, cash_acct = ? WHERE id = ? AND phone = ?",
+    OFFICE_CAR, t, cash ? 'Tiền mặt' : 'Chuyển khoản', cash ? t : null, cash ? sub : null, cash ? 'Tiền mặt – ' + u.name : '', cash ? 'Tiền mặt' : '', id, phone);
+  await crmLog(x, u, 'Tạo đơn', id, name, fmt(sub), '🏢 Bán tại văn phòng · ' + (cash ? 'tiền mặt' : 'chuyển khoản'));
+  return { ok: true, id };
 }
 
 /* ================================================================ khách: chăm sóc, sửa thông tin */
@@ -2771,6 +2807,7 @@ export async function crmApi(x, d, sync, mgr) {
   if (u.role === 'Kho' && !KHO_ROLE_OK[a] && !/^kho_/.test(a)) return { ok: false, error: 'Tài khoản Kho chỉ dùng được tab 📦 Kho.' };
   if (u.role === 'Kế toán' && ((!KT_ROLE_OK[a] && !/^kt_/.test(a)) || (a === 'settings' && !ktSettingsOk(d)))) return { ok: false, error: 'Tài khoản Kế toán chỉ dùng được tab 💼 Kế toán.' };
   if (a === 'kt_bl' || a === 'kt_badd' || a === 'kt_bpay' || a === 'kt_bdel') return crmKtBatch(x, u, d, crmLog, o => crmOrderStatus(x, u, { row: o.rid, id: o.id, status: 'Đã giao', reason: 'Có trong phiếu đối soát của hãng (hãng đã thu tiền)' }, true)); // 🧾 phiếu đối soát COD chờ tiền về (kt.js)
+  if (a === 'kt_office') return crmOfficeOrder(x, u, d); // 🏢 đơn bán tại văn phòng (03/12/2026)
   if (a === 'kt_kho') return ktKho(x, u); // 📦 giá trị tồn kho cho kế toán (chỉ đọc)
   if (a === 'kt_shp' || a === 'kt_simp' || a === 'kt_shk') return ktShopee(x, u, d, crmLog); // 🟠 đối soát Shopee từng đơn (san.js, 11/11/2026)
   if (a === 'kt_cash' || a === 'kt_cfg' || a === 'kt_why') return crmKt(x, u, d, crmLog); // 💼 tiền về tài khoản, ngày bắt đầu theo dõi (kt.js)

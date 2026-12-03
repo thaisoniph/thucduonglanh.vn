@@ -4,7 +4,7 @@ nav: Kế toán
 group: kho-ke-toan
 short: Đối soát tiền, công nợ, lãi lỗ, KPI
 order: 4.6
-updated: 2026-11-19
+updated: 2026-12-03
 description: Ghi tiền về tài khoản (tải file đối soát COD Best / Viettel Post hoặc tích tay), đối soát Shopee từng đơn, ghi công nợ nhà cung cấp, tự chấm KPI tháng, xem tiền còn treo ở hãng vận chuyển, nhập chi phí, xem lãi lỗ theo ngày / tuần / tháng. Có hình từng bước.
 roles: [kt]
 ---
@@ -24,6 +24,7 @@ Mở tab **💼 Kế toán**: khung **👉 Việc hôm nay** trên cùng đã x�
 1. Đọc tin Telegram **💼 Tài chính** lúc 8h.
 2. Tải **sao kê VCB / MB** từng tài khoản → [Sao kê](#tai-sao-ke-vcb-mb-may-tu-khop-tien-ve-xep-khoan-chi)
 3. Có chuyển khoản không có file: [ghi tiền về bằng tay](#ghi-tien-ve-bang-tay-chuyen-khoan-vcb-hoac-khong-co-file).
+4. Có khách mua trực tiếp ở văn phòng: [ghi đơn bán tại văn phòng](#don-ban-tai-van-phong).
 
 **Thứ 2, 4, 6** (ngày hãng chuyển tiền): tải **phiếu đối soát** Best / Viettel Post → [Phiếu đối soát](#phieu-doi-soat-cho-tien-ve-thu-2-4-6)
 
@@ -154,6 +155,24 @@ Lấy file trên trang Best: **Quản lý đơn hàng → Hàng gửi → Xuất
 - Đơn hãng báo **hoàn**: chuyển sang **Đang chuyển hoàn**. Kho nhận đủ hàng về mới thành **Hoàn**.
 - Tải lại cùng file không sao: đơn đã đúng thì máy bỏ qua.
 
+**🔁 Đơn đổi hàng** (từ 03/12/2026): dòng có cột **Loại hình nghiệp vụ = Đơn đổi hàng** máy để riêng ở mục **🔁 Đơn đổi hàng trên file**, không đổi trạng thái đơn cũ của khách. Mỗi dòng cho biết:
+
+- **✅ Sale đã ghi đổi hàng ở đơn …**: không phải làm gì. Bấm Cập nhật để máy lưu mã vận đơn mới vào đơn (nếu sale chưa ghi).
+- **⚠️ Đơn gốc … sale chưa ghi đổi hàng**: bấm **Cập nhật**, máy nhắn Telegram cho sale đó ghi đổi hàng (hàng gửi, hàng lấy về, mã vận đơn mới). Sale ghi xong thì đơn hiện ở [Đơn hạ COD, ký 1 phần, đổi hàng](#don-ha-cod-ky-1-phan-doi-hang).
+- **❓ Không tìm thấy đơn gốc**: hỏi sale đơn của khách nào.
+
+## Đơn bán tại văn phòng
+
+Khách đến văn phòng mua trực tiếp thì ghi đơn ở CRM (từ 03/12/2026). Đơn **tính vào doanh thu công ty**, **tự trừ kho**, nhưng **không tính vào doanh số của sale nào** (người bán ghi là *Bán tại văn phòng*).
+
+1. Ở **👉 Việc hôm nay**, dòng **🏢 Khách mua tại văn phòng**, bấm **➕ Ghi đơn** (hoặc thẻ 💵 Tiền công ty → **🏢 Ghi đơn bán tại văn phòng**).
+2. Gõ **số điện thoại**, **tên khách**, chọn **sản phẩm + số lượng**. Máy tự điền tiền theo giá niêm yết; khách trả khác thì sửa ô **Số tiền khách trả**.
+3. Chọn **💵 Tiền mặt** hoặc **🏦 Chuyển khoản**, ngày bán (mặc định hôm nay), bấm **💾 Lưu đơn**.
+
+- **Tiền mặt**: máy ghi luôn là tiền đã về (tài khoản *Tiền mặt*).
+- **Chuyển khoản**: đơn nằm ở **🏦 Chuyển khoản chờ tích**; tải sao kê là máy tự khớp như đơn khác.
+- Mã đơn có dạng **VP031226-01**. Bảng **📋 Chốt doanh số theo sale** có cột riêng **Bán tại văn phòng**.
+
 ## Tải sao kê VCB / MB: máy tự khớp tiền về, xếp khoản chi
 
 ![Nút Tải sao kê VCB (1)](/huong-dan/img/ke-toan-sao-ke.webp)
@@ -165,7 +184,7 @@ Lấy file Excel, để nguyên không cần đổi:
 
 1. Bấm **🏦 Tải sao kê VCB / MB**. Chọn **sao kê này của tài khoản nào** (Công ty, Anh Sơn…), rồi chọn file.
 
-Máy đọc **tiền vào**, **tiền ra** và **số dư cuối ngày**. Tiền vào chia thành:
+Máy đọc **tiền vào**, **tiền ra** và **số dư cuối ngày**. Vì vậy **không cần ghi trang Số dư ngân hàng** trong file Google Sheet nữa (có thể xoá trang đó). Nhớ tải sao kê **đủ mọi tài khoản**, tài khoản nào chưa tải thì số dư tài khoản đó không có trong CRM. Tiền vào chia thành:
 
 - **🧾 Phiếu hãng đã chuyển tiền**: tiền Best về có ghi mã phiếu **NO…** nên máy khớp đúng phiếu. Tiền Viettel Post về (ghi "VTP NDUG…") khớp phiếu có **đúng số tiền**. Dòng tô đỏ = số tiền về khác số trên phiếu: hỏi lại hãng.
 - **⚠️ Khoản hãng chuyển nhưng chưa có phiếu trong CRM**: tải file phiếu đó (theo mã NO… hoặc ngày Viettel Post chuyển) ở mục trên, rồi tải lại sao kê.
@@ -486,7 +505,7 @@ Ghi chú:
 - Tháng này chưa nhập chi phí thì máy **tạm lấy theo tháng gần nhất** đã có, ghi rõ trên màn hình.
 - Quảng cáo máy tự lấy, không cần nhập.
 - **💰 Giá vốn sản phẩm** (giá nhập từng sản phẩm) sửa ở **Cài đặt**. Có giá vốn thì máy mới tính được lãi.
-- **🏦 Tiền & công nợ** (thẻ 📊 Lãi lỗ): bấm **🔗 Nối link** để nối file Google Sheet kế toán (Sổ chi, Số dư ngân hàng). Công nợ nhà cung cấp ghi ở mục **🧾 Công nợ nhà cung cấp**. Máy tự đọc lại 3 tiếng 1 lần.
+- **🏦 Tiền & công nợ** (thẻ 📊 Lãi lỗ): bấm **🔗 Nối link** để nối file Google Sheet kế toán (Sổ chi). Số dư ngân hàng lấy từ sao kê, không cần trang Số dư. Công nợ nhà cung cấp ghi ở mục **🧾 Công nợ nhà cung cấp**. Máy tự đọc lại 3 tiếng 1 lần.
   - **🏦 Tài sản ròng** (từ 22/11/2026, dưới 4 ô tiền): tiền ngân hàng + tiền đơn sắp về + hàng trong kho (số còn ở tab Kho × 💰 Giá vốn) − nợ nhà cung cấp. Dòng 💧 cho biết nếu trả hết nợ nhà cung cấp hôm nay thì ngân hàng còn bao nhiêu. Sản phẩm kho chưa có giá vốn thì chưa được cộng (máy ghi số sản phẩm thiếu): nhập ở ⚙️ Cài đặt → 💰 Giá vốn.
 
 ## Hàng tồn kho tính bằng tiền
