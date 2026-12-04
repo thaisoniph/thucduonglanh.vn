@@ -3,7 +3,7 @@ title: Ợ chua, nóng rát sau bữa tối? Đừng vội uống nghệ trướ
 date: 2026-10-08
 category: kien-thuc-dinh-duong
 image: /assets/uploads/curcumin-bia.jpg
-excerpt: 'Curcumin là gì, uống nghệ có tốt cho dạ dày không? Những điều cần biết về curcumin: cách dùng, ai cần thận trọng, khi nào cần đi khám, kèm sữa hạt Curcumin 15 loại hạt.'
+excerpt: 'Curcumin là gì, uống nghệ có tốt cho dạ dày không? Những điều cần biết về curcumin: ai cần thận trọng, khi nào cần đi khám, và 4 thói quen giúp dạ dày dễ chịu hơn.'
 published: true
 ---
 
@@ -11,7 +11,7 @@ Tối qua ăn xong, bạn vừa nằm xuống thì cảm giác nóng rát leo l�
 
 ## Curcumin là gì
 
-Curcumin là hoạt chất tạo màu vàng đặc trưng của củ nghệ. Trong củ nghệ tươi, curcumin chỉ chiếm một phần nhỏ, nên các sản phẩm thường dùng dạng chiết xuất có hàm lượng cao hơn. Curcumin được nghiên cứu rộng rãi, đặc biệt về tác dụng chống oxy hóa và chống viêm.
+Curcumin là hoạt chất tạo màu vàng đặc trưng của củ nghệ. Trong củ nghệ tươi, curcumin chỉ chiếm một phần nhỏ, nên các sản phẩm thường dùng dạng chiết xuất có hàm lượng cao hơn. Curcumin được nghiên cứu khá nhiều, nhưng kết quả nghiên cứu về một hoạt chất không giống với công dụng của một món ăn hay một sản phẩm cụ thể.
 
 ![Bột nghệ vàng](/assets/uploads/curcumin-1.jpg)
 
@@ -37,13 +37,15 @@ Những điểm cần nhớ:
 
 ![Mâm cơm nhiều món rau và ngũ cốc](/assets/uploads/curcumin-2.jpg)
 
-## Giải pháp từ Thực Dưỡng Lành
+## Nếu bạn muốn thêm một bữa phụ từ hạt
 
-Nếu bạn muốn bổ sung curcumin trong một ly dinh dưỡng dễ uống không phải tự mua bột nghệ về pha, [Dinh Dưỡng Từ Hạt và Curcumin](https://thucduonglanh.vn/san-pham/dinh-duong-tu-hat-va-curcumin/) là lựa chọn của Thực Dưỡng Lành.
+Nói rõ trước: sản phẩm dưới đây là thực phẩm, không dùng để chữa ợ chua hay bệnh dạ dày. Ợ chua, nóng rát lặp lại nhiều lần thì nên đi khám thay vì tự uống nghệ hay bất cứ thứ gì.
+
+Còn nếu bạn chỉ cần một ly bữa phụ dễ uống, có thêm curcumin mà không phải tự mua bột nghệ về pha, [Dinh Dưỡng Từ Hạt và Curcumin](https://thucduonglanh.vn/san-pham/dinh-duong-tu-hat-va-curcumin/) là lựa chọn của Thực Dưỡng Lành.
 
 Mỗi gói có Curcumin tinh khiết 95%, tảo biển và 15 loại hạt, ngũ cốc (macca, hạt sen, yến mạch, óc chó, hạt chia, hạt bí, gạo lứt, mè đen, hạnh nhân, đậu xanh, đậu đỏ, đậu gà). Sản phẩm dùng đường cỏ ngọt. Curcumin chiết tách từ nghệ vàng Việt Nam theo công nghệ của Viện Hóa học Công nghiệp Việt Nam.
 
-Trên 100g bột có 434 kcal, 14,6g đạm, 55,8g carbohydrate và 16,9g chất béo. Bạn pha 3 muỗng bột (khoảng 30g) với 150 đến 180ml nước ấm 60 đến 70 độ C, uống 1 ly, 2 đến 3 lần mỗi ngày. Trẻ từ 3 tuổi, người lớn tuổi và người cần bữa phụ nhẹ đều dùng được.
+Trên 100g bột có 434 kcal, 14,6g đạm, 55,8g carbohydrate và 16,9g chất béo. Bạn pha 3 muỗng bột (khoảng 30g) với 150 đến 180ml nước ấm 60 đến 70 độ C, uống 1 ly, 2 đến 3 lần mỗi ngày. Sản phẩm dành cho người từ 3 tuổi trở lên.
 
 ![Lon Dinh Dưỡng Từ Hạt và Curcumin](/assets/img/products/curcumin-1.webp)
 
