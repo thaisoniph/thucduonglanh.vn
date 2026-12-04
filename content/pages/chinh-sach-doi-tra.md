@@ -15,6 +15,14 @@ order: 7
 - Sản phẩm còn nguyên tem niêm phong (trừ trường hợp lỗi chất lượng bên trong).
 - Có hình ảnh/video chứng minh tình trạng sản phẩm.
 
+## Dùng thử không hợp vị: hoàn tiền {#dung-thu}
+
+Áp dụng cho **Dinh Dưỡng Từ Hạt Và Curcumin** mua trên website hoặc qua nhân viên {brand}:
+
+- Quý khách uống thử vài ly đầu. Nếu không hợp vị, nhắn {brand} trong vòng **7 ngày** kể từ ngày nhận hàng, không cần nêu lý do.
+- {brand} hoàn tiền **các hộp còn nguyên tem niêm phong** (hộp đã bóc không hoàn). Quý khách gửi trả các hộp chưa bóc theo hướng dẫn của nhân viên.
+- Mỗi khách áp dụng 1 lần. Tiền hoàn theo mục "Hoàn tiền" bên dưới.
+
 ## Chi phí
 
 {brand} chịu toàn bộ chi phí vận chuyển đổi trả nếu lỗi thuộc về chúng tôi.

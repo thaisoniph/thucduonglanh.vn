@@ -15,6 +15,14 @@ url_slug: return-policy
 - The product's seal must be intact (except in cases of a quality defect inside the product).
 - Provide photos/videos showing the condition of the product.
 
+## Trial: not your taste, get a refund {#dung-thu}
+
+Applies to **Nut Nutrition with Curcumin** bought on our website or through {brand} staff:
+
+- Try the first few cups. If it is not your taste, message {brand} within **7 days** of delivery, no reason needed.
+- {brand} refunds **every can that is still sealed** (opened cans are not refunded). Please send the sealed cans back as our staff guide you.
+- Once per customer. Refunds are paid as described under "Refunds" below.
+
 ## Costs
 
 {brand} covers all shipping costs for the return or exchange if the fault is ours.

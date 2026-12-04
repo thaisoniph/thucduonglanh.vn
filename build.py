@@ -3321,7 +3321,8 @@ def reviews_html(p):
 
 def trust_line(p):
     """Cam kết ngay dưới nút mua (khớp chính sách giao hàng / kiểm hàng). Ý miễn phí ship nằm trong khung giá (ship_hint)."""
-    return f'<ul class="p-trust"><li>✅ {t("Được kiểm tra hàng rồi mới trả tiền")}</li><li>📦 {t("Giao Hà Nội 1–2 ngày, tỉnh khác 2–5 ngày")}</li><li>📞 {t("Nhân viên gọi xác nhận trước khi giao")}</li></ul>'
+    g = f'<li>💚 {esc(p["guarantee"])} <a href="{lp("/chinh-sach-doi-tra/")}#dung-thu">{t("Xem điều kiện")}</a></li>' if p.get("guarantee") else ""  # cam kết dùng thử riêng (04/12/2026, anh Sơn chọn Curcumin)
+    return f'<ul class="p-trust">{g}<li>✅ {t("Được kiểm tra hàng rồi mới trả tiền")}</li><li>📦 {t("Giao Hà Nội 1–2 ngày, tỉnh khác 2–5 ngày")}</li><li>📞 {t("Nhân viên gọi xác nhận trước khi giao")}</li></ul>'
 
 
 def brochure_promo():

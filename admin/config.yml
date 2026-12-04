@@ -183,6 +183,7 @@ collections:
           - { label: "Lời nhận xét", name: text, i18n: true, widget: text, required: false }
           - { label: "Ảnh (ảnh chụp tin nhắn / ảnh khách gửi)", name: img, widget: image, required: false, hint: "Có video thì ảnh này làm ảnh bìa video." }
           - { label: "Video (link YouTube hoặc file .mp4)", name: video, widget: string, required: false }
+      - { label: "Cam kết dùng thử (để trống = không có)", name: guarantee, i18n: true, widget: string, required: false, hint: "Hiện đầu danh sách cam kết dưới nút mua, kèm link “Xem điều kiện” tới mục Dùng thử trong Chính sách đổi trả. Sản phẩm nào có cam kết thì ghi tên vào mục đó." }
       - label: "Từ khóa tìm kiếm (không hiện ra web)"
         name: keywords
         i18n: true

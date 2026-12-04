@@ -429,6 +429,7 @@
  "Đơn hàng <b>{0}</b> đã được ghi nhận. {1} sẽ gọi điện xác nhận tới số <b>{2}</b> trong thời gian sớm nhất.": "Order <b>{0}</b> has been received. {1} will call to confirm at <b>{2}</b> as soon as possible.",
  "Đơn hàng của bạn": "Your order",
  "Đơn vị": "Issued by",
+ "Xem điều kiện": "See conditions",
  "Được kiểm tra hàng rồi mới trả tiền": "Inspect before you pay",
  "Được kiểm tra hàng trước khi thanh toán.": "You can inspect the goods before paying.",
  "Đặt hàng": "Place order",

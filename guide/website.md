@@ -106,6 +106,7 @@ Mở sản phẩm, sửa ô cần sửa, bấm **Lưu**.
 | **Nhu cầu** | Sản phẩm thuộc thẻ nào (Bữa sáng bận rộn, Ăn chay…) |
 | **Từ khóa tìm kiếm** | Các chữ khách hay gõ để tìm. Không hiện ra web |
 | **Đánh giá khách hàng** | **Chỉ nhập đánh giá thật** (tên, nơi ở, số sao, lời khen, ảnh tin nhắn). Không tự viết |
+| **Cam kết dùng thử** | Câu hiện đầu tiên dưới nút mua (có 💚). Để trống = không có. Chỉ ghi khi anh Sơn đã duyệt, và phải thêm tên sản phẩm vào mục "Dùng thử không hợp vị" ở trang Chính sách đổi trả |
 | **Câu chuyện sản phẩm** | Hành trình từ vùng nguyên liệu đến tay khách, có ảnh, video, báo chí. Chỉ ghi điều có thật |
 
 ## Việc 5: Thêm sản phẩm mới
