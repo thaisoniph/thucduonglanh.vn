@@ -18206,12 +18206,13 @@
       var c = cust(a.phone), age = Math.floor((Date.now() - a.at) / 864e5);
       return '<div class="card"><div class="r1"><b>' + esc(a.name) + '</b><span class="small" data-copy="' + esc(a.phone) + '">' + esc(fPhone(a.phone)) + '</span><span class="small ' + (age >= 2 ? 'dly-warn' : 'muted') + '">' + (age ? age + ' ngày trước' : 'hôm nay') + '</span></div>' +
         '<div class="small" style="margin:4px 0">' + ['📍 ' + esc(a.area), a.shop && '🏬 ' + esc(a.shop), a.kind && '📣 ' + esc(a.kind), a.plan && '📦 dự kiến ' + esc(a.plan) + '/tháng'].filter(Boolean).join(' · ') + '</div>' +
+        (a.prods ? '<div class="small">🌿 Muốn bán: <b>' + esc(a.prods) + '</b></div>' : '') + (a.mix ? '<div class="small">🧮 Giỏ nhập thử: ' + esc(a.mix) + '</div>' : '') +
         (c ? '<div class="small">🛒 Đã là khách: ' + esc(c.name) + (c.orders ? ' · ' + c.orders + ' đơn' : '') + (c.owner ? ' · ' + esc(c.owner) + ' phụ trách' : '') + '</div>' : '') +
         (a.note ? '<div class="small muted">💬 ' + esc(a.note) + '</div>' : '') + (a.src ? '<div class="small muted">🔗 Đến từ: ' + esc(a.src) + '</div>' : '') +
         '<div class="acts"><a class="btn" href="https://zalo.me/' + esc(a.phone) + '" target="_blank" rel="noopener">💬 Zalo</a><a class="btn" href="tel:' + esc(a.phone) + '">📞 Gọi</a><button class="btn pri" data-dlyok="' + esc(a.id) + '">✅ Duyệt</button><button class="btn ghost" data-dlyno="' + esc(a.id) + '">✕ Không hợp</button></div></div>';
     }
     function edit(e, app) {
-      var isNew = !e; e = e || (app ? { ph: app.phone, name: app.shop ? app.shop + ' – ' + app.name : app.name, area: app.area, by: '', fix: 0, note: [app.kind, app.plan && 'dự kiến ' + app.plan + '/tháng', app.note].filter(Boolean).join(' · ').slice(0, 300) } : { ph: '', name: '', area: '', by: '', fix: 0, note: '' }); foot(false);
+      var isNew = !e; e = e || (app ? { ph: app.phone, name: app.shop ? app.shop + ' – ' + app.name : app.name, area: app.area, by: '', fix: 0, note: [app.prods && 'muốn bán ' + app.prods, app.kind, app.plan && 'dự kiến ' + app.plan + '/tháng', app.note].filter(Boolean).join(' · ').slice(0, 300) } : { ph: '', name: '', area: '', by: '', fix: 0, note: '' }); foot(false);
       var T = D.j.cfg.tiers, sales = userNames(); if (e.by && sales.indexOf(e.by) < 0) sales.push(e.by);
       box().innerHTML = '<label class="f"><span>Số điện thoại đại lý *</span><input type="tel" id="dlyPh" inputmode="tel" value="' + esc(e.ph) + '"></label><p class="hint" id="dlyPhHint" style="margin:-4px 0 8px"></p>' +
         '<label class="f"><span>Tên đại lý / cửa hàng *</span><input type="text" id="dlyNm" maxlength="120" value="' + esc(e.name) + '" placeholder="vd Cửa hàng chay An Nhiên – chị Hoa"></label>' +

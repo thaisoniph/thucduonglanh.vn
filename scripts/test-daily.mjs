@@ -143,6 +143,20 @@ r = await D.crmDaily(x, { name: 'Sơn', level: 3 }, { action: 'dl_cfg', tiers: m
 M = await D.dlMap(x);
 ok(r.ok && M[A].ups.length === 0, 'Tắt đơn lớn (0) → không còn mốc');
 
+// 🧮 04/12/2026: giỏ nhập thử nhiều sản phẩm ở /dai-ly/ (dl_pub) + đăng ký kèm sản phẩm muốn bán / giỏ (dl_apply prods, mix)
+const pub = await D.dlPub(x);
+ok(pub.ok && pub.pct.join() === '30,35,40' && pub.caps['xi-dau~0'] === 11 && !('dilvang~0' in pub.caps) && pub.big.length === 0 && pub.first === 5000000,
+  'dl_pub: mức thật 30/35/40, xì dầu mức riêng 11%, DILVANG chưa có giá vốn thì không giới hạn, đơn lớn đã tắt thì không có mốc');
+ok(!/64000|cost/.test(JSON.stringify(pub)), 'dl_pub không lộ giá vốn');
+tg.length = 0; later.length = 0;
+r = await D.dlApply({ ...x, ip: '9.9.9.9' }, { name: 'Chị Hoa', phone: '0955 555 551', area: 'Nghệ An', agree: true, prods: ['Trà DILVANG', 'Xì Dầu 2S'], mix: '97 hộp Trà DILVANG, 3 chai Xì Dầu 2S · giá lẻ 15.602.000 ₫ · −35%' });
+await Promise.all(later);
+const app0 = JSON.parse(raw.prepare("SELECT v FROM kv WHERE k = 'dl_apps'").get().v)[0];
+ok(r.ok && app0.phone === '0955555551' && app0.prods === 'Trà DILVANG, Xì Dầu 2S' && /97 hộp Trà DILVANG/.test(app0.mix), 'Đăng ký đại lý lưu sản phẩm muốn bán + giỏ nhập thử');
+ok(tg.some(m => /Muốn bán: Trà DILVANG, Xì Dầu 2S/.test(m.text) && /Giỏ nhập thử: 97 hộp/.test(m.text)), 'Tin Telegram báo đăng ký có sản phẩm muốn bán + giỏ nhập thử');
+r = await D.dlApply({ ...x, ip: '9.9.9.8' }, { name: 'Anh Nam', phone: '0955555552', area: 'Huế', agree: true });
+ok(r.ok && !('prods' in JSON.parse(raw.prepare("SELECT v FROM kv WHERE k = 'dl_apps'").get().v)[0]), 'Đăng ký không chọn sản phẩm vẫn gửi được như cũ');
+
 Date.now = RealNow;
 console.log(bad ? '\n❌ ' + bad + ' lỗi' : '\n✅ Tất cả đúng');
 process.exit(bad ? 1 : 0);
