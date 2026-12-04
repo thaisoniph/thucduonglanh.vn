@@ -4,7 +4,7 @@ nav: Đại lý
 group: ban-hang
 short: Chiết khấu 30 / 35 / 40%, lên đơn tự trừ
 order: 2.7
-updated: 2026-11-25
+updated: 2026-12-04
 description: Đại lý mua hàng về tự bán, trả tiền trước, chiết khấu theo bậc. Lên đơn cho số của đại lý, CRM tự trừ chiết khấu. Sale giới thiệu được đại lý thì được thưởng.
 roles: [sale, ql]
 ---
@@ -35,6 +35,20 @@ Ví dụ: đại lý lấy hàng giá lẻ 5.000.000đ, bậc Đại lý 30% →
 
 CRM tự lên / xuống bậc đầu mỗi tháng. Quản lý có thể **giữ cố định** 1 bậc cho đại lý đặc biệt.
 
+### 🚚 Đơn lớn được bậc ngay (từ 04/12/2026)
+
+Một đơn nhập lớn thì được bậc cao **ngay trong đơn đó**, không chờ tháng sau:
+
+- 1 đơn từ **15 triệu** giá lẻ → trừ **35%** (Đại lý Bạc)
+- 1 đơn từ **45 triệu** giá lẻ → trừ **40%** (Nhà phân phối tỉnh)
+
+Ví dụ Trà DILVANG (giá lẻ 155.000đ): 97 hộp = 15 triệu → giá nhập 100.800đ / hộp. 291 hộp = 45 triệu → 93.000đ / hộp.
+
+- Không cộng dồn với 🚀 3 tháng đầu: CRM lấy **bậc cao hơn**.
+- Đại lý được **giữ cố định** bậc thì không áp dụng.
+- Form lên đơn và trang đặt hàng của đại lý tự tính, ghi chú đơn có chữ **🚚 đơn lớn được bậc ngay**. Đơn còn thiếu ít thì CRM nhắc **💡 còn thiếu … để được …%**: bạn gợi ý đại lý lấy thêm.
+- Đại lý hỏi mua từ **500 hộp** trở lên hoặc xin giá nhà phân phối riêng: chuyển chị Thủy, **không tự hứa** mức 45–50%.
+
 ## 3 ưu đãi thêm (từ 25/11/2026)
 
 1. 🚀 **3 tháng đầu hưởng bậc trên.** Đại lý mới, tính từ đơn nhập đầu tiên: bậc Đại lý 30% được trừ như Đại lý Bạc 35%. Công ty gửi kèm **bộ hàng mẫu dùng thử + tờ rơi** để đại lý mời khách thử.
@@ -58,7 +72,8 @@ Ví dụ: Quý 4 đại lý trả 14.000.000đ (giá lẻ 20 triệu) → thư�
 
 Người hợp: cửa hàng chay, tiệm thực dưỡng, hội Phật tử, nhóm mẹ và bé, khách cũ mua nhiều, CTV bán tốt.
 
-1. Gửi họ link **thucduonglanh.vn/dai-ly/**: có bảng chiết khấu, chính sách và form đăng ký 1 phút. Dặn họ ghi tên bạn ở ô "Bạn muốn nhắn gì thêm?".
+1. Gửi họ link **thucduonglanh.vn/dai-ly/**: có máy tính "nhập bao nhiêu hộp Trà DILVANG, lãi bao nhiêu", 3 bậc chiết khấu, hỏi đáp, chính sách và form đăng ký 1 phút. Dặn họ ghi tên bạn ở ô "Bạn muốn nhắn gì thêm?".
+   - Trang **không đăng bảng giá nhập từng sản phẩm**. Người hỏi giá cụ thể thì xin số Zalo (hoặc mời đăng ký), chị Thủy gửi bảng giá riêng. Đại lý đã ký thấy giá trong link đặt hàng riêng.
 2. Báo **chị Thủy** (phụ trách đại lý). Nhớ nói **bạn là người giới thiệu** để chị chọn tên bạn khi duyệt.
 3. 💰 **Lợi ích của bạn:** thưởng **3% tiền nhập** của đại lý đó trong **3 tháng đầu**.
 
@@ -110,7 +125,7 @@ Vào **⚙️ Cài đặt → 🌐 Website & khuyến mãi → 🏪 Đại lý �
    - Đại lý ngại dùng web: bấm **🎯 Mục tiêu quý** để ghi hộ mục tiêu.
 6. Khung **🙋 Thưởng sale giới thiệu đại lý**: tiền thưởng từng sale tháng này / tháng trước. Số này **tự cộng vào bảng lương** (cột Hoa hồng, phiếu lương ghi rõ), không cần gửi kế toán. Đơn đại lý huỷ / hoàn không tính.
 
-Đổi mức chiết khấu, thưởng quý, số tháng ưu đãi đầu: nút **⚙️ Mức chiết khấu** (chỉ Quản trị). Đổi xong nhớ sửa chữ trên trang /dai-ly/ ở /admin → Cài đặt chung → Đại lý cho khớp.
+Đổi mức chiết khấu, thưởng quý, số tháng ưu đãi đầu, mốc **🚚 Đơn lớn được bậc ngay** (để 0 là tắt): nút **⚙️ Mức chiết khấu** (chỉ Quản trị). Đổi xong nhớ sửa chữ trên trang /dai-ly/ ở /admin → Cài đặt chung → Đại lý cho khớp (cùng các ô: mốc đơn lớn, sản phẩm chủ lực cho máy tính lãi, câu ship, câu cho đơn rất lớn).
 
 ## Việc 5 (Quản lý): Gửi link để đại lý tự đặt hàng
 

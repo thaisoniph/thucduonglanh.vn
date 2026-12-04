@@ -3945,7 +3945,8 @@
       var low = base && paid < want - 1000, firstLow = dly.firstMin && base && base < dly.firstMin;
       bx.innerHTML = '<div class="notice info dly-note"><b>🏪 Khách là ' + esc(dly.name) + (dly.shop ? ' · ' + esc(dly.shop) : '') + ': chiết khấu ' + dly.pct + '%</b>' +
         '<div class="small" style="margin-top:4px">' + (base ? 'Giá lẻ ' + money(base) + ' − chiết khấu' + (dlyCr ? ' − 🎁 thưởng ' + esc(dly.crFrom || 'quý trước') + ' ' + money(dlyCr) : '') + ' = <b>' + money(want) + '</b> (CRM đã tự điền ô Số tiền thu khách).' : 'Chọn sản phẩm, CRM tự trừ ' + dly.pct + '%' + (dly.cr ? ' và 🎁 thưởng quý trước ' + money(dly.cr) : '') + '.') +
-          (dly.boost ? ' 🚀 Đại lý mới: 3 tháng đầu được hưởng bậc trên.' : '') +
+          (dly.big ? ' 🚚 Đơn lớn: được bậc ' + esc(dly.name) + ' ngay.' : dly.boost ? ' 🚀 Đại lý mới: 3 tháng đầu được hưởng bậc trên.' : '') +
+          dlyNext(dly, base) +
           (dlyLow.length ? ' 💰 Sản phẩm giá vốn cao trừ ít hơn: ' + dlyLow.map(esc).join(', ') + '.' : '') +
         ' Đơn này tính cho <b>Kênh đại lý</b>, không vào doanh số và hoa hồng của bạn. Đại lý trả tiền trước (chuyển khoản).</div>' +
         (firstLow ? '<div class="small dly-warn">⚠️ Đại lý nhập lần đầu tối thiểu ' + money(dly.firstMin) + ' giá lẻ' + (mgr ? ' (bạn là quản lý nên vẫn lưu được).' : '. Thêm hàng, hoặc nhờ quản lý lên đơn.') + '</div>' : '') +
@@ -3992,7 +3993,7 @@
     form.addEventListener('change', sumSync); form.addEventListener('input', sumSync);
     function calc() {
       var ls = read(items), gs = read(gifts), base = ls.reduce(function (s, i) { return s + i.qty * i.price; }, 0), ship = Math.max(0, +F.shipping.value || 0);
-      var dly = eo ? null : dlyOf(F.phone.value), dlyWant = dly && base ? Math.round(ls.reduce(function (s, i) { return s + i.qty * i.price * (1 - dlyItemPct(dly, i) / 100); }, 0)) : 0; // 🏪 đại lý: tự trừ chiết khấu theo bậc, sản phẩm giá vốn cao trừ ít hơn
+      var dly = eo ? null : dlyUp(dlyOf(F.phone.value), base), dlyWant = dly && base ? Math.round(ls.reduce(function (s, i) { return s + i.qty * i.price * (1 - dlyItemPct(dly, i) / 100); }, 0)) : 0; // 🏪 đại lý: tự trừ chiết khấu theo bậc, sản phẩm giá vốn cao trừ ít hơn
       dlyLow = dly ? ls.filter(function (i) { return i.price && dlyItemPct(dly, i) < dly.pct; }).map(function (i) { return shortLabel(i.name + (i.variant ? ' – ' + i.variant : '')) + ' −' + dlyItemPct(dly, i) + '%'; }) : [];
       dlyCr = dly && dly.cr ? Math.min(dly.cr, dlyWant) : 0; dlyWant -= dlyCr; // 🎁 thưởng quý trước tự trừ (máy chủ daily.js dlOrderCheck tính lại)
       if (!totalEdited && base) F.total.value = (dly ? dlyWant : base) + ship;
@@ -4281,6 +4282,17 @@
   function dlyItemPct(dly, i) {
     var C = (S.d && S.d.rules && S.d.rules.dlCaps) || {}, k = costKey(i.name + ' ' + (i.variant || '')), c = C[k.f + '|' + k.w]; if (c == null) c = C[k.f];
     return c == null ? dly.pct : Math.min(dly.pct, c);
+  }
+  /** 🚚 Đơn lớn được bậc ngay (04/12/2026): giá lẻ của đơn ≥ mốc → dùng bậc cao hơn cho đơn này (giống api/src/daily.js upFor / dlOrderCheck). */
+  function dlyUp(dly, base) {
+    if (!dly || !dly.ups || !base) return dly;
+    var u = dly.ups.filter(function (x) { return base >= x.min; }).pop();
+    return u ? Object.assign({}, dly, { tier: u.tier, name: u.name, pct: u.pct, big: 1 }) : dly;
+  }
+  /** Gợi ý sale: còn thiếu bao nhiêu giá lẻ để đơn này lên mốc đơn lớn kế tiếp. */
+  function dlyNext(dly, base) {
+    var u = (dly.ups || []).filter(function (x) { return x.tier > dly.tier && base < x.min; })[0];
+    return u ? ' 💡 Đơn từ ' + money(u.min) + ' giá lẻ được ' + u.pct + '% ngay' + (base ? ' (còn thiếu ' + money(u.min - base) + ')' : '') + '.' : '';
   }
   function dlyOf(ph) { var D = S.d && S.d.rules && S.d.rules.dl; return D ? D[normPhone(ph)] || null : null; } // 🏪 khách là đại lý → {tier, name, pct, firstMin, shop, lead} (api/src/daily.js dlMap) // 10/11/2026: mục Tự tạo khách ẩn tới khi Quản trị bật (sau họp sale)
   function selfLine(name, month, t) {
@@ -18139,7 +18151,7 @@
       var j = D.j, cfg = j.cfg; foot(true);
       var h = '<p class="small muted" style="margin:0 0 10px">' + tierLine(cfg) + ' · tính theo tiền hàng <b>giá lẻ</b> · sale giới thiệu thưởng <b>' + cfg.bonus + '%</b> tiền nhập trong ' + cfg.bonusMonths + ' tháng đầu.' + (cfg.lead ? ' · 👩‍💼 phụ trách: <b>chị ' + esc(cfg.lead) + '</b>' : '') + '</p>';
       h += '<div class="kpis" style="margin:0 0 12px">' + kpi('🏪 Đại lý', j.sum.n, '', '', 'đang có') + kpi('💵 Tiền nhập tháng này', moneyShort(j.sum.thisPaid), j.sum.thisPaid ? 'good' : '', '', j.sum.orders + ' đơn · đã trừ chiết khấu') + kpi('📅 Tháng trước', moneyShort(j.sum.prevPaid), '', '', 'tiền nhập') + (j.sum.crBal ? kpi('🎁 Thưởng quý chưa dùng', moneyShort(j.sum.crBal), '', '', 'đại lý trừ vào đơn quý này') : '') + '</div>';
-      h += '<p class="hint" style="margin:0 0 10px">🎁 <b>Thưởng quý:</b> quý nhập từ ' + moneyShort(cfg.qMin) + ' giá lẻ → thưởng ' + cfg.qb + '% tiền đã trả' + (cfg.qGoal ? ', đạt mục tiêu đã đăng ký thêm ' + cfg.qGoal + '%' : '') + ', trừ vào đơn quý sau (CRM tự trừ). ' + (cfg.boost ? '🚀 <b>' + cfg.boost + ' tháng đầu</b> đại lý mới được hưởng bậc trên + gửi ' + esc(cfg.kit || 'bộ hàng mẫu') + '.' : '') + '</p>';
+      h += '<p class="hint" style="margin:0 0 10px">🎁 <b>Thưởng quý:</b> quý nhập từ ' + moneyShort(cfg.qMin) + ' giá lẻ → thưởng ' + cfg.qb + '% tiền đã trả' + (cfg.qGoal ? ', đạt mục tiêu đã đăng ký thêm ' + cfg.qGoal + '%' : '') + ', trừ vào đơn quý sau (CRM tự trừ). ' + (cfg.big2 || cfg.big3 ? '🚚 <b>Đơn lớn được bậc ngay:</b> ' + [cfg.big2 ? '1 đơn từ ' + moneyShort(cfg.big2) + ' giá lẻ → ' + cfg.tiers[1].pct + '%' : '', cfg.big3 ? 'từ ' + moneyShort(cfg.big3) + ' → ' + cfg.tiers[2].pct + '%' : ''].filter(Boolean).join(', ') + '. ' : '') + (cfg.boost ? '🚀 <b>' + cfg.boost + ' tháng đầu</b> đại lý mới được hưởng bậc trên + gửi ' + esc(cfg.kit || 'bộ hàng mẫu') + '.' : '') + '</p>';
       var aNew = (j.apps || []).filter(function (a) { return a.st === 'new'; }), aOld = (j.apps || []).filter(function (a) { return a.st !== 'new'; });
       if (aNew.length) h += '<div class="box dly-apps"><h3>📝 Đăng ký mới từ web (' + aNew.length + ')</h3><p class="hint" style="margin:0 0 8px">Người lạ tự đăng ký ở thucduonglanh.vn/dai-ly/. Gọi / Zalo làm quen, hỏi họ bán cho ai, rồi bấm <b>✅ Duyệt</b> (CRM mở sẵn form thêm đại lý) hoặc <b>✕ Không hợp</b>.</p>' + aNew.map(dlyAppCard).join('') + '</div>';
       if (!j.list.length) h += empty('Chưa có đại lý nào. Bấm <b>＋ Thêm đại lý</b> (số điện thoại + tên cửa hàng), rồi lên đơn như khách thường: CRM tự trừ chiết khấu.');
@@ -18241,13 +18253,15 @@
         '<h3 style="margin:14px 0 4px">🎁 Thưởng quý · 🎯 Mục tiêu · 🚀 3 tháng đầu</h3><p class="hint" style="margin:0 0 8px">Thưởng quý không trả tiền mặt: trừ vào đơn của quý sau, hết quý sau thì hết hạn. Không vượt trần giá vốn ở trên (sản phẩm đã sát trần thì không có thưởng quý).</p>' +
         '<div class="row2c"><label class="f"><span>Quý nhập từ (giá lẻ)</span><input type="text" inputmode="numeric" id="dlyQMin" value="' + (c.qMin || 0) + '"></label><label class="f"><span>Thưởng quý (% tiền đã trả)</span><input type="text" inputmode="decimal" id="dlyQb" value="' + (c.qb || 0) + '"></label><label class="f"><span>Đạt mục tiêu đã đăng ký: thêm (%)</span><input type="text" inputmode="decimal" id="dlyQg" value="' + (c.qGoal || 0) + '"></label></div>' +
         '<div class="row2c"><label class="f"><span>🚀 Đại lý mới hưởng bậc trên trong (tháng, 0 = tắt)</span><input type="number" min="0" max="12" id="dlyBoost" value="' + (c.boost || 0) + '"></label><label class="f"><span>🎁 Gửi đại lý mới</span><input type="text" id="dlyKit" maxlength="200" value="' + esc(c.kit || '') + '"></label></div>' +
+        '<h3 style="margin:14px 0 4px">🚚 Đơn lớn được bậc ngay</h3><p class="hint" style="margin:0 0 8px">1 đơn có tiền hàng giá lẻ từ mức này thì đơn đó được bậc cao hơn luôn, không chờ tháng sau (không cộng thêm ưu đãi 3 tháng đầu; đại lý giữ cố định bậc thì không áp). 0 = tắt. Ví dụ Trà DILVANG 155.000đ: 15 triệu ≈ 100 hộp, 45 triệu ≈ 300 hộp.</p>' +
+        '<div class="row2c"><label class="f"><span>1 đơn từ (giá lẻ) → bậc 2 · ' + c.tiers[1].pct + '%</span><input type="text" inputmode="numeric" id="dlyBig2" value="' + (c.big2 || 0) + '"></label><label class="f"><span>1 đơn từ (giá lẻ) → bậc 3 · ' + c.tiers[2].pct + '%</span><input type="text" inputmode="numeric" id="dlyBig3" value="' + (c.big3 || 0) + '"></label></div>' +
         '<label class="f"><span>👩‍💼 Người phụ trách đại lý (tên gọi, hiện cho sale khi cần nhờ)</span><input type="text" id="dlyLead" maxlength="40" value="' + esc(c.lead || '') + '"></label>' +
         '<p class="err" id="dlyErr"></p><div class="steps" style="margin-top:12px"><button class="btn pri" id="dlyCSave">Lưu mức</button><button class="btn ghost" id="dlyBack">Quay lại</button></div>';
       $('#dlyBack', m).onclick = list;
       var nv = function (s) { return Number(String(s).replace(/[^\d.,]/g, '').replace(',', '.')) || 0; };
       $('#dlyCSave', m).onclick = function () {
         var tiers = [0, 1, 2].map(function (i) { return { name: $('[data-dn="' + i + '"]', m).value, pct: nv($('[data-dp="' + i + '"]', m).value), min: moneyIn($('[data-dm="' + i + '"]', m).value) || 0 }; });
-        api('dl_cfg', { tiers: tiers, first: moneyIn($('#dlyFirst', m).value) || 0, top3: +$('#dlyTop3', m).value, bonus: nv($('#dlyBonus', m).value), bonusMonths: +$('#dlyBm', m).value, lead: $('#dlyLead', m).value, selfMin: moneyIn($('#dlySelf', m).value) || 0, keep: $('#dlyKeep', m).value, qMin: moneyIn($('#dlyQMin', m).value) || 0, qb: $('#dlyQb', m).value, qGoal: $('#dlyQg', m).value, boost: +$('#dlyBoost', m).value || 0, kit: $('#dlyKit', m).value }).then(function (j) { toast('Đã lưu mức chiết khấu ✓'); done(j); }, function (e) { $('#dlyErr', m).textContent = e.message; });
+        api('dl_cfg', { tiers: tiers, first: moneyIn($('#dlyFirst', m).value) || 0, top3: +$('#dlyTop3', m).value, bonus: nv($('#dlyBonus', m).value), bonusMonths: +$('#dlyBm', m).value, lead: $('#dlyLead', m).value, selfMin: moneyIn($('#dlySelf', m).value) || 0, keep: $('#dlyKeep', m).value, qMin: moneyIn($('#dlyQMin', m).value) || 0, qb: $('#dlyQb', m).value, qGoal: $('#dlyQg', m).value, boost: +$('#dlyBoost', m).value || 0, kit: $('#dlyKit', m).value, big2: moneyIn($('#dlyBig2', m).value) || 0, big3: moneyIn($('#dlyBig3', m).value) || 0 }).then(function (j) { toast('Đã lưu mức chiết khấu ✓'); done(j); }, function (e) { $('#dlyErr', m).textContent = e.message; });
       };
     }
     $('#dlyNew').onclick = function () { edit(null); };
@@ -18271,6 +18285,7 @@
       '<h2>Điều 2. Giá và chiết khấu</h2>' + L('Giá mua = giá bán lẻ niêm yết trên thucduonglanh.vn tại thời điểm đặt hàng trừ chiết khấu theo bậc:') + tiers +
       L('Một số sản phẩm có giá vốn cao được áp mức chiết khấu riêng thấp hơn bậc (ghi rõ trong bảng giá đại lý tại thời điểm đặt hàng).') +
       L('Bậc của mỗi tháng tính theo tổng tiền hàng (giá bán lẻ) Bên B đã nhập trong tháng trước, đã trừ đơn huỷ / hoàn. Bậc hiện tại của Bên B: <b>' + esc(e.tierName) + ' – chiết khấu ' + e.pct + '%</b>.') +
+      (cfg.big2 || cfg.big3 ? L('Đơn lớn: đơn hàng nào có tổng tiền hàng (giá bán lẻ) ' + [cfg.big2 ? 'từ ' + money(cfg.big2) + ' được tính ngay bậc ' + esc(cfg.tiers[1].name) + ' (' + cfg.tiers[1].pct + '%)' : '', cfg.big3 ? 'từ ' + money(cfg.big3) + ' được tính ngay bậc ' + esc(cfg.tiers[2].name) + ' (' + cfg.tiers[2].pct + '%)' : ''].filter(Boolean).join('; ') + ' cho chính đơn đó, nếu cao hơn bậc của tháng. Ưu đãi này không cộng dồn với ưu đãi mở thị trường.') : '') +
       (cfg.boost ? L('Ưu đãi mở thị trường: trong ' + cfg.boost + ' tháng đầu kể từ đơn nhập đầu tiên, Bên B được hưởng chiết khấu của bậc cao hơn 1 bậc và được Bên A gửi ' + esc(cfg.kit || 'bộ hàng mẫu dùng thử') + '.') : '') +
       (cfg.qb ? L('Thưởng quý: quý nào tổng tiền hàng (giá bán lẻ) Bên B nhập từ ' + money(cfg.qMin) + ' thì Bên B được thưởng ' + cfg.qb + '% số tiền đã thanh toán cho các đơn trong quý' + (cfg.qGoal ? '; nếu đạt mục tiêu quý Bên B đã đăng ký trước (không thấp hơn tiền hàng quý trước) thì được thêm ' + cfg.qGoal + '%' : '') + '. Tiền thưởng được trừ vào giá các đơn nhập trong quý kế tiếp, không trả bằng tiền mặt, hết quý kế tiếp thì hết hạn. Thưởng quý không áp dụng cho phần sản phẩm đã ở mức chiết khấu riêng tối đa.') : '') +
       '<h2>Điều 3. Đặt hàng, thanh toán, giao hàng</h2>' + L('Bên B đặt hàng qua điện thoại / Zalo của Bên A hoặc trang đặt hàng riêng Bên A cấp. Bên B thanh toán 100% bằng chuyển khoản trước khi Bên A gửi hàng. Phí vận chuyển theo thoả thuận từng đơn.') +

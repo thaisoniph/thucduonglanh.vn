@@ -23,6 +23,9 @@
  *   ③ 🎯 Mục tiêu quý: đại lý tự đăng ký (trang đặt hàng) hoặc người phụ trách ghi hộ → dl_list.goals {'yyyy-Qn': tiền giá lẻ}.
  *      Mục tiêu ≥ max(qMin, tiền nhập quý trước) (phải là cam kết tăng). Đăng ký trong tháng đầu của quý hoặc khi quý này chưa nhập → áp quý này,
  *      không thì áp quý sau. Sau tháng đầu chỉ được nâng, không hạ.
+ * - 04/12/2026 🚚 Đơn lớn được bậc ngay (học bảng giá DILVANG của Thủy: lấy 100 / 300 hộp được giá tốt luôn): 1 đơn có tiền hàng giá lẻ ≥ big2
+ *   → đơn đó tính bậc 2, ≥ big3 → bậc 3, không phải chờ tháng sau. Lấy bậc cao hơn giữa bậc tháng và bậc đơn (không cộng thêm ưu đãi 3 tháng đầu).
+ *   Đại lý bị giữ cố định bậc (fix) thì theo bậc cố định. upsOf → dlMap.ups / dlMe.ups (CRM app.js dlyUp, main.js initDlOrder tính giống máy chủ).
  */
 import { all, first, kvGet, kvJson, kvSet, normPhone, fmt, fmtDate, isVoid, esc, DAY, nrm } from './lib.js';
 import { staffOf, staffHit } from './partner.js';
@@ -33,7 +36,8 @@ const CFG_DEF = {
   tiers: [{ name: 'Đại lý', pct: 30, min: 5000000 }, { name: 'Đại lý Bạc', pct: 35, min: 15000000 }, { name: 'Nhà phân phối tỉnh', pct: 40, min: 50000000 }],
   first: 5000000, top3: 3, bonus: 3, bonusMonths: 3, lead: 'Thủy', selfMin: 1000000, // selfMin: mỗi đơn đại lý tự đặt trên web tối thiểu (giá lẻ)
   keep: 25, // keep: công ty giữ lãi gộp tối thiểu bao nhiêu % giá lẻ ở mọi sản phẩm (giới hạn chiết khấu theo giá vốn)
-  qb: 2, qGoal: 1, qMin: 15000000, boost: 3, kit: 'Bộ hàng mẫu dùng thử + tờ rơi giới thiệu sản phẩm' // 25/11/2026: thưởng quý, mục tiêu quý, 3 tháng đầu
+  qb: 2, qGoal: 1, qMin: 15000000, boost: 3, kit: 'Bộ hàng mẫu dùng thử + tờ rơi giới thiệu sản phẩm', // 25/11/2026: thưởng quý, mục tiêu quý, 3 tháng đầu
+  big2: 15000000, big3: 45000000 // 04/12/2026: 1 đơn từ big2 / big3 (giá lẻ) được bậc 2 / 3 ngay (0 = tắt)
 };
 const COMPANY = { name: 'CÔNG TY TNHH TẬP ĐOÀN VITAGREEN NUTRITION', mst: '0111053409', addr: 'HA10-SP8A-15, Đường Hải Âu 8A, KĐT Vinhomes Ocean Park, Gia Lâm, TP. Hà Nội', hotline: '0966 326 522', rep: 'Nguyễn Văn Hiếu', repTitle: 'Giám đốc' };
 
@@ -80,6 +84,13 @@ function boostUntil(cfg, e, mine) {
   if (!(Number(cfg.boost) > 0) || Number(e.fix)) return 0;
   return (mine.length ? mine[0].t : Date.now()) + cfg.boost * 30.5 * DAY;
 }
+/** 🚚 Các bậc "đơn lớn" cao hơn bậc hiện tại: [{min, tier, name, pct}] (đơn có giá lẻ ≥ min được bậc đó ngay). Giữ cố định bậc → không áp. */
+export function upsOf(cfg, e, tier) {
+  if (Number(e && e.fix)) return [];
+  return [[cfg.big2, 2], [cfg.big3, 3]].filter(r => Number(r[0]) > 0 && r[1] > tier).map(r => ({ min: Math.round(Number(r[0])), tier: r[1], name: cfg.tiers[r[1] - 1].name, pct: cfg.tiers[r[1] - 1].pct }));
+}
+/** Bậc đơn lớn mà 1 đơn giá lẻ `list` đạt được (null = không). */
+export const upFor = (ups, list) => (ups || []).filter(u => list >= u.min).pop() || null;
 /** Bậc tháng này + tháng sau + bậc thật (không ưu đãi) của 1 đại lý. */
 function tierAll(cfg, e, mine, now) {
   const bm = {}, k = ym(now), nk = ymShift(k, 1), until = boostUntil(cfg, e, mine);
@@ -178,7 +189,7 @@ export async function dlMap(x) {
   const cfg = await dlCfg(x), os = await dlOrders(x), now = Date.now(), out = {};
   keys.forEach(ph => {
     const mine = os.filter(o => o.ph === ph), ta = tierAll(cfg, L[ph], mine, now), T = cfg.tiers[ta.tier - 1], cr = qCredit(cfg, L[ph], mine, now);
-    out[ph] = { tier: ta.tier, name: T.name, pct: T.pct, firstMin: mine.length ? 0 : cfg.first, shop: L[ph].name || '', lead: cfg.lead || '', boost: ta.until ? 1 : 0, cr: cr.bal, crFrom: cr.from };
+    out[ph] = { tier: ta.tier, name: T.name, pct: T.pct, firstMin: mine.length ? 0 : cfg.first, shop: L[ph].name || '', lead: cfg.lead || '', boost: ta.until ? 1 : 0, cr: cr.bal, crFrom: cr.from, ups: upsOf(cfg, L[ph], ta.tier) };
   });
   return out;
 }
@@ -186,14 +197,15 @@ export async function dlMap(x) {
 /** Gọi trong lúc tạo đơn: khách là đại lý → kiểm tra giá, trả % chiết khấu. null = không phải đại lý. */
 export async function dlOrderCheck(x, u, phone, items, sub, ship) {
   const L = await dlList(x); if (!L[phone]) return null;
-  const m = (await dlMap(x))[phone], caps = await dlCaps(x), real = items.filter(i => !i.gift), list = real.reduce((s, i) => s + (Number(i.price) || 0) * (Number(i.qty) || 0), 0);
+  const m0 = (await dlMap(x))[phone], caps = await dlCaps(x), real = items.filter(i => !i.gift), list = real.reduce((s, i) => s + (Number(i.price) || 0) * (Number(i.qty) || 0), 0);
+  const up = upFor(m0.ups, list), m = up ? Object.assign({}, m0, { tier: up.tier, name: up.name, pct: up.pct }) : m0; // 🚚 đơn lớn được bậc ngay
   if (!list) return { error: 'Đơn đại lý cần sản phẩm có giá niêm yết (chọn sản phẩm trong danh sách gợi ý) để CRM trừ chiết khấu.' };
   const lines = real.map(i => { const nm = i.name + ' ' + (i.variant || ''), pct = dlPctOf(caps, m.pct, nm); return { name: nm, pct, list: (Number(i.price) || 0) * (Number(i.qty) || 0) }; });
   const want = Math.round(lines.reduce((s, l) => s + l.list * (1 - l.pct / 100), 0)), eff = Math.round((list - want) * 1000 / list) / 10;
   const crOk = Math.min(m.cr || 0, want), cr = Math.max(0, Math.min(crOk, want - sub)), crq = qOf(ym(Date.now())); // 🎁 thưởng quý trước trừ vào đơn này (phần sale đã trừ)
   if (u.level < 2 && sub < want - crOk - 1000) return { error: 'Tiền hàng ' + fmt(sub) + ' thấp hơn giá đại lý ' + m.name + ' (giá lẻ ' + fmt(list) + ', chiết khấu ' + (eff === m.pct ? m.pct + '%' : 'theo từng sản phẩm, bình quân ' + String(eff).replace('.', ',') + '%') + ' = ' + fmt(want) + (crOk ? ', trừ thưởng quý ' + fmt(crOk) + ' = ' + fmt(want - crOk) : '') + '). Muốn giảm thêm thì nhờ ' + (m.lead ? 'chị ' + m.lead + ' (phụ trách đại lý)' : 'quản lý') + ' lên đơn.' };
   if (u.level < 2 && m.firstMin && list < m.firstMin) return { error: 'Đại lý nhập lần đầu tối thiểu ' + fmt(m.firstMin) + ' (tính theo giá lẻ). Đơn này giá lẻ ' + fmt(list) + '. Thêm hàng, hoặc nhờ ' + (m.lead ? 'chị ' + m.lead + ' (phụ trách đại lý)' : 'quản lý') + ' lên đơn.' };
-  return { list, pct: eff, tierName: m.name, want, r: roomOf(caps, lines), cr, crq, note: '🏪 Đơn đại lý ' + m.name + ' −' + (eff === m.pct ? m.pct + '%' : String(eff).replace('.', ',') + '% (riêng từng sản phẩm theo giá vốn)') + ' (giá lẻ ' + fmt(list) + ')' + (cr ? ' · 🎁 trừ thưởng ' + m.crFrom + ' ' + fmt(cr) : '') + (m.boost ? ' · 🚀 ưu đãi 3 tháng đầu' : '') + ' · ' + u.name + ' lên đơn' };
+  return { list, pct: eff, tierName: m.name, want, r: roomOf(caps, lines), cr, crq, note: '🏪 Đơn đại lý ' + m.name + ' −' + (eff === m.pct ? m.pct + '%' : String(eff).replace('.', ',') + '% (riêng từng sản phẩm theo giá vốn)') + ' (giá lẻ ' + fmt(list) + ')' + (cr ? ' · 🎁 trừ thưởng ' + m.crFrom + ' ' + fmt(cr) : '') + (up ? ' · 🚚 đơn lớn được bậc ngay' : m.boost ? ' · 🚀 ưu đãi 3 tháng đầu' : '') + ' · ' + u.name + ' lên đơn' };
 }
 /** Ghi giá lẻ của đơn đại lý vừa tạo (+ room dưới trần giá vốn, thưởng quý đã trừ). */
 export async function dlOrderSave(x, id, phone, chk) {
@@ -250,7 +262,7 @@ async function dlByKey(x, key) {
 async function dlState(x, ph, e) {
   const cfg = await dlCfg(x), os = (await dlOrders(x)).filter(o => o.ph === ph), now = Date.now(), ta = tierAll(cfg, e, os, now), bm = ta.bm, k = ta.k;
   return { cfg, os, tier: ta.tier, base: ta.base, until: ta.until, T: cfg.tiers[ta.tier - 1], next: ta.next, thisList: bm[k] || 0, prevList: bm[ymShift(k, -1)] || 0, firstMin: os.length ? 0 : cfg.first,
-    cr: qCredit(cfg, e, os, now), qs: qState(cfg, e, os, now) };
+    cr: qCredit(cfg, e, os, now), qs: qState(cfg, e, os, now), ups: upsOf(cfg, e, ta.tier) };
 }
 const dlUnit = (price, pct) => Math.round(price * (1 - pct / 100) / 100) * 100; // giá đại lý / 1 sản phẩm, làm tròn 100đ
 /** Trang /dai-ly/dat-hang/: chào, bậc, bảng giá đại lý, địa chỉ nhận lần trước, đơn gần đây. */
@@ -266,9 +278,10 @@ export async function dlMe(x, d) {
     tier: st.tier, tierName: st.T.name, pct: st.T.pct, nextTier: st.next, nextName: st.cfg.tiers[st.next - 1].name, nextPct: st.cfg.tiers[st.next - 1].pct, fixed: Number(e.fix) || 0,
     thisList: st.thisList, prevList: st.prevList, firstMin: st.firstMin, selfMin: st.cfg.selfMin, tiers: st.cfg.tiers, top3: st.cfg.top3, toT2: Math.max(0, T2.min - st.thisList),
     boost: st.until ? { until: st.until, baseName: st.cfg.tiers[st.base - 1].name, basePct: st.cfg.tiers[st.base - 1].pct, months: st.cfg.boost } : null,
-    credit: st.cr.bal ? { bal: st.cr.bal, from: st.cr.from, until: st.cr.until } : null,
+    credit: st.cr.bal ? { bal: st.cr.bal, from: st.cr.from, until: st.cr.until } : null, ups: st.ups,
     quarter: { name: st.qs.name, list: st.qs.list, goal: st.qs.goal, qMin: st.cfg.qMin, qb: st.cfg.qb, qGoal: st.cfg.qGoal, left: st.qs.left, projRate: st.qs.projRate, goalQ: st.qs.goalQ, goalQName: st.qs.goalQName, goalMin: st.qs.goalMin, goalNext: st.qs.goalNext },
-    items: items.map(i => { const p = dlPctOf(caps, st.T.pct, i.name + ' ' + i.variant); return { id: i.id, name: i.name, variant: i.variant, img: i.img || '', price: i.price, pct: p, dl: dlUnit(i.price, p) }; }),
+    items: items.map(i => { const nm = i.name + ' ' + i.variant, p = dlPctOf(caps, st.T.pct, nm); return { id: i.id, name: i.name, variant: i.variant, img: i.img || '', price: i.price, pct: p, dl: dlUnit(i.price, p),
+      up: st.ups.map(u => { const q = dlPctOf(caps, u.pct, nm); return { pct: q, dl: dlUnit(i.price, q) }; }) }; }), // 🚚 giá khi đơn đủ mức đơn lớn (theo thứ tự ups)
     addr: last ? { name: last.name, province: last.province || '', ward: last.ward || '', address: last.address || '' } : c ? { name: c.name, province: c.province || '', ward: '', address: c.address || '' } : null,
     orders: rec.map(o => ({ id: o.id, time: Number(o.time) || 0, total: Number(o.total) || 0, status: o.status || '', paid: o.paid || '' }))
   };
@@ -285,7 +298,7 @@ export async function dlOrderWeb(x, d, h) {
   if (want.some(i => i.qty > 2000)) return { ok: false, error: 'Số lượng lớn quá, bạn nhắn Zalo 0966 326 522 để đặt riêng nhé.' };
   const t = (v, m) => String(v || '').trim().replace(/\s+/g, ' ').slice(0, m), name = t(d.name, 80) || e.name, province = t(d.province, 60), ward = t(d.ward, 80), address = t(d.address, 200), note = t(d.note, 300);
   if (!province || address.length < 4) return { ok: false, error: 'Bạn ghi địa chỉ nhận hàng (số nhà, đường) và tỉnh / thành giúp nhé.' };
-  const pct = st.T.pct, list = want.reduce((s, i) => s + i.p.price * i.qty, 0);
+  const list = want.reduce((s, i) => s + i.p.price * i.qty, 0), up = upFor(st.ups, list), T = up ? st.cfg.tiers[up.tier - 1] : st.T, pct = T.pct; // 🚚 đơn lớn được bậc ngay
   const lines = [], items = want.map(i => { const nm = i.p.name + ' ' + (i.p.variant || ''), p1 = dlPctOf(caps, pct, nm), u1 = dlUnit(i.p.price, p1); lines.push({ name: nm, pct: p1, list: i.p.price * i.qty }); return { name: i.p.name, variant: i.p.variant || '', qty: i.qty, price: u1, subtotal: u1 * i.qty }; });
   const goods = items.reduce((s, i) => s + i.subtotal, 0), eff = Math.round((list - goods) * 1000 / list) / 10, effT = eff === pct ? pct + '%' : String(eff).replace('.', ',') + '% (riêng từng sản phẩm theo giá vốn)';
   const cr = Math.min(st.cr.bal, goods), paid = goods - cr; // 🎁 thưởng quý trước tự trừ vào đơn
@@ -298,18 +311,18 @@ export async function dlOrderWeb(x, d, h) {
   if (recent.length >= 5) return { ok: false, error: 'Hôm nay bạn đã gửi 5 đơn rồi. Cần đặt thêm, bạn nhắn Zalo 0966 326 522 nhé.' };
   let id = ''; for (let n = 0; n < 6 && !id; n++) { const c = 'DL' + fmtDate(now, 'yyMMdd') + Math.floor(1000 + Math.random() * 9000); if (!(await first(x.db, 'SELECT rid FROM orders WHERE id = ?', c))) id = c; }
   if (!id) return { ok: false, error: 'Máy chủ đang bận, bạn bấm gửi lại giúp nhé.' };
-  const tag = '🏪 Đại lý tự đặt trên web · Đơn đại lý ' + st.T.name + ' −' + effT + ' (giá lẻ ' + fmt(list) + ')' + (cr ? ' · 🎁 trừ thưởng ' + st.cr.from + ' ' + fmt(cr) : '') + (st.until ? ' · 🚀 ưu đãi 3 tháng đầu' : '');
+  const tag = '🏪 Đại lý tự đặt trên web · Đơn đại lý ' + T.name + ' −' + effT + ' (giá lẻ ' + fmt(list) + ')' + (cr ? ' · 🎁 trừ thưởng ' + st.cr.from + ' ' + fmt(cr) : '') + (up ? ' · 🚚 đơn lớn được bậc ngay' : st.until ? ' · 🚀 ưu đãi 3 tháng đầu' : '');
   await h.saveOrder(x, { id, customer: { name, phone: ph, province, district: ward, address, note: tag + (note ? ' · 💬 ' + note : '') }, items, subtotal: paid, shipping: 0, total: paid, payment: 'bank', source: 'Đại lý tự đặt (web)', first_source: 'Đại lý tự đặt (web)' },
     { by: DL_SELLER, status: 'Mới' });
   await dlOrderSave(x, id, ph, { list, pct: eff, r: roomOf(caps, lines), cr, crq: st.cr.q });
   const keeper = e.by || (h.staff.indexOf(st.cfg.lead) >= 0 ? st.cfg.lead : ''); // khách đại lý chưa có người chăm → sale giới thiệu, không thì người phụ trách đại lý
   if (keeper) await x.db.prepare("UPDATE customers SET owner = ? WHERE phone = ? AND (owner = '' OR owner IS NULL OR owner = ?)").bind(keeper, ph, DL_SELLER).run();
-  const msg = '🏪 <b>ĐẠI LÝ TỰ ĐẶT HÀNG</b> – ' + esc(id) + '\n🏬 ' + esc(e.name || name) + ' – <b>' + esc(ph) + '</b> · ' + esc(st.T.name) + ' −' + esc(effT) + '\n' +
+  const msg = '🏪 <b>ĐẠI LÝ TỰ ĐẶT HÀNG</b> – ' + esc(id) + '\n🏬 ' + esc(e.name || name) + ' – <b>' + esc(ph) + '</b> · ' + esc(T.name) + ' −' + esc(effT) + (up ? ' (🚚 đơn lớn)' : '') + '\n' +
     items.map(i => '• ' + esc(i.name + (i.variant ? ' ' + i.variant : '')) + ' x' + i.qty).join('\n') +
     '\n💰 Giá lẻ ' + fmt(list) + (cr ? ' → giá đại lý ' + fmt(goods) + ' − thưởng quý ' + fmt(cr) : '') + ' → đại lý trả <b>' + fmt(paid) + '</b> (chuyển khoản trước, miễn ship)\n📍 ' + esc([address, ward, province].filter(Boolean).join(', ')) + (note ? '\n💬 ' + esc(note) : '') +
     '\n👉 ' + (st.cfg.lead ? 'Chị ' + esc(st.cfg.lead) + ' g' : 'G') + 'ọi xác nhận, kiểm tiền vào rồi đổi đơn sang Đã xác nhận để kho soạn hàng';
   x.later((async () => { await telegram(x.env, msg); if (st.cfg.lead && h.staff.indexOf(st.cfg.lead) >= 0) await h.telegramUser(x, st.cfg.lead, msg); })().catch(er => console.error('dl tg', er.message)));
-  return { ok: true, id, total: paid, list, pct: eff, off: list - goods, cr };
+  return { ok: true, id, total: paid, list, pct: eff, off: list - goods, cr, big: up ? T.name : '' };
 }
 /** 🎯 Đại lý tự đăng ký mục tiêu quý trên trang đặt hàng. */
 export async function dlGoalWeb(x, d) {
@@ -426,8 +439,10 @@ export async function crmDaily(x, u, d, log, staffNames) {
     const pick = (k, lo, hi) => { const v = d[k] == null || d[k] === '' ? old[k] : Number(String(d[k]).replace(',', '.')); return v >= lo && v <= hi ? v : NaN; };
     const qb = pick('qb', 0, 10), qGoal = pick('qGoal', 0, 10), qMin = Math.round(pick('qMin', 0, 1e10)), boost = Math.round(pick('boost', 0, 12)), kit = d.kit == null ? old.kit : String(d.kit).trim().slice(0, 200);
     if ([qb, qGoal, qMin, boost].some(Number.isNaN)) return { ok: false, error: 'Kiểm tra lại: thưởng quý 0–10%, cộng thêm khi đạt mục tiêu 0–10%, ưu đãi đầu 0–12 tháng.' };
-    await kvSet(x.db, 'dl_cfg', JSON.stringify({ tiers, first: firstMin, bonus, bonusMonths, top3, lead, selfMin, keep, qb, qGoal, qMin, boost, kit }));
-    await log(x, u, 'Cài đặt đại lý', '', '', tiers.map(r => r.name + ' ' + r.pct + '% từ ' + fmt(r.min)).join(' · '), 'phụ trách ' + (lead || '—') + ' · đơn đầu ' + fmt(firstMin) + ' · tự đặt từ ' + fmt(selfMin) + ' · giữ lãi gộp ≥ ' + keep + '% giá lẻ' + ' · thưởng sale ' + bonus + '% ' + bonusMonths + ' tháng' + ' · thưởng quý ' + qb + '% (+' + qGoal + '% đạt mục tiêu) từ ' + fmt(qMin) + ' · ưu đãi đầu ' + boost + ' tháng');
+    const big2 = Math.round(pick('big2', 0, 1e11)), big3 = Math.round(pick('big3', 0, 1e11)); // 🚚 đơn lớn được bậc ngay (0 = tắt)
+    if ([big2, big3].some(Number.isNaN) || (big2 && big3 && big3 <= big2)) return { ok: false, error: 'Đơn lớn: mức được bậc 3 phải cao hơn mức được bậc 2 (0 = tắt).' };
+    await kvSet(x.db, 'dl_cfg', JSON.stringify({ tiers, first: firstMin, bonus, bonusMonths, top3, lead, selfMin, keep, qb, qGoal, qMin, boost, kit, big2, big3 }));
+    await log(x, u, 'Cài đặt đại lý', '', '', tiers.map(r => r.name + ' ' + r.pct + '% từ ' + fmt(r.min)).join(' · '), 'phụ trách ' + (lead || '—') + ' · đơn đầu ' + fmt(firstMin) + ' · tự đặt từ ' + fmt(selfMin) + ' · giữ lãi gộp ≥ ' + keep + '% giá lẻ' + ' · thưởng sale ' + bonus + '% ' + bonusMonths + ' tháng' + ' · thưởng quý ' + qb + '% (+' + qGoal + '% đạt mục tiêu) từ ' + fmt(qMin) + ' · ưu đãi đầu ' + boost + ' tháng' + ' · đơn lớn: từ ' + (big2 ? fmt(big2) : 'tắt') + ' bậc 2, từ ' + (big3 ? fmt(big3) : 'tắt') + ' bậc 3');
     return dlView(x, u);
   }
   return { ok: false, error: 'Không rõ thao tác: ' + a };

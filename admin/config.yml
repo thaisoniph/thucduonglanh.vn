@@ -788,6 +788,11 @@ collections:
               - { label: "Đạt mục tiêu quý: thưởng thêm (%)", name: qgoal, widget: number, value_type: int, min: 0, max: 10, default: 1 }
               - { label: "Thưởng quý khi quý nhập từ (triệu, giá lẻ)", name: qmin, widget: number, value_type: int, min: 0, max: 5000, default: 15 }
               - { label: "Đại lý mới hưởng bậc trên trong (tháng, 0 = không hiện)", name: boost, widget: number, value_type: int, min: 0, max: 12, default: 3 }
+              - { label: "1 đơn lớn được bậc Bạc ngay từ (triệu, giá lẻ, 0 = tắt)", name: big2, widget: number, value_type: int, min: 0, max: 5000, default: 15 }
+              - { label: "1 đơn lớn được bậc Nhà phân phối ngay từ (triệu, giá lẻ, 0 = tắt)", name: big3, widget: number, value_type: int, min: 0, max: 5000, default: 45 }
+              - { label: "Sản phẩm chủ lực cho máy tính lãi", name: star, widget: relation, collection: products, value_field: "{{slug}}", search_fields: [name], display_fields: [name], required: false, hint: "Trang hiện máy tính 'nhập bao nhiêu hộp, lãi bao nhiêu' cho sản phẩm này. Bỏ trống = Trà DILVANG." }
+              - { label: "Câu về ship và thanh toán", name: ship_note, widget: string, required: false, default: "Miễn phí ship mỗi đơn nhập từ 1 triệu (giá lẻ), chuyển khoản trước." }
+              - { label: "Câu cho đơn rất lớn (hiện khi máy tính chạm bậc cao nhất)", name: big_note, widget: string, required: false, hint: "Ví dụ: Nhập từ 500 hộp mỗi lần? Nhắn Zalo để bàn giá nhà phân phối riêng. Bỏ trống = không hiện." }
           - label: "Ưu đãi chỉ có khi đặt trên website"
             name: web_offer
             i18n: true

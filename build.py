@@ -2182,18 +2182,33 @@ DLJ_PATH = "/dai-ly/" if DLJ.get("enabled") else ""
 
 
 def page_dl_join():
-    """🏪 Đăng ký làm đại lý /dai-ly/ (đợt 2, 23/11/2026): cửa hàng / người bán online tự đăng ký → báo Telegram → người phụ trách (CRM dl_cfg.lead) gọi làm quen
-    rồi Duyệt ở CRM → Cài đặt → 🏪 Đại lý. Chữ từ site.json "dl_join" (/admin); mức THẬT ở CRM (api/src/daily.js dl_cfg). main.js initDlJoin gửi api daily.js dlApply."""
+    """🏪 Đăng ký làm đại lý /dai-ly/ (đợt 2, 23/11/2026; 04/12/2026 làm lại cho hấp dẫn): cửa hàng / người bán online tự đăng ký → báo Telegram → người phụ trách
+    (CRM dl_cfg.lead) gọi làm quen rồi Duyệt ở CRM → Cài đặt → 🏪 Đại lý. Chữ từ site.json "dl_join" (/admin); mức THẬT ở CRM (api/src/daily.js dl_cfg).
+    main.js initDlJoin gửi api daily.js dlApply; initDlCalc = 🧮 máy tính lãi của sản phẩm chủ lực (mặc định Trà DILVANG).
+    Bảng giá nhập từng sản phẩm KHÔNG đăng công khai (anh Sơn hỏi 04/12/2026): trang chỉ hiện % theo bậc + máy tính lãi của 1 sản phẩm chủ lực;
+    bảng giá đầy đủ gửi qua Zalo sau khi đăng ký và nằm trong link đặt hàng riêng của đại lý (/dai-ly/dat-hang/)."""
     p1, p2, p3, fst, m2, m3 = (int(num(DLJ.get(k)) or 0) for k in ("pct1", "pct2", "pct3", "first", "min2", "min3"))
     qb, qg, qm, bst = (int(num(DLJ.get(k)) or 0) for k in ("qb", "qgoal", "qmin", "boost"))  # 25/11/2026: thưởng quý, mục tiêu quý, ưu đãi tháng đầu
+    b2, b3 = (int(num(DLJ.get(k)) or 0) for k in ("big2", "big3"))  # 04/12/2026: 1 đơn lớn được bậc ngay (triệu, giá lẻ; 0 = tắt)
+    ship = (DLJ.get("ship_note") or "Miễn phí ship mỗi đơn nhập, chuyển khoản trước.").strip()
+    big_note = (DLJ.get("big_note") or "").strip()
+    ship_tick = re.sub(r"\s*\(.*?\)", "", ship.split(",")[0]).rstrip(".")  # ô ✅ đầu trang: vế đầu, bỏ ngoặc
+    hot, zl = SITE["hotline"], "https://zalo.me/" + tel(SITE.get("zalo") or SITE["hotline"])
+    # 🌟 sản phẩm chủ lực cho máy tính lãi (hộp lẻ, giá như bảng giá đại lý /dl-gia.json)
+    star_slug = DLJ.get("star") or "tra-hoa-tan-dilvang-dinh-lang-che-vang"
+    star_p = next((p for p in PRODUCTS if p["slug"] == star_slug), None)
+    star_i = next((i for i in dl_prices()["items"] if i["id"].startswith(star_slug + "~")), None)
+    unit = lambda price, pc: int(price * (100 - pc) / 100 / 100 + 0.5) * 100  # = api/src/daily.js dlUnit (làm tròn 100đ)
     kinds = ["Cửa hàng thực phẩm sạch / chay", "Tiệm thực dưỡng", "Spa / phòng tập / yoga", "Bán online (Facebook, Zalo, TikTok)", "Hội nhóm, cộng đồng", "Khác"]
     chips = "".join(f'<label class="cn-chip"><input type="checkbox" name="kind" value="{esc(c)}"><span>{esc(c)}</span></label>' for c in kinds)
     plans = ["Dưới 5 triệu", "5 – 15 triệu", "15 – 50 triệu", "Trên 50 triệu", "Chưa rõ"]
     opts = "".join(f'<option value="{esc(o)}">{esc(o)}</option>' for o in plans)
-    ex = fst * 1000000
+    ups = [(b, t) for b, t in ((b2, 2), (b3, 3)) if b]
+    big_txt = ", ".join(f"1 đơn từ {b} triệu được {(p2, p3)[t - 2]}% ngay" for b, t in ups)
     rules = [
         f"Đại lý mua hàng về tự bán, chuyển khoản trước 100% mỗi lần nhập. Lần đầu nhập từ {fst} triệu (tính theo giá lẻ trên web).",
         f"Chiết khấu tính theo tổng tiền hàng giá lẻ đã nhập trong tháng trước: {p1}% (Đại lý), {p2}% khi tháng trước nhập từ {m2} triệu (Đại lý Bạc), {p3}% khi nhập từ {m3} triệu 3 tháng liền (Nhà phân phối tỉnh). Bậc được xét lại đầu mỗi tháng.",
+        *([f"Đơn lớn được bậc ngay: {big_txt} (tính theo giá lẻ của chính đơn đó), không cần chờ tháng sau. Không cộng dồn với ưu đãi mở thị trường."] if ups else []),
         "Một số sản phẩm có giá vốn cao (ví dụ xì dầu) có mức chiết khấu riêng thấp hơn bậc, ghi rõ trong bảng giá đại lý.",
         *([f"Ưu đãi mở thị trường: {bst} tháng đầu kể từ đơn nhập đầu tiên, bạn được hưởng chiết khấu của bậc cao hơn 1 bậc và nhận bộ hàng mẫu dùng thử, tờ rơi để giới thiệu cho khách."] if bst else []),
         *([f"Thưởng quý: quý nào bạn nhập từ {qm} triệu (giá lẻ) thì được thưởng {qb}% tiền hàng đã trả" + (f", đạt mục tiêu quý bạn tự đăng ký (không thấp hơn quý trước) thì thêm {qg}%" if qg else "") + ". Tiền thưởng tự trừ vào các đơn nhập của quý sau (không đổi ra tiền mặt, hết quý sau thì hết hạn). Sản phẩm đã có mức chiết khấu riêng tối đa thì không cộng thưởng quý."] if qb else []),
@@ -2205,23 +2220,137 @@ def page_dl_join():
         BRAND + " có thể tạm dừng hợp tác nếu đại lý vi phạm các điều trên, và sẽ báo trước qua Zalo khi đổi chính sách.",
     ]
     rules_html = "".join(f"<li>{esc(r)}</li>" for r in rules)
-    tiers = [("🏪", "Đại lý", f"Nhập lần đầu từ {fst} triệu", p1), ("🥈", "Đại lý Bạc", f"Tháng trước nhập từ {m2} triệu", p2), ("🥇", "Nhà phân phối tỉnh", f"Từ {m3} triệu / tháng, 3 tháng liền", p3)]
+    tiers = [("🏪", "Đại lý", f"Nhập lần đầu từ {fst} triệu", p1), ("🥈", "Đại lý Bạc", f"Tháng trước nhập từ {m2} triệu" + (f" hoặc 1 đơn từ {b2} triệu" if b2 else ""), p2),
+             ("🥇", "Nhà phân phối tỉnh", f"Từ {m3} triệu / tháng, 3 tháng liền" + (f" hoặc 1 đơn từ {b3} triệu" if b3 else ""), p3)]
     tier_html = "".join(f'<div class="dlj-tier"><span class="dlj-ic">{ic}</span><b>{esc(n)}</b><span class="dlj-pct">−{pc}%</span><small>{esc(c)}</small></div>' for ic, n, c, pc in tiers)
-    body = f'''<section class="section plg-page rf-page ctvj-page dlj-page"><div class="container plg-in">
-  <p class="join-eye">🏪 Đại lý {BRAND}</p>
-  <h1 class="plg-h"><span class="nw">Nhập hàng lành</span> <span class="nw">về bán,</span> <span class="nw">chiết khấu</span> <span class="nw">đến {p3}%</span></h1>
-  <p class="plg-lead">Bạn có cửa hàng, spa, phòng tập, hay bán online cho người quan tâm ăn uống lành mạnh? Làm đại lý {BRAND}: nhập hàng giá tốt, bán đúng giá web, phần chênh là của bạn. Nhập càng nhiều, chiết khấu càng cao.</p>
+    plus = ([f'<li>🚚 <b>Đơn lớn được bậc ngay</b>, không chờ tháng sau</li>'] if ups else []) + ([f'<li>🚀 <b>{bst} tháng đầu</b> hưởng bậc trên + bộ hàng mẫu</li>'] if bst else []) + \
+        ([f'<li>🎁 <b>Thưởng quý {qb}%</b>' + (f'–{qb + qg}%' if qg else '') + ' trừ vào đơn quý sau</li>'] if qb else [])
+    plus_html = f'<ul class="dlj-plus">{"".join(plus)}</ul>' if plus else ""
+    # ---- 🧮 máy tính lãi (main.js initDlCalc) + số ở đầu trang
+    calc_html, hero_star = "", ""
+    if star_i and star_p:
+        pr = star_i["price"]
+        n0 = max(1, -(-fst * 1000000 // pr))  # số hộp tối thiểu lần đầu
+        lo, hi = pr - unit(pr, p1), pr - unit(pr, p3)
+        star_name = "Trà DILVANG" if "dilvang" in star_slug else (star_p.get("short_name") or star_p["name"])
+        cfg = {"name": star_name, "unit": "hộp", "price": pr, "pct": [p1, p2, p3], "first": fst * 1000000, "min2": m2 * 1000000,
+               "big": [[b * 1000000, t] for b, t in ups], "boost": bst, "names": ["Đại lý", "Đại lý Bạc", "Nhà phân phối tỉnh"], "n0": n0, "bigNote": big_note}
+        presets = [(n0, f"Đơn đầu, {fst} triệu")] + [(-(-b * 1000000 // pr), f"{b} triệu · −{(p2, p3)[t - 2]}% ngay") for b, t in ups]
+        n_init = presets[1][0] if len(presets) > 1 else n0
+        pre_html = "".join(f'<button type="button" class="dlx-pre" data-n="{n}"><b>{n} hộp</b><small>{esc(lb)}</small></button>' for n, lb in dict(presets).items())
+        img = img_url(star_p["images"][1] if len(star_p.get("images") or []) > 1 else star_p["images"][0], 600)
+        hero_star = f'''<a class="dlx-star" href="#dlCalc" data-cta="dlx_star">
+      <img src="{img}" alt="{esc(star_p["name"])}" width="300" height="300" loading="eager" fetchpriority="high">
+      <span class="dlx-star-t"><small>Sản phẩm chủ lực cho đại lý</small><b>{esc(star_name)}</b><span>Bán 1 {cfg["unit"]} đúng giá web, bạn lãi</span><strong><span class="nw">{money(lo)}</span> – <span class="nw">{money(hi)}</span></strong></span></a>'''
+        calc_html = f'''<section class="dlx-sec dlx-calc" id="dlCalc" data-dl-calc='{esc(json.dumps(cfg, ensure_ascii=False))}'>
+  <p class="dlx-eye">🧮 Tính thử</p>
+  <h2 class="dlx-h2">Nhập bao nhiêu {esc(star_name)}, <span class="nw">lãi bao nhiêu?</span></h2>
+  <div class="dlx-calc-box">
+    <div class="dlx-calc-in">
+      <label class="dlx-lab" for="dlxN">Số hộp bạn định nhập <small>(giá lẻ {money(pr)} / hộp)</small></label>
+      <div class="dlx-n"><button type="button" class="btn btn-ghost" data-dlx-m aria-label="Bớt 10 hộp">−</button><input id="dlxN" type="number" inputmode="numeric" min="{n0}" max="2000" value="{n_init}"><button type="button" class="btn btn-ghost" data-dlx-p aria-label="Thêm 10 hộp">+</button></div>
+      <input class="dlx-range" type="range" min="{n0}" max="400" step="1" value="{n_init}" aria-label="Kéo để chọn số hộp">
+      <div class="dlx-pres">{pre_html}</div>
+      <p class="small muted dlx-calc-note">Lãi tính khi bán hết đúng giá web, chưa trừ chi phí bán hàng của bạn. Lãi thật tuỳ bạn bán được bao nhiêu. Nhập kèm sản phẩm khác cũng được cộng vào mốc chiết khấu.</p>
+    </div>
+    <div class="dlx-calc-out" data-dlx-out aria-live="polite"></div>
+  </div>
+  <p class="dlx-acts"><a class="btn btn-lg" href="#dlJoin" data-cta="dlx_calc_join">🏪 Đăng ký nhận bảng giá đại lý</a></p>
+</section>'''
+    # ---- 🌿 sản phẩm bán kèm (giá lẻ, không ghi giá đại lý)
+    seen, prods = set(), []
+    for i in dl_prices()["items"]:
+        slug = i["id"].split("~")[0]
+        if slug in seen or slug == star_slug:
+            continue
+        seen.add(slug)
+        p = next((q for q in PRODUCTS if q["slug"] == slug), None)
+        if p:
+            prods.append(f'<a class="dlx-prod" href="/san-pham/{slug}/" target="_blank" rel="noopener"><img src="{img_url(p["images"][0], 300)}" alt="" width="120" height="120" loading="lazy"><b>{esc(p.get("short_name") or p["name"])}</b><small>{esc(i["variant"])} · giá lẻ {money(i["price"])}</small></a>')
+    prods_html = f'''<section class="dlx-sec dlx-more">
+  <p class="dlx-eye">🌿 Bán kèm cả bộ</p>
+  <h2 class="dlx-h2">Một đơn nhập, <span class="nw">đủ món cho khách quen</span></h2>
+  <div class="dlx-prods">{"".join(prods)}</div>
+  <p class="small muted">Bảng giá đại lý từng sản phẩm gửi riêng qua Zalo sau khi bạn đăng ký. Đại lý đã ký có link đặt hàng riêng, giá tự trừ chiết khấu.</p>
+</section>''' if prods else ""
+    # ---- ❓ hỏi đáp (cũng làm FAQPage cho Google / AI)
+    pay0 = round(fst * 1000000 * (100 - (p2 if bst else p1)) / 100)
+    faqs = [
+        ("Cần bao nhiêu vốn để bắt đầu?", f"Lần đầu nhập từ {fst} triệu tính theo giá lẻ trên web" + (f" (khoảng {n0} hộp Trà DILVANG)" if star_i and "dilvang" in star_slug else "") + f". Bạn chuyển khoản khoảng {money(pay0)}" + (f" vì {bst} tháng đầu được hưởng bậc trên" if bst else "") + ". Các lần sau mỗi đơn nhập ít nhất 1 triệu giá lẻ."),
+        ("Bán chậm thì có bị ôm hàng không?", "Hàng chậm bán được đổi sang sản phẩm khác tối đa 10% giá trị đã nhập mỗi năm (hàng còn hạn trên 12 tháng). Hàng lỗi do nhà sản xuất đổi ngay. Nên bắt đầu với đơn vừa sức rồi nhập thêm khi bán đều."),
+        ("Tôi có phải đóng phí hay tuyển người dưới không?", "Không. Chương trình một tầng: không phí tham gia, không tuyển tuyến dưới. Bạn lãi từ phần chênh giữa giá nhập và giá bán."),
+        ("Có bị đại lý khác phá giá không?", "Mọi đại lý giữ giá bán lẻ không thấp hơn giá trên thucduonglanh.vn và không bán trên Shopee, TikTok Shop, Lazada khi chưa được đồng ý bằng văn bản. Vi phạm lần 2 bị hạ bậc hoặc ngừng hợp tác, để phần lãi của bạn được giữ."),
+        ("Tôi chưa quen bán hàng online thì sao?", "Bạn nhận ảnh, bài đăng mẫu, bộ hàng mẫu dùng thử và tờ rơi" + (" (đại lý mới)" if bst else "") + ". Người phụ trách đại lý hướng dẫn cách giới thiệu đúng thông tin sản phẩm, không nói quá công dụng."),
+        ("Phí ship và thanh toán thế nào?", ship + " Đại lý đã ký đặt hàng qua link riêng, trang tự tính tiền và hiện mã QR chuyển khoản."),
+        ("Làm đại lý khác làm cộng tác viên chỗ nào?", "Đại lý mua hàng về tự bán, hưởng chiết khấu. Cộng tác viên không ôm hàng: chỉ gửi link giới thiệu, công ty giao hàng cho khách, cộng tác viên nhận hoa hồng."),
+    ]
+    faq_html = "".join(f'<details class="dlx-q"><summary>{esc(q)}</summary><p>{esc(a)}</p></details>' for q, a in faqs)
+    ld = [{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faqs]}]
+    why_img = img_url("/assets/uploads/dilvang-01-ocop.webp", 800)
+    body = f'''<div class="dlx ctvj-page dlj-page">
+<section class="dlx-hero"><div class="container dlx-hero-in">
+  <div class="dlx-hero-t">
+    <p class="dlx-eye">🏪 Đại lý {BRAND}</p>
+    <h1 class="dlx-h1"><span class="nw">Nhập hàng lành</span> <span class="nw">về bán,</span> <span class="nw dlx-hl">chiết khấu đến {p3}%</span></h1>
+    <p class="dlx-lead">Bạn có cửa hàng, spa, phòng tập, hay bán online cho người quan tâm ăn uống lành? Nhập hàng giá đại lý, bán đúng giá web, phần chênh là của bạn. Nhập càng nhiều, chiết khấu càng cao.</p>
+    <ul class="dlx-ticks"><li>✅ Nhập lần đầu từ {fst} triệu</li><li>✅ {esc(ship_tick)}</li><li>✅ Đổi hàng chậm bán</li><li>✅ Có hàng mẫu, ảnh, bài đăng</li></ul>
+    <p class="dlx-acts"><a class="btn btn-lg" href="#dlJoin" data-cta="dlx_hero_join">🏪 Đăng ký 1 phút</a><a class="btn btn-lg btn-outline" href="{zl}" target="_blank" rel="noopener" data-cta="dlx_hero_zalo">💬 Hỏi qua Zalo</a></p>
+  </div>
+  {hero_star}
+</div></section>
+<div class="container dlx-in">
+<ul class="dlx-trust">
+  <li><span>🏅</span><b>OCOP 3 sao</b><small>Trà DILVANG, Quảng Trị 2026</small></li>
+  <li><span>📍</span><b>Chè vằng Quảng Trị</b><small>được bảo hộ chỉ dẫn địa lý</small></li>
+  <li><span>🏭</span><b>Nhà máy đạt GMP</b><small>có hồ sơ công bố, phiếu kiểm nghiệm</small></li>
+  <li><span>🧾</span><b>Công ty VitaGreen</b><small>MST 0111053409, hợp đồng rõ ràng</small></li>
+</ul>
+{calc_html}
+<section class="dlx-sec dlx-tiers">
+  <p class="dlx-eye">📈 3 bậc chiết khấu</p>
+  <h2 class="dlx-h2">Nhập càng nhiều, <span class="nw">chiết khấu càng cao</span></h2>
   <div class="dlj-tiers">{tier_html}</div>
-  {f'<ul class="dlj-plus">' + (f'<li>🚀 <b>{bst} tháng đầu</b> hưởng bậc trên + bộ hàng mẫu</li>' if bst else '') + (f'<li>🎁 <b>Thưởng quý {qb}%</b>' + (f'–{qb + qg}%' if qg else '') + ' trừ vào đơn quý sau</li>' if qb else '') + '</ul>' if bst or qb else ''}
-  <p class="small muted dlj-ex">Ví dụ: lấy hàng giá lẻ {money(ex)}, bậc Đại lý −{p1}% → bạn trả <b>{money(round(ex * (100 - p1) / 100))}</b>, bán đúng giá web lãi {money(round(ex * p1 / 100))}.</p>
+  {plus_html}
+  <p class="small muted">Tính theo tiền hàng giá lẻ trên web. Bậc xét lại đầu mỗi tháng theo tiền nhập tháng trước.</p>
+</section>
+<section class="dlx-sec dlx-why">
+  <div class="dlx-why-img"><img src="{why_img}" alt="Vùng nguyên liệu chè vằng của nhà máy Gold Herbal ở Cam Lộ, Quảng Trị" width="800" height="600" loading="lazy"></div>
+  <div class="dlx-why-t">
+    <p class="dlx-eye">🍵 Vì sao dễ bán lại</p>
+    <h2 class="dlx-h2">Trà DILVANG: <span class="nw">khách dùng hết là quay lại</span></h2>
+    <ul class="dlx-why-l">
+      <li><b>🔁 Khách mua đều</b>Hộp 15 gói, nhãn khuyến nghị 2–3 gói mỗi ngày, nên một hộp dùng khoảng 5–7 ngày. Khách quen sẽ quay lại thường xuyên.</li>
+      <li><b>☕ Pha nhanh, không bã</b>Một gói pha với 300–400ml nước ấm, khuấy là uống, không phải đun sắc hay cắt cao.</li>
+      <li><b>📍 Có chuyện để kể</b>Chè vằng Quảng Trị được bảo hộ chỉ dẫn địa lý, sản phẩm đạt OCOP 3 sao 2026, làm ở nhà máy đạt GMP.</li>
+      <li><b>👪 Nhiều nhóm khách</b>Mẹ sau sinh và người nhà, người quen uống chè vằng nhưng ngại đun nấu, người bận rộn, con cái mua biếu bố mẹ.</li>
+    </ul>
+    <p class="small muted">Sản phẩm là thực phẩm, không phải là thuốc và không có tác dụng thay thế thuốc chữa bệnh.</p>
+  </div>
+</section>
+{prods_html}
+<section class="dlx-sec dlx-safe">
+  <p class="dlx-eye">🤝 Bạn không phải lo</p>
+  <h2 class="dlx-h2">Bán hàng lành <span class="nw">mà không ôm rủi ro</span></h2>
+  <div class="dlx-safe-g">
+    <div><b>📦 Sợ ôm hàng?</b><p>Bắt đầu từ {fst} triệu. Hàng chậm bán đổi sang sản phẩm khác (tối đa 10% mỗi năm), hàng lỗi đổi ngay.</p></div>
+    <div><b>🛡 Sợ bị phá giá?</b><p>Mọi đại lý giữ giá web, không bán sàn khi chưa được đồng ý. Phần lãi của bạn được giữ.</p></div>
+    <div><b>📣 Chưa quen bán?</b><p>Có ảnh, bài đăng mẫu, hàng dùng thử và tờ rơi. Người phụ trách hướng dẫn từng bước.</p></div>
+    <div><b>🚚 Ship, thanh toán</b><p>{esc(ship)} Đặt hàng bằng link riêng, tiền tự tính.</p></div>
+  </div>
+</section>
+<section class="dlx-sec">
+  <p class="dlx-eye">🗺 3 bước</p>
+  <h2 class="dlx-h2">Bắt đầu trong <span class="nw">vài ngày</span></h2>
   <ol class="rf-steps">
     <li><span>1</span><b>Đăng ký</b>Điền form bên dưới, mất 1 phút.</li>
     <li><span>2</span><b>Làm quen</b>Người phụ trách đại lý gọi hoặc nhắn Zalo trong 1–2 ngày làm việc, gửi bảng giá, tài liệu sản phẩm.</li>
     <li><span>3</span><b>Ký và nhập hàng</b>Ký hợp đồng nguyên tắc, chuyển khoản đơn đầu, nhận hàng và ảnh, bài đăng để bán.</li>
   </ol>
-  <div class="plg-card rf-card" id="dlJoin">
+</section>
+<div class="plg-card rf-card dlx-form" id="dlJoin">
     <form class="plg-form" data-dj-form novalidate>
-      <h2>Đăng ký làm đại lý</h2>
+      <h2>Đăng ký nhận bảng giá đại lý</h2>
+      <p class="dlx-form-sub">Người phụ trách gửi bảng giá nhập từng sản phẩm, ảnh và bài đăng qua Zalo trong 1–2 ngày làm việc.</p>
       <label class="plg-f"><span>Họ và tên *</span><input name="name" maxlength="80" autocomplete="name" required placeholder="Ví dụ: Nguyễn Thu Hà"></label>
       <label class="plg-f"><span>Số điện thoại có Zalo *</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="Ví dụ: 0912 345 678"></label>
       <label class="plg-f"><span>Tỉnh / thành bạn bán hàng *</span><input name="area" maxlength="80" required placeholder="Ví dụ: Nghệ An"></label>
@@ -2235,12 +2364,20 @@ def page_dl_join():
       <p class="form-msg" data-dj-msg role="status"></p>
     </form>
     <div class="cj-done" data-dj-done hidden></div>
-  </div>
-  {f'<p class="rf-code">Không muốn ôm hàng? Làm <a href="{CTVJ_PATH}">Cộng tác viên</a>: chỉ gửi link giới thiệu, công ty giao hàng, bạn nhận hoa hồng.</p>' if CTVJ_PATH else ""}
-  <details class="rf-rules" id="chinh-sach" open><summary>Chính sách đại lý</summary><ol>{rules_html}</ol>
-  <p>Cần hỗ trợ, bạn nhắn Zalo hoặc gọi <a href="tel:{tel(SITE["hotline"])}">{esc(SITE["hotline"])}</a>.</p></details>
-</div></section>'''
-    return layout(DLJ_PATH, f"Đăng ký đại lý – chiết khấu đến {p3}% | {BRAND}", f"Làm đại lý {BRAND}: nhập hàng chiết khấu {p1}–{p3}% theo bậc, lần đầu từ {fst} triệu, bán đúng giá web. Đăng ký 1 phút, người phụ trách gọi trong 1–2 ngày.", body, body_class="page-ctvj")
+</div>
+<section class="dlx-sec dlx-faq">
+  <p class="dlx-eye">❓ Hỏi nhanh</p>
+  <h2 class="dlx-h2">Câu hỏi hay gặp</h2>
+  {faq_html}
+</section>
+{f'<p class="rf-code">Không muốn ôm hàng? Làm <a href="{CTVJ_PATH}">Cộng tác viên</a>: chỉ gửi link giới thiệu, công ty giao hàng, bạn nhận hoa hồng.</p>' if CTVJ_PATH else ""}
+<details class="rf-rules" id="chinh-sach"><summary>Chính sách đại lý đầy đủ</summary><ol>{rules_html}</ol>
+  <p>Cần hỗ trợ, bạn nhắn Zalo hoặc gọi <a href="tel:{tel(hot)}">{esc(hot)}</a>.</p></details>
+</div>
+</div>'''
+    og = (star_p["images"][1] if star_p and len(star_p.get("images") or []) > 1 else None)
+    return layout(DLJ_PATH, f"Đăng ký đại lý – chiết khấu đến {p3}% | {BRAND}", f"Làm đại lý {BRAND}: nhập Trà DILVANG và sản phẩm lành, chiết khấu {p1}–{p3}% theo bậc, lần đầu từ {fst} triệu, bán đúng giá web. Tính thử lãi, đăng ký 1 phút.",
+                  body, og=og, jsonld=ld, body_class="page-ctvj page-dlx")
 
 
 DLO_PATH = "/dai-ly/dat-hang/"
