@@ -104,7 +104,54 @@
     "big3": 45,
     "star": "tra-hoa-tan-dilvang-dinh-lang-che-vang",
     "ship_note": "Miễn phí ship mỗi đơn nhập từ 1 triệu (giá lẻ), chuyển khoản trước.",
-    "big_note": "Nhập từ 500 hộp mỗi lần? Nhắn Zalo để bàn giá nhà phân phối riêng."
+    "big_note": "Nhập từ 500 hộp mỗi lần? Nhắn Zalo để bàn giá nhà phân phối riêng.",
+    "pots": [
+      {
+        "prod": "tra-hoa-tan-dilvang-dinh-lang-che-vang",
+        "use": "5–7 ngày/hộp",
+        "use_note": "hộp 15 gói, nhãn ghi 2–3 gói mỗi ngày",
+        "who": "Mẹ sau sinh và người nhà, người quen uống chè vằng nhưng ngại đun nấu, người bận rộn, con cái mua biếu bố mẹ",
+        "where": "Tiệm thực dưỡng, cửa hàng thực phẩm sạch, nhóm mẹ và bé, quà biếu",
+        "why": "Chè vằng Quảng Trị được bảo hộ chỉ dẫn địa lý, sản phẩm đạt OCOP 3 sao 2026\nPha 1 gói với 300–400ml nước ấm là uống, không đun sắc, không bã\nLàm tại nhà máy đạt GMP, có phiếu kiểm nghiệm của Viện Kiểm nghiệm Quốc gia (NIFC)",
+        "note": ""
+      },
+      {
+        "prod": "bua-an-dinh-duong-vitagreen",
+        "use": "7–10 ngày/hộp",
+        "use_note": "hộp 20 gói, nhãn ghi 2–3 lần mỗi ngày",
+        "who": "Người bận rộn hay bỏ bữa sáng, người lớn tuổi ăn uống kém, người ăn chay cần thêm đạm thực vật, người hạn chế đường tinh luyện",
+        "where": "Spa, phòng tập, yoga, văn phòng, cửa hàng thực phẩm sạch",
+        "why": "12 loại hạt và ngũ cốc, không đậu nành, ngọt bằng đường cỏ ngọt\nCó Fucoidan từ tảo Mozuku Okinawa, Curcumin, Spirulina, đạm đậu Hà Lan\nKiểm nghiệm tại Viện NIFC, nhà máy đạt ISO 22000:2018 và GMP",
+        "note": ""
+      },
+      {
+        "prod": "dinh-duong-tu-hat-va-curcumin",
+        "use": "≈ 13 ly/hộp",
+        "use_note": "hộp 400g, mỗi ly 30g, nhãn ghi 2–3 ly mỗi ngày",
+        "who": "Người lớn tuổi cần bữa phụ dễ uống, người bận rộn hay bỏ bữa sáng, người ăn chay muốn thêm đạm từ hạt",
+        "where": "Cửa hàng thực phẩm sạch, tiệm thực dưỡng, spa, quà biếu bố mẹ",
+        "why": "15 loại hạt, ngũ cốc và tảo biển, ngọt dịu bằng đường cỏ ngọt\nCurcumin chiết từ nghệ vàng Việt Nam theo công nghệ Viện Hóa học Công nghiệp Việt Nam\nKiểm nghiệm thành phẩm tại QUATEST 3, nhà máy đạt ISO 22000:2018 và GMP",
+        "note": "Giới thiệu là bữa phụ bổ sung dinh dưỡng từ hạt, đúng như nhãn, không nói thêm công dụng của curcumin."
+      },
+      {
+        "prod": "ruoc-rong-bien-vi-suon-non",
+        "use": "Ăn hằng bữa",
+        "use_note": "mở nắp ngon nhất trong 7 ngày",
+        "who": "Người ăn chay, nhà có học sinh, sinh viên, dân văn phòng mang cơm hộp, người lớn tuổi",
+        "where": "Cửa hàng chay, quán cơm chay, nhóm Phật tử và người ăn chay, bán kèm đơn khác",
+        "why": "Thuần chay, không chất bảo quản, thơm lá chanh và mè rang\nĂn liền với cơm, cháo, xôi, bánh mì, không phải nấu\nGiá mỗi hũ dễ mua, khách mới thử không ngại",
+        "note": "Hạn dùng 4 tháng kể từ ngày sản xuất: nên nhập vừa đủ bán trong 1–2 tháng rồi nhập tiếp."
+      },
+      {
+        "prod": "xi-dau-2s-do-den-nguu-bang",
+        "use": "Nấu hằng ngày",
+        "use_note": "chai 500ml, dùng chấm, trộn, ướp, kho, xào",
+        "who": "Gia đình nấu ăn kỹ, người ăn thuần thực vật, bếp chay, người tìm gia vị lên men tự nhiên",
+        "where": "Cửa hàng thực phẩm sạch, cửa hàng chay, quán chay, quà biếu",
+        "why": "Lên men thủ công 99 ngày từ đỗ đen xanh lòng và ngưu bàng trồng ở Sóc Sơn\nGiải 3 Hội thi Sáng tạo Kỹ thuật Hà Nội 2025, quy trình đạt HACCP\nThành phẩm kiểm nghiệm tại Viện NIFC: không phát hiện 3-MCPD, Aflatoxin",
+        "note": ""
+      }
+    ]
   },
   "survey": {
     "enabled": true,

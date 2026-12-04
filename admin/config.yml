@@ -793,6 +793,20 @@ collections:
               - { label: "Sản phẩm chủ lực cho máy tính lãi", name: star, widget: relation, collection: products, value_field: "{{slug}}", search_fields: [name], display_fields: [name], required: false, hint: "Trang hiện máy tính 'nhập bao nhiêu hộp, lãi bao nhiêu' cho sản phẩm này. Bỏ trống = Trà DILVANG." }
               - { label: "Câu về ship và thanh toán", name: ship_note, widget: string, required: false, default: "Miễn phí ship mỗi đơn nhập từ 1 triệu (giá lẻ), chuyển khoản trước." }
               - { label: "Câu cho đơn rất lớn (hiện khi máy tính chạm bậc cao nhất)", name: big_note, widget: string, required: false, hint: "Ví dụ: Nhập từ 500 hộp mỗi lần? Nhắn Zalo để bàn giá nhà phân phối riêng. Bỏ trống = không hiện." }
+              - label: "🌱 Tiềm năng từng sản phẩm (thẻ chọn món trên /dai-ly/)"
+                name: pots
+                widget: list
+                required: false
+                summary: "{{fields.prod}}"
+                hint: "Mỗi sản phẩm 1 thẻ, sản phẩm chủ lực luôn đứng đầu. Lãi mỗi hộp trang tự tính, không cần ghi. Bỏ trống ô nào thì lấy từ trang sản phẩm. Chỉ ghi đúng hồ sơ công bố, không dùng chữ chữa / điều trị, không hứa thu nhập."
+                fields:
+                  - { label: "Sản phẩm", name: prod, widget: relation, collection: products, value_field: "{{slug}}", search_fields: [name], display_fields: [name] }
+                  - { label: "Khách dùng (chữ to)", name: use, widget: string, required: false, hint: "Ví dụ: 5–7 ngày/hộp" }
+                  - { label: "Khách dùng (chữ nhỏ)", name: use_note, widget: string, required: false, hint: "Ví dụ: hộp 15 gói, nhãn ghi 2–3 gói mỗi ngày" }
+                  - { label: "Hợp khách", name: who, widget: string, required: false }
+                  - { label: "Hợp nơi bán", name: where, widget: string, required: false }
+                  - { label: "Dễ giới thiệu vì (mỗi dòng 1 ý, nên 3 ý)", name: why, widget: text, required: false }
+                  - { label: "Lưu ý cho đại lý (bỏ trống = không hiện)", name: note, widget: string, required: false }
           - label: "Ưu đãi chỉ có khi đặt trên website"
             name: web_offer
             i18n: true

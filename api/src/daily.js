@@ -231,12 +231,22 @@ export async function dlApply(x, d) {
   const A = await dlApps(x);
   if (A.some(r => r.phone === phone && r.st === 'new')) return { ok: true, already: 'wait', msg: 'Chúng tôi đã nhận đăng ký của số này và đang xem. Người phụ trách đại lý sẽ gọi hoặc nhắn Zalo cho bạn trong 1–2 ngày làm việc.' };
   const row = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), at: Date.now(), name, phone, shop: t(d.shop, 120), area: t(d.area, 80), kind: t(Array.isArray(d.kind) ? d.kind.join(', ') : d.kind, 200), plan: t(d.plan, 60), note: t(d.note, 500), src: t(d.source, 200), st: 'new' };
+  const prods = t(Array.isArray(d.prods) ? d.prods.join(', ') : d.prods, 300), mix = t(d.mix, 400); // 🧮 04/12/2026: sản phẩm muốn bán + giỏ nhập thử trên /dai-ly/
+  if (prods) row.prods = prods; if (mix) row.mix = mix;
   A.unshift(row); await kvSet(x.db, 'dl_apps', JSON.stringify(A.slice(0, 300)));
   const cfg = await dlCfg(x), c = await first(x.db, 'SELECT orders, owner FROM customers WHERE phone = ?', phone), sw = staffHit(await staffOf(x), { phone, name });
-  x.later(telegram(x.env, '🏪 <b>ĐĂNG KÝ ĐẠI LÝ</b>\n👤 ' + esc(name) + ' – <b>' + esc(phone) + '</b> · ' + esc(row.area) + (row.shop ? '\n🏬 ' + esc(row.shop) : '') + (row.kind ? '\n📣 Bán qua: ' + esc(row.kind) : '') + (row.plan ? '\n📦 Dự kiến nhập: ' + esc(row.plan) + '/tháng' : '') + (row.note ? '\n💬 ' + esc(row.note) : '') +
+  x.later(telegram(x.env, '🏪 <b>ĐĂNG KÝ ĐẠI LÝ</b>\n👤 ' + esc(name) + ' – <b>' + esc(phone) + '</b> · ' + esc(row.area) + (row.shop ? '\n🏬 ' + esc(row.shop) : '') + (row.kind ? '\n📣 Bán qua: ' + esc(row.kind) : '') + (row.plan ? '\n📦 Dự kiến nhập: ' + esc(row.plan) + '/tháng' : '') + (prods ? '\n🌿 Muốn bán: ' + esc(prods) : '') + (mix ? '\n🧮 Giỏ nhập thử: ' + esc(mix) : '') + (row.note ? '\n💬 ' + esc(row.note) : '') +
     (c ? '\n🛒 Đã là khách: ' + (c.orders || 0) + ' đơn' + (c.owner ? ' · sale ' + esc(c.owner) : '') : '') + (sw ? '\n' + esc(sw) + ' (nhân sự và người nhà không làm đại lý)' : '') +
     '\n👉 ' + (cfg.lead ? 'Chị ' + esc(cfg.lead) + ' g' : 'G') + 'ọi / Zalo làm quen rồi Duyệt ở CRM → Cài đặt → 🏪 Đại lý'));
   return { ok: true };
+}
+
+/** 🧮 Giỏ nhập thử trên /dai-ly/ (04/12/2026, main.js initDlCalc): mức THẬT của CRM (bậc, đơn đầu, đơn lớn, 3 tháng đầu) + trần riêng
+ *  của sản phẩm nào thấp hơn bậc cao nhất (theo giá vốn, chỉ gửi %, không gửi giá vốn) → trang tính lãi đúng như máy chủ. Công khai, chỉ đọc. */
+export async function dlPub(x) {
+  const cfg = await dlCfg(x), T = cfg.tiers, top = T[T.length - 1].pct, caps = {};
+  (await dlCapList(x, cfg)).forEach(i => { if (i.cap != null && i.cap < top && i.id) caps[i.id] = i.cap; });
+  return { ok: true, pct: T.map(t => t.pct), names: T.map(t => t.name), first: cfg.first, min2: T[1].min, boost: Number(cfg.boost) || 0, big: [[cfg.big2, 2], [cfg.big3, 3]].filter(r => Number(r[0]) > 0).map(r => [Math.round(Number(r[0])), r[1]]), caps };
 }
 
 /* ================================================================ 🛒 đợt 3: đại lý tự đặt hàng bằng link riêng */
