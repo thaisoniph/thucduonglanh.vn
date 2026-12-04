@@ -708,7 +708,7 @@ collections:
             fields:
               - { label: "Bật nhạc nền", name: enabled, widget: boolean, default: true, hint: "Tắt: ẩn nút ♪, web không phát nhạc." }
               - { label: "Tự phát khi khách chạm trang lần đầu", name: autoplay, widget: boolean, default: true, hint: "Tắt: nhạc chỉ phát khi khách tự bấm nút ♪." }
-              - { label: "Âm lượng (%)", name: volume, widget: number, value_type: int, min: 5, max: 100, default: 25, hint: "Nên để 20–30% để khách đọc không bị át." }
+              - { label: "Âm lượng (%)", name: volume, widget: number, value_type: int, min: 5, max: 100, default: 8, hint: "Nên để 5–10%: nhạc nền nhỏ, lớn dần trong 10 giây, khách đọc không bị át." }
               - label: "Danh sách bài hát"
                 name: tracks
                 widget: list

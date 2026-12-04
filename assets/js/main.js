@@ -2869,7 +2869,7 @@
     try { pref = localStorage.getItem('tdl_music'); } catch (e) { }
     try { pos = JSON.parse(sessionStorage.getItem('tdl_music_pos') || '{}') || {}; } catch (e) { }
     var i = 0; M.tracks.forEach(function (x, k) { if (x.src === pos.src) i = k; });
-    var a = new Audio(), seek = M.tracks[i].src === pos.src ? +pos.t || 0 : 0, byVideo = false, vidOn = false, byHide = false, fadeT = 0;
+    var a = new Audio(), seek = M.tracks[i].src === pos.src ? +pos.t || 0 : 0, byVideo = false, vidOn = false, byHide = false, fadeT = 0, first = !seek;
     a.preload = 'none'; a.loop = M.tracks.length === 1;
     function setPref(v) { pref = v; try { localStorage.setItem('tdl_music', v); } catch (e) { } }
     function paint() {
@@ -2881,8 +2881,9 @@
       if (!a.src) a.src = M.tracks[i].src + (seek > 1 ? '#t=' + Math.floor(seek) : '');
       clearInterval(fadeT); try { a.volume = 0; } catch (e) { }
       var p = a.play(); p = p && p.then ? p : Promise.resolve();
-      return p.then(function () { // tăng dần âm lượng trong ~1,5 giây cho êm tai
-        var v = 0; fadeT = setInterval(function () { v = Math.min(M.vol, v + M.vol / 15); try { a.volume = v; } catch (e) { } if (v >= M.vol) clearInterval(fadeT); }, 100);
+      var ms = first ? 10000 : 2500; first = false; // lần đầu vào trang: lớn dần trong 10 giây như nhạc nền; phát tiếp (sau video, quay lại tab): 2,5 giây
+      return p.then(function () { // đường cong bình phương: tai nghe thấy to lên đều, không bị "bật" tiếng lúc đầu
+        var t0 = Date.now(); fadeT = setInterval(function () { var k = Math.min(1, (Date.now() - t0) / ms); try { a.volume = M.vol * k * k; } catch (e) { } if (k >= 1) clearInterval(fadeT); }, 50);
       });
     }
     function next() { i = (i + 1) % M.tracks.length; seek = 0; a.src = M.tracks[i].src; play().catch(function () { }); }
