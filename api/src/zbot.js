@@ -484,6 +484,7 @@ async function zDm(x, d) {
   const gotPhone = ph && /^0\d{9}$/.test(ph) && !(row && row.phone) && !REF_TXT.test(text) ? ph : '';
   const hist = msgs.slice(-16); while (hist.length && hist[0].r !== 'u') hist.shift();
   const know = await kb(), w = workNow(now), u = await first(x.db, 'SELECT phone, what FROM zb_users WHERE uid = ?', uid);
+  const need = u && u.phone ? await first(x.db, "SELECT interest FROM leads WHERE phone = ? AND (interest LIKE '%Quan tâm:%' OR interest LIKE '%Khó khăn:%') ORDER BY rid DESC LIMIT 1", u.phone) : null; // 💬 khảo sát cổng nhóm Zalo (04/12/2026)
   let reply = '';
   try {
     const res = await ai(x.env).messages.create({ model: FAST, max_tokens: 1500, output_config: { effort: 'low' },
@@ -491,7 +492,7 @@ async function zDm(x, d) {
         { type: 'text', text: 'TÀI LIỆU (thông tin chính thức của Thực Dưỡng Lành):\n\n' + know, cache_control: { type: 'ephemeral' } },
         { type: 'text', text: (await edBlock(x, 'reply', { n: 5, len: 400 })) || '(chưa có câu trả lời nào được nhân sự sửa)' },
         { type: 'text', text: (await vocHint(x)) || '(chưa có lời khách)' },
-        { type: 'text', text: 'Bây giờ là ' + w.label + '. Chuyên viên ' + (w.on ? 'đang trực.' : 'ngoài giờ (trực Thứ 2 – Thứ 7, 8h–17h): gọi lại từ 8h sáng hôm sau.') + ' Tên Zalo của khách: ' + String(d.name || '').slice(0, 60) + '.' + (u && u.what ? ' Khách đã nhận trên web: ' + u.what + '.' : '') + (gotPhone ? '\n(Khách vừa gửi số điện thoại, hệ thống đã chuyển cho chuyên viên. Hãy cảm ơn và báo chuyên viên sẽ liên hệ.)' : '') }],
+        { type: 'text', text: 'Bây giờ là ' + w.label + '. Chuyên viên ' + (w.on ? 'đang trực.' : 'ngoài giờ (trực Thứ 2 – Thứ 7, 8h–17h): gọi lại từ 8h sáng hôm sau.') + ' Tên Zalo của khách: ' + String(d.name || '').slice(0, 60) + '.' + (u && u.what ? ' Khách đã nhận trên web: ' + u.what + '.' : '') + (need ? ' Khách tự chọn trên web (dùng để gợi ý đúng nhu cầu, không nhắc lại nguyên văn, không nói về bệnh): ' + String(need.interest).slice(0, 300) + '.' : '') + (gotPhone ? '\n(Khách vừa gửi số điện thoại, hệ thống đã chuyển cho chuyên viên. Hãy cảm ơn và báo chuyên viên sẽ liên hệ.)' : '') }],
       messages: hist.map(m => ({ role: m.r === 'u' ? 'user' : 'assistant', content: m.t })) });
     reply = res.stop_reason === 'refusal' ? 'Dạ câu này em xin phép chưa trả lời được ạ, để chuyên viên bên em nhắn lại cho mình nha. [[zalo]]' : textOf(res);
   } catch (e) {

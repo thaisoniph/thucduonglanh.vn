@@ -73,6 +73,13 @@ Nhóm **"Sống khỏe cùng Thực Dưỡng Lành"** chia sẻ kiến thức, t
 
 Nên mời lúc **hỏi nhận hàng** và **hỏi thăm sau 1 tuần**.
 
+**Khách tự xin vào nhóm trên web** (trang thucduonglanh.vn/nhom-zalo/) được hỏi 2 câu, không bắt buộc:
+
+- **Quan tâm điều gì** (ví dụ Đường huyết, Cơ xương khớp).
+- **Điều gì khó nhất khi ăn lành** (ví dụ Bận ít thời gian nấu, Hay ăn ngoài, Không biết nấu món gì).
+
+Câu trả lời hiện ở tin Telegram **👥 XIN VÀO NHÓM ZALO** (dòng 🩺 và 🥗) và ở ô **Quan tâm** của khách trong tab **Tiềm năng**. Khi chào khách, nhắc đúng điều khách thấy khó. Ví dụ khách chọn "Hay ăn ngoài": gửi bài gợi ý ăn ngoài vẫn lành. Trợ lý Zalo An Lành cũng đọc 2 câu này khi khách nhắn riêng.
+
 ## Gửi ưu đãi cho nhiều khách qua Zalo
 
 Dùng khi công ty có chương trình ưu đãi, muốn báo cho nhiều khách.

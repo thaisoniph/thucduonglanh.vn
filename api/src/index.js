@@ -160,10 +160,11 @@ async function website(x, data) {
       return { ok: true };
     }
     if (data.kind === 'zalo') { // cổng vào nhóm Zalo /nhom-zalo/ (17/10/2026): khách để tên + số Zalo rồi mới nhận link nhóm → kênh "Nhóm Zalo (Website)"
-      let lz = null; try { lz = await addLead(x, { name: data.name, phone: data.phone, channel: 'Nhóm Zalo (Website)', interest: 'Xin vào nhóm Zalo' + (concern ? ' · Quan tâm: ' + concern : '') + (data.pos ? ' · từ web (' + data.pos + ')' : ''), addInterest: true, note: (data.again ? 'Bấm vào nhóm Zalo trên web (đã có số từ trước)' : 'Xin vào nhóm Zalo trên web') + (ctx ? ' · ' + ctx : '') + ' · Nguồn: ' + (data.source || ''), by: 'Website', auto: true }); } catch (e) { console.error('lead', e.message); }
+      const hard = String(data.hard || '').slice(0, 200); // 💬 khảo sát 04/12/2026: điều khó nhất khi ăn lành (trợ lý Zalo đọc qua leads.interest)
+      let lz = null; try { lz = await addLead(x, { name: data.name, phone: data.phone, channel: 'Nhóm Zalo (Website)', interest: 'Xin vào nhóm Zalo' + (concern ? ' · Quan tâm: ' + concern : '') + (hard ? ' · Khó khăn: ' + hard : '') + (data.pos ? ' · từ web (' + data.pos + ')' : ''), addInterest: true, note: (data.again ? 'Bấm vào nhóm Zalo trên web (đã có số từ trước)' : 'Xin vào nhóm Zalo trên web') + (ctx ? ' · ' + ctx : '') + ' · Nguồn: ' + (data.source || ''), by: 'Website', auto: true }); } catch (e) { console.error('lead', e.message); }
       x.later(zbotLead(x, { phone: data.phone, name: data.name, lead: lz && lz.id, what: '' })); // trợ lý Zalo tìm tài khoản theo số → tự duyệt vào nhóm
       if (!data.again) {
-        const zm = '👥 <b>XIN VÀO NHÓM ZALO</b>\n👤 ' + esc(data.name) + ' – <b>' + esc(data.phone) + '</b>' + (concern ? '\n🩺 Quan tâm: ' + esc(concern) : '') + (ctx ? '\n' + esc(ctx) : '') + '\n📍 Nguồn: ' + esc(data.source || '') + (data.pos ? ' · bấm từ web: ' + esc(data.pos) : '') + '\n👉 Duyệt vào nhóm (nếu nhóm bật duyệt) + kết bạn Zalo, chào trong 24 giờ';
+        const zm = '👥 <b>XIN VÀO NHÓM ZALO</b>\n👤 ' + esc(data.name) + ' – <b>' + esc(data.phone) + '</b>' + (concern ? '\n🩺 Quan tâm: ' + esc(concern) : '') + (hard ? '\n🥗 Khó khăn khi ăn lành: ' + esc(hard) : '') + (ctx ? '\n' + esc(ctx) : '') + '\n📍 Nguồn: ' + esc(data.source || '') + (data.pos ? ' · bấm từ web: ' + esc(data.pos) : '') + '\n👉 Duyệt vào nhóm (nếu nhóm bật duyệt) + kết bạn Zalo, chào trong 24 giờ';
         x.later((async () => { await telegram(x.env, zm + (lz && lz.owner ? '\n\n👤 Giao cho: ' + esc(lz.owner) : '\n\n⚠️ Chưa có người phụ trách – vào CRM để giao')); if (lz && lz.owner) await telegramUser(x, lz.owner, zm + '\n\n👉 Khách tiềm năng mới của bạn: ' + CRM_URL + '/#tiem-nang'); })());
       }
       return { ok: true };

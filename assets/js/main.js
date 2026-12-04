@@ -2692,10 +2692,10 @@
     var form = $('#zgForm', box), done = $('.ebf-done', box), quick = $('.zg-quick', box), lead = giftLead();
     function show(st) { form.hidden = st !== 'form'; done.hidden = st !== 'done'; quick.hidden = st !== 'quick'; if (st === 'done') grantWvc(); }
     function ctx() { var q = (load('tdl_quiz', {}) || {}).last; return [q ? '🖐 Trò chơi: còn ' + q.score + ' ngón' : '', load('tdl_pledge', null) ? '🌱 Đã chọn sống lành' : ''].filter(Boolean).join(' · '); }
-    function report(l, cs, again) {
-      var src = sourceLabel(), pos = qs('tu');
-      send({ type: 'contact', kind: 'zalo', again: again, name: l.name, phone: l.phone, email: '', concern: cs.join(', '), ctx: ctx(), pos: pos, source: src.last, created: new Date().toISOString(), page: location.href,
-        message: '👥 ' + (again ? 'Bấm vào nhóm Zalo (đã có số)' : 'Xin vào nhóm Zalo') + (cs.length ? ' · Quan tâm: ' + cs.join(', ') : '') + (pos ? ' · bấm từ web: ' + pos : '') + ' · Nguồn: ' + src.last }).catch(function () { });
+    function report(l, cs, again, hs) {
+      var src = sourceLabel(), pos = qs('tu'); hs = hs || [];
+      send({ type: 'contact', kind: 'zalo', again: again, name: l.name, phone: l.phone, email: '', concern: cs.join(', '), hard: hs.join(', '), ctx: ctx(), pos: pos, source: src.last, created: new Date().toISOString(), page: location.href,
+        message: '👥 ' + (again ? 'Bấm vào nhóm Zalo (đã có số)' : 'Xin vào nhóm Zalo') + (cs.length ? ' · Quan tâm: ' + cs.join(', ') : '') + (hs.length ? ' · Khó khăn: ' + hs.join(', ') : '') + (pos ? ' · bấm từ web: ' + pos : '') + ' · Nguồn: ' + src.last }).catch(function () { });
       track('generate_lead', { form: 'zalo_group', location: pos || 'direct', returning: again ? 1 : 0 });
       save('tdl_zalo', { t: Date.now() });
     }
@@ -2710,8 +2710,8 @@
       var msg = $('.form-msg', form); msg.className = 'form-msg';
       if (form.elements.website.value) return;
       if (!validate(form)) { msg.className = 'form-msg err'; msg.textContent = 'Vui lòng điền họ tên và số điện thoại đúng (10 số).'; return; }
-      var l = { name: form.elements.name.value.trim(), phone: normPhone(form.elements.phone.value) }, cs = $$('input[name=concern]:checked', form).map(function (c) { return c.value; });
-      report(l, cs, false);
+      var l = { name: form.elements.name.value.trim(), phone: normPhone(form.elements.phone.value) }, cs = $$('input[name=concern]:checked', form).map(function (c) { return c.value; }), hs = $$('input[name=hard]:checked', form).map(function (c) { return c.value; });
+      report(l, cs, false, hs);
       var old = giftLead() || {}; save('tdl_lead', { name: l.name, phone: l.phone, concern: cs.length ? cs : old.concern || [], gifts: old.gifts || [], t: Date.now() });
       show('done'); box.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });

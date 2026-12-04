@@ -1484,6 +1484,7 @@ def gift_dock():
 
 
 ZALO_GATE = "/nhom-zalo/"
+ZG_HARD = ["Bận, ít thời gian nấu", "Không biết nấu món gì", "Cả nhà chưa quen ăn lành", "Hay ăn ngoài", "Thèm đồ ngọt, đồ chiên", "Chưa biết bắt đầu từ đâu"]  # 💬 khảo sát ngắn ở cổng nhóm Zalo (04/12/2026): khó khăn khi ăn lành → CRM + trợ lý Zalo
 
 
 def page_zalo_gate():
@@ -1491,6 +1492,7 @@ def page_zalo_gate():
     Khách đã để số trước đó (tdl_lead) → 1 chạm vào nhóm. Quà chào mừng: cẩm nang. main.js initZaloGate. Nhóm đầy → đổi link ở /admin, link cổng giữ nguyên."""
     group = SITE.get("zalo_group", "")
     chips = "".join(f'<label class="cn-chip"><input type="checkbox" name="concern" value="{esc(c)}"><span>{esc(c)}</span></label>' for c in CN_CONCERNS)
+    hard = "".join(f'<label class="cn-chip"><input type="checkbox" name="hard" value="{esc(c)}"><span>{esc(c)}</span></label>' for c in ZG_HARD)
     stat = next((c.get("stat") for c in SITE.get("community") or [] if c.get("url") == group and re.search(r"\d", c.get("stat", ""))), "")
     gift = f'<a class="btn btn-lg btn-ghost zg-gift" data-zg-gift href="{esc(CN.get("reader", ""))}" target="_blank" rel="noopener" data-cta="zalo_gate_gift">🎁 Mở quà chào mừng: cẩm nang Sống khỏe chủ động</a>' if CN_PATH else ""
     body = f'''<section class="section zg-page"><div class="container zg-in">
@@ -1512,10 +1514,11 @@ def page_zalo_gate():
       <label>Họ và tên *<input name="name" required autocomplete="name" placeholder="Ví dụ: Nguyễn Thị Lan"></label>
       <label>Số điện thoại (Zalo) *<input name="phone" type="tel" required autocomplete="tel" inputmode="tel" placeholder="Ví dụ: 0912 345 678"></label>
       <fieldset class="cn-chips"><legend>Anh/chị quan tâm điều gì? <small>(không bắt buộc)</small></legend>{chips}</fieldset>
+      <fieldset class="cn-chips"><legend>Điều gì khó nhất với anh/chị khi ăn lành? <small>(không bắt buộc)</small></legend>{hard}</fieldset>
       <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
       <button class="btn btn-lg btn-zalo" type="submit">👥 Nhận link vào nhóm</button>
       <p class="form-msg" role="status"></p>
-      <p class="ebf-legal">Khi bấm, anh/chị đồng ý để {BRAND} liên hệ qua điện thoại/Zalo để chào mừng, gửi tài liệu và tư vấn dinh dưỡng, theo <a href="/chinh-sach-bao-mat/" target="_blank">Chính sách bảo mật</a>. Không chia sẻ thông tin cho bên thứ ba.</p>
+      <p class="ebf-legal">Khi bấm, anh/chị đồng ý để {BRAND} liên hệ qua điện thoại/Zalo để chào mừng, gửi tài liệu và tư vấn dinh dưỡng, theo <a href="/chinh-sach-bao-mat/" target="_blank">Chính sách bảo mật</a>. Các ô chọn chỉ dùng để gợi ý thực đơn, tài liệu đúng nhu cầu của anh/chị. Không chia sẻ thông tin cho bên thứ ba.</p>
     </form>
     <div class="ebf-done" hidden>
       <h2>✅ Xong rồi, mời anh/chị vào nhóm!</h2>
