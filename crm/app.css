@@ -4172,6 +4172,7 @@ table.dly-caps td:first-child { position: static; }
 .inx-kn-r { border-top: 1px solid var(--line, #e5e7eb); padding: 6px 0; }
 .inx-kn-h { display: flex; align-items: center; gap: 6px; }
 .inx-kn-v { margin: 4px 0 0; padding-left: 22px; }
+.inx-kn-kq { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 4px; }
 .inx-kn-v li { margin: 2px 0; }
 
 /* 📝 Bài đăng TikTok (02/12/2026) */

@@ -92,7 +92,7 @@ Dùng cho TikTok, Reels, Shorts (video dọc), hoặc YouTube (chọn độ dài
 
 **📐 Khuôn từ video nhiều view** (cuối form kịch bản, Marketing làm mỗi tháng 1 lần): lấy lời thoại **3–5 video nhiều lượt xem nhất** của 1 kênh cùng ngách, bấm **➕ Bóc khuôn mới**, dán vào. AI bóc ra bộ khung (thứ tự các bước, mỗi bước làm người xem cảm thấy gì). Lần sau viết kịch bản, chọn khuôn ở ô **📐**: kịch bản đi đúng các bước đó, chỉ mượn khung chứ không chép nội dung.
 
-**📺 Kênh mẫu để học theo** (trong khung 📐): danh sách cố định tối đa 30 kênh dẫn đầu ngách (TikTok, YouTube, Facebook). Bấm **➕ Thêm kênh**, dán link kênh. Ngày 1 hằng tháng CRM tự lấy **5 video nhiều lượt xem nhất** của mỗi kênh YouTube và nhắn Telegram: mở video, chép lời thoại, bấm **➕ Bóc khuôn mới**. Kênh TikTok / Facebook: bấm tên kênh, xếp theo nhiều lượt xem rồi làm như trên. Mục tiêu: **mỗi tháng ít nhất 1 khuôn mới** (dòng đầu khung ghi số khuôn đã bóc trong tháng).
+**📺 Kênh mẫu để học theo** (trong khung 📐): danh sách cố định tối đa 30 kênh dẫn đầu ngách (TikTok, YouTube, Facebook). Bấm **➕ Thêm kênh**, dán link kênh. Ngày 1 hằng tháng CRM tự lấy **5 video nhiều lượt xem nhất** của mỗi kênh YouTube và nhắn Telegram: mở video, chép lời thoại, bấm **➕ Bóc khuôn mới**. Kênh TikTok / Facebook: bấm tên kênh, xếp theo nhiều lượt xem rồi làm như trên. Mục tiêu: **mỗi tháng ít nhất 1 khuôn mới** (dòng đầu khung ghi số khuôn đã bóc trong tháng). Dưới tên mỗi kênh có câu **Bán được hàng không?**: mở kênh, thấy giỏ hàng / link mua / bình luận hỏi giá thì bấm **🛒 Có bán** hoặc **💬 Có người hỏi mua**; chỉ đông người xem thì bấm **👀 Chỉ nhiều view**. Kênh có bán tự xếp lên đầu: học kênh đó trước, vì nhiều view chưa chắc ra đơn.
 
 ## Việc 3: Chấm bài trước khi đăng
 

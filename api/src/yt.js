@@ -151,10 +151,11 @@ export async function crmYt(x, u, d, crmLog) {
 
 /* ================================================================ 📺 Kênh mẫu để học theo (khoá Topmax 10X Marketing System "A = A + 1", anh Sơn duyệt 04/12/2026)
  * Danh sách kênh dẫn đầu ngách (tối đa 30). Mỗi tháng lấy 5 video nhiều view nhất của từng kênh → nhân sự lấy lời thoại → 📐 Bóc khuôn (insight.js khWrite).
- * kv kh_kenh { list: [{ id, n, u, p: yt|tt|fb|kh, yc (mã kênh YouTube), by, at }], top: { at, v: [{ k, id, t, views, at, old }], errs } }.
+ * kv kh_kenh { list: [{ id, n, u, p: yt|tt|fb|kh, yc (mã kênh YouTube), kq: ban|hoi|view|'' (kết quả bán hàng), by, at }], top: { at, v: [{ k, id, t, views, at, old }], errs } }.
  * YouTube tự lấy bằng khoá YouTube Data API (search channelId + order viewCount = 100 đơn vị / kênh; kênh không có video 30 ngày qua → lấy 5 video nhiều view nhất mọi thời: thêm 100).
  * TikTok / Facebook không có API công khai → CRM chỉ hiện link để mở, xếp theo nhiều view (Mac: skill scan-tiktok-facebook). Mùng 1 8h: kenhMonthly tự lấy YouTube + nhắc Telegram. */
 const KENH_MAX = 30;
+const KQ = { ban: 'Có bán hàng', hoi: 'Có người hỏi mua', view: 'Chỉ nhiều view' };
 const platOf = u => /youtu\.?be/i.test(u) ? 'yt' : /tiktok\.com/i.test(u) ? 'tt' : /facebook\.com|fb\.watch|fb\.com/i.test(u) ? 'fb' : 'kh';
 const nameOf = u => { let s = String(u).replace(/[?#].*$/, '').replace(/\/+$/, ''); try { s = decodeURIComponent(s); } catch (e) { } return (s.match(/@[^/]+/) || [s.split('/').pop()])[0].slice(0, 80); };
 export async function kenhGet(x) { const k = await kvJson(x.db, 'kh_kenh', null) || {}; return { list: Array.isArray(k.list) ? k.list : [], top: k.top || null }; }
@@ -203,6 +204,11 @@ export async function crmKenh(x, u, d, crmLog) {
     K.list = K.list.filter(r => r.id !== id); if (K.top) K.top.v = (K.top.v || []).filter(r => r.k !== id);
     await kvSet(x.db, 'kh_kenh', JSON.stringify(K)); await crmLog(x, u, 'Insight & nội dung', '-', '', 'Xoá kênh mẫu', c.n); return { ok: true, kenh: K };
   }
+  if (op === 'kq') { // kết quả bán hàng của kênh (K133 "bẫy zero-sales": nhiều view chưa chắc ra đơn) → học kênh bán được trước
+    const id = Number(d.id) || 0, c = K.list.find(c => c.id === id); if (!c) return { ok: false, error: 'Không thấy kênh này, tải lại trang nhé.' };
+    const kq = KQ[d.kq] ? d.kq : ''; c.kq = c.kq === kq ? '' : kq; // bấm lại nút đang chọn = bỏ chọn
+    await kvSet(x.db, 'kh_kenh', JSON.stringify(K)); await crmLog(x, u, 'Insight & nội dung', '-', '', 'Kết quả bán hàng kênh mẫu', c.n + ' · ' + (KQ[c.kq] || 'chưa rõ')); return { ok: true, kenh: K };
+  }
   if (op === 'yt') {
     const dk = 'kenh_run_' + fmtDate(Date.now(), 'yyMMdd'), n = Number(await kvGet(x.db, dk) || 0);
     if (n >= 2) return { ok: false, error: 'Hôm nay đã lấy 2 lần, mai thử tiếp nhé (giữ hạn mức YouTube miễn phí).' };
@@ -218,9 +224,10 @@ export async function kenhMonthly(x) {
   await kvSet(x.db, mk, '1', 40 * DAY);
   let K = await kenhGet(x), r = null;
   if (K.list.some(c => c.p === 'yt') && await ytKey(x)) { try { r = await kenhTop(x); if (r.ok) K = r.kenh; } catch (e) { r = { ok: false, error: e.message }; } }
-  const yt = K.list.filter(c => c.p === 'yt').length, other = K.list.length - yt, nv = r && r.ok ? K.top.v.length : 0;
+  const yt = K.list.filter(c => c.p === 'yt').length, other = K.list.length - yt, nv = r && r.ok ? K.top.v.length : 0, sell = K.list.filter(c => c.kq === 'ban' || c.kq === 'hoi').length;
   const m = !K.list.length ? '📺 <b>Kênh mẫu để học theo</b>\nChưa có kênh nào. Mỗi tháng nên học từ các kênh dẫn đầu ngách (khoá 10X Marketing: "A = A + 1", lấy cái tốt nhất của họ rồi làm hơn 1 bậc).\n👉 Thêm 10–30 kênh: ' + CRM_URL + '/#noi-dung (thẻ ✨ Tạo → 📐 Khuôn từ video nhiều view)'
     : '📺 <b>Đến kỳ học kênh mẫu tháng này</b> (' + K.list.length + ' kênh)\n' + (yt ? '▶️ YouTube: ' + (r && r.ok ? 'đã lấy sẵn ' + nv + ' video nhiều view nhất' : 'chưa lấy được' + (r && r.error ? ' (' + String(r.error).slice(0, 120) + ')' : '')) + '\n' : '') +
-      (other ? '🎵 TikTok / 📘 Facebook: ' + other + ' kênh, mở link, xếp theo nhiều lượt xem nhất\n' : '') + '👉 Chọn 3–5 video cùng 1 kênh, lấy lời thoại, bấm 📐 Bóc khuôn: ' + CRM_URL + '/#noi-dung';
+      (other ? '🎵 TikTok / 📘 Facebook: ' + other + ' kênh, mở link, xếp theo nhiều lượt xem nhất\n' : '') + (sell ? '🛒 Ưu tiên ' + sell + ' kênh có bán hàng / có người hỏi mua (nhiều view chưa chắc ra đơn)\n' : '🛒 Chưa đánh dấu kênh nào bán được hàng: xem kênh có giỏ hàng, link mua, bình luận hỏi giá thì bấm 🛒 trong CRM\n') +
+      '👉 Chọn 3–5 video cùng 1 kênh, lấy lời thoại, bấm 📐 Bóc khuôn: ' + CRM_URL + '/#noi-dung';
   for (const u of await crmUsers(x)) if (u.active && u.tg && (u.level >= 2 || u.role === 'Marketing')) await telegramTo(x.env, u.tg, m);
 }
