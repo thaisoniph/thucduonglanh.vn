@@ -1502,11 +1502,46 @@
       var r = rows.filter(function (x) { return x.getAttribute('data-id') === b.getAttribute('data-dlx-add'); })[0]; if (r) bump(r, +b.getAttribute('data-n') || 1);
     });
     var go = $('[data-dlx-go]', box); if (go) go.addEventListener('click', function () { touched = true; draw(); });
-    draw();
+    // 🌱 Tiềm năng từng sản phẩm (#dlPot, 04/12/2026): thẻ chọn từng món + lãi mỗi đơn vị (cùng mức, trần riêng như giỏ) + nút thêm vào giỏ nhập thử
+    var pot = $('[data-dl-pot]'), potSeen = {};
+    function drawPot() {
+      if (!pot) return;
+      $$('[data-pl]', pot).forEach(function (el) {
+        var i = byId[el.getAttribute('data-pl')]; if (!i) return;
+        var cp = caps[i.id], lo = cp != null ? Math.min(c.pct[0], cp) : c.pct[0], hi = cp != null ? Math.min(c.pct[2], cp) : c.pct[2];
+        var a = i.price - unitOf(i.price, lo), b = i.price - unitOf(i.price, hi), pp = $('[data-pp="' + i.id + '"]', pot), pt = $('[data-pt="' + i.id + '"]', pot);
+        el.innerHTML = a === b ? nw(money(a)) : nw(money(a)) + ' – ' + nw(money(b));
+        if (pp) pp.textContent = hi < c.pct[2] ? 'mức riêng −' + hi + '% (giá vốn cao)' : lo + '–' + hi + '% giá bán, theo bậc';
+        if (pt) pt.innerHTML = (i.id === c.star ? '⭐ ' : '') + 'lãi đến ' + nw(money(b) + '/' + esc(i.unit));
+      });
+    }
+    if (pot) {
+      var tabs = $$('[data-pot]', pot);
+      var pick = function (t, focus) {
+        tabs.forEach(function (x) { var on = x === t; x.setAttribute('aria-selected', on ? 'true' : 'false'); x.tabIndex = on ? 0 : -1; var p = document.getElementById(x.getAttribute('aria-controls')); if (p) p.hidden = !on; });
+        if (focus) t.focus();
+        var k = t.getAttribute('data-pot'); if (!potSeen[k]) { potSeen[k] = 1; track('dl_pot', { p: k, a: 'view' }); }
+      };
+      tabs.forEach(function (t, n) {
+        t.tabIndex = t.getAttribute('aria-selected') === 'true' ? 0 : -1;
+        t.addEventListener('click', function () { pick(t); });
+        t.addEventListener('keydown', function (e) { var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) { e.preventDefault(); pick(tabs[(n + d + tabs.length) % tabs.length], true); } });
+      });
+      pot.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-pot-add]'); if (!b) return;
+        var id = b.getAttribute('data-pot-add'), r = rows.filter(function (x) { return x.getAttribute('data-id') === id; })[0]; if (!r) return;
+        bump(r, +b.getAttribute('data-n') || 1);
+        track('dl_pot', { p: id.split('~')[0], a: 'add' });
+        ($('.dlx-calc-box', box) || box).scrollIntoView({ behavior: 'smooth', block: 'start' });
+        r.classList.toggle('dlx-flash', false); void r.offsetWidth; r.classList.toggle('dlx-flash', true);
+        var t0 = b.textContent; b.textContent = '✓ Đã thêm vào giỏ bên dưới'; setTimeout(function () { b.textContent = t0; }, 2200);
+      });
+    }
+    draw(); drawPot();
     if (CFG.endpoint) fetch(CFG.endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ type: 'dl_pub' }) }).then(function (r) { return r.json(); }).then(function (j) {
       if (!j || !j.ok || !Array.isArray(j.pct) || j.pct.length !== 3) return; // lỗi mạng: giữ số site.json
       c.pct = j.pct; c.names = j.names || c.names; c.first = +j.first || c.first; c.min2 = +j.min2 || c.min2; c.boost = +j.boost || 0; c.big = j.big || []; caps = j.caps || {};
-      draw();
+      draw(); drawPot();
     }).catch(function () { });
   }
   /** 🛒 Đại lý tự đặt hàng /dai-ly/dat-hang/#<link riêng> (đợt 3, 23/11/2026): api daily.js dlMe (bậc, giá) → dlOrderWeb (máy chủ tự tính tiền theo /dl-gia.json). */

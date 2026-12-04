@@ -72,7 +72,7 @@ Ví dụ: Quý 4 đại lý trả 14.000.000đ (giá lẻ 20 triệu) → thư�
 
 Người hợp: cửa hàng chay, tiệm thực dưỡng, hội Phật tử, nhóm mẹ và bé, khách cũ mua nhiều, CTV bán tốt.
 
-1. Gửi họ link **thucduonglanh.vn/dai-ly/**: có **🧮 giỏ nhập thử** (tự chọn sản phẩm muốn bán, bấm + số lượng, thấy ngay bậc chiết khấu và tiền lãi), 3 bậc chiết khấu, hỏi đáp, chính sách và form đăng ký 1 phút. Dặn họ ghi tên bạn ở ô "Bạn muốn nhắn gì thêm?".
+1. Gửi họ link **thucduonglanh.vn/dai-ly/**: có **🌱 Tiềm năng từng sản phẩm** (bấm từng món xem hợp khách nào, hợp nơi bán nào, khách dùng bao lâu, lãi mỗi hộp; Trà DILVANG là gợi ý đầu tiên), **🧮 giỏ nhập thử** (tự chọn sản phẩm muốn bán, bấm + số lượng, thấy ngay bậc chiết khấu và tiền lãi), 3 bậc chiết khấu, hỏi đáp, chính sách và form đăng ký 1 phút. Dặn họ ghi tên bạn ở ô "Bạn muốn nhắn gì thêm?".
    - Trang **không đăng bảng giá nhập từng sản phẩm**. Người hỏi giá cụ thể thì xin số Zalo (hoặc mời đăng ký), chị Thủy gửi bảng giá riêng. Đại lý đã ký thấy giá trong link đặt hàng riêng.
 2. Báo **chị Thủy** (phụ trách đại lý). Nhớ nói **bạn là người giới thiệu** để chị chọn tên bạn khi duyệt.
 3. 💰 **Lợi ích của bạn:** thưởng **3% tiền nhập** của đại lý đó trong **3 tháng đầu**.
@@ -126,7 +126,7 @@ Vào **⚙️ Cài đặt → 🌐 Website & khuyến mãi → 🏪 Đại lý �
    - Đại lý ngại dùng web: bấm **🎯 Mục tiêu quý** để ghi hộ mục tiêu.
 6. Khung **🙋 Thưởng sale giới thiệu đại lý**: tiền thưởng từng sale tháng này / tháng trước. Số này **tự cộng vào bảng lương** (cột Hoa hồng, phiếu lương ghi rõ), không cần gửi kế toán. Đơn đại lý huỷ / hoàn không tính.
 
-Đổi mức chiết khấu, thưởng quý, số tháng ưu đãi đầu, mốc **🚚 Đơn lớn được bậc ngay** (để 0 là tắt): nút **⚙️ Mức chiết khấu** (chỉ Quản trị). Đổi xong nhớ sửa chữ trên trang /dai-ly/ ở /admin → Cài đặt chung → Đại lý cho khớp (cùng các ô: mốc đơn lớn, sản phẩm chủ lực cho máy tính lãi, câu ship, câu cho đơn rất lớn).
+Đổi mức chiết khấu, thưởng quý, số tháng ưu đãi đầu, mốc **🚚 Đơn lớn được bậc ngay** (để 0 là tắt): nút **⚙️ Mức chiết khấu** (chỉ Quản trị). Đổi xong nhớ sửa chữ trên trang /dai-ly/ ở /admin → Cài đặt chung → Đại lý cho khớp (cùng các ô: mốc đơn lớn, sản phẩm chủ lực cho máy tính lãi, câu ship, câu cho đơn rất lớn). Chữ trong **🌱 Tiềm năng từng sản phẩm** (hợp khách, nơi bán, khách dùng bao lâu, dễ giới thiệu vì, lưu ý) sửa cũng ở đó. Lãi mỗi hộp trang tự tính, không cần ghi. Chỉ ghi đúng hồ sơ công bố, không hứa thu nhập.
 
 ## Việc 5 (Quản lý): Gửi link để đại lý tự đặt hàng
 

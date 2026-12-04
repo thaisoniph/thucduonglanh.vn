@@ -2185,7 +2185,8 @@ def page_dl_join():
     """🏪 Đăng ký làm đại lý /dai-ly/ (đợt 2, 23/11/2026; 04/12/2026 làm lại cho hấp dẫn): cửa hàng / người bán online tự đăng ký → báo Telegram → người phụ trách
     (CRM dl_cfg.lead) gọi làm quen rồi Duyệt ở CRM → Cài đặt → 🏪 Đại lý. Chữ từ site.json "dl_join" (/admin); mức THẬT ở CRM (api/src/daily.js dl_cfg).
     main.js initDlJoin gửi api daily.js dlApply (kèm prods = sản phẩm muốn bán, mix = giỏ nhập thử); initDlCalc = 🧮 giỏ nhập thử: đại lý tự chọn
-    sản phẩm + số lượng, xem bậc và lãi (sản phẩm chủ lực mặc định Trà DILVANG đứng đầu, thẻ ở đầu trang). Không đăng BẢNG giá nhập (anh Sơn hỏi
+    sản phẩm + số lượng, xem bậc và lãi (sản phẩm chủ lực mặc định Trà DILVANG đứng đầu, thẻ ở đầu trang). 🌱 Tiềm năng từng sản phẩm
+    (thẻ chọn từng món: hợp khách, nơi bán, khách dùng bao lâu, lãi mỗi đơn vị, nút thêm vào giỏ; chữ ở dl_join.pots) đứng trước giỏ nhập thử. Không đăng BẢNG giá nhập (anh Sơn hỏi
     04/12/2026): lãi chỉ hiện trong giỏ nhập thử; bảng giá đầy đủ gửi qua Zalo sau khi đăng ký và nằm trong link đặt hàng riêng (/dai-ly/dat-hang/)."""
     p1, p2, p3, fst, m2, m3 = (int(num(DLJ.get(k)) or 0) for k in ("pct1", "pct2", "pct3", "first", "min2", "min3"))
     qb, qg, qm, bst = (int(num(DLJ.get(k)) or 0) for k in ("qb", "qgoal", "qmin", "boost"))  # 25/11/2026: thưởng quý, mục tiêu quý, ưu đãi tháng đầu
@@ -2256,12 +2257,62 @@ def page_dl_join():
         <div class="dlx-it-t"><b>{esc(nm)}</b><small>{esc(var)} · <span class="nw">{money(i["price"])}</span></small><small class="dlx-it-l" data-l></small></div>
         <div class="dlx-st"><button type="button" data-m aria-label="Bớt 1 {un}">−</button><input type="number" inputmode="numeric" min="0" max="9999" value="{q0}" aria-label="Số {un} {esc(nm)}"><button type="button" data-p aria-label="Thêm 1 {un}">+</button></div>
       </div>''')
+    # ---- 🌱 tiềm năng từng sản phẩm (04/12/2026 anh Sơn: "dilvang là gợi ý đầu tiên nhưng các sản phẩm khác cũng cho đại lý lựa chọn và nhìn thấy
+    # tiềm năng"): mỗi sản phẩm 1 thẻ (tab), chữ ở site.json dl_join.pots (/admin), thiếu ô nào lấy từ trang sản phẩm. Lãi mỗi đơn vị main.js tính
+    # (cùng mức + trần riêng dl_pub với giỏ nhập thử), nút ➕ thêm ≈1 triệu giá lẻ vào giỏ. Chỉ ghi đúng hồ sơ công bố, không hứa thu nhập.
+    pot_html, pots = "", {x.get("prod"): x for x in (DLJ.get("pots") or []) if isinstance(x, dict) and x.get("prod")}
+    seen, tabs, panels = set(), [], []
+    for it in items:
+        slug = it["id"].split("~")[0]
+        if slug in seen:
+            continue
+        seen.add(slug)
+        p = next((q for q in PRODUCTS if q["slug"] == slug), None)
+        po, star = pots.get(slug) or {}, slug == star_slug
+        why = [w.strip(" -•\t") for w in str(po.get("why") or "").splitlines() if w.strip(" -•\t")] or [re.sub(r"\*\*", "", h) for h in (p.get("highlights") or [])[:3]]
+        alt = [x for x in items if x["id"].startswith(slug + "~") and x["id"] != it["id"]]
+        if alt:  # bản nhỏ để khách mua thử (gói trải nghiệm, hộp 125g)
+            why.append(f'Có thêm {alt[0]["name"].replace(it["prod"], "").strip().lower()} ({money(alt[0]["price"])}) cho khách mua thử')
+        n1 = max(1, -(-1000000 // it["price"]))  # ≈1 triệu giá lẻ = mức tối thiểu mỗi đơn sau
+        pid, nm, un = "pot-" + slug, it["prod"], it["unit"]
+        img = img_url(p["images"][1] if star and len(p.get("images") or []) > 1 else p["images"][0], 120)  # thẻ nhỏ: ảnh hộp (như giỏ), thẻ lớn: ảnh OCOP
+        tabs.append(f'<button type="button" class="dlx-pot-tab" role="tab" id="{pid}-t" aria-controls="{pid}" aria-selected="{"true" if star else "false"}" data-pot="{esc(slug)}"><img src="{img}" alt="" width="40" height="40" loading="lazy"><span><b>{esc(nm)}</b><small data-pt="{esc(it["id"])}">{"⭐ Gợi ý đầu tiên" if star else esc(p.get("pitch") or "")[:38]}</small></span></button>')
+        rows_l = [("👪 Hợp khách", po.get("who")), ("🏪 Hợp nơi bán", po.get("where"))]
+        dl = "".join(f'<div><dt>{k}</dt><dd>{esc(v)}</dd></div>' for k, v in rows_l if v)
+        dl += f'<div><dt>💬 Dễ giới thiệu vì</dt><dd><ul>{"".join(f"<li>{esc(w)}</li>" for w in why)}</ul></dd></div>' if why else ""
+        use = po.get("use") or (f'{p["servings"]} {p.get("serving_unit") or "lần"}/{un}' if p.get("servings") else "")
+        nums = f'<div><small>Giá lẻ trên web</small><b><span class="nw">{money(it["price"])}</span>/{esc(un)}</b></div>'
+        nums += f'<div class="dlx-pot-win"><small>Lãi mỗi {esc(un)}</small><b data-pl="{esc(it["id"])}">…</b><em data-pp="{esc(it["id"])}"></em></div>'
+        nums += f'<div><small>Khách dùng</small><b>{esc(use)}</b><em>{esc(po.get("use_note") or "")}</em></div>' if use else ""
+        panels.append(f'''<div class="dlx-pot-p" role="tabpanel" id="{pid}" aria-labelledby="{pid}-t"{"" if star else " hidden"}>
+      <a class="dlx-pot-img" href="/san-pham/{slug}/" target="_blank" rel="noopener"><img src="{img_url(p["images"][0], 500)}" alt="{esc(p["name"])}" width="320" height="320" loading="lazy"></a>
+      <div class="dlx-pot-t">
+        {'<p class="dlx-pot-star">⭐ Gợi ý đầu tiên cho đại lý mới</p>' if star else ""}
+        <h3>{esc(nm)}</h3><p class="dlx-pot-pitch">{esc(p.get("pitch") or "")}</p>
+        <div class="dlx-pot-nums">{nums}</div>
+        <dl class="dlx-pot-l">{dl}</dl>
+        {f'<p class="dlx-pot-note">📌 {esc(po["note"])}</p>' if po.get("note") else ""}
+        <p class="dlx-pot-acts"><button type="button" class="btn" data-pot-add="{esc(it["id"])}" data-n="{n1}">➕ Thêm {n1} {esc(un)} vào giỏ nhập thử</button><a class="btn btn-outline" href="/san-pham/{slug}/" target="_blank" rel="noopener">Xem sản phẩm</a></p>
+        <p class="small muted">{n1} {esc(un)} ≈ 1 triệu giá lẻ, là mức tối thiểu mỗi đơn nhập sau đơn đầu.</p>
+      </div>
+    </div>''')
+    if len(tabs) > 1:
+        pot_html = f'''<section class="dlx-sec dlx-pot" id="dlPot" data-dl-pot>
+  <p class="dlx-eye">🌱 Tiềm năng từng sản phẩm</p>
+  <h2 class="dlx-h2">Bắt đầu với Trà DILVANG, <span class="nw">hoặc chọn món hợp khách bạn</span></h2>
+  <p class="dlx-sub">Bấm từng sản phẩm để xem hợp khách nào, khách dùng bao lâu thì mua lại và bạn lãi bao nhiêu mỗi đơn vị. Nhập 1 hay nhiều loại đều được.</p>
+  <div class="dlx-pot-tabs" role="tablist" aria-label="Chọn sản phẩm">{"".join(tabs)}</div>
+  {"".join(panels)}
+  <p class="small muted dlx-pot-foot">Lãi tính khi bán đúng giá web, theo bậc chiết khấu của bạn. Sản phẩm là thực phẩm, không phải là thuốc và không có tác dụng thay thế thuốc chữa bệnh.</p>
+</section>'''
+        if "dilvang" not in star_slug:
+            pot_html = pot_html.replace("Bắt đầu với Trà DILVANG, ", "Chọn sản phẩm bạn muốn bán, ")
     if star_i and star_p:
         pr = star_i["price"]
         lo, hi = pr - unit(pr, p1), pr - unit(pr, p3)
         star_name = "Trà DILVANG" if "dilvang" in star_slug else (star_p.get("short_name") or star_p["name"])
         img = img_url(star_p["images"][1] if len(star_p.get("images") or []) > 1 else star_p["images"][0], 600)
-        hero_star = f'''<a class="dlx-star" href="#dlCalc" data-cta="dlx_star">
+        hero_star = f'''<a class="dlx-star" href="#dlPot" data-cta="dlx_star">
       <img src="{img}" alt="{esc(star_p["name"])}" width="300" height="300" loading="eager" fetchpriority="high">
       <span class="dlx-star-t"><small>Sản phẩm chủ lực cho đại lý</small><b>{esc(star_name)}</b><span>Bán 1 hộp đúng giá web, bạn lãi</span><strong><span class="nw">{money(lo)}</span> – <span class="nw">{money(hi)}</span></strong></span></a>'''
     if items:
@@ -2286,6 +2337,7 @@ def page_dl_join():
     faqs = [
         ("Cần bao nhiêu vốn để bắt đầu?", f"Lần đầu nhập từ {fst} triệu tính theo giá lẻ trên web" + (f" (khoảng {n0} hộp Trà DILVANG)" if star_i and "dilvang" in star_slug else "") + f". Bạn chuyển khoản khoảng {money(pay0)}" + (f" vì {bst} tháng đầu được hưởng bậc trên" if bst else "") + ". Các lần sau mỗi đơn nhập ít nhất 1 triệu giá lẻ."),
         ("Tôi có phải nhập đủ các sản phẩm không?", f"Không. Bạn chọn sản phẩm hợp với khách của mình, nhập 1 loại hay nhiều loại đều được. Mỗi đơn chỉ cần đủ mức tối thiểu (lần đầu {fst} triệu, các lần sau 1 triệu, tính theo giá lẻ). Chiết khấu tính trên tổng tiền hàng cả đơn, nên nhập nhiều loại vẫn được cộng vào mốc."),
+        *([("Nên bắt đầu với sản phẩm nào?", "Nếu chưa rõ khách của mình hợp món gì, bạn bắt đầu với Trà DILVANG: hộp 15 gói, khách dùng 5–7 ngày theo liều trên nhãn, có OCOP 3 sao và chỉ dẫn địa lý chè vằng Quảng Trị để giới thiệu. Sau đó thêm món hợp khách của bạn: cửa hàng chay, quán chay hợp ruốc rong biển và xì dầu 2S; spa, phòng tập, văn phòng hợp bữa ăn dinh dưỡng và sữa hạt. Mục Tiềm năng từng sản phẩm ở trên có chi tiết từng món.")] if pot_html and "dilvang" in star_slug else []),
         ("Bán chậm thì có bị ôm hàng không?", "Hàng chậm bán được đổi sang sản phẩm khác tối đa 10% giá trị đã nhập mỗi năm (hàng còn hạn trên 12 tháng). Hàng lỗi do nhà sản xuất đổi ngay. Nên bắt đầu với đơn vừa sức rồi nhập thêm khi bán đều."),
         ("Tôi có phải đóng phí hay tuyển người dưới không?", "Không. Chương trình một tầng: không phí tham gia, không tuyển tuyến dưới. Bạn lãi từ phần chênh giữa giá nhập và giá bán."),
         ("Có bị đại lý khác phá giá không?", "Mọi đại lý giữ giá bán lẻ không thấp hơn giá trên thucduonglanh.vn và không bán trên Shopee, TikTok Shop, Lazada khi chưa được đồng ý bằng văn bản. Vi phạm lần 2 bị hạ bậc hoặc ngừng hợp tác, để phần lãi của bạn được giữ."),
@@ -2295,7 +2347,6 @@ def page_dl_join():
     ]
     faq_html = "".join(f'<details class="dlx-q"><summary>{esc(q)}</summary><p>{esc(a)}</p></details>' for q, a in faqs)
     ld = [{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faqs]}]
-    why_img = img_url("/assets/uploads/dilvang-01-ocop.webp", 800)
     body = f'''<div class="dlx ctvj-page dlj-page">
 <section class="dlx-hero"><div class="container dlx-hero-in">
   <div class="dlx-hero-t">
@@ -2314,6 +2365,7 @@ def page_dl_join():
   <li><span>🏭</span><b>Nhà máy đạt GMP</b><small>có hồ sơ công bố, phiếu kiểm nghiệm</small></li>
   <li><span>🧾</span><b>Công ty VitaGreen</b><small>MST 0111053409, hợp đồng rõ ràng</small></li>
 </ul>
+{pot_html}
 {calc_html}
 <section class="dlx-sec dlx-tiers">
   <p class="dlx-eye">📈 3 bậc chiết khấu</p>
@@ -2321,20 +2373,6 @@ def page_dl_join():
   <div class="dlj-tiers">{tier_html}</div>
   {plus_html}
   <p class="small muted">Tính theo tiền hàng giá lẻ trên web. Bậc xét lại đầu mỗi tháng theo tiền nhập tháng trước.</p>
-</section>
-<section class="dlx-sec dlx-why">
-  <div class="dlx-why-img"><img src="{why_img}" alt="Vùng nguyên liệu chè vằng của nhà máy Gold Herbal ở Cam Lộ, Quảng Trị" width="800" height="600" loading="lazy"></div>
-  <div class="dlx-why-t">
-    <p class="dlx-eye">🍵 Vì sao dễ bán lại</p>
-    <h2 class="dlx-h2">Trà DILVANG: <span class="nw">khách dùng hết là quay lại</span></h2>
-    <ul class="dlx-why-l">
-      <li><b>🔁 Khách mua đều</b>Hộp 15 gói, nhãn khuyến nghị 2–3 gói mỗi ngày, nên một hộp dùng khoảng 5–7 ngày. Khách quen sẽ quay lại thường xuyên.</li>
-      <li><b>☕ Pha nhanh, không bã</b>Một gói pha với 300–400ml nước ấm, khuấy là uống, không phải đun sắc hay cắt cao.</li>
-      <li><b>📍 Có chuyện để kể</b>Chè vằng Quảng Trị được bảo hộ chỉ dẫn địa lý, sản phẩm đạt OCOP 3 sao 2026, làm ở nhà máy đạt GMP.</li>
-      <li><b>👪 Nhiều nhóm khách</b>Mẹ sau sinh và người nhà, người quen uống chè vằng nhưng ngại đun nấu, người bận rộn, con cái mua biếu bố mẹ.</li>
-    </ul>
-    <p class="small muted">Sản phẩm là thực phẩm, không phải là thuốc và không có tác dụng thay thế thuốc chữa bệnh.</p>
-  </div>
 </section>
 <section class="dlx-sec dlx-safe">
   <p class="dlx-eye">🤝 Bạn không phải lo</p>
