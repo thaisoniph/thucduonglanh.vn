@@ -1437,6 +1437,41 @@
       }, function () { btn.disabled = false; err('Mạng chập chờn, bạn bấm gửi lại nhé.'); });
     });
   }
+  /** 🧮 Máy tính lãi trên /dai-ly/ (04/12/2026, build.py page_dl_join data-dl-calc): nhập N hộp sản phẩm chủ lực → bậc, giá nhập, lãi khi bán hết.
+   *  Cùng luật máy chủ api/src/daily.js: đại lý mới hưởng bậc trên trong `boost` tháng, 1 đơn lớn được bậc ngay (lấy bậc cao hơn, không cộng dồn), giá làm tròn 100đ.
+   *  Đo: GA4 dl_calc {n, pct} (chỉ khách đã đồng ý cookie), bấm Đăng ký = cta_click dlx_calc_join. */
+  function initDlCalc() {
+    var box = $('[data-dl-calc]'); if (!box) return;
+    var c; try { c = JSON.parse(box.getAttribute('data-dl-calc')); } catch (e) { return; }
+    var inp = $('#dlxN', box), rg = $('.dlx-range', box), out = $('[data-dlx-out]', box), ic = ['🏪', '🥈', '🥇'], sent = 0, tm;
+    var unitOf = function (pc) { return Math.round(c.price * (100 - pc) / 100 / 100) * 100; };
+    var bigT = function (list) { var t = 1; (c.big || []).forEach(function (b) { if (list >= b[0] && b[1] > t) t = b[1]; }); return t; };
+    var row = function (k, v) { return '<li><span>' + k + '</span><b>' + v + '</b></li>'; };
+    function draw(n) {
+      n = Math.max(c.n0, Math.min(2000, Math.round(n) || c.n0));
+      var list = n * c.price, bt = bigT(list), t = Math.min(3, Math.max(c.boost ? 2 : 1, bt)), pc = c.pct[t - 1], u = unitOf(pc);
+      var t2 = Math.max(1, bt), nx = (c.big || []).filter(function (b) { return b[1] > t && list < b[0]; })[0], h = '';
+      h += '<p class="dlx-o-tier">' + ic[t - 1] + ' ' + esc(c.names[t - 1]) + ' <b>−' + pc + '%</b></p>';
+      h += '<div class="dlx-o-big"><small>Lãi khi bán hết ' + n + ' ' + esc(c.unit) + '</small><b>' + money((c.price - u) * n) + '</b></div>';
+      h += '<ul class="dlx-o-rows">' + row('Giá nhập 1 ' + esc(c.unit), money(u)) + row('Lãi mỗi ' + esc(c.unit), money(c.price - u)) + row('Bạn chuyển khoản', money(u * n)) + row('Tiền hàng giá lẻ', money(list)) + '</ul>';
+      if (bt >= t && bt > 1) h += '<p class="dlx-o-note">🚚 Đơn lớn: cả đơn được −' + pc + '% ngay, không chờ tháng sau.</p>';
+      else if (c.boost && t > t2) h += '<p class="dlx-o-note">🚀 Đại lý mới: ' + c.boost + ' tháng đầu được bậc trên. Sau đó −' + c.pct[t2 - 1] + '%, trừ khi tháng trước nhập từ ' + money(c.min2) + '.</p>';
+      if (nx) { var need = Math.ceil(nx[0] / c.price) - n; h += '<p class="dlx-o-up">💡 Thêm <b>' + need + ' ' + esc(c.unit) + '</b> nữa (đủ ' + money(nx[0]) + ' giá lẻ), cả đơn được <b>−' + c.pct[nx[1] - 1] + '%</b>, lãi mỗi ' + esc(c.unit) + ' ' + money(c.price - unitOf(c.pct[nx[1] - 1])) + '.</p>'; }
+      else if (t === 3 && c.bigNote) h += '<p class="dlx-o-up">' + esc(c.bigNote) + '</p>';
+      out.innerHTML = h;
+      $$('.dlx-pre', box).forEach(function (b) { b.classList.toggle('on', +b.getAttribute('data-n') === n); });
+      clearTimeout(tm); tm = setTimeout(function () { if (sent !== n) { sent = n; track('dl_calc', { n: n, pct: pc }); } }, 1500);
+      return n;
+    }
+    var set = function (n, from) { n = draw(n); if (from !== inp) inp.value = n; if (from !== rg) rg.value = Math.min(+rg.max, n); };
+    rg.addEventListener('input', function () { set(+rg.value, rg); });
+    inp.addEventListener('input', function () { if (+inp.value >= c.n0) set(+inp.value, inp); });
+    inp.addEventListener('change', function () { set(+inp.value); });
+    $('[data-dlx-m]', box).addEventListener('click', function () { set((+inp.value || c.n0) - 10); });
+    $('[data-dlx-p]', box).addEventListener('click', function () { set((+inp.value || c.n0) + 10); });
+    $$('.dlx-pre', box).forEach(function (b) { b.addEventListener('click', function () { set(+b.getAttribute('data-n')); }); });
+    sent = draw(+inp.value);
+  }
   /** 🛒 Đại lý tự đặt hàng /dai-ly/dat-hang/#<link riêng> (đợt 3, 23/11/2026): api daily.js dlMe (bậc, giá) → dlOrderWeb (máy chủ tự tính tiền theo /dl-gia.json). */
   /** 🎯 Khối quý trên trang đặt hàng đại lý: tiến độ, thưởng quý, ô đăng ký mục tiêu (25/11/2026, api daily.js dlMe.quarter). */
   function dlQuarter(j) {
@@ -1464,7 +1499,7 @@
       if (!j || !j.ok) { if (j && j.bad) try { localStorage.removeItem('tdl_dl_key'); } catch (e) { } msg.textContent = (j && j.error) || 'Chưa tải được, bạn thử lại nhé.'; return; }
       save('tdl_dl_key', key); msg.hidden = true; track('dl_view', { tier: j.tier });
       $('[data-dlo-h]').innerHTML = 'Chào ' + String(j.shop || j.name).split(' – ').map(function (x) { return '<span class="nw">' + esc(x) + '</span>'; }).join(' – ') + '!'; // không ngắt giữa tên cửa hàng / tên người
-      var need = Math.max(j.firstMin || 0, j.selfMin || 0), lead = j.lead ? 'chị ' + j.lead : 'người phụ trách đại lý';
+      var need = Math.max(j.firstMin || 0, j.selfMin || 0), lead = j.lead ? 'chị ' + j.lead : 'người phụ trách đại lý', ups = j.ups || []; // 🚚 đơn lớn được bậc ngay (04/12/2026)
       var prog = j.fixed ? 'Bậc này được giữ cố định cho bạn.' : j.nextTier > j.tier ? '🎉 Tháng sau bạn lên <b>' + esc(j.nextName) + ' −' + j.nextPct + '%</b>.' : j.nextTier < j.tier ? '⚠️ Nhập thêm <b>' + money(Math.max(0, j.tiers[j.tier - 1].min - j.thisList)) + '</b> (giá lẻ) trong tháng này để tháng sau giữ <b>' + esc(j.tierName) + ' −' + j.pct + '%</b>.' : j.tier < 2 && j.toT2 > 0 ? 'Nhập thêm <b>' + money(j.toT2) + '</b> (giá lẻ) trong tháng này để tháng sau lên <b>' + esc(j.tiers[1].name) + ' −' + j.tiers[1].pct + '%</b>.' : '';
       var rows = j.items.map(function (i) {
         return '<div class="dlo-it" data-id="' + esc(i.id) + '">' + (i.img ? '<img src="' + esc(i.img) + '" alt="" width="56" height="56" loading="lazy">' : '<span class="dlo-noimg"></span>') +
@@ -1474,7 +1509,8 @@
       var a = j.addr || {}, st = { 'Mới': '🕐 Chờ xác nhận', 'Đã xác nhận': '✅ Đã xác nhận', 'Đang giao': '🚚 Đang giao', 'Đã giao': '📦 Đã giao', 'Huỷ': '✖ Huỷ' };
       out.innerHTML = '<div class="dlo-tier"><span class="dlo-tic">' + (tic[j.tier - 1] || '🏪') + '</span><div><small>Bậc của bạn tháng này</small><b>' + esc(j.tierName) + ' · −' + j.pct + '%</b>' +
           '<p>Tháng này đã nhập <b>' + money(j.thisList) + '</b> (giá lẻ)' + (j.prevList ? ' · tháng trước ' + money(j.prevList) : '') + '. ' + prog + '</p>' +
-          (j.boost ? '<p>🚀 Ưu đãi ' + j.boost.months + ' tháng đầu (tới ' + d2(j.boost.until) + '): bạn được hưởng bậc trên, bậc thật là ' + esc(j.boost.baseName) + ' −' + j.boost.basePct + '%.</p>' : '') + '</div></div>' +
+          (j.boost ? '<p>🚀 Ưu đãi ' + j.boost.months + ' tháng đầu (tới ' + d2(j.boost.until) + '): bạn được hưởng bậc trên, bậc thật là ' + esc(j.boost.baseName) + ' −' + j.boost.basePct + '%.</p>' : '') +
+          (ups.length ? '<p>🚚 Đơn lớn được bậc ngay: ' + ups.map(function (u) { return 'đơn từ <b>' + money(u.min) + '</b> → <b>−' + u.pct + '%</b>'; }).join(', ') + ' (giá lẻ).</p>' : '') + '</div></div>' +
         (j.credit ? '<p class="dlo-min">🎁 Bạn có <b>' + money(j.credit.bal) + '</b> thưởng ' + esc(j.credit.from) + ', tự trừ vào đơn này. Dùng trước ' + d2(j.credit.until) + '.</p>' : '') +
         dlQuarter(j) +
         (j.items.some(function (i) { return i.pct < j.pct; }) ? '<p class="small muted">Sản phẩm ghi <b>“riêng”</b> có giá vốn cao nên chiết khấu thấp hơn bậc.</p>' : '') +
@@ -1496,12 +1532,17 @@
       var byId = {}; j.items.forEach(function (i) { byId[i.id] = i; });
       var pick = function () { return $$('.dlo-it', out).map(function (r) { return { id: r.getAttribute('data-id'), qty: Math.max(0, Math.min(2000, parseInt($('input', r).value, 10) || 0)) }; }).filter(function (i) { return i.qty > 0; }); };
       var calc = function () {
-        var ls = pick(), list = 0, pay = 0, n = 0, cr = 0;
-        ls.forEach(function (i) { var p = byId[i.id]; list += p.price * i.qty; pay += p.dl * i.qty; n += i.qty; });
+        var ls = pick(), list = 0, pay = 0, n = 0, cr = 0, ui = -1, pct = j.pct;
+        ls.forEach(function (i) { list += byId[i.id].price * i.qty; });
+        ups.forEach(function (u, k) { if (list >= u.min) ui = k; }); if (ui >= 0) pct = ups[ui].pct; // máy chủ dlOrderWeb tính giống
+        var cur = function (p) { return ui >= 0 && p.up && p.up[ui] ? p.up[ui] : p; };
+        ls.forEach(function (i) { pay += cur(byId[i.id]).dl * i.qty; n += i.qty; });
+        $$('.dlo-it', out).forEach(function (r) { var c = cur(byId[r.getAttribute('data-id')]), b = $('.dlo-pr b', r); if (b) b.textContent = money(c.dl); });
+        var nx = ups.filter(function (u, k) { return k > ui; })[0];
         var goods = pay; cr = j.credit ? Math.min(j.credit.bal, pay) : 0; pay -= cr; // 🎁 thưởng quý trước (máy chủ tính lại)
         $$('.dlo-it', out).forEach(function (r) { r.classList.toggle('on', (parseInt($('input', r).value, 10) || 0) > 0); });
-        sum.innerHTML = n ? '<div><span>Giá lẻ (' + n + ' sản phẩm)</span><b>' + money(list) + '</b></div><div><span>Chiết khấu' + (list && Math.round((list - pay) * 100 / list) !== j.pct ? '' : ' −' + j.pct + '%') + '</span><b>−' + money(list - goods) + '</b></div>' + (cr ? '<div><span>🎁 Thưởng ' + esc(j.credit.from) + '</span><b>−' + money(cr) + '</b></div>' : '') + '<div class="dlo-tot"><span>Bạn chuyển khoản</span><b>' + money(pay) + '</b></div>' +
-          (list < need ? '<p class="dlo-warn">Còn thiếu <b>' + money(need - list) + '</b> (giá lẻ) để đủ mức ' + (j.firstMin ? 'nhập lần đầu' : 'tối thiểu mỗi đơn') + '.</p>' : '<p class="dlo-ok">Bán đúng giá web, bạn lãi khoảng <b>' + money(list - goods) + '</b>' + (cr ? ', cộng ' + money(cr) + ' thưởng quý' : '') + '.</p>') : '<p class="muted">Chọn số lượng ở trên, tiền tự tính ở đây.</p>';
+        sum.innerHTML = n ? '<div><span>Giá lẻ (' + n + ' sản phẩm)</span><b>' + money(list) + '</b></div><div><span>Chiết khấu' + (list && Math.round((list - goods) * 100 / list) !== pct ? '' : ' −' + pct + '%') + '</span><b>−' + money(list - goods) + '</b></div>' + (ui >= 0 ? '<p class="dlo-ok">🚚 Đơn lớn: được <b>' + esc(ups[ui].name) + ' −' + pct + '%</b> ngay cho đơn này.</p>' : '') + (cr ? '<div><span>🎁 Thưởng ' + esc(j.credit.from) + '</span><b>−' + money(cr) + '</b></div>' : '') + '<div class="dlo-tot"><span>Bạn chuyển khoản</span><b>' + money(pay) + '</b></div>' +
+          (list < need ? '<p class="dlo-warn">Còn thiếu <b>' + money(need - list) + '</b> (giá lẻ) để đủ mức ' + (j.firstMin ? 'nhập lần đầu' : 'tối thiểu mỗi đơn') + '.</p>' : '<p class="dlo-ok">Bán đúng giá web, bạn lãi khoảng <b>' + money(list - goods) + '</b>' + (cr ? ', cộng ' + money(cr) + ' thưởng quý' : '') + '.</p>' + (nx && list >= need ? '<p class="dlo-min">💡 Thêm <b>' + money(nx.min - list) + '</b> (giá lẻ) nữa, cả đơn được <b>−' + nx.pct + '%</b>.</p>' : '')) : '<p class="muted">Chọn số lượng ở trên, tiền tự tính ở đây.</p>';
         return { ls: ls, list: list, pay: pay };
       };
       $$('.dlo-it', out).forEach(function (r) {
@@ -2116,7 +2157,7 @@
     captureSource(); initConsent(); trackPageEvents();
     renderCounts(); renderMini(); markWish();
     initHeader(); initClicks(); initRail(); initLightbox(); initProduct(); initCerts(); initProof(); initTabs(); initReadmore(); initSort();
-    initDD(); initVoucherLink(); initCartPage(); initCartUpsell(); initCheckout(); initThanks(); renderWishPage(); initSearchPage(); initContact(); initGiftForm(); initCourse(); initMember(); initGiftStatus(); initGiftPop(); initFloat(); initFlipbook(); initJourney(); initJourneyMap(); initPledge(); initRef(); initCtv(); initCtvJoin(); initSurvey(); initDlJoin(); initDlOrder(); initWall(); initWallStrip(); initQuiz(); initGiftDock(); initZaloGate(); initOcx(); initQtet(); initMusic(); initBrandVideo(); initChat(); initLc(); initPostHelp();
+    initDD(); initVoucherLink(); initCartPage(); initCartUpsell(); initCheckout(); initThanks(); renderWishPage(); initSearchPage(); initContact(); initGiftForm(); initCourse(); initMember(); initGiftStatus(); initGiftPop(); initFloat(); initFlipbook(); initJourney(); initJourneyMap(); initPledge(); initRef(); initCtv(); initCtvJoin(); initSurvey(); initDlJoin(); initDlCalc(); initDlOrder(); initWall(); initWallStrip(); initQuiz(); initGiftDock(); initZaloGate(); initOcx(); initQtet(); initMusic(); initBrandVideo(); initChat(); initLc(); initPostHelp();
     window.addEventListener('storage', function (e) { if (e.key === 'tdl_cart') { cart = load('tdl_cart', []); cleanCart(); renderCounts(); renderMini(); } });
   }
   // ===== Hành trình 10 triệu người Việt sống khỏe hơn: bộ đếm [data-jr] + trang "Tôi chọn sống lành" /toi-chon-song-lanh/ (api journey.js) =====

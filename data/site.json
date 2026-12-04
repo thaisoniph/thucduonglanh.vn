@@ -99,7 +99,12 @@
     "qb": 2,
     "qgoal": 1,
     "qmin": 15,
-    "boost": 3
+    "boost": 3,
+    "big2": 15,
+    "big3": 45,
+    "star": "tra-hoa-tan-dilvang-dinh-lang-che-vang",
+    "ship_note": "Miễn phí ship mỗi đơn nhập từ 1 triệu (giá lẻ), chuyển khoản trước.",
+    "big_note": "Nhập từ 500 hộp mỗi lần? Nhắn Zalo để bàn giá nhà phân phối riêng."
   },
   "survey": {
     "enabled": true,

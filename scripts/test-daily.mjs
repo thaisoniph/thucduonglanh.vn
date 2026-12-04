@@ -120,6 +120,29 @@ ok(M[B].pct === 30 && !M[B].boost, 'Tắt ưu đãi → đại lý mới về đ
 r = await D.crmDaily(x, { name: 'Sơn', level: 3 }, { action: 'dl_cfg', tiers: r.cfg.tiers, first: 5000000, top3: 3, bonus: 3, bonusMonths: 3, qb: 20 }, log, staff);
 ok(!r.ok, 'Thưởng quý quá 10% → chặn');
 
+// 🚚 04/12/2026: đơn lớn được bậc ngay (mặc định từ 15 triệu giá lẻ → bậc 2, từ 45 triệu → bậc 3). Lúc này ưu đãi 3 tháng đầu đã tắt.
+M = await D.dlMap(x);
+ok(M[A].tier === 1 && M[A].ups.length === 2 && M[A].ups[0].min === 15000000 && M[A].ups[1].pct === 40, 'Đại lý bậc 1 thấy 2 mốc đơn lớn: 15tr → 35%, 45tr → 40%');
+chk = await D.dlOrderCheck(x, sale, A, [{ name: 'Trà DILVANG', variant: '30 gói', price: 200000, qty: 75 }], 9750000, 0);
+ok(!chk.error && chk.pct === 35 && chk.want === 9750000 && /đơn lớn/.test(chk.note), 'Đơn 75 hộp (giá lẻ 15tr) của đại lý bậc 1 được 35% ngay: thu 9.750.000 (thực tế ' + (chk.error || chk.want) + ')');
+chk = await D.dlOrderCheck(x, sale, A, [{ name: 'Trà DILVANG', variant: '30 gói', price: 200000, qty: 75 }], 9000000, 0);
+ok(chk.error, 'Sale thu thấp hơn giá đơn lớn 35% → chặn');
+chk = await D.dlOrderCheck(x, sale, A, [{ name: 'Trà DILVANG', variant: '30 gói', price: 200000, qty: 74 }], 10360000, 0);
+ok(!chk.error && chk.pct === 30 && !/đơn lớn/.test(chk.note), 'Đơn 74 hộp (14,8tr) chưa đủ mốc → vẫn 30%');
+chk = await D.dlOrderCheck(x, ql, A, [{ name: 'Trà DILVANG', variant: '30 gói', price: 200000, qty: 230 }, { name: 'Xì dầu', variant: '500ml', price: 100000, qty: 10 }], 28490000, 0);
+ok(!chk.error && chk.want === 230 * 200000 * 0.6 + 10 * 100000 * 0.89 && chk.tierName === 'Nhà phân phối tỉnh', 'Đơn 47tr giá lẻ → 40% ngay, xì dầu vẫn giữ trần giá vốn 11% (giá đại lý ' + chk.want + ')');
+ok(D.upsOf(r.cfg || (await D.dlCfg(x)), { fix: 1 }, 1).length === 0, 'Đại lý bị giữ cố định bậc → không áp đơn lớn');
+const me3 = await D.dlMe(x, { key: 'c'.repeat(24) });
+const dv = me3.items.find(i => i.id === 'dilvang~0'), xd = me3.items.find(i => i.id === 'xi-dau~0');
+ok(me3.ups.length === 2 && dv.up[0].dl === 130000 && dv.up[1].dl === 120000 && xd.up[1].pct === 11, 'Trang đặt hàng có giá theo mốc đơn lớn (DILVANG 130.000 / 120.000, xì dầu vẫn 11%)');
+r = await D.dlOrderWeb(x, { key: 'c'.repeat(24), items: [{ id: 'dilvang~0', qty: 80 }], province: 'Hà Nội', address: '12 Lê Lợi' }, h);
+ok(r.ok && r.total === 80 * 130000 - r.cr && r.big === 'Đại lý Bạc' && /đơn lớn/.test(saved[saved.length - 1].data.customer.note), 'Đại lý tự đặt 80 hộp (16tr) được 35% ngay: ' + r.total + ' (đã trừ thưởng quý ' + r.cr + ')');
+r = await D.crmDaily(x, { name: 'Sơn', level: 3 }, { action: 'dl_cfg', tiers: me3.tiers, first: 5000000, top3: 3, bonus: 3, bonusMonths: 3, big2: 50000000, big3: 20000000 }, log, staff);
+ok(!r.ok, 'Mốc đơn lớn bậc 3 thấp hơn bậc 2 → chặn');
+r = await D.crmDaily(x, { name: 'Sơn', level: 3 }, { action: 'dl_cfg', tiers: me3.tiers, first: 5000000, top3: 3, bonus: 3, bonusMonths: 3, big2: 0, big3: 0 }, log, staff);
+M = await D.dlMap(x);
+ok(r.ok && M[A].ups.length === 0, 'Tắt đơn lớn (0) → không còn mốc');
+
 Date.now = RealNow;
 console.log(bad ? '\n❌ ' + bad + ' lỗi' : '\n✅ Tất cả đúng');
 process.exit(bad ? 1 : 0);
