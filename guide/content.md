@@ -92,6 +92,8 @@ Dùng cho TikTok, Reels, Shorts (video dọc), hoặc YouTube (chọn độ dài
 
 **📐 Khuôn từ video nhiều view** (cuối form kịch bản, Marketing làm mỗi tháng 1 lần): lấy lời thoại **3–5 video nhiều lượt xem nhất** của 1 kênh cùng ngách, bấm **➕ Bóc khuôn mới**, dán vào. AI bóc ra bộ khung (thứ tự các bước, mỗi bước làm người xem cảm thấy gì). Lần sau viết kịch bản, chọn khuôn ở ô **📐**: kịch bản đi đúng các bước đó, chỉ mượn khung chứ không chép nội dung.
 
+**📺 Kênh mẫu để học theo** (trong khung 📐): danh sách cố định tối đa 30 kênh dẫn đầu ngách (TikTok, YouTube, Facebook). Bấm **➕ Thêm kênh**, dán link kênh. Ngày 1 hằng tháng CRM tự lấy **5 video nhiều lượt xem nhất** của mỗi kênh YouTube và nhắn Telegram: mở video, chép lời thoại, bấm **➕ Bóc khuôn mới**. Kênh TikTok / Facebook: bấm tên kênh, xếp theo nhiều lượt xem rồi làm như trên. Mục tiêu: **mỗi tháng ít nhất 1 khuôn mới** (dòng đầu khung ghi số khuôn đã bóc trong tháng).
+
 ## Việc 3: Chấm bài trước khi đăng
 
 Bạn tự viết bài hoặc quay video? Trước khi đăng hay chạy quảng cáo, cho AI chấm: thẻ **✍️ Tạo & chấm bài** → phần **🧪 Chấm bài** → dán bài (hoặc link video trên Drive) → **🧪 Chấm điểm**. AI chấm 100 điểm, chỉ 3 chỗ cần sửa và viết sẵn bản sửa.
@@ -176,6 +178,8 @@ Dựng 1 ưu đãi "khó từ chối" cho 1 sản phẩm + 1 nỗi lòng khách.
 - Xem xong, thấy bài 👍 giống nhau ở điểm nào thì ghi vào **📝 Ghi chú** của nhóm khách (thẻ 👥 → ✏️ Sửa). Trợ lý sẽ viết theo.
 
 **▶️ Câu hỏi trên YouTube** (cuối phần 🗣 Lời khách, thẻ 👥 Hiểu khách): sáng thứ Hai máy tự tìm video ngành đang "nổ", lấy câu người xem hỏi mà chưa ai trả lời. Thấy chủ đề hay thì bấm **➕ Thêm** để trợ lý bài web viết trước.
+
+**📝 Khảo sát khách cũ** (cuối phần 🗣 Lời khách): mục tiêu **100 bài** từ khách đã mua. Bấm **📋 Chép lời nhắn Zalo + link** rồi dán cho khách. Khách trả lời 1–2 phút (dùng cho ai, tuổi, lý do mua, điều lo nhất, chi bao nhiêu / tháng…) và nhận mã ưu đãi cảm ơn. Màn hình đếm sẵn % từng câu: nhóm nào đông nhất, chi nhiều nhất, hợp nhất thì ưu tiên viết cho nhóm đó. Câu khách tự gõ tự vào **🗣 Kho lời khách**. Sửa câu hỏi, mã cảm ơn: **/admin → Cài đặt chung → Khảo sát khách cũ** (không hỏi về bệnh, không hứa công dụng).
 
 ## Từ khoá cho bài web (làm 1 lần)
 

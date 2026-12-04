@@ -1187,6 +1187,7 @@ def gift_form(key, ctx=""):
       <fieldset class="cn-chips"><legend>Anh/chị đang quan tâm điều gì?{" <small>(không bắt buộc)</small>" if ctx else " * <small>(chọn 1 hoặc nhiều)</small>"}</legend>{chips}</fieldset>
       <label class="cn-ask">Điều anh/chị muốn hỏi thêm <small>(không bắt buộc)</small><textarea name="ask" rows="2" maxlength="400" placeholder="{esc(ph)}"></textarea></label>
       <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <label class="of-save of-mk ebf-mk"><input type="checkbox" name="mk"><span>🎁 Gửi tôi ưu đãi và quà mới <small>Qua Zalo, điện thoại, Facebook. Không bắt buộc, muốn dừng chỉ cần nhắn 1 câu.</small></span></label>
       <button class="btn btn-lg btn-buy" type="submit">{esc(btn)}</button>
       <p class="form-msg" role="status"></p>
       <p class="ebf-legal">Khi bấm nhận quà, anh/chị đồng ý để {BRAND} liên hệ qua điện thoại/Zalo để gửi tài liệu và tư vấn dinh dưỡng, theo <a href="/chinh-sach-bao-mat/" target="_blank">Chính sách bảo mật</a>. Không chia sẻ thông tin cho bên thứ ba.</p>
@@ -2135,6 +2136,46 @@ def page_ctv_join():
 </div></section>'''
     return layout(CTVJ_PATH, f"Đăng ký Cộng tác viên – hoa hồng {rate}% | {BRAND}", f"Đăng ký làm Cộng tác viên {BRAND}: khách mới của bạn giảm {fp}% đơn đầu, bạn nhận {rate}% tiền hàng mọi đơn của họ trong {months} tháng. Không mất phí, không nhập hàng.", body, body_class="page-ctvj")
 
+
+
+SURVEY = SITE.get("survey") or {}
+SURVEY_PATH = "/khao-sat/" if SURVEY.get("enabled") and SURVEY.get("questions") else ""
+
+
+def page_survey():
+    """📝 Khảo sát khách cũ /khao-sat/ (04/12/2026, khoá Topmax 10X): sale gửi link (?tu=<tên sale>) qua Zalo, khách trả lời 1–2 phút, nhận mã ưu đãi cảm ơn.
+    Câu hỏi ở site.json "survey" (/admin). main.js initSurvey gửi api khaosat.js ksSave; kết quả ở CRM 🎯 → 👥 Hiểu khách. noindex, không vào sitemap."""
+    qs_html = ""
+    for i, q in enumerate(SURVEY.get("questions") or []):
+        kind, text = q.get("kind") or "one", esc(q.get("q") or "")
+        opts = [o for o in (q.get("opts") or []) if str(o).strip()]
+        if kind == "text" or not opts:
+            qs_html += f'<label class="plg-f ks-q" data-ks-q="{i}" data-ks-kind="text"><span>{i + 1}. {text}</span><textarea rows="2" maxlength="600" placeholder="Bạn viết vài dòng, càng thật càng quý"></textarea></label>'
+            continue
+        typ = "checkbox" if kind == "many" else "radio"
+        chips = "".join(f'<label class="cn-chip"><input type="{typ}" name="ks{i}" value="{esc(o)}"><span>{esc(o)}</span></label>' for o in opts)
+        hint = ' <small>(chọn nhiều được)</small>' if kind == "many" else ""
+        qs_html += f'<fieldset class="cn-chips ks-q" data-ks-q="{i}" data-ks-kind="{kind}"><legend>{i + 1}. {text}{hint}</legend>{chips}</fieldset>'
+    gift = esc(SURVEY.get("gift_label") or "")
+    body = f'''<section class="section plg-page ks-page"><div class="container plg-in">
+  <p class="join-eye">💚 Gửi khách hàng thân thiết của {BRAND}</p>
+  <h1 class="plg-h">Cảm ơn bạn <span class="nw">đã tin dùng!</span></h1>
+  <p class="plg-lead">Bạn cho chúng tôi hỏi <b>1–2 phút</b> nhé. Câu trả lời của bạn giúp {BRAND} hiểu đúng điều gia đình bạn cần, để làm sản phẩm và tư vấn tốt hơn. Trả lời xong bạn nhận ngay <b>mã ưu đãi {gift}</b> để cảm ơn.</p>
+  <div class="plg-card" id="ksForm">
+    <form class="plg-form" data-ks-form novalidate>
+      {qs_html}
+      <label class="plg-f"><span>Số điện thoại bạn dùng khi mua hàng (không bắt buộc)</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Để chúng tôi ghi nhận góp ý đúng người"></label>
+      <input type="text" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
+      <label class="cj-agree"><input type="checkbox" name="agree" required> <span>Tôi đồng ý để {BRAND} lưu câu trả lời (và số điện thoại nếu có) để cải thiện sản phẩm, dịch vụ. Không dùng để gửi quảng cáo. Xem <a href="/chinh-sach-bao-mat/">chính sách bảo mật</a>.</span></label>
+      <button class="btn btn-lg plg-submit" type="submit" data-cta="ks_send">💚 Gửi câu trả lời</button>
+      <p class="form-msg" data-ks-msg role="status"></p>
+    </form>
+    <div class="cj-done" data-ks-done hidden><p class="cj-ic">🎁</p><h2>Cảm ơn bạn rất nhiều!</h2>
+      <p>Mã ưu đãi của bạn: <b class="ks-code">{esc(SURVEY.get("gift_code") or "")}</b> ({gift}). Mã đã được lưu, tự áp dụng khi bạn đặt hàng trên website.</p>
+      <p><a class="btn" href="/san-pham/">Xem sản phẩm</a></p></div>
+  </div>
+</div></section>'''
+    return layout(SURVEY_PATH, f"Khảo sát khách hàng | {BRAND}", f"Khảo sát 1–2 phút dành cho khách hàng {BRAND}, nhận mã ưu đãi cảm ơn.", body, body_class="page-ks", noindex=True)
 
 DLJ = SITE.get("dl_join") or {}
 DLJ_PATH = "/dai-ly/" if DLJ.get("enabled") else ""
@@ -3757,6 +3798,8 @@ def main():
             routes.append(write(CTVJ_PATH, page_ctv_join()))
         if DLJ_PATH:
             routes.append(write(DLJ_PATH, page_dl_join()))
+        if SURVEY_PATH:
+            write(SURVEY_PATH, page_survey())  # 📝 khảo sát khách cũ: sale gửi link, không vào sitemap
         write(DLO_PATH, page_dl_order())  # 🛒 đại lý tự đặt hàng: link bí mật, không vào sitemap
         write(CTV_PATH, page_ctv())  # trang CTV tự xem hoa hồng: link bí mật, không vào sitemap
         if QUIZ.get("questions"):

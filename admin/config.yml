@@ -755,6 +755,22 @@ collections:
               - { label: "Hoa hồng (%) tiền hàng", name: rate, widget: number, value_type: int, min: 0, max: 50, default: 10 }
               - { label: "Tính đơn mua lại trong (tháng)", name: months, widget: number, value_type: int, min: 1, max: 36, default: 6 }
               - { label: "Khách mới của CTV giảm (%) đơn đầu", name: friend_pct, widget: number, value_type: int, min: 0, max: 30, default: 10 }
+          - label: "Khảo sát khách cũ"
+            name: survey
+            widget: object
+            required: false
+            hint: "Trang thucduonglanh.vn/khao-sat/ (không hiện trên Google). Sale gửi link cho khách đã mua; kết quả xem ở CRM → 🎯 → 👥 Hiểu khách → 📝 Khảo sát khách cũ. Không hỏi về bệnh, không hứa công dụng."
+            fields:
+              - { label: "Hiện trang khảo sát", name: enabled, widget: boolean, default: true }
+              - { label: "Mã ưu đãi cảm ơn (phải là mã đang chạy)", name: gift_code, widget: string, default: "SONGLANH5" }
+              - { label: "Mã đó được gì (vd: giảm 5% đơn kế tiếp)", name: gift_label, widget: string, default: "giảm 5% đơn kế tiếp" }
+              - label: "Câu hỏi"
+                name: questions
+                widget: list
+                fields:
+                  - { label: "Câu hỏi", name: q, widget: string }
+                  - { label: "Kiểu trả lời", name: kind, widget: select, options: [{ label: "Chọn 1", value: one }, { label: "Chọn nhiều", value: many }, { label: "Tự gõ", value: text }], default: one }
+                  - { label: "Lựa chọn (bỏ trống nếu Tự gõ)", name: opts, widget: list, required: false, field: { label: "Lựa chọn", name: opt, widget: string } }
           - label: "Đăng ký đại lý (người ngoài)"
             name: dl_join
             widget: object

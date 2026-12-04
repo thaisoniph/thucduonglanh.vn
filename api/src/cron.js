@@ -27,7 +27,7 @@ import { insWeekly } from './insight.js';
 import { insMonthly } from './inskill.js';
 import { stRemind } from './sotay.js';
 import { vqTick } from './voc.js';
-import { ytWeekly } from './yt.js';
+import { ytWeekly, kenhMonthly } from './yt.js';
 import { ytcTick } from './ytc.js';
 import { ttcTick } from './ttc.js';
 import { ttmTick } from './ttm.js';
@@ -183,6 +183,7 @@ export async function scheduled(x, cron) {
     if (vn.getUTCDate() === 1 && !await kvGet(x.db, imk)) { await kvSet(x.db, imk, '1', 40 * DAY); x.later((async () => { const t = await insMonthly(x); if (t) for (const u of await crmUsers(x)) if (u.active && u.tg && (u.level >= 2 || u.role === 'Marketing')) await telegramTo(x.env, u.tg, t); })().catch(e => console.error('insMonthly', e.message))); }
     if (vn.getUTCDay() === 1 && !await kvGet(x.db, wk)) { await kvSet(x.db, wk, '1', 2 * DAY); try { const t = await insWeekly(x); for (const u of await crmUsers(x)) if (u.active && u.tg && (u.level >= 2 || u.role === 'Marketing')) await telegramTo(x.env, u.tg, t); } catch (e) { console.error('insWeekly', e.message); } }
     x.later(ytWeekly(x).catch(e => console.error('ytWeekly', e.message))); // ▶️ thứ Hai: báo cáo YouTube (yt.js), chạy nền 1–2 phút
+    x.later(kenhMonthly(x).catch(e => console.error('kenhMonthly', e.message))); // 📺 mùng 1: lấy video nhiều view của kênh mẫu + nhắc Marketing (yt.js)
     try { await stRemind(x); } catch (e) { console.error('stRemind', e.message); } // 📗 thứ Hai: Sổ tay doanh nghiệp còn mục chưa xác nhận / quá 90 ngày → Telegram Quản trị (sotay.js)
     const gk = 'gvm_' + fmtDate(now, 'yyyyMMdd'); // ✅ 8h: danh sách việc từng người + nhóm, thứ Hai tổng kết tuần (giaoviec.js)
     if (!await kvGet(x.db, gk)) { await kvSet(x.db, gk, '1', 2 * DAY); try { await gvMorning(x); } catch (e) { console.error('gvMorning', e.message); } }

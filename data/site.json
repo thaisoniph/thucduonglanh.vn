@@ -101,6 +101,92 @@
     "qmin": 15,
     "boost": 3
   },
+  "survey": {
+    "enabled": true,
+    "gift_code": "SONGLANH5",
+    "gift_label": "giảm 5% đơn kế tiếp",
+    "questions": [
+      {
+        "q": "Bạn mua sản phẩm của Thực Dưỡng Lành cho ai?",
+        "kind": "many",
+        "opts": [
+          "Bản thân",
+          "Bố mẹ, ông bà",
+          "Vợ / chồng",
+          "Con nhỏ",
+          "Mẹ bầu, mẹ sau sinh",
+          "Biếu tặng"
+        ]
+      },
+      {
+        "q": "Bạn ở độ tuổi nào?",
+        "kind": "one",
+        "opts": [
+          "Dưới 30",
+          "30–44",
+          "45–59",
+          "Từ 60 trở lên"
+        ]
+      },
+      {
+        "q": "Điều gì khiến bạn quyết định mua lần đầu?",
+        "kind": "one",
+        "opts": [
+          "Người quen giới thiệu",
+          "Xem bài viết, quảng cáo",
+          "Nhân viên tư vấn kỹ",
+          "Thành phần rõ ràng, tự nhiên",
+          "Giá hợp lý",
+          "Lý do khác"
+        ]
+      },
+      {
+        "q": "Trong chuyện ăn uống của gia đình, điều bạn lo nhất là gì?",
+        "kind": "text"
+      },
+      {
+        "q": "Bạn mong điều gì nhất khi dùng sản phẩm của chúng tôi?",
+        "kind": "text"
+      },
+      {
+        "q": "Mỗi tháng nhà bạn chi khoảng bao nhiêu cho đồ ăn lành, thực phẩm dinh dưỡng?",
+        "kind": "one",
+        "opts": [
+          "Dưới 300.000đ",
+          "300.000đ – 700.000đ",
+          "700.000đ – 1,5 triệu",
+          "Trên 1,5 triệu"
+        ]
+      },
+      {
+        "q": "Bạn hay tìm thông tin về ăn uống lành mạnh ở đâu?",
+        "kind": "many",
+        "opts": [
+          "Facebook",
+          "Zalo",
+          "TikTok",
+          "YouTube",
+          "Google",
+          "Người quen",
+          "Chuyên gia dinh dưỡng"
+        ]
+      },
+      {
+        "q": "Bạn có sẵn lòng giới thiệu sản phẩm cho người quen không?",
+        "kind": "one",
+        "opts": [
+          "Đã giới thiệu rồi",
+          "Có",
+          "Có thể",
+          "Chưa"
+        ]
+      },
+      {
+        "q": "Thực Dưỡng Lành nên làm tốt hơn điều gì?",
+        "kind": "text"
+      }
+    ]
+  },
   "web_offer": {
     "enabled": true,
     "percent": 15,

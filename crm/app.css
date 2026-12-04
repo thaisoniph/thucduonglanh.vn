@@ -4169,7 +4169,14 @@ table.dly-caps td:first-child { position: static; }
 .inx-khs { margin: 6px 0; border-top: 1px solid var(--line, #e5e7eb); padding-top: 6px; }
 .inx-khs summary { cursor: pointer; }
 .inx-khs .spf-txt, #inKhO .spf-txt { white-space: pre-wrap; }
+.inx-kn-r { border-top: 1px solid var(--line, #e5e7eb); padding: 6px 0; }
+.inx-kn-h { display: flex; align-items: center; gap: 6px; }
+.inx-kn-v { margin: 4px 0 0; padding-left: 22px; }
+.inx-kn-v li { margin: 2px 0; }
 
 /* 📝 Bài đăng TikTok (02/12/2026) */
 .ttp-imgs { display: flex; gap: 6px; overflow-x: auto; margin: 0 0 8px; }
 .ttp-imgs img { height: 120px; width: auto; border-radius: 8px; flex: none; }
+
+/* 📝 khảo sát khách cũ (04/12/2026) */
+.ksy-bar{display:grid;grid-template-columns:minmax(120px,40%) 1fr 42px;align-items:center;gap:8px;margin:3px 0}.ksy-bar i{display:block;height:10px;border-radius:5px;background:var(--primary);min-width:2px}.ksy-bar b{text-align:right}

@@ -277,6 +277,17 @@ Cách 2 và 3: CRM tự điền tên chiến dịch vào ô còn trống của f
 
 **Lần đầu (Quản trị):** bấm **🧩 Thêm cột "Chiến dịch" vào file số quảng cáo** ở đầu khối 🎬. CRM thêm cột vào cuối mọi tab đang đọc và tạo tab **DS chiến dịch (CRM)** (đừng sửa tab này). Mức cảnh báo đổi ở **⚙️ Cài đặt → 📊 Mức tốt chỉ số quảng cáo → 🎯 Tỷ lệ SĐT thật / số Meta báo**.
 
+## Việc 13: Quảng cáo nhắc người để số chưa mua
+
+> **Một câu dễ nhớ:** Người đã để số nhận quà là người **ấm**. Nhắc họ 7–14 ngày thường ra đơn rẻ hơn tìm người lạ.
+
+Form nhận quà trên web có ô **🎁 Gửi tôi ưu đãi và quà mới** (không tích sẵn, đúng Luật 91). Ai tích ô mà chưa mua sẽ vào tệp **📇 Để số nhận quà, chưa mua**.
+
+1. Quản trị mở **🧰 Công cụ → 👥 Tệp khách FB**, chọn **📇 Để số nhận quà, chưa mua**, bấm **⬇️ Tải file** (lấy 90 ngày gần nhất, đã bỏ người đã mua).
+2. Facebook: **Đối tượng → Tạo đối tượng → Đối tượng tuỳ chỉnh → Danh sách khách hàng**, tải file lên. Tải xong xoá file khỏi máy.
+3. Tạo nhóm quảng cáo nhắm tệp đó, chạy **7–14 ngày**, nội dung nhắc lại quà + ưu đãi đang chạy. Tải lại file mỗi tuần để có người mới.
+4. Đo: so **giá 1 đơn** của nhóm quảng cáo này với quảng cáo tệp lạnh (người lạ). Rẻ hơn thì giữ, đắt hơn thì đổi nội dung hoặc dừng.
+
 ## Hiểu số kỹ hơn
 
 ### 🔎 Vì sao: 4 câu hỏi, đọc từ trên xuống
@@ -317,7 +328,7 @@ Muốn biết chính xác khách đến từ kênh nào: khi đăng Zalo, gửi 
 
 ### 🧰 Công cụ
 
-Bấm thẻ **🧰 Công cụ** (nhóm 🛠 Chuẩn bị): **📍 Link & QR**, **🗺 Hệ thống Marketing** (sơ đồ hệ thống marketing của công ty), **📋 Biểu mẫu FB** (số khách điền biểu mẫu quảng cáo, báo kết quả về Facebook – [cách làm](/huong-dan/quang-cao-bieu-mau/)), **👥 Tệp khách FB** (chỉ Quản trị).
+Bấm thẻ **🧰 Công cụ** (nhóm 🛠 Chuẩn bị): **📍 Link & QR**, **🗺 Hệ thống Marketing** (sơ đồ hệ thống marketing của công ty), **📋 Biểu mẫu FB** (số khách điền biểu mẫu quảng cáo, báo kết quả về Facebook – [cách làm](/huong-dan/quang-cao-bieu-mau/)), **👥 Tệp khách FB** (chỉ Quản trị; có tệp **📇 Để số nhận quà, chưa mua** cho quảng cáo nhắc lại, xem Việc 13).
 
 ## Hỏi số quảng cáo qua Telegram
 

@@ -11,6 +11,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { aiFetch } from './airelay.js';
 import { run, all, first, kvGet, kvSet, nrm, md5hex, fmtDate, DAY } from './lib.js';
 import { SP } from './insight.js';
+import { ksOpenText } from './khaosat.js';
 
 export const SLOT = { dau: '😣 Nỗi đau', ngai: '🤔 Ngần ngại', muon: '💚 Mong muốn', kich: '⚡ Điều kích hoạt', hanh: '🧭 Hành trình' };
 export const COLOR = { xanh: '🟢 Lời thật', vang: '🟡 Suy ra', xam: '⚪ Cũ' };
@@ -45,6 +46,7 @@ async function gather(x, since) {
     if (r.reason) add('Lý do chưa mua (sale ghi)', r.reason, at, 'vang');
     if (r.interest && !/^(Hỏi trợ lý chat|Nhắn trợ lý Zalo|Gửi thông tin trong nhóm Zalo)/.test(r.interest)) add('Khách hỏi (sale ghi)', r.interest, at, 'vang');
   }
+  for (const r of await ksOpenText(x, since)) add('Khảo sát khách cũ', r.t, r.at, 'xanh'); // 📝 khaosat.js
   let n = 0; const st = x.db.prepare('INSERT OR IGNORE INTO vq_quotes (at, src, text, h, color) VALUES (?, ?, ?, ?, ?)');
   for (let i = 0; i < L.length; i += 80) { // ghi theo lô: lần đầu gom 90 ngày có thể vài nghìn câu
     const rs = await x.db.batch(L.slice(i, i + 80).map(v => st.bind(v.at, v.src, v.t, hashOf(v.t), v.color)));

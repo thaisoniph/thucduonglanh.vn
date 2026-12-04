@@ -21,7 +21,8 @@ import { crmScore } from './score.js';
 import { stInfo, crmSt } from './sotay.js';
 import { crmVoc, vqPick, vqBlock } from './voc.js';
 import { crmGate } from './gate.js';
-import { crmYt } from './yt.js';
+import { crmYt, crmKenh, kenhGet } from './yt.js';
+import { crmKs } from './khaosat.js';
 
 const WRITER = 'claude-sonnet-5-5'; // 27/11/2026 anh Sơn: tối ưu chi phí Opus → Sonnet 5.5 (rẻ ½); muốn Opus lại thì chọn ở CRM → Cài đặt → 🤖 Chi phí AI → 🎛 (kịch bản video, big idea)
 const LITE = 'claude-sonnet-5-5'; // 13/11/2026: việc đọc / lọc / liệt kê (nhập insight, câu lệnh ảnh, từ khoá) → Sonnet 5.5, rẻ ½
@@ -817,7 +818,7 @@ export async function crmIns(x, u, d, crmLog) {
       trend = await kvJson(x.db, 'ins_trend', null);
     const fpNf = await kvJson(x.db, 'fp_nf_err', null), kwb = await kwBank(x);
     let st = null; try { st = await stInfo(x); } catch (e) { } // 📗 Sổ tay doanh nghiệp (sotay.js)
-    return { ok: true, now, st, bank, kw: kwb, custom, upd, learn, angw, khuon: await khList(x), auto: await kvJson(x.db, 'ins_auto', null), evs, trend, fpNf, sp: SP, skills: await skillsInfo(x), skUsed: SK_USED, skHint: SK_HINT, drafts: await offerDrafts(x), log: log.slice(-300), scripts, prods, aiOn: !!x.env.ANTHROPIC_API_KEY, fun: Object.fromEntries(Object.entries(FUN).map(([k, v]) => [k, v.name])) };
+    return { ok: true, now, st, bank, kw: kwb, custom, upd, learn, angw, khuon: await khList(x), kenh: await kenhGet(x), auto: await kvJson(x.db, 'ins_auto', null), evs, trend, fpNf, sp: SP, skills: await skillsInfo(x), skUsed: SK_USED, skHint: SK_HINT, drafts: await offerDrafts(x), log: log.slice(-300), scripts, prods, aiOn: !!x.env.ANTHROPIC_API_KEY, fun: Object.fromEntries(Object.entries(FUN).map(([k, v]) => [k, v.name])) };
   }
   if (a === 'ins_save') {
     if (u.level < 2 && u.role !== 'Marketing') return { ok: false, error: 'Chỉ Marketing, Quản lý, Quản trị sửa được ngân hàng insight.' };
@@ -839,6 +840,8 @@ export async function crmIns(x, u, d, crmLog) {
   if (['ins_st', 'ins_stsave', 'ins_stok', 'ins_stdel', 'ins_stcfg'].includes(a)) return crmSt(x, u, d, crmLog); // 📗 Sổ tay doanh nghiệp sửa trong CRM (sotay.js)
   if (a === 'ins_gate') return crmGate(x, u, d, crmLog); // 🛡 người gác cổng (gate.js)
   if (/^ins_yt/.test(a)) return crmYt(x, u, d, crmLog); // ▶️ báo cáo tuần YouTube (yt.js)
+  if (a === 'ins_ks') return crmKs(x, u); // 📝 kết quả khảo sát khách cũ
+  if (a === 'ins_kenh') return crmKenh(x, u, d, crmLog); // 📺 kênh mẫu để học theo (yt.js, khoá Topmax 10X, 04/12/2026)
   if (/^ins_vq/.test(a)) return crmVoc(x, u, d, crmLog); // 🗣 kho lời khách (voc.js)
   if (/^ins_s(view|core|res|del|tt)$/.test(a)) return crmScore(x, u, d, crmLog); // 🧪 chấm bài trước khi đăng (score.js)
   if (['ins_skill', 'ins_skilldel', 'ins_skillview', 'ins_odel', 'ins_find', 'ins_offer'].includes(a)) return crmInSkill(x, u, d, crmLog); // 🧩 skill trong CRM (inskill.js)

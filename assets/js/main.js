@@ -1384,6 +1384,33 @@
       }, function () { btn.disabled = false; err('Mạng chập chờn, bạn bấm gửi lại nhé.'); });
     });
   }
+  /* ---------- 📝 Khảo sát khách cũ /khao-sat/ (build.py page_survey, api khaosat.js ksSave, 04/12/2026): sale gửi link ?tu=<tên sale>, trả lời xong lưu mã cảm ơn để tự áp dụng khi đặt hàng. */
+  function initSurvey() {
+    var box = $('#ksForm'); if (!box || !CFG.endpoint) return;
+    var f = $('[data-ks-form]', box), msg = $('[data-ks-msg]', box), done = $('[data-ks-done]', box), btn = f.querySelector('button[type=submit]');
+    var cu = load('tdl_customer', null) || {}; if (cu.phone && !f.phone.value) f.phone.value = cu.phone;
+    var err = function (t, el) { msg.textContent = t; msg.className = 'form-msg err'; if (el) el.focus(); };
+    f.addEventListener('submit', function (e) {
+      e.preventDefault(); msg.textContent = '';
+      var ans = $$('[data-ks-q]', f).map(function (q) {
+        var t = (q.querySelector('legend, span') || {}).textContent || '', own = q.getAttribute('data-ks-kind') === 'text';
+        var a = own ? q.querySelector('textarea').value.trim() : $$('input:checked', q).map(function (c) { return c.value; }).join(' · ');
+        return [t.replace(/^\d+\.\s*/, '').replace(/\s*\(chọn nhiều được\)$/, '').trim(), a, own ? 1 : 0];
+      }).filter(function (p) { return p[1]; });
+      if (ans.length < 2) return err('Bạn trả lời giúp ít nhất 2 câu nhé.');
+      var p = normPhone(f.phone.value); if (f.phone.value.trim() && !/^0\d{9,10}$/.test(p)) return err('Số điện thoại chưa đúng, bạn kiểm tra lại hoặc để trống nhé.', f.phone);
+      var ag = f.querySelector('.cj-agree'); ag.classList.toggle('invalid', !f.agree.checked); if (!f.agree.checked) return err('Bạn đánh dấu ô đồng ý giúp nhé.', f.agree);
+      var s = sourceLabel(), body = { type: 'ks', ans: ans, phone: p, tu: qs('tu') || '', website: f.website.value, source: s.last + (s.first && s.first !== s.last ? ' (lần đầu: ' + s.first + ')' : '') };
+      btn.disabled = true; msg.textContent = 'Đang gửi…'; msg.className = 'form-msg';
+      fetch(CFG.endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }).then(function (j) {
+        btn.disabled = false;
+        if (!j || !j.ok) return err((j && j.error) || 'Chưa gửi được, bạn thử lại nhé.');
+        track('ks_send', { n: ans.length });
+        var c = vcCode((done.querySelector('.ks-code') || {}).textContent || ''); if (c && !load('tdl_vc_code', '') && !load('tdl_vc', null)) save('tdl_vc_code', c);
+        f.hidden = true; done.hidden = false; done.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, function () { btn.disabled = false; err('Mạng chập chờn, bạn bấm gửi lại nhé.'); });
+    });
+  }
   /* ---------- 🏪 Đăng ký làm đại lý /dai-ly/ (build.py page_dl_join, api daily.js dlApply, 23/11/2026): gửi đăng ký → người phụ trách đại lý gọi làm quen rồi duyệt ở CRM. */
   function initDlJoin() {
     var box = $('#dlJoin'); if (!box || !CFG.endpoint) return;
@@ -1686,7 +1713,7 @@
     function show(state) { form.hidden = state !== 'form'; done.hidden = state !== 'done'; quick.hidden = state !== 'quick'; if (state === 'done') { open.href = giftUrl(key, openUrl); grantWvc(); giftProds(box); } }
     function finish(lead, cs, ask, again) {
       var src = sourceLabel(), bp = box.getAttribute('data-pos') || '', pos = qs('tu') || bp, ctx = box.getAttribute('data-ctx') || ''; // ctx: kết quả trò chơi / lời cam kết → sale đọc trong CRM
-      send({ type: 'contact', kind: 'ebook', book: key, book_title: book, again: again, concern: cs.join(', '), ask: ask, ctx: ctx, created: new Date().toISOString(), name: lead.name, phone: lead.phone, email: '', pos: pos, source: src.last,
+      send({ type: 'contact', kind: 'ebook', book: key, book_title: book, again: again, concern: cs.join(', '), ask: ask, ctx: ctx, mk: !again && form.elements.mk && form.elements.mk.checked ? 1 : 0, created: new Date().toISOString(), name: lead.name, phone: lead.phone, email: '', pos: pos, source: src.last,
         message: '🎁 ' + (again ? 'Nhận thêm ' : 'Đăng ký nhận ') + title + (bp === 'quiz' ? ' (từ trò chơi Bạn còn mấy ngón tay)' : bp === 'pledge' ? ' (sau khi chọn sống lành)' : '') + (cs.length ? ' · Quan tâm: ' + cs.join(', ') : '') + (ctx ? ' · ' + ctx : '') + (ask ? ' · Hỏi thêm: ' + ask : '') + (pos ? ' · bấm từ web: ' + pos : '') + ' · Nguồn: ' + src.last, page: location.href }).catch(function () { });
       track('generate_lead', { form: key, location: pos || 'direct', returning: again ? 1 : 0 });
       if (bp === 'quiz') track('quiz_lead', {}); else if (bp === 'pledge') track('pledge_lead', {});
@@ -2089,7 +2116,7 @@
     captureSource(); initConsent(); trackPageEvents();
     renderCounts(); renderMini(); markWish();
     initHeader(); initClicks(); initRail(); initLightbox(); initProduct(); initCerts(); initProof(); initTabs(); initReadmore(); initSort();
-    initDD(); initVoucherLink(); initCartPage(); initCartUpsell(); initCheckout(); initThanks(); renderWishPage(); initSearchPage(); initContact(); initGiftForm(); initCourse(); initMember(); initGiftStatus(); initGiftPop(); initFloat(); initFlipbook(); initJourney(); initJourneyMap(); initPledge(); initRef(); initCtv(); initCtvJoin(); initDlJoin(); initDlOrder(); initWall(); initWallStrip(); initQuiz(); initGiftDock(); initZaloGate(); initOcx(); initQtet(); initMusic(); initBrandVideo(); initChat(); initLc(); initPostHelp();
+    initDD(); initVoucherLink(); initCartPage(); initCartUpsell(); initCheckout(); initThanks(); renderWishPage(); initSearchPage(); initContact(); initGiftForm(); initCourse(); initMember(); initGiftStatus(); initGiftPop(); initFloat(); initFlipbook(); initJourney(); initJourneyMap(); initPledge(); initRef(); initCtv(); initCtvJoin(); initSurvey(); initDlJoin(); initDlOrder(); initWall(); initWallStrip(); initQuiz(); initGiftDock(); initZaloGate(); initOcx(); initQtet(); initMusic(); initBrandVideo(); initChat(); initLc(); initPostHelp();
     window.addEventListener('storage', function (e) { if (e.key === 'tdl_cart') { cart = load('tdl_cart', []); cleanCart(); renderCounts(); renderMini(); } });
   }
   // ===== Hành trình 10 triệu người Việt sống khỏe hơn: bộ đếm [data-jr] + trang "Tôi chọn sống lành" /toi-chon-song-lanh/ (api journey.js) =====

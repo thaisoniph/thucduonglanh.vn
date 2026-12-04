@@ -9921,6 +9921,7 @@
       if (ed && j.custom) h += '<div class="lq-btns"><button class="btn ghost" data-in="reset">↩️ Dùng lại bản mặc định</button></div>';
       h += '<h2 class="mk-why-h" id="inLoi">🗣 Lời khách nguyên văn</h2>'; // 27/11/2026 gộp thẻ 🗣 Lời khách vào 👥 Hiểu khách
       h += voqHtml() + inAcc('ytb', '▶️ Câu hỏi trên YouTube chưa ai trả lời', 'máy tự tìm sáng thứ Hai', ytbHtml(), false);
+      h += inAcc('ksy', '📝 Khảo sát khách cũ', 'sale gửi link cho khách đã mua, mục tiêu 100 bài', ksyHtml(), false); // 04/12/2026 khoá Topmax 10X
     }
     if (tab === 'dip') {
       h += inTabi('Trợ lý tự gắn bài với <b>dịp lễ sắp tới</b> và <b>chuyện cả mạng đang bàn tán</b>, để bài hợp thời điểm, dễ được chia sẻ.', ['Dòng ⏰ <b>đến lúc chuẩn bị</b>: vào ✍️ Tạo nội dung làm bài gắn dịp', 'Có chuyện mọi người đang bàn tán: ghi vào ô <b>🔥 Chuyện đang nóng</b> bên dưới, bấm <b>💾 Lưu</b>']);
@@ -9990,6 +9991,44 @@
     if (a === 'ed' && r) return voqForm(r);
     if (a === 'del' && r) { if (!confirm('Ẩn câu này? Trợ lý sẽ không dùng nữa.')) return; return api('ins_vqdel', { id: id }).then(function () { VQ.d = null; render(); }, function (er) { toast(er.message, true); }); }
     if (a === 'run') { t.disabled = true; t.textContent = '⏳ Đang gom (khoảng 1 phút)…'; return api('ins_vqrun', {}).then(function (j) { toast('Đã gom ' + ((j.r && j.r.n) || 0) + ' câu mới, AI xếp ô ' + ((j.r && j.r.c) || 0) + ' câu ✓'); VQ.d = null; render(); }, function (er) { t.disabled = false; toast(er.message, true); }); }
+  });
+  /* ---------------------------------------------------------------- 📝 Khảo sát khách cũ (04/12/2026, api khaosat.js: ins_ks; trang web /khao-sat/ build.py page_survey)
+   * Đếm câu chọn sẵn theo từng câu hỏi (để xếp lại nhóm khách: dùng cho ai, tuổi, chi / tháng) + câu khách tự gõ (cũng tự vào Kho lời khách). */
+  var KSY = { d: null, busy: 0, err: '', f: 'all' };
+  function ksyFetch() {
+    KSY.busy = 1; KSY.err = '';
+    api('ins_ks', {}).then(function (j) { KSY.d = j; }, function (e) { KSY.err = /Không rõ thao tác/.test(e.message) ? 'Máy chủ đang cập nhật bản mới, thử lại sau 2 phút.' : e.message; })
+      .then(function () { KSY.busy = 0; if (route().view === 'noi-dung') render(); });
+  }
+  function ksyLink() { return 'https://thucduonglanh.vn/khao-sat/?tu=' + encodeURIComponent(S.user.name); }
+  function ksyMsg() { return 'Dạ em chào anh/chị, em là ' + S.user.name + ' bên Thực Dưỡng Lành ạ. Cảm ơn anh/chị đã tin dùng sản phẩm bên em. Anh/chị dành giúp em 1–2 phút trả lời vài câu để bên em phục vụ tốt hơn nhé, trả lời xong anh/chị nhận ngay mã ưu đãi cảm ơn ạ 💚\n' + ksyLink(); }
+  function ksyHtml() {
+    var h = '<div class="box"><p class="small" style="margin-top:0">Sale gửi link cho khách <b>đã mua</b> qua Zalo. Khách trả lời 1–2 phút, nhận mã ưu đãi cảm ơn. Câu trả lời giúp xếp lại nhóm khách (ai dùng, tuổi, chi bao nhiêu / tháng) và câu khách tự gõ tự vào <b>🗣 Kho lời khách</b>. Sửa câu hỏi, mã cảm ơn: /admin → Cài đặt chung → Khảo sát khách cũ.</p>' +
+      '<p class="small">🔗 Link của bạn: <a href="' + esc(ksyLink()) + '" target="_blank" rel="noopener">' + esc(ksyLink()) + '</a></p>' +
+      '<div class="lq-btns"><button class="btn sm pri" data-ksy="msg">📋 Chép lời nhắn Zalo + link</button></div></div>';
+    if (!KSY.d) { if (!KSY.busy && !KSY.err) setTimeout(ksyFetch, 0); return h + '<div class="box"><p class="muted">' + (KSY.err ? '⚠️ ' + esc(KSY.err) + ' <button class="link" data-ksy="reload">Thử lại</button>' : '⏳ Đang tải…') + '</p></div>'; }
+    var all = KSY.d.rows || [], rows = all.filter(function (r) { return KSY.f === 'all' || (KSY.f === 'old' ? r.old : !r.old); });
+    var nOld = all.filter(function (r) { return r.old; }).length, by = {};
+    all.forEach(function (r) { var k = r.tu || 'Không rõ'; by[k] = (by[k] || 0) + 1; });
+    h += '<div class="box"><p style="margin-top:0"><b>📊 ' + all.length + ' / 100 bài</b> <span class="small muted">· ' + nOld + ' bài có số khách đã mua</span></p>' +
+      (all.length ? '<p class="small muted">Theo người gửi link: ' + Object.keys(by).sort(function (a, b) { return by[b] - by[a]; }).map(function (k) { return esc(k) + ' <b>' + by[k] + '</b>'; }).join(' · ') + '</p>' : '<p class="small muted">Chưa có bài nào. Bấm 📋 ở trên, gửi cho 5–10 khách quen trước.</p>') +
+      '<div class="chips">' + [['all', 'Tất cả'], ['old', '✅ Khách đã mua'], ['new', 'Không để số / chưa mua']].map(function (c) { return '<button class="chip' + (KSY.f === c[0] ? ' on' : '') + '" data-ksy="f|' + c[0] + '">' + c[1] + '</button>'; }).join('') + '</div></div>';
+    if (!rows.length) return h;
+    var Q = [], qi = {};
+    rows.forEach(function (r) { (r.ans || []).forEach(function (a) { var k = a[0]; if (!(k in qi)) { qi[k] = Q.length; Q.push({ q: k, own: !!a[2], n: 0, c: {}, t: [] }); } var o = Q[qi[k]]; o.n++; if (a[2]) o.t.push(a[1]); else String(a[1]).split(' · ').forEach(function (v) { o.c[v] = (o.c[v] || 0) + 1; }); }); });
+    h += Q.map(function (o) {
+      if (o.own) return '<details class="box small"><summary><b>' + esc(o.q) + '</b> <span class="muted">' + o.t.length + ' câu khách tự viết</span></summary><ul class="small">' + o.t.slice(0, 60).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></details>';
+      var ks = Object.keys(o.c).sort(function (a, b) { return o.c[b] - o.c[a]; });
+      return '<div class="box small"><p style="margin:0 0 6px"><b>' + esc(o.q) + '</b> <span class="muted">' + o.n + ' người trả lời</span></p>' + ks.map(function (k) { var pc = Math.round(o.c[k] * 100 / o.n); return '<div class="ksy-bar"><span>' + esc(k) + '</span><i style="width:' + pc + '%"></i><b>' + pc + '%</b></div>'; }).join('') + '</div>';
+    }).join('');
+    return h;
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-ksy]'); if (!t) return;
+    var v = t.getAttribute('data-ksy').split('|');
+    if (v[0] === 'reload') { KSY.err = ''; KSY.d = null; return render(); }
+    if (v[0] === 'f') { KSY.f = v[1]; return render(); }
+    if (v[0] === 'msg') return copy(ksyMsg()).then(function () { toast('📋 Đã chép, dán vào Zalo khách nhé'); });
   });
   /* ---------------------------------------------------------------- ▶️ Báo cáo tuần YouTube (14/11/2026, api yt.js: ins_yt / ins_ytcfg / ins_ytrun) */
   var YB = { d: null, busy: 0, err: '' };
@@ -10475,11 +10514,26 @@
   }
   /** 📐 Khuôn kịch bản dịch ngược từ video nhiều view (khoá K131 Buổi 3–4, 02/12/2026): dán lời thoại 3–5 video của 1 kênh → AI bóc khung → chọn ở form kịch bản */
   function inKhHtml(j) {
-    var K = j.khuon || [];
-    return '<details class="box inx-kh"' + (K.length ? '' : ' open') + '><summary><b>📐 Khuôn từ video nhiều view</b> <span class="small muted">' + (K.length ? K.length + ' khuôn · chọn ở ô 📐 phía trên khi viết kịch bản' : 'chưa có khuôn nào') + '</span></summary>' +
-      '<p class="small muted">Học cách kể của video đã được thị trường kiểm chứng (khoá K131): lấy <b>3–5 video nhiều lượt xem nhất</b> của 1 kênh cùng ngách, dán lời thoại vào đây, AI bóc ra bộ khung (thứ tự các bước, mỗi bước làm người xem cảm thấy gì). Chỉ mượn khung, không chép nội dung. Mỗi tháng làm 1 lần.</p>' +
+    var K = j.khuon || [], op = IN.acc && IN.acc.kh != null ? IN.acc.kh : !K.length;
+    return '<details class="box inx-kh" data-inacc="kh"' + (op ? ' open' : '') + '><summary><b>📐 Khuôn từ video nhiều view</b> <span class="small muted">' + (K.length ? K.length + ' khuôn · chọn ở ô 📐 phía trên khi viết kịch bản' : 'chưa có khuôn nào') + '</span></summary>' +
+      '<p class="small muted">Học cách kể của video đã được thị trường kiểm chứng (khoá K131): lấy <b>3–5 video nhiều lượt xem nhất</b> của 1 kênh cùng ngách, dán lời thoại vào đây, AI bóc ra bộ khung (thứ tự các bước, mỗi bước làm người xem cảm thấy gì). Chỉ mượn khung, không chép nội dung. Mỗi tháng làm 1 lần.</p>' + inKenhHtml(j) +
       K.map(function (k) { return '<details class="inx-khs"><summary><b>' + esc(k.t) + '</b> <span class="small muted">· ' + fDate(k.at) + ' · ' + esc(k.by || '') + (k.src ? ' · ' + esc(k.src) : '') + '</span></summary><div class="spf-txt">' + esc(k.steps) + '</div><div class="lq-btns"><button class="btn sm ghost" data-in="khdel|' + k.id + '">🗑 Xoá</button></div></details>'; }).join('') +
       '<div class="lq-btns"><button class="btn sm pri" data-in="khnew">➕ Bóc khuôn mới</button></div></details>';
+  }
+  /** 📺 Kênh mẫu để học theo (khoá Topmax 10X "A = A + 1", 04/12/2026, api yt.js crmKenh): tối đa 30 kênh; mùng 1 CRM tự lấy 5 video nhiều view nhất của kênh YouTube + nhắc Telegram */
+  function inKenhHtml(j) {
+    var KN = j.kenh || { list: [] }, T = KN.top || {}, V = T.v || [], d0 = new Date(); d0.setDate(1); d0.setHours(0, 0, 0, 0);
+    var nM = (j.khuon || []).filter(function (k) { return k.at >= d0.getTime(); }).length, IC = { yt: '▶️', tt: '🎵', fb: '📘', kh: '🌐' };
+    var vw = function (n) { return n >= 1e6 ? oneDec(n / 1e6) + ' triệu' : n >= 1e3 ? Math.round(n / 1e3) + ' nghìn' : String(n || 0); };
+    return '<div class="inx-kn"><p style="margin:10px 0 4px"><b>📺 Kênh mẫu để học theo</b> <span class="small muted">' + KN.list.length + '/30 kênh · tháng này đã bóc <b>' + nM + '</b> khuôn</span></p>' +
+      '<p class="small muted" style="margin:0 0 6px">Khoá 10X Marketing: “A = A + 1”, lấy cái tốt nhất của kênh dẫn đầu ngách rồi làm hơn 1 bậc. Ngày 1 hằng tháng CRM tự lấy <b>5 video nhiều view nhất</b> của mỗi kênh YouTube và nhắc qua Telegram. Kênh TikTok / Facebook: bấm tên kênh, xếp theo nhiều lượt xem.</p>' +
+      (KN.list.length ? KN.list.map(function (c) {
+        var mine = V.filter(function (v) { return v.k === c.id; });
+        return '<div class="inx-kn-r"><div class="inx-kn-h">' + (IC[c.p] || '🌐') + ' <a href="' + esc(c.u) + '" target="_blank" rel="noopener"><b>' + esc(c.n) + '</b></a><span class="grow"></span><button class="btn sm ghost" data-in="kenhdel|' + c.id + '" title="Xoá kênh">🗑</button></div>' +
+          (mine.length ? '<ol class="small inx-kn-v">' + mine.map(function (v) { return '<li><a href="https://youtu.be/' + esc(v.id) + '" target="_blank" rel="noopener">' + esc(v.t) + '</a> · <b>' + vw(v.views) + ' view</b>' + (v.old ? ' <span class="muted">(video cũ: 30 ngày qua kênh chưa có video mới)</span>' : '') + '</li>'; }).join('') + '</ol>' : '') + '</div>';
+      }).join('') : '<p class="small notice">Chưa có kênh nào. Bấm ➕ Thêm kênh, dán link kênh YouTube / TikTok / Facebook dẫn đầu ngách ăn lành, dinh dưỡng, nấu ăn (nên có 10–30 kênh).</p>') +
+      (T.at ? '<p class="small muted" style="margin:6px 0 0">▶️ Lấy video YouTube lần cuối: ' + fDateTime(T.at) + (T.errs && T.errs.length ? ' · ⚠️ ' + esc(T.errs.join(' · ')) : '') + '</p>' : '') +
+      '<div class="lq-btns"><button class="btn sm" data-in="kenhadd">➕ Thêm kênh</button>' + (KN.list.some(function (c) { return c.p === 'yt'; }) ? '<button class="btn sm ghost" data-in="kenhyt">▶️ Lấy video YouTube ngay</button>' : '') + '</div></div>';
   }
   function inKhForm() {
     var m = modal('📐 Bóc khuôn kịch bản từ video nhiều view',
@@ -10973,6 +11027,9 @@
     if (a === 'imp') return inImportForm();
     if (a === 'img') return inImgForm();
     if (a === 'khnew') return inKhForm();
+    if (a === 'kenhadd') { var ku = prompt('Dán link kênh (YouTube, TikTok hoặc Facebook), ví dụ https://www.youtube.com/@ten-kenh'); if (!ku || !ku.trim()) return; t.disabled = true; return api('ins_kenh', { op: 'add', u: ku.trim() }).then(function (r) { IN.d.kenh = r.kenh; toast('Đã thêm kênh ✓'); render(); }, function (er) { t.disabled = false; toast(er.message, true); }); }
+    if (a === 'kenhdel') { var kc = ((IN.d.kenh || {}).list || []).filter(function (c) { return c.id === i; })[0]; if (!kc || !confirm('Xoá kênh “' + kc.n + '” khỏi danh sách kênh mẫu?')) return; t.disabled = true; return api('ins_kenh', { op: 'del', id: i }).then(function (r) { IN.d.kenh = r.kenh; render(); }, function (er) { t.disabled = false; toast(er.message, true); }); }
+    if (a === 'kenhyt') { t.disabled = true; t.textContent = '⏳ Đang lấy (khoảng 30 giây)…'; return api('ins_kenh', { op: 'yt' }).then(function (r) { IN.d.kenh = r.kenh; var tv = r.kenh.top || {}; toast('Đã lấy ' + (tv.v || []).length + ' video ✓'); render(); }, function (er) { t.disabled = false; t.textContent = '▶️ Lấy video YouTube ngay'; toast(er.message, true); }); }
     if (a === 'auto' && IN.d.auto) { var au = IN.d.auto; IN.d.auto = null; api('ins_autodone', {}).catch(function () { }); render(); return inImportPreview(au.groups || [], null, inFindForm, '🔍 Tension mới đầu tháng · máy đọc ' + (au.voc || 0) + ' câu khách thật'); }
     if (a === 'khdel') { var kd = (IN.d.khuon || []).filter(function (k) { return k.id === i; })[0]; if (!kd || !confirm('Xoá khuôn “' + kd.t + '”?')) return; t.disabled = true; return api('ins_khsave', { id: i, del: 1 }).then(function (r) { IN.d.khuon = r.khuon; render(); }, function (er) { t.disabled = false; toast(er.message, true); }); }
     if (a === 'kwed') return inKwForm();
@@ -13141,20 +13198,23 @@
     load1();
   }
   function openFbAud() {
-    var g = 'all', cnt = {}; FBAUD_G.forEach(function (x) { cnt[x[0]] = fbAudList(x[0]).length; });
+    var g = 'all', cnt = {}, nb = null; FBAUD_G.forEach(function (x) { cnt[x[0]] = fbAudList(x[0]).length; }); cnt.nb = '…';
     var m = modal('👥 Tệp khách cho Facebook',
       '<p style="margin:0 0 8px">Tải file số điện thoại khách cũ lên Facebook (Trình quản lý quảng cáo → Đối tượng → Tạo đối tượng → Đối tượng tuỳ chỉnh → Danh sách khách hàng) để:</p>' +
       '<p class="small muted" style="margin:0 0 12px">• Quảng cáo nhắc khách cũ mua lại<br>• Loại khách cũ ra khỏi quảng cáo tìm khách mới<br>• Làm nguồn cho Đối tượng tương tự (tìm người giống khách đang mua)</p>' +
-      '<div class="chips wrap">' + FBAUD_G.map(function (x) { return '<button type="button" class="chip' + (x[0] === g ? ' on' : '') + '" data-fag="' + x[0] + '">' + x[1] + ' <em>' + cnt[x[0]] + '</em></button>'; }).join('') + '</div>' +
+      '<div class="chips wrap">' + FBAUD_G.map(function (x) { return '<button type="button" class="chip' + (x[0] === g ? ' on' : '') + '" data-fag="' + x[0] + '">' + x[1] + ' <em>' + cnt[x[0]] + '</em></button>'; }).join('') + '<button type="button" class="chip" data-fag="nb">📇 Để số nhận quà, chưa mua <em data-fag-nb>…</em></button></div>' +
+      '<p class="small muted" style="margin:8px 0 0">📇 <b>Để số nhận quà, chưa mua</b>: người để số trên web 90 ngày qua, <b>tự tích ô đồng ý nhận ưu đãi</b>, chưa có đơn. Dùng cho quảng cáo nhắc lại 7–14 ngày, so giá 1 đơn với quảng cáo tệp lạnh.</p>' +
       '<p class="small muted" style="margin:10px 0 0">Chỉ lấy khách <b>đồng ý nhận tin ưu đãi</b>, đã bỏ khách lạnh (bom hàng, không dùng nữa). Khách gộp nhiều số thì lấy cả số phụ. Facebook mã hoá số ngay trên máy trước khi tải lên.</p>' +
       '<p class="small muted" style="margin:6px 0 0">⚠️ File có số điện thoại khách: tải lên Facebook xong thì xoá khỏi máy, không gửi qua Zalo / email.</p>',
       '<button class="btn" data-close>Đóng</button><button class="btn pri" id="faDl"></button>');
-    var dl = $('#faDl', m), upd = function () { dl.textContent = '⬇️ Tải file (' + cnt[g] + ' khách)'; dl.disabled = !cnt[g]; };
+    var dl = $('#faDl', m), upd = function () { dl.textContent = '⬇️ Tải file (' + cnt[g] + ' khách)'; dl.disabled = !cnt[g] || cnt[g] === '…'; };
+    api('mk_aud', {}).then(function (j) { nb = j.phones || []; cnt.nb = nb.length; }, function (e) { nb = []; cnt.nb = 0; toast(/Không rõ thao tác/.test(e.message) ? 'Máy chủ đang cập nhật bản mới, thử lại sau 2 phút.' : e.message, true); }).then(function () { var em = $('[data-fag-nb]', m); if (em) em.textContent = cnt.nb; upd(); });
     $$('[data-fag]', m).forEach(function (b) { b.onclick = function () { g = b.getAttribute('data-fag'); $$('[data-fag]', m).forEach(function (x) { x.classList.toggle('on', x === b); }); upd(); }; });
     upd();
     dl.onclick = function () {
       var seen = {}, rows = [];
-      fbAudList(g).forEach(function (c) { [c.phone].concat(altPhones(c.note)).forEach(function (p) { p = normPhone(p); if (!/^0\d{9}$/.test(p) || seen[p]) return; seen[p] = 1; rows.push('84' + p.slice(1) + ',VN'); }); });
+      var push = function (p) { p = normPhone(p); if (!/^0\d{9}$/.test(p) || seen[p]) return; seen[p] = 1; rows.push('84' + p.slice(1) + ',VN'); };
+      if (g === 'nb') (nb || []).forEach(push); else fbAudList(g).forEach(function (c) { [c.phone].concat(altPhones(c.note)).forEach(push); });
       var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['phone,country\n' + rows.join('\n') + '\n'], { type: 'text/csv;charset=utf-8' }));
       a.download = 'facebook-khach-' + g + '-' + isoDate(Date.now()) + '.csv'; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
       toast('⬇️ Đã tải ' + rows.length + ' số');

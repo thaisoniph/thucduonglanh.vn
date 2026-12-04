@@ -472,6 +472,14 @@ Mỗi bạn **tự đặt** mục tiêu của mình ngay từ ngày 1 đầu th�
 
 Từ đó, CRM cho bạn biết mỗi ngày cần bán bao nhiêu. Thanh màu chạy qua **vạch đen** (vạch đen là hôm nay) nghĩa là bạn đang **đúng tiến độ**. Dưới thanh có dòng **🙋 Khách tự tạo tháng này: x / 8** để bạn biết mình đã tự tìm được bao nhiêu khách.
 
+## Gửi khảo sát cho khách đã mua
+
+Khi quản lý nhờ, bạn gửi khảo sát cho khách **đã mua** (khách quen, vui vẻ trước). Link của bạn: `https://thucduonglanh.vn/khao-sat/?tu=TênBạn` (thay TênBạn bằng tên bạn trong CRM, viết liền không dấu cũng được).
+
+Lời nhắn mẫu: *Dạ em chào anh/chị, em là … bên Thực Dưỡng Lành ạ. Cảm ơn anh/chị đã tin dùng sản phẩm bên em. Anh/chị dành giúp em 1–2 phút trả lời vài câu để bên em phục vụ tốt hơn nhé, trả lời xong anh/chị nhận ngay mã ưu đãi cảm ơn ạ 💚* + link.
+
+Khách trả lời xong thấy mã ưu đãi, mã tự áp dụng khi khách đặt trên web. Kết quả quản lý xem ở 🎯 → 👥 Hiểu khách.
+
 ## Trên màn hình CRM có gì?
 
 **Các tab** (trên điện thoại nằm ở thanh dưới cùng). Thanh dưới chỉ hiện **4 tab hay dùng + ••• Thêm**: với sale là **Hôm nay · Khách hỏi · Đơn hàng · Hiệu quả**. Tab nào không thấy thì bấm **••• Thêm**: ở đó có các tab còn lại (mỗi dòng ghi rõ dùng để làm gì), **Cài đặt**, **Hướng dẫn**, **💡 Góp ý**, **Tải lại dữ liệu**. Số đỏ trên nút Thêm = việc đang chờ ở các tab bên trong (ví dụ đơn mới).
