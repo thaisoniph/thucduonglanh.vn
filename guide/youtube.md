@@ -46,7 +46,7 @@ Khi trợ lý trả lời đúng ý khoảng 1–2 tuần, Quản lý có thể 
 3. Đọc **Tiêu đề** (có từ khoá người ta hay tìm + #Shorts), **Mô tả**, **Thẻ**. Sửa nếu cần → **✅ Duyệt**. Tới giờ trợ lý tải video từ Drive lên kênh. Muốn đăng luôn: **📤 Đăng ngay** (1–2 phút).
 4. Video đã đăng hiện **👁 lượt xem · ❤️ thích · 💬 bình luận**, cập nhật mỗi sáng.
 
-> ⚠️ Khi dự án Google của công ty **chưa được YouTube kiểm duyệt API**, YouTube tự để video ở chế độ **Riêng tư**. CRM sẽ nhắc: mở **YouTube Studio** → video đó → **Chế độ hiển thị** → **Công khai**. Anh Sơn nộp đơn kiểm duyệt một lần là hết phải mở tay.
+> Video đăng lên ở chế độ **Công khai**. Nếu YouTube vẫn để **Riêng tư** (do cài đặt kênh), CRM sẽ nhắc: mở **YouTube Studio** → video đó → **Chế độ hiển thị** → **Công khai**.
 
 ## Nối kênh
 

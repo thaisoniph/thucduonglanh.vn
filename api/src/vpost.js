@@ -5,7 +5,7 @@
  * TikTok: POST business/video/publish/ { video_url } — TikTok chỉ nhận link thuộc tên miền đã xác minh → video đi qua api.thucduonglanh.vn/v/<mã>.mp4 (chỉ mở cho bài đang chờ đăng,
  *   lấy thẳng từ Drive, không lưu file) → share_id → business/publish/status/ → post_id. Cần xác minh tên miền thucduonglanh.vn (loại Domain, bản ghi DNS TXT) ở trang app TikTok.
  * YouTube: tải thẳng từ Drive lên videos.insert (resumable, quyền youtube.force-ssl đã có). Video dọc ≤ 3 phút = Shorts (thêm #Shorts).
- *   ⚠️ Dự án Google chưa qua kiểm duyệt API (audit) thì YouTube khoá video tải bằng API ở chế độ Riêng tư → nhân sự mở Công khai trong YouTube Studio, hoặc Quản trị nộp đơn audit.
+ *   Từ 02/11/2026 YouTube bỏ khoá Riêng tư với dự án chưa audit (revision_history); video vẫn có thể bị để Riêng tư theo cài đặt kênh → CRM nhắc mở Công khai trong Studio.
  * Số đo: mỗi ngày sau 9h đọc lượt xem / thích / bình luận (TikTok business/video/list, YouTube videos.list statistics). Bảng v_posts. */
 import Anthropic from '@anthropic-ai/sdk';
 import { aiFetch } from './airelay.js';
@@ -85,7 +85,7 @@ async function publish(x, r, A) {
       if (len && typeof FixedLengthStream !== 'undefined') { const f = new FixedLengthStream(Number(len)); src.body.pipeTo(f.writable); body = f.readable; }
       const up = await fetch(loc, { method: 'PUT', headers: { 'Content-Type': src.headers.get('content-type') || 'video/mp4' }, body, duplex: 'half' });
       const j = await up.json().catch(() => ({})); if (!up.ok || !j.id) throw new Error('YouTube tải lên lỗi: ' + cut(j.error && j.error.message || up.status, 250));
-      await run(x.db, "UPDATE v_posts SET status = 'sent', post_id = ?, err = ? WHERE id = ?", j.id, j.status && j.status.privacyStatus === 'private' ? 'YouTube để video ở chế độ Riêng tư (dự án Google chưa kiểm duyệt API): mở YouTube Studio → video → Chế độ hiển thị → Công khai.' : '', r.id);
+      await run(x.db, "UPDATE v_posts SET status = 'sent', post_id = ?, err = ? WHERE id = ?", j.id, j.status && j.status.privacyStatus === 'private' ? 'YouTube để video ở chế độ Riêng tư (theo cài đặt kênh): mở YouTube Studio → video → Chế độ hiển thị → Công khai.' : '', r.id);
     }
   } catch (e) { await run(x.db, "UPDATE v_posts SET status = 'err', err = ? WHERE id = ?", cut(e.message, 300), r.id); throw e; }
 }
