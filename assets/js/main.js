@@ -1444,7 +1444,7 @@
   function initDlCalc() {
     var box = $('[data-dl-calc]'); if (!box) return;
     var c; try { c = JSON.parse(box.getAttribute('data-dl-calc')); } catch (e) { return; }
-    var out = $('[data-dlx-out]', box), rows = $$('.dlx-it', box), ic = ['🏪', '🥈', '🥇'], caps = {}, byId = {}, sent = '', tm, last = c.star, touched = false;
+    var out = $('[data-dlx-out]', box), rows = $$('.dlx-it', box), ic = ['🏪', '🥈', '🥇'], caps = {}, byId = {}, sent = '', tm, touched = false;
     c.items.forEach(function (i) { byId[i.id] = i; });
     var unitOf = function (pr, pc) { return Math.round(pr * (100 - pc) / 100 / 100) * 100; };
     var nw = function (s) { return '<span class="nw">' + s + '</span>'; };
@@ -1473,7 +1473,7 @@
       });
       if (!n) { out.innerHTML = '<p class="dlx-o-empty">🛒 Bấm + ở sản phẩm bạn muốn bán, tiền lãi hiện ở đây.</p>'; syncForm(L, 0, pc); return; }
       var marks = [c.first].concat((c.big || []).map(function (b) { return b[0]; })), top = Math.max(list, marks[marks.length - 1] * 1.12);
-      var nx = (c.big || []).filter(function (b) { return b[1] > t && list < b[0]; })[0], s = byId[last] || byId[c.star] || c.items[0], h = '';
+      var nx = (c.big || []).filter(function (b) { return b[1] > t && list < b[0]; })[0], s = L.reduce(function (m, x) { return x.q * x.i.price > (m ? m.q * m.i.price : 0) ? x : m; }, null), h = ''; s = s ? s.i : byId[c.star] || c.items[0]; // gợi ý thêm sản phẩm chiếm nhiều tiền nhất trong giỏ (không phải món rẻ vừa bấm)
       h += '<p class="dlx-o-tier">' + ic[t - 1] + ' ' + esc(c.names[t - 1]) + ' <b>−' + pc + '%</b>' + (own ? ' <small>(có sản phẩm mức riêng)</small>' : '') + '</p>';
       h += '<div class="dlx-o-big"><small>Lãi khi bán hết ' + n + ' ' + (k > 1 ? 'sản phẩm (' + k + ' loại)' : esc(one.unit)) + '</small><b>' + money(list - pay) + '</b></div>';
       h += '<div class="dlx-bar" aria-hidden="true"><span style="width:' + Math.min(100, list * 100 / top).toFixed(1) + '%"></span>' + marks.map(function (m) { return '<i class="' + (list >= m ? 'ok' : '') + '" style="left:' + (m * 100 / top).toFixed(1) + '%"><em>' + tr(m) + '</em></i>'; }).join('') + '</div>';
@@ -1490,11 +1490,11 @@
       var key = n + '|' + k + '|' + pc;
       clearTimeout(tm); if (touched) tm = setTimeout(function () { if (sent !== key) { sent = key; track('dl_calc', { n: n, kinds: k, pct: pc }); } }, 1500);
     }
-    var bump = function (r, d) { touched = true; last = r.getAttribute('data-id'); inp(r).value = Math.max(0, qty(r) + d); draw(); };
+    var bump = function (r, d) { touched = true; inp(r).value = Math.max(0, qty(r) + d); draw(); };
     rows.forEach(function (r) {
       $('[data-m]', r).addEventListener('click', function () { bump(r, -1); });
       $('[data-p]', r).addEventListener('click', function () { bump(r, 1); });
-      inp(r).addEventListener('input', function () { touched = true; last = r.getAttribute('data-id'); draw(); });
+      inp(r).addEventListener('input', function () { touched = true; draw(); });
       inp(r).addEventListener('change', function () { var q = qty(r); if (String(q) !== inp(r).value) { inp(r).value = q; draw(); } }); // không vẽ lại khi số đã đúng: tránh mất cú bấm nút ➕ ngay sau khi gõ
     });
     out.addEventListener('click', function (e) {
