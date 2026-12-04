@@ -1455,8 +1455,8 @@
       h += '<div class="dlx-o-big"><small>Lãi khi bán hết ' + n + ' ' + esc(c.unit) + '</small><b>' + money((c.price - u) * n) + '</b></div>';
       h += '<ul class="dlx-o-rows">' + row('Giá nhập 1 ' + esc(c.unit), money(u)) + row('Lãi mỗi ' + esc(c.unit), money(c.price - u)) + row('Bạn chuyển khoản', money(u * n)) + row('Tiền hàng giá lẻ', money(list)) + '</ul>';
       if (bt >= t && bt > 1) h += '<p class="dlx-o-note">🚚 Đơn lớn: cả đơn được −' + pc + '% ngay, không chờ tháng sau.</p>';
-      else if (c.boost && t > t2) h += '<p class="dlx-o-note">🚀 Đại lý mới: ' + c.boost + ' tháng đầu được bậc trên. Sau đó −' + c.pct[t2 - 1] + '%, trừ khi tháng trước nhập từ ' + money(c.min2) + '.</p>';
-      if (nx) { var need = Math.ceil(nx[0] / c.price) - n; h += '<p class="dlx-o-up">💡 Thêm <b>' + need + ' ' + esc(c.unit) + '</b> nữa (đủ ' + money(nx[0]) + ' giá lẻ), cả đơn được <b>−' + c.pct[nx[1] - 1] + '%</b>, lãi mỗi ' + esc(c.unit) + ' ' + money(c.price - unitOf(c.pct[nx[1] - 1])) + '.</p>'; }
+      else if (c.boost && t > t2) h += '<p class="dlx-o-note">🚀 Đại lý mới: ' + c.boost + ' tháng đầu được bậc trên. Sau đó −' + c.pct[t2 - 1] + '%, trừ khi tháng trước nhập từ <span class="nw">' + money(c.min2) + '</span>.</p>';
+      if (nx) { var need = Math.ceil(nx[0] / c.price) - n; h += '<p class="dlx-o-up">💡 Thêm <b>' + need + ' ' + esc(c.unit) + '</b> nữa (đủ <span class="nw">' + money(nx[0]) + '</span> giá lẻ), cả đơn được <b>−' + c.pct[nx[1] - 1] + '%</b>, lãi mỗi ' + esc(c.unit) + ' <span class="nw">' + money(c.price - unitOf(c.pct[nx[1] - 1])) + '</span>.</p>'; }
       else if (t === 3 && c.bigNote) h += '<p class="dlx-o-up">' + esc(c.bigNote) + '</p>';
       out.innerHTML = h;
       $$('.dlx-pre', box).forEach(function (b) { b.classList.toggle('on', +b.getAttribute('data-n') === n); });
