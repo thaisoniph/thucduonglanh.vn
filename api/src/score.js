@@ -1,6 +1,6 @@
 /* ================================================================ 🧪 Chấm bài trước khi đăng (12/11/2026, anh Sơn: "đưa content các bạn nhân sự làm vào,
  * chấm điểm xem đã thực sự hấp dẫn, thu hút, đánh đúng insight, tension để dẫn đến chuyển đổi cao chưa").
- * Nhân sự / anh Sơn dán bài viết, kịch bản, lời thoại video (+ tối đa 8 khung hình video hoặc ảnh, CRM tự cắt ở trình duyệt) → AI chấm 9 tiêu chí /100
+ * Nhân sự / anh Sơn dán bài viết, kịch bản, lời thoại video (+ tối đa 8 khung hình video hoặc ảnh, CRM tự cắt ở trình duyệt) → AI chấm 10 tiêu chí /100
  * theo khoá content K131 / K133 (Tuấn Hà – Vinalink) và ngân hàng insight của CRM (insight.js) → đèn, 3 việc cần sửa, 3 hook khác, bản viết lại.
  * Vòng học: sau khi đăng / chạy, ghi KẾT QUẢ THẬT (tiền, số điện thoại / tin nhắn, tương tác, đơn) → CRM so điểm AI với kết quả theo mức điểm,
  * và 8 bài đã có kết quả gần nhất được đưa vào câu hỏi cho AI để AI chấm sát dần với khách thật.
@@ -15,14 +15,15 @@ import { insBank, tenOf, FUN, FORMULA, LAW, VIET, insRisk, insStyle, funOf } fro
 
 const WRITER = 'claude-sonnet-5-5'; // 27/11/2026 anh Sơn: tối ưu chi phí Opus → Sonnet 5.5 (rẻ ½); muốn Opus lại thì chọn ở CRM → Cài đặt → 🤖 Chi phí AI → 🎛
 const cut = (s, n) => String(s == null ? '' : s).trim().slice(0, n);
-/** 9 tiêu chí, tổng 100 (khoá K131 / K133 + K218). Đổi điểm tối đa thì tổng vẫn phải 100. */
+/** 10 tiêu chí, tổng 100 (khoá K131 / K133 + K218; 04/12/2026 thêm 🎨 4 tầng ngôn từ, lấy 5 điểm của ❤️ Cảm xúc; CRM hiện bài chấm trước đó với ❤️ tối đa 10). Đổi điểm tối đa thì tổng vẫn phải 100. */
 export const CRIT = [
   ['hook', 15, '🪝 Câu mở / 3 giây đầu', 'Có làm người đang lướt dừng lại không: nỗi đau gấp, thói quen sai, khao khát, hình bất ngờ ở giây đầu; chữ hook ngắn; không mở bằng lời chào, giới thiệu thương hiệu.'],
   ['nhom', 10, '👥 Nói đúng 1 nhóm khách', 'Đọc là biết bài nói với ai (1 nhóm), người trong nhóm thấy "đúng là mình"; không nói chung chung cho mọi người.'],
   ['tension', 20, '⚡ Chạm đúng nỗi lòng (tension)', 'Có 1 tension rõ: điều khách MONG va vào RÀO CẢN trong 1 cảnh cụ thể, đúng sự thật của nhóm khách (đối chiếu ngân hàng insight); bài GỠ tension (không khoét sâu nỗi sợ). Không có tension = tối đa 6.'],
   ['y', 10, '💡 Ý tưởng, góc kể mới', 'Có 1 ý lớn duy nhất, góc kể khác bài đại trà (16 góc kể, nhị đoạn bẻ lái, xoá hiểu lầm…), có điều người xem chưa biết hoặc nhìn khác đi.'],
-  ['camxuc', 10, '❤️ Cảm xúc trước, thông tin sau', 'Có cảnh đời, nhân vật, chi tiết cụ thể; chạm cảm xúc rồi mới đưa thông tin; không liệt kê công dụng khô; giữ được người xem tới cuối (vòng mở, lời hứa nhỏ).'],
-  ['tin', 10, '🤝 Bằng chứng, niềm tin', 'Mỗi lời khen có 1 bằng chứng thật (tháp niềm tin: pháp lý → khoa học → nguồn gốc → xã hội → trải nghiệm → thương hiệu). Bài thu hút (TOFU) không cần nhiều bằng chứng: chấm theo việc có hứa quá đà hay không.'],
+  ['camxuc', 5, '❤️ Cảm xúc trước, thông tin sau', 'Có cảnh đời, nhân vật, chi tiết cụ thể; chạm cảm xúc rồi mới đưa thông tin; không liệt kê công dụng khô; giữ được người xem tới cuối (vòng mở, lời hứa nhỏ).'],
+  ['tang', 5, '🎨 4 tầng ngôn từ', 'Gợi hình ảnh trong đầu người đọc bằng 4 tầng: giác quan (từ láy, tượng thanh, tượng hình, mùi, tiếng) · cấu trúc (câu ngắn dài xen kẽ, nhịp 2-3-4, vế đối) · ý nghĩa (ẩn dụ, so sánh, nghĩa kép, đồng âm) · văn hoá (ca dao, tục ngữ, thành ngữ cải biên). 0–1 tầng: tối đa 2 điểm; 2 tầng: 3–4; từ 3 tầng xếp chồng ở câu mở / câu đắt nhất: 5. VÌ SAO: kể tên từng tầng đã có kèm chữ trích trong bài; SỬA: viết sẵn 1 câu thêm tầng còn thiếu (ưu tiên giác quan ở câu mở).'],
+  ['tin', 10, '🤝 Bằng chứng, niềm tin', 'Mỗi lời khen có 1 bằng chứng thật (tháp niềm tin: pháp lý → khoa học → nguồn gốc → xã hội → trải nghiệm → thương hiệu). Bài thu hút (TOFU) không cần nhiều bằng chứng: chấm theo việc có hứa quá đà hay không. SỬA: trích ĐÚNG từng câu khen chưa có bằng chứng, mỗi câu ghi bằng chứng thật nên thêm (có trong TÀI LIỆU, ưu tiên tầng nhóm khách tin nhất) hoặc ghi "bỏ câu này"; không có câu nào thì ghi "Câu khen nào cũng có bằng chứng".'],
   ['loira', 10, '🎯 Đúng tầng phễu, 1 lối ra dễ', 'Đúng vai của tầng (TOFU giá trị ở nội dung, MOFU uy tín, BOFU sản phẩm / ưu đãi thật); đúng 1 lời mời rõ, siêu dễ làm (bình luận 1 chữ, nhắn tin, bấm đặt); hợp kênh (quảng cáo cần lời mời chuyển đổi; hội nhóm không bán lộ liễu, chỉ tặng tài liệu / quà).'],
   ['van', 5, '✍️ Văn tự nhiên, đúng giọng khách', 'Viết như người Việt nói, đúng cách xưng hô của nhóm khách; không văn AI (gạch ngang dài, chuỗi câu vụn, cảm thán sáo, "Không chỉ… mà còn…").'],
   ['luat', 10, '⚖️ Đúng luật quảng cáo thực phẩm', 'Công dụng đúng hồ sơ công bố trong TÀI LIỆU, không "chữa / điều trị / khỏi bệnh / thần dược", có câu "không phải là thuốc…" khi nhắc thực phẩm bổ sung, hotline đúng, không nhắm phụ nữ mang thai. Có lỗi luật thì chấm thấp và ghi vào law.']
@@ -100,7 +101,7 @@ async function scoreWrite(x, u, d) {
     '',
     '# LUẬT TẦNG PHỄU', Object.values(FUN).map(v => v.name + ': ' + v.rule).join('\n'),
     'Công thức hợp từng tầng: ' + Object.entries(FORMULA).map(([k, v]) => k + ': ' + v).join(' · '),
-    ssk ? '\n# ' + methodBlock(ssk, '', 20000) + '\nDùng tiêu chí, cách nhìn của skill trên khi viết VÌ SAO / SỬA THẾ NÀO và bản viết lại; thang 9 tiêu chí /100 và ĐẦU RA JSON bên dưới giữ nguyên.' : '',
+    ssk ? '\n# ' + methodBlock(ssk, '', 20000) + '\nDùng tiêu chí, cách nhìn của skill trên khi viết VÌ SAO / SỬA THẾ NÀO và bản viết lại; thang 10 tiêu chí /100 và ĐẦU RA JSON bên dưới giữ nguyên.' : '',
     '', '# LUẬT', LAW, VIET,
     past.length ? '\n# BÀI ĐÃ CHẤM CÓ KẾT QUẢ THẬT (để chỉnh cách chấm cho sát khách thật: bài điểm cao mà kết quả kém thì xem mình đang chấm sai ở đâu)\n' + past.map(r => '- [' + (CH[r.ch] || r.ch) + ', ' + (r.f || '?') + '] "' + r.title + '": AI chấm ' + r.score + ' → thật: ' + resLine(r)).join('\n') : '',
     '',
@@ -113,7 +114,7 @@ async function scoreWrite(x, u, d) {
     'doan: chia ' + (kind === 'video' ? 'video theo mốc thời gian: "0–3s", rồi các đoạn thân (mỗi đoạn 10–30 giây, theo ý / cảnh), và "Kết"' : 'bài theo đoạn: "Mở", các đoạn thân, "Kết"') + '; mỗi đoạn: t (mốc), xet (điều được / chưa được, nhắc cảnh, câu thoại cụ thể; có chỗ người xem dễ bỏ đi thì nói rõ), sua (1 việc cụ thể). Tối đa 8 đoạn.',
     'Điểm tiêu chí hook (15) phải khớp hook3: tổng hook3 /40 quy ra /15.',
     '',
-    '# CÁCH CHẤM: 9 tiêu chí (điểm tối đa trong ngoặc), chấm khắt khe như giám khảo khoá content: 80+ là bài thật sự tốt, đa số bài nhân sự mới làm ở mức 45–70.',
+    '# CÁCH CHẤM: 10 tiêu chí (điểm tối đa trong ngoặc), chấm khắt khe như giám khảo khoá content: 80+ là bài thật sự tốt, đa số bài nhân sự mới làm ở mức 45–70.',
     CRIT.map(c => '- ' + c[0] + ' (' + c[1] + '): ' + c[2] + '. ' + c[3]).join('\n'),
     'Mỗi tiêu chí: 1 câu VÌ SAO (trích đúng chữ trong bài làm bằng chứng khi được) + 1 câu SỬA THẾ NÀO cụ thể (viết sẵn câu thay thế nếu được). Không khen chung chung.',
     'Ước tính khả năng chuyển đổi (cao | vua | thap) cho đúng kênh và tầng: bài TOFU tính theo khả năng giữ người xem và kéo tương tác; MOFU, BOFU, quảng cáo tính theo khả năng ra tin nhắn / số điện thoại / đơn.',

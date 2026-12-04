@@ -75,12 +75,14 @@ Dưới 4 mục là **2 phương án làm lại 3 giây đầu**, mỗi phương
 
 ## Bước 2: Đọc kết quả và sửa
 
-![Kết quả: 1 Điểm và đèn, 2 Lỗi luật, 3 Ba việc sửa, 4 Điểm 9 tiêu chí, 5 Bản AI sửa giúp, 6 Các nút](/huong-dan/img/cham-ket-qua.webp)
+![Kết quả: 1 Điểm và đèn, 2 Lỗi luật, 3 Ba việc sửa, 4 Điểm 10 tiêu chí, 5 Bản AI sửa giúp, 6 Các nút](/huong-dan/img/cham-ket-qua.webp)
 
 1. **Điểm và đèn.** Bấm vào bài để mở hoặc thu gọn.
 2. **⛔ Lỗi luật** (nếu có): chữ nào sai và nên đổi thành gì.
 3. **👉 3 việc sửa quan trọng nhất.** Sửa 3 việc này trước, vì chúng ảnh hưởng nhiều nhất tới đơn.
 4. **Điểm từng tiêu chí.** Bấm vào 1 dòng để xem **vì sao** bị trừ điểm và **sửa thế nào**.
+    - **🎨 4 tầng ngôn từ:** bài có làm người đọc *thấy* cảnh không. Có 4 tầng: giác quan (từ láy, tiếng động: lục đục, lách tách), nhịp câu (câu ngắn rồi câu dài), hình ảnh so sánh (ẩn dụ, chơi chữ), văn hoá (ca dao, thành ngữ). Dùng từ 2 tầng trở lên mới được điểm cao.
+    - **🤝 Bằng chứng, niềm tin:** dòng **Sửa** chép ra từng câu khen sản phẩm chưa có bằng chứng, kèm bằng chứng nên thêm hoặc lời khuyên bỏ câu đó.
 5. **✨ Bản AI sửa giúp:** AI giữ ý và giọng của bạn, chỉ sửa đúng những chỗ đã chỉ ra.
 6. Các nút:
     - **📋 Copy bản sửa**

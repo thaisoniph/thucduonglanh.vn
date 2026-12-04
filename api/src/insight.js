@@ -368,14 +368,20 @@ export function insBlock(p, f, opt) {
   return ['# QUY TRÌNH 4Is BẮT BUỘC TRƯỚC KHI VIẾT: ISSUE → INSIGHT → IDEA → IMPLEMENTATION (khoá content K133)',
     grp,
     prod ? 'Bài này nói về sản phẩm: ' + spName(prod) + ' → chọn tension [riêng] của sản phẩm này hoặc tension [dùng chung].' : 'Tension [riêng: …] chỉ dùng khi bài nói về đúng sản phẩm đó (thường MOFU / BOFU); tension [dùng chung] hợp mọi bài, nhất là TOFU.',
-    'Làm lần lượt (nghĩ trong đầu, chỉ ghi kết quả vào các dòng NHÓM KHÁCH / ISSUE / TENSION / INSIGHT / IDEA / GÓC KỂ ở phần đầu câu trả lời):',
+    'Làm lần lượt (nghĩ trong đầu, chỉ ghi kết quả vào các dòng NHÓM KHÁCH / ISSUE / TENSION / INSIGHT / IDEA / GÓC KỂ / NGÔN TỪ ở phần đầu câu trả lời):',
     '1. ISSUE – vấn đề: 1 nỗi đau / bất tiện / rào cản CỤ THỂ quan sát được của nhóm khách trong 1 cảnh đời (6W: chuyện gì, ở đâu, khi nào, ai, cùng ai, họ đang xoay xở thế nào). Là điều thấy được, không phải suy diễn.',
     '2. INSIGHT – vì sao họ kẹt: chọn ĐÚNG 1 tension hợp nhất với issue, chủ đề' + (f ? ' và tầng phễu' : '') + ' (được diễn đạt tension mới của cùng nhóm, nhưng phải đủ 2 cực: điều họ mong ↔ điều đang cản họ). Hỏi "để làm gì?" 2 lần để chạm khát vọng sâu. Câu insight nói bằng lời người trong nhóm, ngôi thứ nhất, dạng "Tôi cần một cách [điều mong] mà không phải [đánh đổi / rào cản]" hoặc lời tự sự (giả thuyết của người viết, KHÔNG trình bày như lời khách thật). Đúng là khi người đọc thốt lên "sao hiểu mình thế".',
     '3. IDEA – góc tiếp cận khác biệt gỡ tension: cắt bỏ / giảm (thời gian, tiền, công sức, rủi ro) / đi vòng rào cản, hoặc đổi cách nhìn (không hứa sai sự thật); chọn 1 động lực chính để kể (nhu cầu, hình ảnh bản thân, nỗi đau, nỗi lo về bất tiện / lời đồn / bị đánh giá – KHÔNG dọa bệnh, kết quả cụ thể, tò mò). Gói thành 1 câu ý tưởng của bài. Idea phải tác động vào ít nhất 1 cực của tension, không chỉ "mới lạ".',
     '4. IMPLEMENTATION – viết cho đúng kênh và tầng phễu, theo công thức chạm khát vọng + nêu rõ điều họ mong + gỡ rào cản, nhịp C.A.R.E: Nhân vật (1 người cụ thể trong cảnh) → Cảm xúc → Lối thoát (chính là idea) → Mời tương tác / lối ra.',
     '   - Câu mở (hook) làm người trong nhóm nhận ra chính mình trong 1–2 giây, chọn 1 kiểu: gọi tên nhóm, câu hỏi chạm nỗi đau, cảnh báo kèm đối tượng, con số, ngược số đông, hậu trường, danh sách, thử thách, câu chuyện mở giữa chừng (không dùng trước–sau về cơ thể).',
     '   - Tiêu đề / câu mở có thể dựa 1 trong 12 thủ pháp tiêu đề (skill vinalink-3c-content, 218 mẫu): số & danh sách · bí mật & tiết lộ · cảnh báo (chỉ cảnh báo thói quen, bất tiện, lời đồn; KHÔNG doạ bệnh) · cách làm · kết quả đo được (chỉ số liệu có thật, không hứa kết quả sức khoẻ) · câu hỏi để người đọc tự nhận ra mình · đảo ngược điều ai cũng tin · so sánh / trước–sau (không trước–sau về cơ thể) · bằng chứng, người có uy tín (có thật) · gợi tò mò · vấn đề → giải pháp · hài hước nhẹ. Đừng lặp thủ pháp của bài vừa đăng.',
-    '   - Chạm cảm xúc trước, đưa thông tin sau. AI hay "giàu thông tin, nghèo cảm xúc": bán cảm giác, không kể thông số; dùng hình ảnh, âm thanh, từ láy, nhịp câu, chất văn hóa Việt (có thể mượn ca dao, cách nói dân gian nếu hợp).',
+    // 🎨 4 tầng ngôn từ (khoá K133 B1, anh Sơn duyệt 04/12/2026): trước chỉ 1 dòng gợi ý → AI hay bỏ qua; giờ bắt ≥2 tầng + ghi dòng NGÔN TỪ để chấm / đo
+    '   - Chạm cảm xúc trước, đưa thông tin sau. AI hay "giàu thông tin, nghèo cảm xúc": bán cảm giác, không kể thông số. 🎨 4 TẦNG NGÔN TỪ (gợi hình ảnh trong đầu người đọc), mỗi bài dùng ÍT NHẤT 2 tầng, xếp chồng ở câu mở hoặc câu đắt nhất của bài:\n' +
+    '     1. GIÁC QUAN: câu mở có ít nhất 1 từ láy hoặc từ tượng thanh, tượng hình gợi đúng cảnh (vd lục đục, lách tách, thơm lừng, rã rời); có mùi, tiếng, màu, cảm giác thật của cảnh.\n' +
+    '     2. CẤU TRÚC: câu ngắn nhấn 1 ý rồi câu dài kể tiếp, xen kẽ tạo nhịp (không 3 câu cụt liền nhau); có thể dùng nhịp 2-3-4 hoặc 2 vế đối nhau.\n' +
+    '     3. Ý NGHĨA: 1 hình ẩn dụ, so sánh đời thường hoặc chữ có nghĩa kép, đồng âm (vd "Dáng xinh đón Giáng sinh"); chơi chữ không được làm sai sự thật về công dụng.\n' +
+    '     4. VĂN HOÁ: khi hợp, mượn hoặc cải biên 1 câu ca dao, tục ngữ, thành ngữ, cách nói dân gian quen với nhóm khách (chỉ câu có thật, không bịa ca dao, không lạm dụng).\n' +
+    '     Ghi các tầng đã dùng kèm chữ minh hoạ vào dòng NGÔN TỪ ở phần đầu.',
     '   - Kết bằng đúng 1 lối ra của tầng phễu.',
     '   - MỤC TIÊU TƯƠNG TÁC (khoá K133): chọn 1 trụ chính hợp tầng phễu và kênh: THEO DÕI (chia chủ đề thành nhiều tập, cuối bài hẹn tập sau), CHIA SẺ / LƯU LẠI (bài kỹ, checklist, tổng hợp đáng để dành), BÌNH LUẬN (câu hỏi chọn A / B, mời kể chuyện của mình, gọi đúng tên nhóm người), LƯỢT XEM (câu mở gợi tò mò, không giật tít sai sự thật). Lời mời bình luận phải SIÊU DỄ: trả lời bằng 1 chữ, 1 con số hoặc 1 biểu tượng (vd: ai muốn nhận thực đơn thì bình luận "MUỐN"); bài web thì mời lưu lại, chia sẻ cho người thân.',
     p && p.big && !opt.light ? '' : p && p.win && p.angle && !opt.light ? '   - GÓC KỂ CỦA BÀI NÀY (bắt buộc dùng, vì số thật 60 ngày qua cho thấy góc này được nhiều tương tác nhất ở loại bài này: ' + p.win.n + ' bài, hạng ' + p.win.p + '/100): ' + p.angle + '. Vẫn phải khác chủ đề, câu mở và nhân vật của các bài cũ cùng góc.' : '   - GÓC KỂ (narrative angle): chọn 1 góc trong kho dưới đây hợp với tension' + (p && p.recentA && p.recentA.length ? ', KHÁC các góc nhóm này vừa dùng (' + p.recentA.join(' | ') + ')' : '') + '; được kết hợp thêm 1 kỹ thuật phụ (vd câu chuyện + checklist):\n' + ANGLES.map(a => '     · ' + a).join('\n'),
@@ -408,15 +414,15 @@ export function insSplit(raw) {
   const parts = raw.split(/\n-{3,}\n/);
   if (parts.length > 1) return [parts[0], parts.slice(1).join('\n---\n')];
   const L = raw.split('\n'); let k = -1;
-  for (let i = 0; i < Math.min(L.length, 20); i++) if (/^\**\s*(CHỦ ĐỀ|NHÓM KHÁCH|ISSUE|TENSION|INSIGHT|IDEA|GÓC KỂ|SẢN PHẨM|ẢNH)\s*\**\s*:/i.test(L[i])) k = i;
+  for (let i = 0; i < Math.min(L.length, 20); i++) if (/^\**\s*(CHỦ ĐỀ|NHÓM KHÁCH|ISSUE|TENSION|INSIGHT|IDEA|GÓC KỂ|NGÔN TỪ|SẢN PHẨM|ẢNH)\s*\**\s*:/i.test(L[i])) k = i;
   return k < 0 ? ['', raw] : [L.slice(0, k + 1).join('\n'), L.slice(k + 1).join('\n').replace(/^\s*-{3,}\s*$/m, '')];
 }
-export const INS_HEAD = 'NHÓM KHÁCH: <tên nhóm khách>\nISSUE: <vấn đề cụ thể trong 1 cảnh, tối đa 20 chữ>\nTENSION: <điều họ mong> ↔ <điều đang cản họ>\nINSIGHT: <1 câu, lời người trong nhóm, ngôi thứ nhất>\nIDEA: <góc tiếp cận gỡ tension, 1 câu>\nGÓC KỂ: <tên góc kể đã dùng, ngắn>';
-/** Đọc các dòng trên từ phần đầu câu trả lời → { g, gn, is (issue), t (tension), i (insight), d (idea) } (g = id nhóm nếu khớp ngân hàng) */
+export const INS_HEAD = 'NHÓM KHÁCH: <tên nhóm khách>\nISSUE: <vấn đề cụ thể trong 1 cảnh, tối đa 20 chữ>\nTENSION: <điều họ mong> ↔ <điều đang cản họ>\nINSIGHT: <1 câu, lời người trong nhóm, ngôi thứ nhất>\nIDEA: <góc tiếp cận gỡ tension, 1 câu>\nGÓC KỂ: <tên góc kể đã dùng, ngắn>\nNGÔN TỪ: <các tầng đã dùng (giác quan / cấu trúc / ý nghĩa / văn hoá) + chữ minh hoạ, vd: giác quan "lục đục"; văn hoá cải biên "Công cha như núi Thái Sơn">';
+/** Đọc các dòng trên từ phần đầu câu trả lời → { g, gn, is (issue), t (tension), i (insight), d (idea), a (góc kể), n (4 tầng ngôn từ đã dùng) } (g = id nhóm nếu khớp ngân hàng) */
 export function insParse(head, bank, fb) {
   const get = k => ((String(head || '').match(new RegExp('^\\s*\\**' + k + '\\**\\s*:\\s*(.+)$', 'mi')) || [])[1] || '').replace(/\*/g, '').trim();
   const gn = get('NHÓM KHÁCH').slice(0, 120), g = insFind(bank || [], gn) || fb || null; // nhóm đã giao cho AI: AI gọi tên khác đi một chút vẫn tính đúng nhóm
-  return { g: g ? g.id : '', gn: g ? g.name : gn, is: get('ISSUE').slice(0, 300), t: get('TENSION').replace(/<->|<=>|->/g, '↔').slice(0, 300), i: get('INSIGHT').replace(/^["“']|["”']$/g, '').slice(0, 300), d: get('IDEA').slice(0, 300), a: get('GÓC KỂ').replace(/[.。]$/, '').slice(0, 200) };
+  return { g: g ? g.id : '', gn: g ? g.name : gn, is: get('ISSUE').slice(0, 300), t: get('TENSION').replace(/<->|<=>|->/g, '↔').slice(0, 300), i: get('INSIGHT').replace(/^["“']|["”']$/g, '').slice(0, 300), d: get('IDEA').slice(0, 300), a: get('GÓC KỂ').replace(/[.。]$/, '').slice(0, 200), n: get('NGÔN TỪ').slice(0, 200) };
 }
 /** ✍️ Sửa tự động dấu gạch ngang dài (—) trong bài AI viết → dấu phẩy (không đụng gạch nối "–" của khoảng số, vd 120–250) */
 export function insViet(text) {
