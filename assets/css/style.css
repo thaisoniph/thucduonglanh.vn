@@ -287,7 +287,7 @@ input,select,textarea{font-family:inherit;font-size:15px}
 .bv-yt{display:inline-block;margin-top:14px;font-size:14.5px;font-weight:600;color:var(--primary)}
 .bv-about{margin:8px 0 52px}
 @media (max-width:640px){.bv{grid-template-columns:minmax(0,1fr);gap:18px;margin-bottom:30px}.bv-frame{width:min(78%,300px);margin:0 auto}.bv-text{text-align:center}.bv-text b{font-size:19px}.bv-text p{font-size:14.5px}}
-.fb-strip{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:40px}
+.fb-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:40px}
 .fb-item img{background:var(--primary-light);border-radius:12px;aspect-ratio:1/1;object-fit:cover;transition:transform .3s;box-shadow:var(--shadow)}
 .fb-item:hover img{transform:translateY(-4px)}
 

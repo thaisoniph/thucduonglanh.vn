@@ -71,7 +71,32 @@
       "scope": "Vitanuts factory: production of cereal powders, nutrition powders and powdered seed products"
     }
   ],
-  "reviews": [],
+  "reviews": [
+    {
+      "name": "Mr. Lê Sỹ Phúc",
+      "location": "Branch Director, VPBank Kim Ma, Hanoi",
+      "video": "/assets/video/feedback-le-sy-phuc.mp4",
+      "img": "/assets/img/brand/feedback-le-sy-phuc.webp"
+    },
+    {
+      "name": "Mr. Vũ Tân",
+      "location": "Insurance office director – Kham Thien, Hanoi",
+      "video": "/assets/video/feedback-vu-tan.mp4",
+      "img": "/assets/img/brand/feedback-vu-tan.webp"
+    },
+    {
+      "name": "Customer",
+      "location": "Zalo message",
+      "text": "I've tried it, it's really tasty!",
+      "img": "/assets/uploads/danh-gia/curcumin-khach-1.webp"
+    },
+    {
+      "name": "Customer",
+      "location": "Zalo message",
+      "text": "Had it for breakfast with your gift! Really tasty, I love it!",
+      "img": "/assets/uploads/danh-gia/curcumin-khach-2.webp"
+    }
+  ],
   "keywords": [
     "seed milk",
     "nut milk",

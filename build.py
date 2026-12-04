@@ -1716,7 +1716,7 @@ def page_home():
     bvi = bv_info()  # khối Câu chuyện thương hiệu: có video thì thay ảnh tách trà bằng video (khách đang đọc câu chuyện → bấm xem ngay)
     story_media = (f'<div class="story-media story-vid">{bv_frame(bvi, "story")}<p class="sv-cap"><b>{bv_nw(bvi["hook"] or bvi["title"])}</b></p></div>' if bvi else
                    f'<div class="story-media"><img src="/assets/img/brand/story-tea.webp" alt="{t("Tách trà thảo mộc Thực Dưỡng Lành")}" loading="lazy" width="1200" height="1200"></div>')
-    fb = "".join(f'<a class="fb-item" href="/assets/img/brand/feedback-{i}.webp" data-lightbox="fb"><img src="{img_url(f"/assets/img/brand/feedback-{i}.webp", 480)}" alt="{tf("Ảnh chụp tin nhắn phản hồi của khách hàng {i}", i=i)}" loading="lazy" decoding="async" width="480" height="480"></a>' for i in range(1, 6))  # ảnh nhỏ (~25KB) để kịp hiện khi cuộn tới
+    fb = "".join(f'<a class="fb-item" href="/assets/img/brand/feedback-{i}.webp" data-lightbox="fb"><img src="{img_url(f"/assets/img/brand/feedback-{i}.webp", 480)}" alt="{tf("Ảnh chụp tin nhắn phản hồi của khách hàng {i}", i=i)}" loading="lazy" decoding="async" width="480" height="480"></a>' for i in (2, 3, 4))  # ảnh nhỏ (~25KB) để kịp hiện khi cuộn tới. 04/12/2026 bỏ ảnh 1, 5 (câu khách nói "khỏi bệnh / hết trào ngược" trái luật nội dung), ảnh 2, 4 đã che tên + địa chỉ
 
     tags = ["Dinh dưỡng từ hạt", "Sữa hạt Curcumin", "Fucoidan", "Bữa ăn dinh dưỡng", "Trà chè vằng", "Đinh lăng", "Trà thảo mộc hòa tan", "Ruốc chay", "Rong biển", "Xì dầu lên men", "Ngưu bàng", "Thực dưỡng", "Thuần chay", "Đạm thực vật", "Không đường tinh luyện"]
     from urllib.parse import quote

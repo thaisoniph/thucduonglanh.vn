@@ -137,7 +137,32 @@
   "needs": [
     "bua-phu-tu-hat"
   ],
-  "reviews": [],
+  "reviews": [
+    {
+      "name": "Anh Lê Sỹ Phúc",
+      "location": "GĐ Chi nhánh VPBank Kim Mã, Hà Nội",
+      "video": "/assets/video/feedback-le-sy-phuc.mp4",
+      "img": "/assets/img/brand/feedback-le-sy-phuc.webp"
+    },
+    {
+      "name": "Anh Vũ Tân",
+      "location": "Giám đốc văn phòng bảo hiểm – Khâm Thiên, Hà Nội",
+      "video": "/assets/video/feedback-vu-tan.mp4",
+      "img": "/assets/img/brand/feedback-vu-tan.webp"
+    },
+    {
+      "name": "Khách hàng",
+      "location": "Tin nhắn Zalo",
+      "text": "Em dùng rồi ngon lắm chị iu",
+      "img": "/assets/uploads/danh-gia/curcumin-khach-1.webp"
+    },
+    {
+      "name": "Khách hàng",
+      "location": "Tin nhắn Zalo",
+      "text": "Xong bữa sáng với quà của em! Ngon lắm em ạ! Chị thích",
+      "img": "/assets/uploads/danh-gia/curcumin-khach-2.webp"
+    }
+  ],
   "keywords": [
     "sữa hạt",
     "curcumin",
