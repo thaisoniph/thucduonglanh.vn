@@ -81,6 +81,7 @@ Dưới 4 mục là **2 phương án làm lại 3 giây đầu**, mỗi phương
 2. **⛔ Lỗi luật** (nếu có): chữ nào sai và nên đổi thành gì.
 3. **👉 3 việc sửa quan trọng nhất.** Sửa 3 việc này trước, vì chúng ảnh hưởng nhiều nhất tới đơn.
 4. **Điểm từng tiêu chí.** Bấm vào 1 dòng để xem **vì sao** bị trừ điểm và **sửa thế nào**.
+    - **❤️ Cảm xúc trước, thông tin sau:** có chấm thêm **🧊 tảng băng trôi**: chỉ đưa phần nổi (1 cảnh, 1 chi tiết đắt) để người đọc tự hình dung. Bài giảng lại điều đã kể, kết luận hộ ("Điều đó cho thấy…", "Bài học là…") hoặc kể đủ mọi lợi ích thì bị trừ; dòng **Sửa** chép ra câu nên bỏ. Lời mời đặt hàng, câu luật bắt buộc và phần hướng dẫn của bài web vẫn được nói rõ.
     - **🎨 4 tầng ngôn từ:** bài có làm người đọc *thấy* cảnh không. Có 4 tầng: giác quan (từ láy, tiếng động: lục đục, lách tách), nhịp câu (câu ngắn rồi câu dài), hình ảnh so sánh (ẩn dụ, chơi chữ), văn hoá (ca dao, thành ngữ). Dùng từ 2 tầng trở lên mới được điểm cao.
     - **🤝 Bằng chứng, niềm tin:** dòng **Sửa** chép ra từng câu khen sản phẩm chưa có bằng chứng, kèm bằng chứng nên thêm hoặc lời khuyên bỏ câu đó.
 5. **✨ Bản AI sửa giúp:** AI giữ ý và giọng của bạn, chỉ sửa đúng những chỗ đã chỉ ra.
