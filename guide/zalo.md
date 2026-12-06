@@ -42,7 +42,7 @@ Chi tiết từng trường hợp ở mục [Trợ lý và người thật chia 
 
 **"Trợ lý An Lành"** là một tài khoản Zalo dùng **số mới**, làm **phó nhóm** "Sống khỏe cùng Thực Dưỡng Lành". Máy tính trả lời thay cho tài khoản này, cả ngày lẫn đêm.
 
-Trợ lý tự làm 6 việc:
+Trợ lý tự làm 7 việc:
 
 1. 👋 **Chào** người mới vào nhóm, gọi đúng tên.
 2. 💬 **Trả lời** câu hỏi trong nhóm và tin nhắn riêng.
@@ -51,6 +51,7 @@ Trợ lý tự làm 6 việc:
 4. 🎉 **Chúc mừng** người vừa nhận quà trên web.
 5. ✅ **Duyệt** người xin vào nhóm, nếu họ đã để số trên web.
 6. 📝 **Đăng bài** sáng và tối (giờ chung 7h30 và 19h15; đổi giờ chung ở ⚙️ Cài đặt trợ lý, mỗi bài đổi giờ riêng được). Khung giờ nào để **Chờ duyệt** thì chỉ đăng bài đã được duyệt; khung giờ để **Tự đăng** thì tới giờ trợ lý tự đăng.
+7. 🚫 **Chặn tin rác** (từ 06/12/2026): người lạ vào gửi link lạ, link mời sang nhóm khác, quảng cáo vay tiền / việc nhẹ lương cao / cá cược, hoặc gửi dồn dập → trợ lý **tự ẩn tin** và **chặn người đó khỏi nhóm** (không tự vào lại được). Người vào rồi rời ngay thì **không bị chào**; ai đã được chào trong 30 ngày thì vào lại cũng không chào nữa.
 
 Trợ lý **soạn bài trước 3 ngày** để bạn kịp duyệt, và **lên kế hoạch chủ đề** cho cả tuần / cả tháng để anh Sơn và người phụ trách duyệt chủ đề trước (xem [Kế hoạch chủ đề](#viec-3-duyet-ke-hoach-chu-de)).
 
@@ -284,6 +285,16 @@ Khách lỡ gửi số điện thoại hoặc địa chỉ vào nhóm. Trợ lý
 
 Nếu tin báo "⚠️ Trợ lý CHƯA ẩn được tin" thì phó nhóm vào xoá tay ngay.
 
+**Khi Telegram báo "🚫 TIN RÁC TRONG NHÓM ZALO":**
+
+Trợ lý đã ẩn tin rác, và nếu tin ghi "chặn khỏi nhóm" thì người đó đã bị mời ra, không tự vào lại được. Bạn **không cần làm gì**, chỉ đọc qua xem có nhầm không:
+
+- **Chặn nhầm** (người thật, khách thật): Zalo → mở nhóm → ⚙️ **Quản lý nhóm** → **Chặn khỏi nhóm** → bỏ chặn người đó, rồi nhắn xin lỗi và mời vào lại.
+- Tin ghi "chưa chặn" mà bạn thấy đúng là tin rác: bấm vào tên người đó trong nhóm → **Xoá khỏi nhóm** và chặn.
+- Khách đã để số trên web thì trợ lý **chỉ ẩn tin, không chặn**, để bạn xem lại.
+
+Tin rác dạng **ảnh** (không có chữ, không có link) trợ lý chưa nhận ra được: phó nhóm xoá tay như cũ.
+
 **Khi Telegram báo "🛡 NGƯỜI GÁC CỔNG ĐÃ CHẶN 1 CÂU TRẢ LỜI":**
 
 Trợ lý (chat web hoặc Zalo) định trả lời sai giá, sai phí ship, sai khuyến mãi, sai hotline, nói công dụng ngoài trang sản phẩm, hoặc nói về bệnh. Máy đã giữ câu đó lại, khách chỉ nhận câu *"Dạ để em kiểm tra lại thông tin này cho thật chắc rồi báo anh/chị ngay nha"*. Việc của bạn:
@@ -330,6 +341,8 @@ Bấm **⚙️ Cài đặt trợ lý** để mở.
 ![Ô 1: Bật trợ lý](/huong-dan/img/zalo-cai-dat.webp)
 
 **Bật trợ lý** (số 1): bỏ tích thì trợ lý im lặng hoàn toàn. Trợ lý nói sai, cần dừng gấp thì bỏ tích ô này, rồi bấm **Lưu cài đặt** ở cuối.
+
+**🚫 Tự ẩn tin rác** và **⛔ Chặn người gửi tin rác khỏi nhóm**: mặc định bật. Thấy trợ lý chặn nhầm nhiều thì bỏ tích ô ⛔ (trợ lý vẫn ẩn tin, Telegram báo để bạn tự quyết). Xem lại các lần chặn ở **Nhật ký → 🚫 Tin rác**.
 
 ## Chọn giờ nào tự đăng, giờ nào chờ duyệt
 

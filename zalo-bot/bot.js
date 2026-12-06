@@ -9,7 +9,7 @@ import { execFile } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const VER = '2026-11-11b'; // 11/11/2026: gửi mã tin khi đăng + thu hồi tin (undo); 🔒 tự ẩn tin khách có SĐT / địa chỉ
+const VER = '2026-12-06a'; // 06/12/2026: 🚫 tự ẩn tin rác + chặn người gửi khỏi nhóm, không chào người đã rời / gửi tin rác, báo máy chủ khi có người rời · 11/11/2026: gửi mã tin khi đăng + thu hồi tin (undo); 🔒 tự ẩn tin khách có SĐT / địa chỉ
 const DIR = dirname(fileURLToPath(import.meta.url)), TMP = join(DIR, 'tmp'), CREDS = join(DIR, 'creds.json'), QR = join(DIR, 'qr.png');
 for (const l of (existsSync(join(DIR, '.env')) ? readFileSync(join(DIR, '.env'), 'utf8') : '').split('\n')) { const m = l.match(/^\s*([A-Z_]+)\s*=\s*(.*)\s*$/); if (m && !process.env[m[1]]) process.env[m[1]] = m[2]; }
 const API = process.env.API_URL || 'https://api.thucduonglanh.vn/', KEY = process.env.ZBOT_KEY;
@@ -191,6 +191,7 @@ async function onMessage(m) {
   const gid = m.threadId, g = G[gid]; if (!g) return;
   const staff = g.admins && g.admins.has(d.uidFrom);
   if (!staff) { watchMsg(gid, d.uidFrom); actMsg(gid, d.uidFrom); } // đếm cả ảnh, sticker (khoe mâm cơm…)
+  if (!staff && isMine(gid) && CFG.on && CFG.spam !== false) { const k = spamKind(gid, d, text); if (k) return onSpam(gid, g, d, k); }
   if (!text) return;
   if (!staff && isMine(gid) && CFG.on && CFG.pii !== false && piiKind(text)) return hidePii(gid, g, d, text);
   remember(gid, { uid: d.uidFrom, name: d.dName, text, staff: staff ? 1 : 0 });
@@ -241,21 +242,84 @@ async function hidePii(gid, g, d, text) {
   if (r.reply) { await post(gid, r.reply, '', r.mentions); remember(gid, { uid: me, name: myName, text: r.reply, bot: 1 }); }
 }
 
+/* ---------------------------------------------------------------- 🚫 tin rác (06/12/2026)
+ * Người lạ vào nhóm, gửi link / quảng cáo rồi rời, vào lại. Trợ lý (phó nhóm) ẩn ngay tin rác + các tin trước đó của người đó trong 10 phút,
+ * máy chủ quyết định có chặn không (người mới vào, gửi link mời nhóm khác, tái phạm; không chặn khách đã để số) → mời ra + chặn khỏi nhóm.
+ * Chỉ xét thành viên KHÔNG phải trưởng / phó nhóm. Link thucduonglanh.vn không tính. */
+const JOINED = {}, GONE = {}, SPAMMED = {}, RECENT = {}; // gid:uid → lúc vào nhóm · lúc rời nhóm · lúc bị coi là tin rác · tin gần đây [{t, k, msgId, cliMsgId}]
+const stayed = (gid, uid) => !(GONE[gid + ':' + uid] >= (JOINED[gid + ':' + uid] || 0)); // chưa rời nhóm kể từ lần vào gần nhất
+const LINK = /(?:https?:\/\/|www\.)[^\s]+|\b[a-z0-9][a-z0-9-]*\.(?:com|net|org|vn|info|xyz|top|club|site|online|shop|store|link|ly|me|io|cc|tk|live|app|pro|bet|vip|win|fun)(?:\/[^\s]*)?(?![a-z0-9])/gi;
+const OURS = /thucduonglanh\.vn|vitagreen/i;
+const INVITE = /zalo\.me\/g\/|t\.me\/|telegram\.(?:me|org)|chat\.whatsapp|discord\.(?:gg|com\/invite)|facebook\.com\/groups|fb\.com\/groups|line\.me\/|zalo\.me\/s\//i;
+const ADS = /vay (?:tiền|vốn|nhanh|online|tín chấp|không thế chấp)|giải ngân|hỗ trợ vốn|việc nhẹ lương cao|tuyển (?:ctv|cộng tác viên|nhân viên online|người làm online)|làm (?:thêm|việc) tại nhà|kiếm tiền (?:online|tại nhà|mỗi ngày)|thu nhập \d+ ?(?:tr|triệu|k)|lô đề|soi cầu|cá cược|nhà cái|casino|nổ hũ|tài xỉu|bắn cá|đầu tư (?:coin|forex|tiền ảo)|lợi nhuận \d+ ?%|sim số đẹp|tăng (?:like|follow|tương tác)|hack (?:zalo|facebook|fb)|xem (?:phim|clip) (?:sex|nóng)|gái gọi|\b18\+/i;
+const rawText = (d, text) => text || (d.content && typeof d.content === 'object' ? [d.content.title, d.content.description, d.content.href, d.content.params].filter(v => typeof v === 'string').join(' ') : '');
+function spamKind(gid, d, text) {
+  const key = gid + ':' + d.uidFrom, now = Date.now(), raw = rawText(d, text), isNew = now - (JOINED[key] || 0) < 24 * 3600e3;
+  if (Object.keys(RECENT).length > 3000) for (const k of Object.keys(RECENT)) if (!RECENT[k].length || now - RECENT[k][RECENT[k].length - 1].t > 10 * 60e3) delete RECENT[k];
+  const r = (RECENT[key] || []).filter(m => now - m.t < 10 * 60e3); RECENT[key] = r;
+  const norm = raw.toLowerCase().replace(/\s+/g, ' ').trim();
+  r.push({ t: now, k: norm.slice(0, 200), msgId: d.msgId, cliMsgId: d.cliMsgId }); if (r.length > 15) r.shift();
+  if (SPAMMED[key] && now - SPAMMED[key] < 10 * 60e3) return 'again'; // vừa bị coi là tin rác: ẩn tiếp mọi tin
+  const links = (raw.match(LINK) || []).filter(l => !OURS.test(l));
+  const card = !!(d.content && typeof d.content === 'object' && /recommen?ed\.user|contact/i.test(String(d.content.action || '') + ' ' + String(d.msgType || '')));
+  if (INVITE.test(raw) && !OURS.test(raw)) return 'invite';
+  if (ADS.test(raw) && (isNew || links.length)) return 'ad';
+  if (isNew && links.length) return 'link';
+  if (isNew && card) return 'card';
+  if (norm.length >= 15 && r.filter(m => m.k === norm).length >= 3) return 'flood'; // 1 tin gửi lại ≥ 3 lần trong 10 phút
+  if (isNew && r.filter(m => now - m.t < 120e3).length >= 6) return 'flood'; // người mới gửi ≥ 6 tin trong 2 phút
+  return '';
+}
+async function onSpam(gid, g, d, kind) {
+  const key = gid + ':' + d.uidFrom, first = !(SPAMMED[key] && Date.now() - SPAMMED[key] < 10 * 60e3), uid = String(d.uidFrom);
+  SPAMMED[key] = Date.now(); handled[gid + uid] = Date.now(); g.joins = (g.joins || []).filter(j => j.uid !== uid); // không chào, không trả lời
+  let del = 0;
+  if (g.boss) for (const m of (RECENT[key] || []).splice(0)) { // ẩn tin này + các tin trước đó trong 10 phút
+    try { await sleep(rnd(300, 900)); await api.deleteMessage({ data: { cliMsgId: m.cliMsgId, msgId: m.msgId, uidFrom: uid }, threadId: gid, type: ThreadType.Group }, false); del++; } catch (e) { log('🚫 ẩn tin rác', e.message); }
+  }
+  log('🚫 tin rác', kind, d.dName, '· đã ẩn', del);
+  if (!first) return;
+  const text = rawText(d, typeof d.content === 'string' ? d.content : '').slice(0, 500);
+  const r = await call('spam', { gid, uid, name: d.dName, kind, text, isNew: Date.now() - (JOINED[key] || 0) < 24 * 3600e3 ? 1 : 0 });
+  if (r.kick && g.boss && CFG.spamKick !== false) return kickSpammer(gid, g, uid, d.dName, { kind, text, del });
+  call('spam_ok', { gid, uid, name: d.dName, kind, text, del, known: r.known ? 1 : 0 });
+}
+/** Mời ra + chặn khỏi nhóm (không tự vào lại được bằng link). Người đã rời thì chỉ chặn. */
+async function kickSpammer(gid, g, uid, name, o) {
+  let removed = false, blocked = false, err = '';
+  SPAMMED[gid + ':' + uid] = Date.now(); g.joins = (g.joins || []).filter(j => j.uid !== uid);
+  if (!g.boss) err = 'trợ lý chưa là phó nhóm';
+  else {
+    if (stayed(gid, uid)) try { await sleep(rnd(800, 2000)); await api.removeUserFromGroup(uid, gid); removed = true; g.members.delete(uid); } catch (e) { err = e.message; }
+    try { await sleep(rnd(500, 1500)); await api.addGroupBlockedMember(uid, gid); blocked = true; } catch (e) { err = err || e.message; }
+  }
+  log('⛔ chặn khỏi nhóm', name, removed ? 'đã mời ra' : '', blocked ? 'đã chặn' : '', err);
+  call('spam_ok', { gid, uid, name, kind: o.kind, text: o.text || '', del: o.del || 0, kick: 1, removed: removed ? 1 : 0, blocked: blocked ? 1 : 0, err });
+}
+
 /* ---------------------------------------------------------------- vào nhóm: gom 60 giây rồi chào 1 lần */
 function onGroupEvent(ev) {
   const gid = ev.threadId, g = G[gid] || (G[gid] = { ctx: [], joins: [], admins: new Set(), members: new Set() });
   if (ev.type === GroupEventType.JOIN) {
     const mem = (ev.data.updateMembers || []).filter(u => u.id !== me);
-    for (const u of mem) { g.members.add(String(u.id)); g.joins.push({ uid: String(u.id), name: u.dName }); }
+    for (const u of mem) { g.members.add(String(u.id)); JOINED[gid + ':' + u.id] = Date.now(); if (!g.joins.some(j => j.uid === String(u.id))) g.joins.push({ uid: String(u.id), name: u.dName }); }
     if (!mem.length || !isMine(gid) || !CFG.on) return;
     clearTimeout(g.joinTimer);
     g.joinTimer = setTimeout(async () => {
-      const list = g.joins.splice(0); if (!list.length) return;
+      // 🚫 06/12/2026: người vào gửi tin rác rồi rời nhóm trong lúc chờ → không chào (trước đây vẫn gọi @tên người đã đi)
+      const list = g.joins.splice(0).filter(u => stayed(gid, u.uid) && !SPAMMED[gid + ':' + u.uid]); if (!list.length) return;
       const r = await call('join', { gid, members: list });
-      if (r.text && !CFG.quiet) { await post(gid, r.text, '', r.mentions); remember(gid, { uid: me, name: myName, text: r.text, bot: 1 }); }
+      for (const uid of r.kick || []) await kickSpammer(gid, g, uid, (list.find(u => u.uid === uid) || {}).name || '', { kind: 'back' });
+      const greet = (r.mentions || []).filter(m => stayed(gid, m.uid) && !SPAMMED[gid + ':' + m.uid]); // rời nhóm trong lúc máy chủ viết lời chào
+      if (r.text && greet.length === (r.mentions || []).length && !CFG.quiet) { await post(gid, r.text, '', r.mentions); remember(gid, { uid: me, name: myName, text: r.text, bot: 1 }); }
     }, 60e3 + rnd(0, 20e3));
   }
-  if (ev.type === GroupEventType.LEAVE || ev.type === GroupEventType.REMOVE_MEMBER) for (const u of ev.data.updateMembers || []) g.members.delete(String(u.id));
+  if (ev.type === GroupEventType.LEAVE || ev.type === GroupEventType.REMOVE_MEMBER) {
+    const gone = (ev.data.updateMembers || []).filter(u => String(u.id) !== me);
+    for (const u of gone) { g.members.delete(String(u.id)); GONE[gid + ':' + u.id] = Date.now(); g.joins = (g.joins || []).filter(j => j.uid !== String(u.id)); }
+    if (gone.length && isMine(gid) && CFG.on) call('leave', { gid, removed: ev.type === GroupEventType.REMOVE_MEMBER ? 1 : 0, members: gone.map(u => ({ uid: String(u.id), name: u.dName })) })
+      .then(async r => { for (const uid of r.kick || []) { SPAMMED[gid + ':' + uid] = Date.now(); await kickSpammer(gid, g, uid, (gone.find(u => String(u.id) === uid) || {}).dName || '', { kind: 'hop' }); } }).catch(e => log('rời nhóm', e.message));
+  }
   if ([GroupEventType.ADD_ADMIN, GroupEventType.REMOVE_ADMIN, GroupEventType.UPDATE].includes(ev.type)) setTimeout(refreshGroups, 5000);
   if (ev.type === GroupEventType.JOIN_REQUEST && isMine(gid)) pendAt = 0; // có người xin vào → lần hỏi tới xem ngay
 }
