@@ -620,7 +620,7 @@ Các thẻ còn lại: đầu thẻ có ô xanh **📌 Dùng để**, mỗi mụ
 
 Chọn thời gian ở hàng nút trên cùng. Kỳ đang chạy so với **cùng số ngày** của kỳ trước (ví dụ 1–12/10 so với 1–12/9), cho công bằng.
 
-Số website chỉ đếm khách đã bấm "Đồng ý" cookie, nên thấp hơn thực tế. Số đơn và doanh số thì đủ.
+Số website chỉ đếm khách đã bấm "Cho phép tất cả" ở thông báo cookie, nên thấp hơn thực tế. Số đơn và doanh số thì đủ.
 
 ## Bao nhiêu người vào website (Marketing → 🔎 Vì sao → 🌐 Website)
 
