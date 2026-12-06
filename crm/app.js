@@ -11085,7 +11085,7 @@
   var ZB = { d: null, busy: 0, err: '' };
   var ZB_FUN = { TOFU: '🔵 Nhận biết · tương tác', MOFU: '⚪ Cân nhắc · tạo niềm tin', BOFU: '🟠 Chuyển đổi · bán hàng', TIN: '📣 Thông báo · nhân sự gửi', CHUC: '🎉 Chúc mừng nhận quà' }; // nhãn phễu nội dung (zbot.js THEME)
   var ZB_KIND = { welcome: ['👋', 'Chào người mới'], answer: ['💬', 'Trả lời trong nhóm'], handoff: ['🙋', 'Cần người thật (nhóm)'], react: ['❤️', 'Thả tim'], dm: ['📩', 'Trả lời tin riêng'], dm_handoff: ['🙋', 'Cần người thật (tin riêng)'],
-    post: ['📝', 'Đăng bài'], send: ['📣', 'Đăng tin nhân sự gửi'], recall: ['↩️', 'Đã thu hồi tin trong nhóm'], announce: ['🎉', 'Soạn tin chúc mừng nhận quà (chờ đăng)'], announced: ['✅', 'Đã đăng tin chúc mừng vào nhóm'], friend: ['🤝', 'Kết bạn'], human: ['🧑', 'Nhân sự nhắn tay, trợ lý nhường 2 tiếng'], error: ['⚠️', 'Lỗi'], skip: ['🤐', 'Không trả lời'] };
+    post: ['📝', 'Đăng bài'], send: ['📣', 'Đăng tin nhân sự gửi'], recall: ['↩️', 'Đã thu hồi tin trong nhóm'], announce: ['🎉', 'Soạn tin chúc mừng nhận quà (chờ đăng)'], announced: ['✅', 'Đã đăng tin chúc mừng vào nhóm'], friend: ['🤝', 'Kết bạn'], human: ['🧑', 'Nhân sự nhắn tay, trợ lý nhường 2 tiếng'], spam: ['🚫', 'Tin rác: ẩn / chặn'], hop: ['🚪', 'Vào rồi rời nhóm nhanh'], error: ['⚠️', 'Lỗi'], skip: ['🤐', 'Không trả lời'] };
   function zbFetch() {
     ZB.busy = 1; ZB.err = '';
     api('zb_view', {}).then(function (j) { ZB.d = j; }, function (e) { ZB.err = /Không rõ thao tác/.test(e.message) ? 'Máy chủ đang cập nhật bản mới, thử lại sau 2 phút.' : e.message; })
@@ -11613,6 +11613,7 @@
       metric('💬 Trả lời trong nhóm', g('answer') + g('handoff'), g('react') ? 'Thả tim ' + g('react') + ' lần cho chia sẻ của thành viên.' : 'Chỉ trả lời câu hỏi chưa ai trong đội ngũ trả lời.', '') +
       metric('📩 Trả lời tin riêng', g('dm') + g('dm_handoff'), 'Khách kết bạn, nhắn riêng cho trợ lý.', '') +
       metric('🙋 Cần người thật', g('handoff') + g('dm_handoff'), 'Đã báo Telegram để nhân sự nhắn khách.', '') +
+      (g('spam') ? metric('🚫 Tin rác đã chặn', g('spam'), 'Trợ lý tự ẩn tin rác, chặn người gửi khỏi nhóm. Xem ở Nhật ký → 🚫 Tin rác.', '') : '') +
       metric('📝 Bài đã đăng', g('post') + g('send'), '🎉 Chúc mừng nhận quà: ' + g('announce') + ' lần.', '') +
       metric('✅ Khách web đã vào nhóm', (j.users && j.users.joined7) || 0, 'Tìm được Zalo của ' + ((j.users && j.users.known) || 0) + ' khách để lại số trên web.', '') +
       metric('🤝 Kết bạn với trợ lý', (j.users && j.users.fr7) || 0, j.users && j.users.in30 ? Math.round((j.users.fr30 || 0) / j.users.in30 * 100) + '% người vào nhóm 30 ngày qua đã kết bạn (' + (j.users.fr30 || 0) + '/' + j.users.in30 + '). Tin chào và tin chúc mừng có link mời kết bạn.' : 'Tin chào và tin chúc mừng có link mời kết bạn.', '') + '</div>';
@@ -11725,6 +11726,8 @@
       '<p class="zb-sub"><b>Việc trợ lý làm</b></p>' + ck('welcome', 'Chào người mới vào nhóm', 'Gọi tên @… , gộp người vào trong 1 phút thành 1 tin.') + ck('answer', 'Trả lời câu hỏi trong nhóm', 'Chờ 1,5 phút; đội ngũ (trưởng / phó nhóm) trả lời trước thì trợ lý thôi. Người gọi tên trợ lý thì trả lời ngay.') +
       ck('announce', 'Chúc mừng thành viên vừa nhận quà trên web', 'Chỉ tên Zalo + tên quà, không số điện thoại, không bệnh.') + ck('approve', 'Tự duyệt người xin vào nhóm đã để số trên web', 'Người lạ: báo Telegram để nhân sự duyệt tay. Cần bật “Duyệt thành viên” trong Zalo.') +
       ck('approveAll', 'Tự duyệt tất cả người xin vào (kể cả chưa để số)', '') +
+      ck('spam', '🚫 Tự ẩn tin rác', 'Link lạ, link mời sang nhóm khác, quảng cáo vay tiền / việc nhẹ lương cao / cá cược, gửi dồn dập. Không đụng tin của trưởng / phó nhóm. Không chào người gửi tin rác hay người đã rời nhóm.') +
+      ck('spamKick', '⛔ Chặn người gửi tin rác khỏi nhóm', 'Người mới vào gửi tin rác, gửi link mời sang nhóm khác, hoặc vào ra từ 3 lần → mời ra và chặn (không tự vào lại được). Khách đã để số thì chỉ ẩn tin. Telegram báo kèm cách bỏ chặn nếu nhầm.') +
       '<p class="zb-sub"><b>Bài đăng</b></p>' + ((j.trial || []).some(function (z) { return z.to >= today; }) ? '<p class="small notice" style="margin:0 0 6px">🧪 Đang thử giờ bài sáng: ' + (j.trial || []).map(function (z) { return fd(z.from) + '–' + fd(z.to) + ' lúc <b>' + hh(z.at) + '</b>'; }).join(', ') + '. Trong thời gian thử, giờ bài sáng ở ô dưới tạm không dùng; thử xong mới dùng lại.</p>' : '') + '<p class="small muted" style="margin:0 0 6px">Mỗi khung giờ chọn riêng: <b>Tự đăng</b> = tới giờ trợ lý tự đăng bài AI soạn (vẫn sửa / bỏ được trước giờ đăng) · <b>Chờ duyệt</b> = chỉ đăng khi đã bấm ✅ Duyệt, AI soạn xong báo Telegram.</p>' +
       (c.slots || []).map(function (sl) { var a = (sl.mode || c.mode) === 'auto'; return '<div class="zb-slot"><label class="zb-ck"><input type="checkbox" data-zbs="' + sl.id + '"' + (sl.on ? ' checked' : '') + '><span><b>' + (sl.id === 'toi' ? '🌙 Bài tối' : '☀️ Bài sáng') + '</b> lúc <input type="time" data-zbt="' + sl.id + '" value="' + esc(sl.at) + '" class="zb-time"></span></label>' +
         '<div class="zb-mode"><label><input type="radio" name="zbM_' + sl.id + '" value="approve"' + (a ? '' : ' checked') + '> ⏳ Chờ duyệt</label><label><input type="radio" name="zbM_' + sl.id + '" value="auto"' + (a ? ' checked' : '') + '> 🤖 Tự đăng</label></div></div>'; }).join('') +
@@ -11995,7 +11998,7 @@
     m.addEventListener('click', function (e) { var b = e.target.closest('[data-zh]'); if (!b) return; var v = b.getAttribute('data-zh').split('|'); if (v[0] === 'open') F.open[v[1]] = !F.open[v[1]]; else F[v[0]] = v[1]; draw(); });
     api('zb_hist', {}).then(function (j) { P = j.posts || []; draw(); }, function (e) { body.innerHTML = '<p class="err">' + esc(e.message) + '</p>'; });
   }
-  var ZB_LF = { all: ['Tất cả', null], need: ['🙋 Cần xử lý', ['handoff', 'dm_handoff']], reply: ['💬 Trả lời khách', ['answer', 'dm', 'react', 'skip', 'handoff', 'dm_handoff']], people: ['👋 Người mới & kết bạn', ['welcome', 'friend', 'announce', 'announced', 'human']], post: ['📝 Bài đăng', ['post', 'send', 'announced']], err: ['⚠️ Lỗi', ['error']] };
+  var ZB_LF = { all: ['Tất cả', null], need: ['🙋 Cần xử lý', ['handoff', 'dm_handoff']], reply: ['💬 Trả lời khách', ['answer', 'dm', 'react', 'skip', 'handoff', 'dm_handoff']], people: ['👋 Người mới & kết bạn', ['welcome', 'friend', 'announce', 'announced', 'human', 'hop']], spam: ['🚫 Tin rác', ['spam', 'hop']], post: ['📝 Bài đăng', ['post', 'send', 'announced']], err: ['⚠️ Lỗi', ['error']] };
   function zbLogTxt(l) { var t = String(l.text || '').replace(/\*\*/g, '').replace(/\s+/g, ' ').trim(); return t.length > 110 ? t.slice(0, 108) + '…' : t; }
   // ✍️ 12/11/2026 (anh Sơn: trợ lý học từ người thật sửa): nút + hộp "Dạy trợ lý trả lời" dùng chung cho nhật ký Zalo (src 'zb') và Fanpage ('fp')
   function aiLearnLine(le, what) { // "✍️ Trợ lý đang học từ X bài anh chị sửa" (api edCount)

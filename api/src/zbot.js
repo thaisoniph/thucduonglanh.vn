@@ -3,7 +3,9 @@
  * Chương trình gửi POST { type: 'zbot', key: ZBOT_KEY, ev, ... } tới api.thucduonglanh.vn:
  *   poll   (45 giây/lần) – báo đang chạy + danh sách người xin vào nhóm → trả cài đặt, việc cần làm (bài đăng, chào, tìm Zalo theo số), danh sách tự duyệt
  *   ack    – báo việc đã làm xong (kết quả tìm Zalo theo số: uid)
- *   join   – có người vào nhóm → trả lời chào (gọi tên @…), CRM đánh dấu khách "Đã vào" nhóm
+ *   join   – có người vào nhóm → trả lời chào (gọi tên @…), CRM đánh dấu khách "Đã vào" nhóm. 06/12/2026: không chào lại người đã chào trong 30 ngày / người gửi tin rác
+ *   leave  – có người rời / bị mời ra (bot ≥ 2026-12-06a) → đếm lần vào–ra nhanh (hops)
+ *   spam / spam_ok – 🚫 bot thấy tin rác (link lạ, mời sang nhóm khác, quảng cáo vay / việc nhẹ, gửi dồn dập) → ẩn tin; máy chủ quyết định có chặn khỏi nhóm không, rồi báo Telegram
  *   msg    – tin nhắn trong nhóm → AI quyết định: trả lời / thả tim / im lặng
  *   dm     – khách nhắn riêng cho trợ lý → trả lời như An Lành trên web (lịch sử ở bảng chats, sid 'zl' + uid)
  *   friend – khách gửi lời mời kết bạn → đồng ý + lời chào
@@ -36,6 +38,7 @@ const RECALL_VER = '2026-11-11a'; // chương trình Zalo từ bản này mới 
 const CFG0 = {
   on: true, groups: [], // nhóm trợ lý chăm sóc (mã nhóm Zalo). Trống → lần đầu tự chọn nhóm có tên "Thực Dưỡng Lành"
   welcome: true, answer: true, announce: true, approve: true, approveAll: false,
+  spam: true, spamKick: true, // 🚫 06/12/2026 (anh Sơn): tự ẩn tin rác · chặn người gửi tin rác / vào–ra liên tục khỏi nhóm (không vào lại được)
   mode: 'approve', // approve: chỉ đăng bài đã duyệt (anh Sơn chọn 27/10/2026) · auto: tới giờ tự đăng bài nháp
   lead: 3, // soạn bài trước mấy ngày (anh Sơn 10/11/2026: hiện trước 2–3 ngày để nhân sự kịp duyệt)
   planAuto: true, // 📋 tự lập kế hoạch chủ đề tuần kế tiếp (chờ duyệt)
@@ -96,6 +99,7 @@ export async function zbotSchema(db) {
     at INTEGER, joined INTEGER, gid TEXT DEFAULT '', pend INTEGER DEFAULT 0)`); // tài khoản Zalo ↔ số điện thoại khách (tìm theo số khách để lại trên web)
   await run(db, 'CREATE INDEX IF NOT EXISTS zb_users_phone ON zb_users(phone)');
   try { await run(db, 'ALTER TABLE zb_users ADD COLUMN friend INTEGER'); } catch (e) { } // 05/11/2026: lúc khách kết bạn với trợ lý (đo % người vào nhóm kết bạn)
+  for (const c of ['welc INTEGER', 'left_at INTEGER', 'hops INTEGER DEFAULT 0', 'spam INTEGER DEFAULT 0', 'spam_at INTEGER', 'blocked INTEGER']) { try { await run(db, 'ALTER TABLE zb_users ADD COLUMN ' + c); } catch (e) { } } // 🚫 06/12/2026: welc = lần chào gần nhất · hops = số lần vào rồi ra trong 30 phút · spam = số lần gửi tin rác (30 ngày) · blocked = lúc chặn khỏi nhóm
   await run(db, `CREATE TABLE IF NOT EXISTS zb_out (id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT, gid TEXT DEFAULT '', uid TEXT DEFAULT '', phone TEXT DEFAULT '', text TEXT DEFAULT '',
     img TEXT DEFAULT '', mentions TEXT DEFAULT '', due INTEGER, status TEXT DEFAULT 'new', at INTEGER, done_at INTEGER, ref TEXT DEFAULT '')`); // việc chờ chương trình Zalo làm
   await run(db, 'CREATE INDEX IF NOT EXISTS zb_out_due ON zb_out(status, due)');
@@ -150,7 +154,7 @@ function zText(s, prods) {
 /* ---------------------------------------------------------------- điều phối (index.js gọi khi type === 'zbot') */
 export async function zbot(x, d) {
   if (!x.env.ZBOT_KEY || d.key !== x.env.ZBOT_KEY) return { ok: false, error: 'key' };
-  const h = { poll: zPoll, ack: zAck, join: zJoin, msg: zMsg, dm: zDm, friend: zFriend, friend_ok: zFriendOk, login: zLogin, human: zHuman, pii: zPii }[d.ev];
+  const h = { poll: zPoll, ack: zAck, join: zJoin, leave: zLeave, spam: zSpam, spam_ok: zSpamOk, msg: zMsg, dm: zDm, friend: zFriend, friend_ok: zFriendOk, login: zLogin, human: zHuman, pii: zPii }[d.ev];
   return h ? await h(x, d) : { ok: false, error: 'ev' };
 }
 
@@ -179,7 +183,7 @@ async function zPoll(x, d) {
       if (Object.keys(map).length) await zlog(x, 'error', { text: 'Tài khoản trợ lý đổi → đã tự nhận lại nhóm: ' + Object.keys(map).map(id => names[id]).join(', ') });
     }
   }
-  const out = { ok: true, cfg: { on: cfg.on, groups: cfg.groups, welcome: cfg.welcome, answer: cfg.answer, quiet: quiet(now), maxHour: cfg.maxHour }, jobs: [], approve: {} };
+  const out = { ok: true, cfg: { on: cfg.on, groups: cfg.groups, welcome: cfg.welcome, answer: cfg.answer, quiet: quiet(now), maxHour: cfg.maxHour, spam: cfg.spam !== false, spamKick: cfg.spamKick !== false }, jobs: [], approve: {} };
   if (!cfg.on) return out;
 
   // người xin vào nhóm: ai đã để số trên web (tìm được Zalo) → duyệt; người lạ → báo Telegram 1 lần
@@ -313,7 +317,16 @@ async function zJoin(x, d) {
     if (R[m.uid]) await markJoined(x, m.uid, R[m.uid].phone, gid, m.name, false);
     else await run(x.db, 'INSERT INTO zb_users (uid, zname, at, joined, gid) VALUES (?, ?, ?, ?, ?) ON CONFLICT(uid) DO NOTHING', m.uid, m.name, now, now, gid);
   }
-  if (!cfg.welcome) return { ok: true };
+  // 🚫 06/12/2026: người từng gửi tin rác vào lại (chưa bị chặn) → chặn luôn, không chào; người đã chào trong 30 ngày (vào ra liên tục) → không chào lại
+  const bad = mem.filter(m => R[m.uid] && spamLive(R[m.uid], now) && !R[m.uid].phone);
+  const kick = cfg.spamKick !== false ? bad.map(m => m.uid) : [];
+  if (bad.length) await zlog(x, 'spam', { gid, name: bad.map(m => m.name).join(', '), text: 'Người từng gửi tin rác vào lại nhóm', reply: kick.length ? 'Trợ lý chặn khỏi nhóm' : 'Không chào (chặn đang tắt)' });
+  const greet = mem.filter(m => !bad.includes(m) && !(R[m.uid] && R[m.uid].welc && now - R[m.uid].welc < 30 * DAY));
+  if (!cfg.welcome || !greet.length) return { ok: true, kick };
+  await run(x.db, 'UPDATE zb_users SET welc = ? WHERE uid IN (SELECT value FROM json_each(?))', now, JSON.stringify(greet.map(m => m.uid)));
+  return Object.assign(await zWelcome(x, gid, greet, R, now), { kick });
+}
+async function zWelcome(x, gid, mem, R, now) {
   const st = await kvJson(x.db, 'zb_status', null), gname = groupName(st, gid);
   const who = mem.map(m => '@' + m.name + (R[m.uid] && R[m.uid].what ? ' (vừa nhận ' + R[m.uid].what + ' trên web)' : '')).join(', ');
   let text = '';
@@ -329,6 +342,58 @@ async function zJoin(x, d) {
   text += friendAsk(friendLink(st)).replace('Anh/chị bấm', mem.length > 1 ? 'Cả nhà bấm' : 'Anh/chị bấm'); // mời kết bạn: trợ lý nhắn riêng được (Zalo hạn chế nhắn người chưa kết bạn)
   await zlog(x, 'welcome', { gid, name: mem.map(m => m.name).join(', '), reply: text });
   return { ok: true, text, mentions: mem };
+}
+
+/* ---------------------------------------------------------------- 🚫 tin rác + vào ra liên tục (06/12/2026, anh Sơn gửi ảnh: người lạ vào gửi 3 tin rác, phó nhóm xoá tay, người đó rời nhóm rồi 1 phút sau trợ lý vẫn chào @tên)
+ * Bot (zalo-bot ≥ 2026-12-06a) tự nhận tin rác của thành viên không phải trưởng / phó nhóm → ẩn ngay (cả các tin trước đó trong 10 phút) → hỏi ở đây có chặn không → chặn xong báo lại (spam_ok) → Telegram.
+ * Chặn = mời ra + đưa vào danh sách chặn của nhóm (không tự vào lại được). Không chặn người đã để số / khách quen (chỉ ẩn tin, báo nhân sự xem). */
+const SPAM_WHY = { invite: 'gửi link mời sang nhóm / kênh khác', link: 'mới vào nhóm đã gửi link lạ', ad: 'tin quảng cáo (vay tiền, việc nhẹ lương cao, cá cược…)', card: 'mới vào nhóm đã gửi danh thiếp / tài khoản khác', flood: 'gửi dồn dập / lặp lại cùng một tin', hop: 'vào rồi rời nhóm liên tục (từ 3 lần)', back: 'từng gửi tin rác, nay vào lại nhóm' };
+const spamLive = (u, now) => !!(u && u.spam > 0 && u.spam_at && now - u.spam_at < 30 * DAY);
+async function zSpam(x, d) {
+  const cfg = await zCfg(x), gid = String(d.gid || ''), uid = String(d.uid || ''), now = Date.now();
+  if (!cfg.on || !cfg.groups.includes(gid) || !uid) return { ok: true, kick: false };
+  const kind = SPAM_WHY[d.kind] ? d.kind : 'link', nm = String(d.name || '').trim().slice(0, 60) || 'Không rõ tên';
+  const u = await first(x.db, 'SELECT * FROM zb_users WHERE uid = ?', uid);
+  const strikes = (spamLive(u, now) ? u.spam : 0) + 1, known = !!(u && u.phone);
+  const isNew = !!d.isNew || !!(u && u.joined && now - u.joined < DAY);
+  const kick = cfg.spamKick !== false && !known && (isNew || strikes >= 2 || kind === 'invite');
+  await run(x.db, `INSERT INTO zb_users (uid, zname, at, gid, spam, spam_at) VALUES (?, ?, ?, ?, ?, ?)
+    ON CONFLICT(uid) DO UPDATE SET spam = excluded.spam, spam_at = excluded.spam_at`, uid, nm, now, gid, strikes, now);
+  return { ok: true, kick, known };
+}
+/** Bot báo đã ẩn / chặn xong → nhật ký + Telegram (mỗi người 1 tin / 30 phút) */
+async function zSpamOk(x, d) {
+  const cfg = await zCfg(x), gid = String(d.gid || ''), uid = String(d.uid || ''), now = Date.now();
+  if (!cfg.groups.includes(gid) || !uid) return { ok: true };
+  const nm = String(d.name || '').trim().slice(0, 60) || 'Không rõ tên', why = SPAM_WHY[d.kind] || SPAM_WHY.link, text = String(d.text || '').replace(/\s+/g, ' ').trim().slice(0, 300);
+  const n = Number(d.del) || 0, blocked = !!d.blocked, removed = !!d.removed, err = String(d.err || '').slice(0, 150);
+  if (blocked) await run(x.db, 'UPDATE zb_users SET blocked = ? WHERE uid = ?', now, uid);
+  const did = [n ? 'ẩn ' + n + ' tin' : d.kind === 'hop' ? '' : 'chưa ẩn được tin (phó nhóm xoá tay)', blocked ? 'chặn khỏi nhóm (không tự vào lại được)' : removed ? 'mời ra khỏi nhóm' : d.kick ? 'chưa chặn được: ' + (err || 'không rõ lỗi') : d.known ? 'không chặn vì là khách đã để số' : cfg.spamKick === false ? 'không chặn (đang tắt chặn ở CRM)' : 'chưa chặn (lần đầu, không phải người mới vào)'].filter(Boolean).join(' · ');
+  await zlog(x, 'spam', { gid, uid, name: nm, text: why + (text ? ': ' + text : ''), reply: 'Trợ lý đã ' + did });
+  const k = 'zb_spam_tg_' + uid; if (await kvGet(x.db, k)) return { ok: true };
+  await kvSet(x.db, k, '1', 30 * 60e3);
+  const st = await kvJson(x.db, 'zb_status', null);
+  x.later(telegram(x.env, '🚫 <b>TIN RÁC TRONG NHÓM ZALO</b> "' + esc(groupName(st, gid)) + '"\n👤 ' + esc(nm) + '\n❓ ' + esc(why) + (text ? '\n💬 ' + esc(text) : '') + '\n✅ Trợ lý đã ' + esc(did)
+    + (blocked || removed ? '\n↩️ Chặn nhầm: Zalo → nhóm → ⚙️ Quản lý nhóm → Chặn khỏi nhóm → bỏ chặn người này.' : '\n👉 Nếu là tin rác: phó nhóm vào nhóm, bấm vào tên người này → Xoá khỏi nhóm và chặn.')));
+  return { ok: true };
+}
+/** Có người rời nhóm (bot ≥ 2026-12-06a): đếm lần vào rồi ra trong 30 phút; từ 3 lần (trong 30 ngày) → chặn để khỏi vào ra quấy nhóm */
+async function zLeave(x, d) {
+  const cfg = await zCfg(x), gid = String(d.gid || ''), now = Date.now(), kick = [];
+  if (!cfg.on || !cfg.groups.includes(gid)) return { ok: true, kick };
+  const mem = (d.members || []).slice(0, 20).map(m => ({ uid: String(m.uid), name: String(m.name || '').trim().slice(0, 60) }));
+  if (!mem.length) return { ok: true, kick };
+  const rows = await all(x.db, 'SELECT * FROM zb_users WHERE uid IN (SELECT value FROM json_each(?))', JSON.stringify(mem.map(m => m.uid)));
+  for (const u of rows) {
+    const quick = !!(u.joined && now - u.joined < 30 * 60e3 && !d.removed), hops = (u.left_at && now - u.left_at > 30 * DAY ? 0 : u.hops || 0) + (quick ? 1 : 0);
+    await run(x.db, 'UPDATE zb_users SET left_at = ?, hops = ? WHERE uid = ?', now, hops, u.uid);
+    if (!quick || hops < 2) continue;
+    const nm = (mem.find(m => m.uid === u.uid) || {}).name || u.zname || '';
+    const block = hops >= 3 && cfg.spamKick !== false && !u.phone && !u.blocked;
+    if (block) kick.push(u.uid);
+    else await zlog(x, 'hop', { gid, uid: u.uid, name: nm, text: 'Vào rồi rời nhóm sau ' + Math.max(1, Math.round((now - u.joined) / 60e3)) + ' phút (lần thứ ' + hops + ')' });
+  }
+  return { ok: true, kick };
 }
 
 /* ---------------------------------------------------------------- trả lời trong nhóm */
@@ -882,7 +947,7 @@ export async function crmZbot(x, u, d, crmLog) {
   }
   if (a === 'zb_cfg') {
     const cfg = await zCfg(x), c = d.cfg || {};
-    for (const k of ['on', 'welcome', 'answer', 'announce', 'approve', 'approveAll']) if (c[k] !== undefined) cfg[k] = !!c[k];
+    for (const k of ['on', 'welcome', 'answer', 'announce', 'approve', 'approveAll', 'spam', 'spamKick']) if (c[k] !== undefined) cfg[k] = !!c[k];
     if (c.mode === 'auto' || c.mode === 'approve') cfg.mode = c.mode;
     if (Array.isArray(c.groups)) cfg.groups = c.groups.map(String).slice(0, 10);
     if (c.maxHour !== undefined) cfg.maxHour = Math.max(1, Math.min(30, Number(c.maxHour) || 8));
