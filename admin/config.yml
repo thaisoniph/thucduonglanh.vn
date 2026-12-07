@@ -183,6 +183,18 @@ collections:
           - { label: "Lời nhận xét", name: text, i18n: true, widget: text, required: false }
           - { label: "Ảnh (ảnh chụp tin nhắn / ảnh khách gửi)", name: img, widget: image, required: false, hint: "Có video thì ảnh này làm ảnh bìa video." }
           - { label: "Video (link YouTube hoặc file .mp4)", name: video, widget: string, required: false }
+      - label: "Video sản phẩm (lễ trao giải, nhà máy, cách pha…)"
+        name: videos
+        i18n: true
+        widget: list
+        required: false
+        summary: "{{fields.title}}"
+        hint: "Hiện ở khối “Video” trên trang sản phẩm, trên khối “Khách hàng nói gì”. Video khách khen sản phẩm thì để ở mục Đánh giá. Không dùng video có lời nói về công dụng chữa bệnh."
+        fields:
+          - { label: "Tiêu đề", name: title, i18n: true, widget: string }
+          - { label: "Chú thích ngắn", name: caption, i18n: true, widget: string, required: false }
+          - { label: "Video (link YouTube hoặc file .mp4 trong /assets/video/)", name: video, widget: string }
+          - { label: "Ảnh bìa", name: img, widget: image, required: false }
       - { label: "Cam kết dùng thử (để trống = không có)", name: guarantee, i18n: true, widget: string, required: false, hint: "Hiện đầu danh sách cam kết dưới nút mua, kèm link “Xem điều kiện” tới mục Dùng thử trong Chính sách đổi trả. Sản phẩm nào có cam kết thì ghi tên vào mục đó." }
       - label: "Từ khóa tìm kiếm (không hiện ra web)"
         name: keywords

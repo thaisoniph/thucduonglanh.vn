@@ -43,6 +43,7 @@
   ],
   "images": [
     "/assets/img/products/curcumin-1.webp",
+    "/assets/img/products/vitanuts-nha-may-gmp-iso.webp",
     "/assets/img/products/curcumin-2.webp",
     "/assets/img/products/curcumin-3.webp"
   ],
@@ -161,6 +162,12 @@
       "location": "Tin nhắn Zalo",
       "text": "Xong bữa sáng với quà của em! Ngon lắm em ạ! Chị thích",
       "img": "/assets/uploads/danh-gia/curcumin-khach-2.webp"
+    },
+    {
+      "name": "Khách hàng",
+      "location": "Tin nhắn Zalo",
+      "text": "Sữa nghệ thơm ngon dễ uống ko chán",
+      "img": "/assets/uploads/danh-gia/curcumin-khach-3.webp"
     }
   ],
   "keywords": [

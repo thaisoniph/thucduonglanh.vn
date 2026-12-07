@@ -2755,3 +2755,8 @@ body.ch-on .float-widget,body.ch-on .gd-btn,body.ch-on .bvb,body.ch-on .to-top{o
   .dlx-trust b{font-size:13.5px}.dlx-trust span{font-size:22px}
 }
 .dlx .nw{white-space:nowrap}
+
+/* Khối Video trên trang sản phẩm (videos_html) */
+.pvid-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.pvid-frame{aspect-ratio:16/9;border-radius:var(--radius)}
+.pvid-card figcaption{text-align:left}

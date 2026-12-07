@@ -3238,6 +3238,7 @@ def page_product(p):
     </div>
   </div>
   {origin_story(p)}
+  {videos_html(p)}
   {reviews_html(p)}
   {combo_landing(p) if landing else ""}
 
@@ -3525,6 +3526,23 @@ def home_origin():
     </div>
   </div>
 </div></section>'''
+
+
+def videos_html(p):
+    """Khối "Video" trên trang sản phẩm (lễ trao giải, nhà máy, cách pha...). Ô `videos` trong /admin: file .mp4 hoặc link YouTube."""
+    vs = [v for v in (p.get("videos") or []) if v.get("video")]
+    if not vs:
+        return ""
+    cards = ""
+    for v in vs:
+        vt, yt = esc(v.get("title") or ""), yt_id(v.get("video"))
+        cover = v.get("img") or (f"https://i.ytimg.com/vi/{yt}/hqdefault.jpg" if yt else "")
+        frame = f'data-yt="{yt}" data-title="{vt}"' if yt else f'data-video="{esc(v["video"])}"'
+        pic = f'<img src="{esc(img_url(cover, 800) if cover.startswith("/") else cover)}" alt="{vt}" loading="lazy" width="800" height="450">' if cover else ""
+        sub = f'<span>{esc(v["caption"])}</span>' if v.get("caption") else ""
+        cap = f'<figcaption><b>{vt}</b>{sub}</figcaption>' if vt else ""
+        cards += f'<figure class="v-card pvid-card"><div class="v-frame pvid-frame" {frame}>{pic}<button class="v-play" aria-label="{t("Phát video:")} {vt}">{I["play"]}</button></div>{cap}</figure>'
+    return f'<section class="rv-sec pvid-sec" id="video"><h2 class="sec-title left">{t("Video")}</h2><div class="pvid-grid">{cards}</div></section>'
 
 
 def reviews_html(p):

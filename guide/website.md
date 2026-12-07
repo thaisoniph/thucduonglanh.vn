@@ -106,6 +106,8 @@ Mở sản phẩm, sửa ô cần sửa, bấm **Lưu**.
 | **Nhu cầu** | Sản phẩm thuộc thẻ nào (Bữa sáng bận rộn, Ăn chay…) |
 | **Từ khóa tìm kiếm** | Các chữ khách hay gõ để tìm. Không hiện ra web |
 | **Đánh giá khách hàng** | **Chỉ nhập đánh giá thật** (tên, nơi ở, số sao, lời khen, ảnh tin nhắn). Không tự viết |
+| **Video sản phẩm** | Video lễ trao giải, nhà máy, cách pha… Hiện ở khối **Video** trên trang. Dán link YouTube hoặc file .mp4 (nhờ quản trị đưa file vào /assets/video/), thêm ảnh bìa. Video khách khen thì để ở **Đánh giá khách hàng**. Không dùng video có lời nói về công dụng chữa bệnh |
+| **Ảnh sản phẩm (thứ tự)** | Ảnh 1 luôn là ảnh sản phẩm (dùng cho giỏ hàng, Google). Ảnh 2 nên là ảnh giấy khen / chứng nhận có dải chữ tên giải, vì khách rê chuột vào thẻ sản phẩm sẽ thấy ảnh này |
 | **Cam kết dùng thử** | Câu hiện đầu tiên dưới nút mua (có 💚). Để trống = không có. Chỉ ghi khi anh Sơn đã duyệt, và phải thêm tên sản phẩm vào mục "Dùng thử không hợp vị" ở trang Chính sách đổi trả |
 | **Câu chuyện sản phẩm** | Hành trình từ vùng nguyên liệu đến tay khách, có ảnh, video, báo chí. Chỉ ghi điều có thật |
 
