@@ -38,13 +38,16 @@
     "/assets/img/products/xi-dau-2s-1.webp",
     "/assets/img/products/xi-dau-2s-2.webp",
     "/assets/img/products/xi-dau-2s-3.webp",
-    "/assets/img/products/xi-dau-2s-4.webp"
+    "/assets/img/products/xi-dau-2s-4.webp",
+    "/assets/img/products/xi-dau-2s-5.webp",
+    "/assets/img/products/xi-dau-2s-6.webp"
   ],
   "summary": "Xì dầu **lên men tự nhiên từ đậu đen xanh lòng Việt Nam và củ ngưu bàng** trồng tại Sóc Sơn. Qua **99 ngày lên men thủ công**, cho ra giọt xì dầu thơm ngon, an lành cho cả người ăn thường và người ăn thuần thực vật.",
   "servings": null,
   "serving_unit": "",
   "pitch": "Lên men tự nhiên 99 ngày từ đỗ đen và ngưu bàng",
   "badges": [
+    "Giải Ba Giải thưởng Sáng tạo KHCN Việt Nam 2025",
     "Lên men tự nhiên 99 ngày",
     "Đỗ đen và ngưu bàng kiểm nghiệm tại NIFC",
     "Đỗ đen: không phát hiện Aflatoxin, 3 hoạt chất thuốc BVTV đã kiểm",
@@ -92,6 +95,22 @@
       "date": "11/12/2025 · 30/05/2025",
       "scope": "Đỗ đen: không phát hiện Aflatoxin B1, Aflatoxin tổng, Carbendazim, Propargite, Tebuconazole. Đây là kiểm nghiệm nguyên liệu",
       "file": "/assets/uploads/ho-so/xi-dau-nifc-nguyen-lieu.webp"
+    },
+    {
+      "title": "Bằng khen: Giải Ba Giải thưởng Sáng tạo Khoa học Công nghệ Việt Nam 2025",
+      "org": "Liên hiệp các Hội Khoa học và Kỹ thuật Việt Nam",
+      "number": "1124/QĐ-LHHVN",
+      "date": "30/12/2025",
+      "scope": "Trao DS. Nguyễn Thanh Tuyền, HTX Bảo tồn và Phát triển Dược liệu Sóc Sơn, cho công trình “Nghiên cứu phát triển nước chấm xì dầu 2S từ hạt đậu đen và rễ ngưu bàng”",
+      "file": "/assets/uploads/ho-so/xi-dau-bang-khen-sang-tao-khcn-2025.webp"
+    },
+    {
+      "title": "Giấy khen: Giải Ba Hội thi Sáng tạo Kỹ thuật TP Hà Nội lần 2 (2024–2025)",
+      "org": "Ban Tổ chức Hội thi Sáng tạo Kỹ thuật TP Hà Nội",
+      "number": "179/QĐ-BTCHT",
+      "date": "24/10/2025",
+      "scope": "Nhóm tác giả DS. Nguyễn Thanh Tuyền, PGS.TS Phạm Gia Điền, ThS. Trần Văn Hiệu (HTX Bảo tồn và Phát triển Dược liệu Sóc Sơn), công trình “Nghiên cứu phát triển nước chấm xì dầu 2S từ hạt đậu đen và rễ ngưu bàng”",
+      "file": "/assets/uploads/ho-so/xi-dau-giay-khen-hoi-thi-stkt-ha-noi-2025.webp"
     }
   ],
   "needs": [
@@ -116,7 +135,8 @@
     "Lên men tự nhiên 99 ngày",
     "Đỗ đen xanh lòng & ngưu bàng Sóc Sơn",
     "100% lên men tự nhiên, thủ công truyền thống",
-    "Giải 3 Hội thi Sáng tạo Kỹ thuật Hà Nội 2025",
+    "Giải Ba Giải thưởng Sáng tạo KHCN Việt Nam 2025",
+    "Giải Ba Hội thi Sáng tạo Kỹ thuật Hà Nội 2024–2025",
     "Quy trình đạt HACCP"
   ],
   "sections": [
@@ -133,7 +153,8 @@
       "text": "",
       "items": [
         "100% lên men tự nhiên, thủ công truyền thống (ghi trên nhãn).",
-        "Nghiên cứu đạt giải 3 Hội thi Sáng tạo Kỹ thuật TP Hà Nội lần 2 (2025).",
+        "Giải Ba Giải thưởng Sáng tạo Khoa học Công nghệ Việt Nam 2025 (Bằng khen của Liên hiệp các Hội KH&KT Việt Nam, QĐ 1124/QĐ-LHHVN).",
+        "Nghiên cứu đạt giải Ba Hội thi Sáng tạo Kỹ thuật TP Hà Nội lần 2 (2024–2025).",
         "Quy trình sản xuất đạt HACCP.",
         "Nhà sản xuất: HTX Bảo tồn và Phát triển Dược liệu Sóc Sơn (Hà Nội), cơ sở đủ điều kiện ATTP số 22/2023/NNPTNT-HAN."
       ],
@@ -174,7 +195,7 @@
     },
     {
       "q": "Ai sản xuất xì dầu 2S, có chứng nhận gì?",
-      "a": "Nhà sản xuất là HTX Bảo tồn và Phát triển Dược liệu Sóc Sơn (Hà Nội). Cơ sở sản xuất đạt HACCP (TCVN 5603:2023); nghiên cứu sản phẩm đạt giải 3 Hội thi Sáng tạo Kỹ thuật TP Hà Nội lần 2 (2025). Thành phẩm kiểm nghiệm tại Viện Kiểm nghiệm ATVSTP Quốc gia (NIFC)."
+      "a": "Nhà sản xuất là HTX Bảo tồn và Phát triển Dược liệu Sóc Sơn (Hà Nội). Cơ sở sản xuất đạt HACCP (TCVN 5603:2023). Công trình nghiên cứu xì dầu 2S đạt **giải Ba Giải thưởng Sáng tạo Khoa học Công nghệ Việt Nam 2025** và giải Ba Hội thi Sáng tạo Kỹ thuật TP Hà Nội lần 2. Thành phẩm kiểm nghiệm tại Viện Kiểm nghiệm ATVSTP Quốc gia (NIFC). Ảnh các giấy tờ có ở mục hồ sơ chất lượng trên trang này."
     },
     {
       "q": "Một chai bao nhiêu ml?",

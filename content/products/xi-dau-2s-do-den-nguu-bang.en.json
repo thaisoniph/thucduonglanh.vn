@@ -18,6 +18,7 @@
   "serving_unit": "",
   "pitch": "Naturally fermented for 99 days from black beans and burdock",
   "badges": [
+    "3rd Prize, Vietnam S&T Innovation Award 2025",
     "Naturally fermented for 99 days",
     "Black beans & burdock lab-tested at NIFC",
     "Black beans: Aflatoxin not detected; 3 pesticide residues tested",
@@ -25,11 +26,52 @@
   ],
   "proofs": [
     {
+      "title": "Self-declaration of product",
+      "org": "Soc Son Medicinal Herb Conservation and Development Cooperative",
+      "number": "01/HTX BT&PT DLSS/2023",
+      "date": "09/11/2023 – received by Soc Son District Economic Office on 22/11/2023",
+      "scope": "2S soy sauce (black bean – burdock): water, black beans (200g/l), burdock (60g/l), salt, palm sugar, golden camellia tea. Shelf life 12 months. Food-safety certificate no. 22/2023/NNPTNT-HAN"
+    },
+    {
+      "title": "Finished product test report",
+      "org": "National Institute for Food Control (NIFC) – Ministry of Health",
+      "number": "41424/PKN-VKNQG",
+      "date": "05/06/2026",
+      "scope": "Batch of 11/05/2026: 3-MCPD, Aflatoxin B1 and total, Arsenic, Cadmium, Mercury not detected; Salmonella negative; microbes below 1 CFU/mL. Per 100ml: 40.7 kcal, protein 2.3g"
+    },
+    {
+      "title": "Finished product test report (page 2)",
+      "org": "NIFC – Ministry of Health",
+      "number": "41424/PKN-VKNQG",
+      "date": "05/06/2026"
+    },
+    {
+      "title": "HACCP-certified production facility (TCVN 5603:2023)",
+      "org": "NHONHO Technology Company Limited",
+      "number": "30/CN-TĐC-HT-01-0034",
+      "date": "24/12/2024 – valid until 23/12/2027",
+      "scope": "Soc Son Medicinal Herb Conservation and Development Cooperative: soy sauce production"
+    },
+    {
       "title": "Raw material test reports for black beans and burdock root",
       "org": "National Institute for Food Control (NIFC) – Ministry of Health",
       "number": "75771/PKN-VKNQG (black beans) · 24577/PKN-VKNQG (burdock)",
       "date": "",
       "scope": "Black beans: Aflatoxin B1, total Aflatoxin, Carbendazim, Propargite and Tebuconazole not detected. These are raw material tests"
+    },
+    {
+      "title": "Certificate of merit: 3rd Prize, Vietnam Science and Technology Innovation Award 2025",
+      "org": "Vietnam Union of Science and Technology Associations (VUSTA)",
+      "number": "1124/QĐ-LHHVN",
+      "date": "30/12/2025",
+      "scope": "Awarded to pharmacist Nguyen Thanh Tuyen, Soc Son Medicinal Herb Conservation and Development Cooperative, for the project “Research and development of 2S soy sauce from black beans and burdock root”"
+    },
+    {
+      "title": "Certificate of merit: 3rd Prize, 2nd Hanoi Technical Innovation Contest (2024–2025)",
+      "org": "Organizing Committee, Hanoi Technical Innovation Contest",
+      "number": "179/QĐ-BTCHT",
+      "date": "24/10/2025",
+      "scope": "Authors: pharmacist Nguyen Thanh Tuyen, Assoc. Prof. Dr. Pham Gia Dien, MSc. Tran Van Hieu (Soc Son Medicinal Herb Cooperative), project “Research and development of 2S soy sauce from black beans and burdock root”"
     }
   ],
   "reviews": [],
@@ -51,7 +93,8 @@
     "Naturally fermented for 99 days",
     "Green-kernel black beans & Soc Son burdock",
     "100% naturally fermented, traditional craft",
-    "3rd prize, Hanoi Technical Innovation Contest 2025",
+    "3rd Prize, Vietnam Science & Technology Innovation Award 2025",
+    "3rd prize, Hanoi Technical Innovation Contest 2024–2025",
     "HACCP-certified process"
   ],
   "sections": [
@@ -66,7 +109,8 @@
       "text": "",
       "items": [
         "100% naturally fermented, traditional craft (as stated on the label).",
-        "Research won 3rd prize at the 2nd Hanoi Technical Innovation Contest (2025).",
+        "3rd Prize, Vietnam Science and Technology Innovation Award 2025 (certificate of merit from VUSTA, decision 1124/QĐ-LHHVN).",
+        "Research won 3rd prize at the 2nd Hanoi Technical Innovation Contest (2024–2025).",
         "HACCP-certified production process.",
         "Producer: Soc Son Medicinal Herb Conservation and Development Cooperative (Hanoi), food-safety certificate no. 22/2023/NNPTNT-HAN."
       ],
@@ -100,7 +144,7 @@
     },
     {
       "q": "Who makes it and what certifications does it have?",
-      "a": "It is made by Soc Son Medicinal Herb Conservation and Development Cooperative (Hanoi). The facility is HACCP-certified (TCVN 5603:2023); the product research won 3rd prize at the 2nd Hanoi Technical Innovation Contest (2025). The finished product is tested by Vietnam's National Institute for Food Control (NIFC)."
+      "a": "It is made by the Soc Son Medicinal Herb Conservation and Development Cooperative (Hanoi). The production facility is HACCP-certified (TCVN 5603:2023). The research behind 2S soy sauce won **3rd Prize at the Vietnam Science and Technology Innovation Award 2025** and 3rd prize at the 2nd Hanoi Technical Innovation Contest. The finished product is tested at the National Institute for Food Control (NIFC). Photos of these documents are in the quality records section on this page."
     },
     {
       "q": "How big is a bottle?",
