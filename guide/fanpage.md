@@ -171,6 +171,10 @@ Quảng cáo chưa ghi ưu đãi thì trợ lý chỉ báo **giá web**. Khách 
 4. Dòng **💬 Khách nhắn trang không qua quảng cáo**: ưu đãi cho khách tự nhắn trang (không bấm quảng cáo). Bỏ trống thì trợ lý báo giá web.
 5. Đổi chương trình: bấm **✏️ Sửa**. Hết chương trình: bấm **✏️ Sửa** → **Gỡ**.
 
+Ưu đãi ở dòng **💬 Khách nhắn trang không qua quảng cáo** chỉ dùng cho khách tự nhắn trang. Khách bấm quảng cáo chưa ghi ưu đãi thì trợ lý báo giá web.
+
+Đầu thẻ có dòng **✅ 7 ngày qua trợ lý nhận ra … khách đến từ quảng cáo**. Nếu thấy **⚠️ Trợ lý chưa nhận ra khách đến từ quảng cáo nào** thì Facebook chưa gửi mã quảng cáo: báo Quản trị bật mục **messaging_referrals** trong app Facebook (mục Kết nối Facebook, Bước 2) rồi bấm **🔄 Kết nối lại** trang.
+
 Trợ lý chỉ nói đúng chữ bạn ghi, không tự thêm quà hay giá. Trong **🕘 Trợ lý vừa làm gì**, câu trả lời có dùng ưu đãi sẽ có dòng **📣 tên ưu đãi**. Sale xem các ưu đãi này ở tab Khách hỏi (🎁 ưu đãi đang chạy).
 
 Lưu ý: giá trong **mẫu tin nhắn của quảng cáo** (câu chào, câu hỏi bấm sẵn) do người chạy quảng cáo cài trong Trình quản lý quảng cáo. Ghi giá ở đó khớp với ưu đãi ở đây để khách không thấy 2 giá.
@@ -241,7 +245,7 @@ Anh làm trên **máy tính**, đăng nhập Facebook bằng tài khoản **qu�
 
 1. Trong ứng dụng, mở **Webhooks** (hoặc **Messenger → Cài đặt API Messenger**). Chọn đối tượng **Page (Trang)**.
 2. Dán **Callback URL** và **Verify token** (chép ở CRM, bước 2) → **Xác minh và lưu**. CRM sẽ hiện "✅ Facebook đã xác minh webhook".
-3. Tích các mục: **feed**, **messages**, **messaging_postbacks**, **message_echoes**.
+3. Tích các mục: **feed**, **messages**, **messaging_postbacks**, **message_echoes**, **messaging_referrals** (mục cuối để trợ lý biết khách bấm quảng cáo nào và báo đúng ưu đãi của quảng cáo đó).
 
 **Bước 3. Đăng nhập Facebook**
 
@@ -260,7 +264,7 @@ Từ 28/11/2026, app chính bị Meta chặn quyền nhắn tin vì doanh nghi�
 
 1. Trong app “Tin nhắn Thực Dưỡng Lành” → **Cài đặt ứng dụng → Thông tin cơ bản**: chép **App ID** và **App Secret**. Mở CRM → **📘 Trợ lý Fanpage** → **🔗 Kết nối Facebook** → **💬 App Messenger riêng**, dán 2 mã → **💾 Lưu app Messenger**.
 2. Trong app đó → **Trường hợp sử dụng → Tùy chỉnh → Cài đặt API Messenger**:
-   - Phần Webhook: dán đúng **Callback URL** và **Verify token** như bước 2, tích **messages**, **messaging_postbacks**, **message_echoes**.
+   - Phần Webhook: dán đúng **Callback URL** và **Verify token** như bước 2, tích **messages**, **messaging_postbacks**, **message_echoes**, **messaging_referrals**.
    - Phần **Tạo mã truy cập**: bấm **Thêm trang**, chọn fanpage, bấm **Tạo mã**, chép mã.
 3. Dán mã vào ô **Mã trang** ở CRM → **Dán mã trang**. Mỗi trang làm 1 lần. CRM hiện “Đang nhắn qua app này: …” là xong.
 

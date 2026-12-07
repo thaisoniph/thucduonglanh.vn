@@ -69,6 +69,16 @@ pr = await FB.promosFor(x, pg, 'k2', T);
 assert.ok(pr.txt.includes('quảng cáo có chương trình riêng') && pr.txt.includes('450.000đ') && pr.kb.includes('450.000đ'), 'khách từ QC khớp chữ → ưu đãi riêng');
 assert.equal(pr.hit, 'QC để lại SĐT', 'khách QC có ưu đãi riêng → chỉ báo ưu đãi đó (khớp theo mã quảng cáo)');
 assert.ok((await FB.promosFor(x, { id: '777' }, 'k9', T)).txt.includes('quà riêng trang 777'));
+// 07/12/2026 (Hiếu): khách bấm QC → mkAdRef ghi mã quảng cáo (referral ở messaging / message), ưu đãi "không qua QC" không áp cho khách QC
+const MK = await import('file://' + ROOT + '/api/src/mkcamp.js');
+await MK.mkAdRef(x, { id: '777' }, { sender: { id: 'k3' }, referral: { source: 'ADS', type: 'OPEN_THREAD', ad_id: '9' } });
+await MK.mkAdRef(x, { id: '777' }, { sender: { id: 'k4' }, message: { mid: 'm4', text: 'giá bao nhiêu?', referral: { source: 'ADS', ad_id: '9' } } });
+assert.equal(raw.prepare("SELECT camp FROM mk_adref WHERE psid = 'k3'").get().camp, '28/11 ĐỂ LẠI SĐT', 'referral ở messaging → ghi chiến dịch');
+assert.ok(raw.prepare("SELECT 1 FROM mk_adref WHERE psid = 'k4'").get(), 'referral trong message → ghi');
+assert.equal(JSON.parse(raw.prepare("SELECT v FROM kv WHERE k = 'fp_ref_last'").get().v).ad, true, 'ghi dấu chẩn đoán');
+assert.equal((await FB.promosFor(x, { id: '777' }, 'k3', T)).hit, 'QC để lại SĐT', 'khách QC (trang 777) → ưu đãi của QC');
+raw.prepare("INSERT INTO mk_adref (psid, page, ad, camp, at) VALUES ('k5', '777', '55', 'QC khác', ?)").run(T);
+assert.ok(!(await FB.promosFor(x, { id: '777' }, 'k5', T)).txt.includes('quà riêng trang 777'), 'khách bấm QC chưa ghi ưu đãi → không báo ưu đãi khách nhắn thẳng trang');
 
 // 1 chiến dịch chỉ gắn 1 ưu đãi (salemkt.js offer_save)
 const SM = await import('file://' + ROOT + '/api/src/salemkt.js'), ql = { level: 2, name: 'Thủy', role: 'Quản lý' };

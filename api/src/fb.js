@@ -16,7 +16,7 @@ import { esc, run, all, first, kvGet, kvSet, kvDel, kvIncr, kvJson, normPhone, n
 import { telegram } from './google.js';
 import { addLead, telegramUser, crmUsers, SUPER_ADMIN } from './crm.js';
 import { insPick, insBlock, insParse, insLog, insBank, insRisk, insViet, insStyle, INS_HEAD, FUN, insSplit } from './insight.js';
-import { mkAdRef } from './mkcamp.js';
+import { mkAdRef, campOfAd } from './mkcamp.js';
 import { kb, safe, workNow, TRUTH_RULES, SHIP_CH, SHIP_FB, REF_RULES, REF_TXT, PHONE_RE } from './chat.js';
 import { botRef } from './partner.js';
 import { prodMap, zbotLead, zCfg, imgLib, zImgSave, imgList } from './zbot.js';
@@ -120,11 +120,15 @@ export async function promosFor(x, p, psid, now) {
   const act = ((await kvJson(x.db, 'mkt_offers', [])) || []).filter(o => o && o.bot && o.title && o.text && (!o.until || o.until >= day));
   let cid = '', cn = '', ad = false; try { // khách đến từ chiến dịch nào (lần bấm QC trong 7 ngày)
     const r = await first(x.db, 'SELECT ad, camp, at FROM mk_adref WHERE psid = ?', psid);
-    if (r && now - r.at < 7 * DAY) { ad = true; cn = String(r.camp || ''); const L = await kvJson(x.db, 'mkt_live', null), c = ((L && L.camps) || []).find(c => (c.ads || []).some(a => String(a.id) === String(r.ad)) || (cn && c.n === cn)); if (c) cid = String(c.id); }
+    if (r && now - r.at < 7 * DAY) {
+      ad = true; cn = String(r.camp || '');
+      if (!cn && r.ad) { cn = await campOfAd(x, String(r.ad)); if (cn) await run(x.db, 'UPDATE mk_adref SET camp = ? WHERE psid = ?', cn, psid); } // lúc bấm QC chưa ra tên chiến dịch → tra lại ngay
+      const L = await kvJson(x.db, 'mkt_live', null), c = ((L && L.camps) || []).find(c => (c.ads || []).some(a => String(a.id) === String(r.ad)) || (cn && c.n === cn)); if (c) cid = String(c.id);
+    }
   } catch (e) { }
   if (!act.length) return { txt: '', kb: '', hit: '', ad };
   const mine = act.filter(z => (z.camps || []).some(c => (cid && c.id === cid) || (cn && c.n === cn)));
-  const gen = mine.length ? [] : act.filter(z => !(z.camps || []).length && (!(z.pages || []).length || z.pages.includes(String(p.id)))); // khách QC có ưu đãi riêng → chỉ báo ưu đãi đó
+  const gen = mine.length ? [] : act.filter(z => !(z.camps || []).length && (!(z.pages || []).length || (!ad && z.pages.includes(String(p.id))))); // khách QC có ưu đãi riêng → chỉ báo ưu đãi đó; ưu đãi "khách nhắn trang không qua quảng cáo" (o.pages) không áp cho khách bấm QC (07/12/2026)
   if (!mine.length && !gen.length) return { txt: '', kb: '', hit: '', ad };
   const line = z => '- ' + z.title + (z.prod ? ' [' + z.prod + ']' : '') + (z.until ? ' (đến hết ' + z.until.slice(8, 10) + '/' + z.until.slice(5, 7) + ')' : '') + ': ' + String(z.text).replace(/\s*\n\s*/g, '; ');
   const txt = 'CHƯƠNG TRÌNH ƯU ĐÃI ĐANG CHẠY (bộ phận Marketing ghi, mới hơn tài liệu):\n' +
@@ -783,8 +787,9 @@ export async function crmFp(x, u, d, crmLog) {
     const stats = await all(x.db, 'SELECT kind, count(*) AS n FROM fp_log WHERE at > ? GROUP BY kind', now - 7 * DAY);
     const talk = await first(x.db, "SELECT count(*) AS n FROM fp_users WHERE last_in > ?", now - 7 * DAY);
     const insG = (await insBank(x)).map(g => ({ id: g.id, name: g.name, on: g.on }));
+    const adRef = { n7: ((await first(x.db, 'SELECT count(*) AS n FROM mk_adref WHERE at > ?', now - 7 * DAY).catch(() => null)) || {}).n || 0, last: await kvJson(x.db, 'fp_ref_last', null) }; // 🎯 07/12/2026: Facebook có gửi mã quảng cáo khách bấm không (thẻ 📣 Chương trình QC)
     return { ok: true, learnEd: await edCount(x, 'fb'), edR: (await edCount(x, 'reply')).ids, insG, app: { id: app.id, secret: !!app.secret, verify: admin ? app.verify : '', config: app.config, hook: HOOK_URL, cb: CB_URL, verified: Number(await kvGet(x.db, 'fp_verified')) || 0 }, app2: await (async () => { const a2 = await app2Cfg(x); return { id: a2.id, secret: !!a2.secret }; })(),
-      pages, trackSet, camps: await fpCamps(x), posts, plan, lib: (await imgLib()).map(i => ({ url: i.url, thumb: i.thumb || i.url, alt: i.alt })), grp: await fbgList(x, now), log, open, stats, talk: talk ? talk.n : 0, err: await kvGet(x.db, 'fp_write_err'), aiOn: !!x.env.ANTHROPIC_API_KEY, admin, now };
+      pages, trackSet, camps: await fpCamps(x), adRef, posts, plan, lib: (await imgLib()).map(i => ({ url: i.url, thumb: i.thumb || i.url, alt: i.alt })), grp: await fbgList(x, now), log, open, stats, talk: talk ? talk.n : 0, err: await kvGet(x.db, 'fp_write_err'), aiOn: !!x.env.ANTHROPIC_API_KEY, admin, now };
   }
   if (a === 'fp_gdone') { // 👥 đánh dấu đã đăng bài vào nhóm Facebook (giữ 14 ngày)
     const id = String(d.id || ''); if (!/^\d{8}_(sang|toi)$/.test(id)) return { ok: false, error: 'Không tìm thấy bài.' };

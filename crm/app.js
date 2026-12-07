@@ -15052,6 +15052,7 @@
     if (!isMkt() && lvl() < 2) return '<div class="box"><p class="muted">Chỉ Marketing, Quản lý và Quản trị ghi được ưu đãi.</p></div>';
     var ps = (j.pages || []).filter(function (p) { return p.track; }), cs = j.camps || [], used = {}, h = '';
     var gen = fpoLive().filter(function (o) { return !(o.camps || []).length && !(o.pages || []).length; });
+    h += fpAdRefBox(j, cs);
     if (gen.length) h += '<div class="box small">🌐 Ưu đãi chung mọi trang: ' + gen.map(function (o) { return '<b>' + esc(o.title) + '</b> <button class="link" data-offer="' + esc(o.id) + '">Sửa</button>'; }).join(' · ') + '</div>';
     ps.forEach(function (p) {
       var mine = cs.filter(function (c) { return c.pages.indexOf(String(p.id)) >= 0; });
@@ -15065,6 +15066,13 @@
     if (rest.length) h += '<details class="box"><summary>Quảng cáo của trang khác (' + rest.length + ')</summary>' + rest.map(function (c) { return fpoRow('c', c.id, fpoName(c.n), c.th, fpoOf('c', c.id), ''); }).join('') + '</details>';
     if (!cs.length) h += '<div class="box"><p class="muted">Chưa thấy quảng cáo nào đang chạy. CRM lấy danh sách từ tab Marketing (tự cập nhật vài giờ / lần).</p></div>';
     return h;
+  }
+  /** 🎯 07/12/2026 (Hiếu: khách bấm QC 699k mà trợ lý báo 799k): Facebook có gửi "khách bấm quảng cáo nào" về không. Không gửi = trợ lý không biết quảng cáo, mọi khách coi như nhắn thẳng trang. */
+  function fpAdRefBox(j, cs) {
+    var r = j.adRef; if (!r || !cs.some(function (c) { return c.st === 'ACTIVE'; })) return '';
+    if (r.n7) return '<p class="small muted" style="margin:0 0 8px">✅ 7 ngày qua trợ lý nhận ra <b>' + r.n7 + '</b> khách đến từ quảng cáo.</p>';
+    return '<div class="box fpo-warn"><b>⚠️ Trợ lý chưa nhận ra khách đến từ quảng cáo nào</b><p class="small" style="margin:4px 0">7 ngày qua Facebook chưa gửi mã quảng cáo khách bấm, nên ưu đãi ghi cho từng quảng cáo chưa dùng được: trợ lý coi mọi khách như nhắn thẳng trang.</p>' +
+      '<p class="small" style="margin:0">' + (FP.d.admin ? 'Cách sửa (Quản trị, 1 lần): developers.facebook.com → app trợ lý → <b>Webhooks</b> → chọn <b>Page</b> → dòng <b>messaging_referrals</b> bấm <b>Đăng ký</b>. Rồi ở thẻ 📄 Fanpage & cài đặt bấm <b>🔄 Kết nối lại</b> trang đang chạy quảng cáo.' : 'Báo Quản trị bật mục <b>messaging_referrals</b> trong app Facebook (Hướng dẫn → Trợ lý Fanpage).') + '</p></div>';
   }
   /** Bấm ＋ Ghi ưu đãi / Sửa ở 1 quảng cáo (kind 'c') hoặc 1 trang (kind 'p'). Dùng lại ưu đãi đã ghi = 1 chạm. */
   function fpoEdit(kind, key) {
