@@ -43,7 +43,7 @@ Nguyên liệu của DILVANG đến từ các hợp tác xã và hộ dân ở *
 
 ## Chặng 4: Nhà máy của người Quảng Trị
 
-<figure class="ogs-video"><div class="v-frame" data-yt="9FavikG8PGc" data-title="Video: Hành trình trà DILVANG – từ đồi chè vằng đến nhà máy GMP đầu tiên của Quảng Trị"><img src="/assets/uploads/cau-chuyen/dilvang-say.webp" alt="Video: Hành trình trà DILVANG – từ đồi chè vằng đến nhà máy GMP đầu tiên của Quảng Trị" loading="lazy" width="1200" height="675"><button class="v-play" aria-label="Phát video"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button></div><figcaption><b>Video: Hành trình trà DILVANG – từ đồi chè vằng đến nhà máy GMP đầu tiên của Quảng Trị</b><span>Bấm để xem video giới thiệu nhà máy Gold Herbal</span></figcaption></figure>
+<figure class="ogs-video"><div class="v-frame" data-yt="9FavikG8PGc" data-title="Video: Hành trình trà DILVANG – từ đồi chè vằng đến nhà máy đạt chuẩn GMP Gold Herbal"><img src="/assets/uploads/cau-chuyen/dilvang-say.webp" alt="Video: Hành trình trà DILVANG – từ đồi chè vằng đến nhà máy đạt chuẩn GMP Gold Herbal" loading="lazy" width="1200" height="675"><button class="v-play" aria-label="Phát video"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button></div><figcaption><b>Video: Hành trình trà DILVANG – từ đồi chè vằng đến nhà máy đạt chuẩn GMP Gold Herbal</b><span>Bấm để xem video giới thiệu nhà máy Gold Herbal</span></figcaption></figure>
 
 
 Ngày **17/5/2025**, Nhà máy Dược liệu Gold Herbal khánh thành tại Cụm công nghiệp Quốc lộ 9D, Đông Hà. Nhà máy được khởi công từ tháng 4/2024. Theo [VTV đưa tin](https://vtv.vn/xa-hoi/nha-may-duoc-lieu-gold-herbal-huong-den-suc-khoe-cong-dong-20250517092627856.htm):
@@ -53,11 +53,11 @@ Ngày **17/5/2025**, Nhà máy Dược liệu Gold Herbal khánh thành tại C�
 - Thiết bị gồm máy sấy bơm nhiệt, sấy chân không, hệ thống chiết xuất tuần hoàn chân không, máy nghiền và máy đóng gói tự động.
 - Lãnh đạo tỉnh Quảng Trị kỳ vọng doanh nghiệp tiếp tục mở rộng vùng trồng dược liệu sạch và tham gia sâu hơn vào chuỗi giá trị dược liệu.
 
-Báo [Tiền Phong](https://tienphong.vn/khanh-thanh-nha-may-san-xuat-duoc-lieu-dat-chuan-gmp-dau-tien-tai-quang-tri-post1743076.tpo) đặt tiêu đề: *“Khánh thành nhà máy sản xuất dược liệu đạt chuẩn GMP đầu tiên tại Quảng Trị”*. Theo báo [Nông nghiệp Hữu cơ](https://nongnghiephuuco.vn/quang-tri-khanh-thanh-nha-may-san-xuat-duoc-lieu-gold-herbal-6772.html), ông Lê Đức Tiến, Phó Chủ tịch UBND tỉnh, nhận định nhà máy *“đánh dấu bước tiến chiến lược nhằm phát triển ngành dược liệu chất lượng cao, ứng dụng công nghệ hiện đại”*. Tỉnh cũng đề nghị doanh nghiệp mở rộng vùng nguyên liệu sạch và ổn định đầu ra cho người dân.
+Báo [Tiền Phong](https://tienphong.vn/khanh-thanh-nha-may-san-xuat-duoc-lieu-dat-chuan-gmp-dau-tien-tai-quang-tri-post1743076.tpo) đưa tin lễ khánh thành nhà máy sản xuất dược liệu đạt chuẩn GMP của Gold Herbal. Theo báo [Nông nghiệp Hữu cơ](https://nongnghiephuuco.vn/quang-tri-khanh-thanh-nha-may-san-xuat-duoc-lieu-gold-herbal-6772.html), ông Lê Đức Tiến, Phó Chủ tịch UBND tỉnh, nhận định nhà máy *“đánh dấu bước tiến chiến lược nhằm phát triển ngành dược liệu chất lượng cao, ứng dụng công nghệ hiện đại”*. Tỉnh cũng đề nghị doanh nghiệp mở rộng vùng nguyên liệu sạch và ổn định đầu ra cho người dân.
 
 ![Toàn cảnh nhà máy Gold Herbal nhìn từ trên cao](/assets/uploads/cau-chuyen/dilvang-nha-may.webp)
 
-Nhà máy được Cục An toàn thực phẩm – Bộ Y tế cấp giấy chứng nhận **đạt GMP** cho dạng sản phẩm bột. Đài PTTH Quảng Trị (QRTV) gọi đây là nhà máy sản xuất dược liệu đạt chuẩn GMP đầu tiên tại Quảng Trị. Các phóng sự của QRTV về lễ khánh thành và về dự án hệ thống phòng sạch đạt chuẩn GMP được đăng trên [fanpage Sở Khoa học và Công nghệ Quảng Trị](https://www.facebook.com/reel/670986042495838).
+Nhà máy được Cục An toàn thực phẩm – Bộ Y tế cấp giấy chứng nhận **đạt GMP** cho dạng sản phẩm bột. Các phóng sự của QRTV về lễ khánh thành và về dự án hệ thống phòng sạch đạt chuẩn GMP được đăng trên [fanpage Sở Khoa học và Công nghệ Quảng Trị](https://www.facebook.com/reel/670986042495838).
 
 Ngày 09/5/2025, Sở Khoa học và Công nghệ Quảng Trị cấp cho Gold Herbal **Giấy chứng nhận Doanh nghiệp Khoa học và Công nghệ** số 08/DNKHCN. Kết quả khoa học được công nhận là ứng dụng công nghệ sấy tiên tiến để sản xuất nông sản, dược liệu đạt chuẩn GMP, giúp tiết kiệm điện, giảm phát thải và giữ chất lượng dược liệu tốt hơn. **Chè vằng và đinh lăng sấy khô GOLDHERBAL** có tên trong danh mục sản phẩm của giấy chứng nhận.
 
