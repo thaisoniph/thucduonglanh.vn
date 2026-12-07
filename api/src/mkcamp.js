@@ -26,7 +26,7 @@ export async function mkCampSchema(db) {
 
 /* ---------------------------------------------------------------- B. mã quảng cáo từ Messenger */
 /** Tên chiến dịch của 1 quảng cáo: tìm trong danh sách đang chạy (kv mkt_live), không có thì hỏi Facebook bằng mã quảng cáo của tab Marketing. */
-async function campOfAd(x, ad) {
+export async function campOfAd(x, ad) {
   const L = await kvJson(x.db, 'mkt_live', null);
   for (const c of (L && L.camps) || []) if ((c.ads || []).some(a => String(a.id) === ad)) return c.n;
   const fb = ((await kvJson(x.db, 'mkt_cfg', {})) || {}).fb || {}; if (!fb.token) return '';
@@ -41,7 +41,8 @@ export async function mkAdRef(x, p, m) {
     const msg = m.message || {}; if (msg.is_echo) return;
     const psid = String((m.sender || {}).id || ''); if (!psid || psid === p.id) return;
     const now = Date.now(), rf = m.referral || msg.referral || (m.postback && m.postback.referral) || null;
-    if (rf && String(rf.source || '').toUpperCase() === 'ADS' && /^\d{1,25}$/.test(String(rf.ad_id || ''))) {
+    if (rf) await kvSet(x.db, 'fp_ref_last', JSON.stringify({ at: now, page: String(p.id), src: String(rf.source || ''), type: String(rf.type || ''), ad: !!rf.ad_id, where: m.referral ? 'messaging' : msg.referral ? 'message' : 'postback' }), 30 * DAY); // 07/12/2026 chẩn đoán: Facebook có gửi referral không (thẻ 📣 Chương trình QC hiện)
+    if (rf && /^(ADS|)$/i.test(String(rf.source || '')) && /^\d{1,25}$/.test(String(rf.ad_id || ''))) {
       const ad = String(rf.ad_id), camp = await campOfAd(x, ad);
       await run(x.db, `INSERT INTO mk_adref (psid, page, ad, camp, at, phone, ph_at) VALUES (?, ?, ?, ?, ?, '', NULL)
         ON CONFLICT(psid) DO UPDATE SET page = excluded.page, ad = excluded.ad, camp = excluded.camp, at = excluded.at, phone = '', ph_at = NULL`, psid, String(p.id), ad, camp, now);
