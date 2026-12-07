@@ -9,7 +9,7 @@
   "sku": "TDL-BADD",
   "price": 450000,
   "regular_price": null,
-  "web_discount": 5,
+  "web_discount": 0,
   "unit": "",
   "variants": [
     {
@@ -131,6 +131,7 @@
     "bua-phu-tu-hat"
   ],
   "reviews": [],
+  "guarantee": "",
   "keywords": [
     "bữa sáng",
     "ăn sáng",
