@@ -903,11 +903,19 @@ label .invalid,input.invalid,textarea.invalid{border-color:var(--red)!important}
 .pc-stars{margin:2px 6px 4px;font-size:13px;white-space:nowrap}.pc-stars .st{font-size:13px}
 .p-rating{display:inline-block;margin:-6px 0 10px}
 .rv-sec{margin-top:8px}.rv-sec .sec-title{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
-.rv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
-.rv-q{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin:0;display:flex;flex-direction:column;gap:8px}
-.rv-q blockquote{margin:0;font-size:15px;line-height:1.6;color:var(--text)}
+.rv-vids{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(200px,240px);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;margin-bottom:6px}
+.rv-vids .v-card{scroll-snap-align:start}
+.rv-vids .v-frame{border-radius:16px;box-shadow:var(--shadow)}
+.rv-vids figcaption{padding-top:10px}
+.rv-swipe{display:none;font-size:13px;color:var(--muted);margin:0 0 14px}
+.rv-quotes{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-top:10px}
+.rv-q{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin:0;display:flex;flex-direction:column;gap:10px;box-shadow:0 4px 16px rgba(38,42,31,.06)}
+.rv-q blockquote{margin:0;font-size:16.5px;line-height:1.55;color:var(--ink);font-weight:600}
+.rv-img{position:relative;display:block;background:#eef1ea;border-radius:12px;overflow:hidden}
+.rv-img img{display:block;width:100%;height:auto;max-height:280px;object-fit:contain}
+.rv-zoom{position:absolute;right:8px;bottom:8px;background:rgba(255,255,255,.9);border-radius:50%;width:30px;height:30px;display:grid;place-items:center;font-size:14px}
+@media (max-width:640px){.rv-swipe{display:block}.rv-vids{grid-auto-columns:62%}}
 .rv-q figcaption b,.rv-card figcaption b{display:block;color:var(--ink)}.rv-q figcaption span,.rv-card figcaption span{font-size:13px;color:var(--muted)}
-.rv-img img{width:120px;height:120px;object-fit:cover;border-radius:10px}
 .rv-card figcaption p{font-size:14px;margin:6px 0 0}
 
 /* chọn theo nhu cầu */

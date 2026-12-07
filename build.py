@@ -3550,7 +3550,7 @@ def reviews_html(p):
     rv = reviews_of(p)
     if not rv:
         return ""
-    cards = ""
+    vids = quotes = ""
     for i, r in enumerate(rv):
         who = f'<b>{esc(r["name"])}</b>' + (f'<span>{esc(r["location"])}</span>' if r.get("location") else "")
         star = num(r.get("rating"))
@@ -3559,11 +3559,11 @@ def reviews_html(p):
         if vid:
             cover = r.get("img") or (f"https://i.ytimg.com/vi/{yt}/hqdefault.jpg" if yt else "")
             frame = f'data-yt="{yt}" data-title="{esc(r["name"])}"' if yt else f'data-video="{esc(vid)}"'
-            cards += f'''<figure class="v-card rv-card"><div class="v-frame" {frame}>{f'<img src="{esc(img_url(cover, 480) if cover.startswith("/") else cover)}" alt="{tf("Video cảm nhận của {name}", name=esc(r["name"]))}" loading="lazy" width="480" height="854">' if cover else ""}<button class="v-play" aria-label="{t("Phát video")}">{I["play"]}</button></div><figcaption>{who}{star}{f"<p>{esc(r['text'])}</p>" if r.get("text") else ""}</figcaption></figure>'''
+            vids += f'''<figure class="v-card rv-card"><div class="v-frame" {frame}>{f'<img src="{esc(img_url(cover, 480) if cover.startswith("/") else cover)}" alt="{tf("Video cảm nhận của {name}", name=esc(r["name"]))}" loading="lazy" width="480" height="854">' if cover else ""}<button class="v-play" aria-label="{t("Phát video")}">{I["play"]}</button></div><figcaption>{who}{star}{f"<p>{esc(r['text'])}</p>" if r.get("text") else ""}</figcaption></figure>'''
         else:
-            pic = f'<a class="rv-img" href="{esc(img_url(r["img"], 1000))}" data-lightbox="rv"><img src="{esc(img_url(r["img"], 480))}" alt="{tf("Ảnh khách {name} gửi", name=esc(r["name"]))}" loading="lazy" width="120" height="120"></a>' if r.get("img") else ""
-            cards += f'<figure class="rv-q">{star}<blockquote>“{esc(r.get("text", ""))}”</blockquote>{pic}<figcaption>{who}</figcaption></figure>'
-    return f'''<section class="rv-sec" id="danh-gia"><h2 class="sec-title left">{t("Khách hàng nói gì")} {stars_html(p, "stars rv-sum")}</h2><div class="rv-grid">{cards}</div></section>'''
+            pic = f'<a class="rv-img" href="{esc(img_url(r["img"], 1000))}" data-lightbox="rv" aria-label="{t("Xem ảnh lớn")}"><img src="{esc(img_url(r["img"], 600))}" alt="{tf("Ảnh khách {name} gửi", name=esc(r["name"]))}" loading="lazy" width="600" height="400"><span class="rv-zoom">🔍</span></a>' if r.get("img") else ""
+            quotes += f'<figure class="rv-q">{pic}{star}<blockquote>“{esc(r.get("text", ""))}”</blockquote><figcaption>{who}</figcaption></figure>'
+    return f'''<section class="rv-sec" id="danh-gia"><h2 class="sec-title left">{t("Khách hàng nói gì")} {stars_html(p, "stars rv-sum")}</h2>{f'<div class="rv-vids">{vids}</div>' if vids else ""}{f'<p class="rv-swipe">{t("Vuốt ngang để xem thêm video")} →</p>' if vids.count("rv-card") > 1 else ""}{f'<div class="rv-quotes">{quotes}</div>' if quotes else ""}</section>'''
 
 
 def trust_line(p):
