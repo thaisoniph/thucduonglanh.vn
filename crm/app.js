@@ -8370,18 +8370,21 @@
     return h + '</section>';
   }
   function ktcHTML(R, p) {
-    var by = {}, mk = function () { return { sum: 0, n: 0, way: {}, type: {}, acct: {}, low: 0, ship: 0 }; }, T = mk(), lows = [];
+    var by = {}, mk = function () { return { sum: 0, n: 0, way: {}, type: {}, acct: {}, low: 0, ship: 0, vo: 0, vn: 0 }; }, T = mk(), lows = [];
     var add = function (x, k, sub, v) { x[k][sub] = (x[k][sub] || 0) + v; };
     S.d.orders.forEach(function (o) {
-      if (o.time < R[0] || o.time >= R[1] || isVoid(o.status) || !(o.total > 0)) return;
-      var s = o.seller || '(Không ghi sale)', x = by[s] || (by[s] = mk()), v = o.total, lw = ktcLow(o), ac = o.cashAt ? o.cashAcct || 'Chưa ghi tài khoản' : 'Tiền chưa về';
+      if (o.time < R[0] || o.time >= R[1] || !(o.total > 0)) return;
+      var s = o.seller || '(Không ghi sale)', x = by[s] || (by[s] = mk()), v = o.total;
+      if (isVoid(o.status)) { [x, T].forEach(function (z) { z.vo += v; z.vn++; }); return; } // 08/12/2026: hiện riêng để so với file sale (file chưa trừ hoàn)
+      var lw = ktcLow(o), ac = o.cashAt ? o.cashAcct || 'Chưa ghi tài khoản' : 'Tiền chưa về';
       [x, T].forEach(function (z) { z.sum += v; z.n++; add(z, 'way', ktcWay(o), v); add(z, 'type', otypeOf(o), v); add(z, 'acct', ac, o.cashAt ? (o.cashAmt != null ? o.cashAmt : v) : v); z.low += lw; if (o.status === 'Đang giao' || o.status === 'Mới' || o.status === 'Đã xác nhận') z.ship += v; });
       if (lw) lows.push(o);
     });
     var names = Object.keys(by).sort(function (a, b) { return by[b].sum - by[a].sum; }), cols = names.map(function (n) { return by[n]; }).concat([T]);
     var accts = ktvAccts().concat(['Chưa ghi tài khoản', 'Tiền chưa về']).filter(function (a) { return cols.some(function (c) { return c.acct[a]; }) || ktvAccts().indexOf(a) >= 0; });
     Object.keys(T.acct).forEach(function (a) { if (accts.indexOf(a) < 0) accts.splice(accts.length - 2, 0, a); });
-    var L = [['Doanh số (sale nhập)', function (c) { return c.sum; }, 'b'], ['Số đơn', function (c) { return c.n; }, 'n']];
+    var L = [['Doanh số (sale nhập)', function (c) { return c.sum; }, 'b'], ['Số đơn', function (c) { return c.n; }, 'n'],
+      ['↩️ Đơn hoàn / huỷ (đã trừ ở trên)', function (c) { return c.vo; }, 'low'], ['Doanh số gồm cả hoàn (để so với file sale)', function (c) { return c.sum + c.vo; }, 'mut']];
     L.push(['Chia theo cách thu tiền', null, 'h']); KTC_WAY.forEach(function (w) { L.push([w[1], function (c) { return c.way[w[0]] || 0; }]); });
     L.push(['− Hãng thu khác tiền đơn (hạ COD…)', function (c) { return -c.low; }, 'low']); L.push(['= Thực thu', function (c) { return c.sum - c.low; }, 'b']);
     L.push(['🚚 trong đó còn đang giao', function (c) { return c.ship; }, 'mut']);
@@ -8394,7 +8397,7 @@
     if (!T.n) return h + '<p class="muted small">Chưa có đơn nào trong khoảng thời gian này.</p></section>';
     h += '<div class="box"><div class="ktk-scroll"><table class="ktk-t ktc-t"><thead><tr><th></th>' + names.map(function (n, i) { return '<th class="num" title="' + esc(n) + '">' + esc(hd[i]) + '</th>'; }).join('') + '<th class="num">Tổng</th></tr></thead><tbody>' +
       L.map(function (r) { return r[1] ? '<tr class="' + (r[2] || '') + '"><td>' + esc(r[0]) + '</td>' + cols.map(function (c) { return '<td class="num">' + cell(r, c) + '</td>'; }).join('') + '</tr>' : '<tr class="ktc-sub"><td colspan="' + (cols.length + 1) + '">' + esc(r[0]) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
-      '<p class="small muted">Doanh số = đơn đặt trong kỳ, trừ hoàn / huỷ (cùng số ở Tổng quan). Thực thu = số hãng thu / khách chuyển khi đã ghi tiền về. Loại khách theo cột Loại đơn sale chọn. Đơn hạ COD, lệch tiền: ghi lý do ở danh sách bên dưới.</p>' +
+      '<p class="small muted">Doanh số = đơn đặt trong kỳ, trừ hoàn / huỷ (cùng số ở Tổng quan, dùng tính hoa hồng). File sale thường chưa trừ hoàn: so với dòng <b>Doanh số gồm cả hoàn</b>. Thực thu = số hãng thu / khách chuyển khi đã ghi tiền về. Loại khách theo cột Loại đơn sale chọn. Đơn hạ COD, lệch tiền: ghi lý do ở danh sách bên dưới.</p>' +
       '<p><button class="btn" id="ktcCopy">📋 Chép bảng (dán vào Google Sheet)</button></p></div>';
     lows.sort(function (a, b) { return !b.cashWhy - !a.cashWhy || a.time - b.time; });
     var nw = lows.filter(function (o) { return !o.cashWhy; }).length, W = ktvCfg().whys || ['Hạ COD hỗ trợ ship', 'Sale nhập sai tiền', 'Khách trả thiếu', 'Giảm giá thêm cho khách', 'Khác'];
