@@ -151,6 +151,7 @@ Lấy file trên trang Best: **Quản lý đơn hàng → Hàng gửi → Xuất
 2. Máy đọc file, khớp từng vận đơn với đơn trên CRM (theo mã đơn hoặc mã vận đơn), cho xem trước: bao nhiêu đơn **cần đổi trạng thái**, bao nhiêu đơn **không có trong CRM**. Chưa đổi gì cho tới khi bấm nút.
 3. Bấm **✅ Cập nhật vào CRM**. Máy đổi trạng thái (Đã giao / Đang chuyển hoàn), ghi **phí ship thật** và cảnh báo **giao chưa được** để sale gọi khách.
 
+- Đơn sale **chưa ghi mã vận đơn**: máy vẫn tự khớp theo **4 số cuối SĐT + tên người nhận** (trong 10 ngày, chỉ khi ra đúng 1 đơn), rồi ghi luôn mã vận đơn vào đơn. Phiếu đối soát COD cũng vậy, kể cả khi hãng thu khác số tiền.
 - Đơn **không có trong CRM**: sale chưa lên đơn trên CRM. Báo sale.
 - Đơn hãng báo **hoàn**: chuyển sang **Đang chuyển hoàn**. Kho nhận đủ hàng về mới thành **Hoàn**.
 - Tải lại cùng file không sao: đơn đã đúng thì máy bỏ qua.
@@ -280,10 +281,20 @@ Mỗi sale 1 cột, cột cuối là **Tổng**. Các dòng:
 - **− Hãng thu khác tiền đơn**: phần hạ COD hoặc lệch tiền (có số sau khi tải file đối soát COD).
 - **= Thực thu**: doanh số trừ phần lệch.
 - **trong đó còn đang giao**: đơn chưa giao xong, tiền chưa chắc về.
+- **↩️ Đơn hoàn / huỷ** và **Doanh số gồm cả hoàn**: để so với file Google Sheet của sale (file thường chưa trừ hoàn).
+- **✅ Đã giao thành công**: số dùng tính hoa hồng, giống cách kế toán chốt lương.
 - **Chia theo loại khách**: Khách mới, Khách tối + CN, Khách cũ, Lễ Tết (theo Loại đơn sale chọn).
 - **Tiền về tài khoản**: tiền đã về từng tài khoản, và tiền chưa về.
 
 Bấm **📋 Chép bảng** rồi dán vào Google Sheet nếu cần gửi file.
+
+**🛠 Đơn cần sale kiểm tra** (ngay dưới bảng, từ 08/12/2026): thay cho việc mở file Google Sheet từng sale để dò. Máy liệt kê đơn trong tháng:
+
+- **chưa ghi mã vận đơn** (Best / Viettel Post): máy khó khớp với file của hãng;
+- **vẫn ghi Mới / Đã xác nhận / Đang giao sau 10 ngày**: giao xong chưa, hay hoàn;
+- **ghi Đã giao hơn 20 ngày mà hãng chưa trả tiền**: dễ là đơn hoàn mà sale chưa sửa.
+
+Bấm **📋 Chép danh sách** rồi gửi vào nhóm Zalo sale. Sale sửa xong trên CRM thì đơn tự biến khỏi danh sách. Danh sách trống là chốt lương được.
 
 **⚠️ Đơn hãng thu khác tiền trên đơn** (ngay dưới bảng): mỗi đơn có ô **Chọn lý do**: Hạ COD hỗ trợ ship, Sale nhập sai tiền, Khách trả thiếu, Giảm giá thêm cho khách, Khác. Chọn là lưu luôn. Lý do là **Sale nhập sai tiền** thì nhắn sale sửa lại số tiền trên đơn.
 
@@ -446,7 +457,7 @@ Mục **👥 Bảng lương tháng** trên tab 💼 Kế toán. Bạn chỉ nh�
 
 ![Copy phiếu lương gửi Zalo (1)](/huong-dan/img/ke-toan-luong-phieu.webp)
 
-**Hoa hồng sale** do máy tự tính từ đơn hàng. Bạn không thấy đủ đơn nên máy lấy số khi anh Sơn hoặc chị Thủy mở mục này. Nếu dòng sale báo "chưa có hoa hồng", nhắn anh / chị mở CRM 1 lần.
+**Hoa hồng sale** do máy tự tính từ đơn hàng, **chỉ đơn đã giao thành công** (từ 08/12/2026). Đơn tính vào tháng đặt; đơn giao xong **sau ngày 10 tháng sau** thì tính vào tháng giao xong. Vì vậy nên **duyệt bảng lương từ ngày 10**, sau khi đã tải file Best mới nhất và sale đã sửa hết đơn ở mục 🛠 Đơn cần sale kiểm tra. Bạn không thấy đủ đơn nên máy lấy số khi anh Sơn hoặc chị Thủy mở mục này. Nếu dòng sale báo "chưa có hoa hồng", nhắn anh / chị mở CRM 1 lần.
 
 **Thưởng giới thiệu đại lý** (sale giới thiệu được đại lý, 3% tiền đại lý nhập trong 3 tháng đầu) máy cũng tự cộng vào cột **Hoa hồng**, phiếu lương ghi rõ dòng "Thưởng giới thiệu đại lý". Bạn không cần nhập vào ô Thưởng nữa. Khi bảng lương được duyệt, số này được chốt lại.
 

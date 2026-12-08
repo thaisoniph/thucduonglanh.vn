@@ -189,6 +189,7 @@ export async function crmKtBatch(x, u, d, log, delivered) { // delivered(o): đ�
         ON CONFLICT(id) DO UPDATE SET made = excluded.made, n = excluded.n, cod = excluded.cod, fee = excluded.fee, exp = excluded.exp, items = excluded.items, miss = excluded.miss, file = excluded.file, by_name = excluded.by_name, at = excluded.at`,
         id, carrier, code, int(b.made) || now, int(b.n) || items.length + miss.length, int(b.cod), int(b.fee), int(b.exp), JSON.stringify(items), JSON.stringify(miss), String(b.file || '').slice(0, 120), u.name, now);
       items.forEach(it => { if (it.row && it.fee != null && it.fee >= 0) fees.push(x.db.prepare('UPDATE orders SET ship_fee = ? WHERE rid = ? AND id = ? AND ship_fee IS NULL').bind(it.fee, it.row, it.id)); });
+      items.forEach(it => { if (it.row && it.wb) fees.push(x.db.prepare("UPDATE orders SET tracking = ? WHERE rid = ? AND id = ? AND COALESCE(tracking, '') = ''").bind(it.wb, it.row, it.id)); }); // 08/12/2026: đơn sale chưa ghi mã vận đơn → lấy mã từ phiếu, lần sau tự khớp
       saved.push(code);
     }
     for (let i = 0; i < fees.length; i += 100) await x.db.batch(fees.slice(i, i + 100));

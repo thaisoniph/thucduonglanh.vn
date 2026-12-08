@@ -368,7 +368,8 @@ Khi tạo đơn, chọn 1 trong 4 loại:
 
 **CRM đã chọn sẵn** cho bạn, có ghi lý do bên dưới. Thường bạn không cần đổi. Nếu bạn chọn khác, khung chuyển màu cam và quản lý sẽ kiểm tra lại.
 
-- Hoa hồng tính trên **tiền hàng** (không tính phí ship, không tính đơn huỷ hay trả lại).
+- Hoa hồng tính trên **tiền hàng** (không tính phí ship) và **chỉ tính đơn đã giao thành công** (từ 08/12/2026). Đơn huỷ, hoàn không tính. Đơn giao xong sau ngày 10 tháng sau thì tính vào tháng giao xong.
+- Nhớ **ghi mã vận đơn** vào đơn và đổi trạng thái khi khách nhận hàng. Đơn thiếu mã vận đơn hoặc kẹt ở "Đã xác nhận" sẽ hiện trong danh sách kế toán gửi bạn kiểm tra trước khi chốt lương.
 - Khách đã từng mua nhưng **vừa để lại số qua quảng cáo** (trong 30 ngày) vẫn là **Khách mới**.
 - Đơn khách tự đặt trên web có cách tính hoa hồng riêng. Đơn này tính cho người đang phụ trách khách.
 - Khách mới bạn **đã gọi hoặc nhắn trong 30 ngày** rồi tự lên web đặt (không bấm link của bạn) thì bạn vẫn được **đủ hoa hồng khách mới**. Nhớ **ghi chăm sóc vào CRM** mỗi lần gọi / nhắn. Không ghi thì CRM không biết bạn đã chăm, đơn chỉ tính 50%.
