@@ -15264,7 +15264,7 @@
     h += '<section class="dash-hero">' + repTodo(c, p, me, mb) + repSteps(c, p, mk, mb, T) + repFix(c, p, mb, T, mk && mk.best) + '</section>';
     if (lvl() >= 2) h += ksCard(name, month) + (me ? '' : ksTrend(ksSaleNames().concat(ksSaleNames().indexOf(name) < 0 ? [name] : []), ksSaleNames().concat(ksSaleNames().indexOf(name) < 0 ? [name] : []), name)); // 📋 Phiếu KPI tháng (19/11/2026); 20/11 anh Sơn: tạm chỉ Quản lý / Quản trị xem, sale chưa thấy
     // 19/11/2026 (anh Sơn: "làm tương tự" Tổng quan / Kế toán): mục tiêu + việc cần làm + 6 bước ở thẻ đầu, chi tiết chia thẻ
-    var TQ = h, RSB = refSaleBox(name); h = '';
+    var TQ = h, RSB = refSaleBox(name, month); h = '';
     h += repMore('rtrend', '📈 Bán hàng theo ngày', 'Doanh số, số đơn, lượt chăm sóc từng ngày, so với ' + (CMP_LABEL || 'kỳ trước'), repTrend(name, cx));
     h += smkMore(mk, mb, smkInvest(mk, mb, who, cx.label).replace(/<button class="link" data-rgo="mkt">[^<]*<\/button>/, '') + repFunnel(c, who));
     if (lvl() >= 2 && S.d.rules && S.d.rules.ai) { var ait = aiTeamGet(); h += repMore('aicare', '✨ Tin AI chăm khách', ait && ait.total.aiN ? ait.total.aiN + ' tin AI đã gửi · ' + pct(ait.total.aiBuy, ait.total.aiN) + '% khách mua lại trong 14 ngày' : '30 ngày qua · sale nào dùng AI, khách có mua lại nhiều hơn không', aiTeamHTML(ait)); }
@@ -15396,7 +15396,7 @@
     h += '<section class="dash-hero">' + repMgrTodo(rows, all, cx, noSeller) + repSteps(all, prev, mk, mk && mk.team, mk && mk.team) + repFix(all, prev, mk && mk.team, mk && mk.team, mk && mk.best) + '</section>';
     // 19/11/2026: tiến độ hôm nay + thi đua + bảng từng người sang thẻ 👥 Từng người
     var TQ = h, NG = '<section class="dash-hero">' + teamBlock() /* tiến độ hôm nay (việc trễ, đơn chưa xác nhận…) ngay trong Hiệu quả, quản lý không phải sang tab Hôm nay */ + raceBlock() /* 14/11/2026: Quản trị xem bảng thi đua ngay ở Hiệu quả (Hôm nay nằm trong Thêm) */ + repPeople(rows, all, cx) + '</section>'; h = '';
-    var RSB = refSaleBox(null);
+    var RSB = refSaleBox(null, month);
     NG += repMore('ev3', '🧭 Đánh giá 3 tháng để ra quyết định', 'Mỗi sale 1 dòng: doanh số, chốt, tiền quảng cáo, khách cũ, điểm KPI' + (lvl() >= 3 ? ', lãi cho công ty sau lương' : '') + ' + việc nên làm', ev3Block());
     NG += ksTeam(rows.map(function (r) { return r.n; }), month); // 📋 Phiếu KPI tháng từng sale (19/11/2026)
     NG += ksTrend(rows.map(function (r) { return r.n; }), rows.map(function (r) { return r.n; })); // 📈 KPI theo thời gian (20/11/2026)
@@ -18015,7 +18015,7 @@
     };
   }
   /* ---------- 🌱 Sale giữ khách + thưởng khách mới nhờ khách cũ giới thiệu (30/10/2026, api partner.js refClaim / refSaleAuto / bonusList).
-   * Khách mới (số chưa có trong CRM) do khách cũ giới thiệu → thuộc về sale phụ trách khách cũ; đơn đầu giao xong 7 ngày → thưởng (mặc định 50.000đ). */
+   * Khách mới (số chưa có trong CRM) do khách cũ giới thiệu → thuộc về sale phụ trách khách cũ; đơn giao thành công → thưởng ngay, tính vào tháng lên đơn (09/12/2026). */
   var RB_ST = { wait: ['⏳', 'chưa mua'], run: ['🛒', ''], max: ['✅', 'đã thưởng đủ'], done: ['✅', 'hết 60 ngày'], end: ['⌛', 'hết 60 ngày, chưa đủ mức thưởng'], 'void': ['⛔', 'không tính (huỷ / hoàn / trùng địa chỉ)'] };
   function rbData() {
     if (S._rbAt !== S.loadedAt && !S._rbBusy && !(S._rb && Date.now() - S._rbT < 5 * 60e3)) { S._rbBusy = 1; api('ref_bonus').then(function (j) { S._rb = j; S._rbT = Date.now(); S._rbAt = S.loadedAt; S._rbBusy = 0; render(); }, function () { S._rbBusy = 0; S._rbAt = S.loadedAt; }); } // tải lại tối đa 5 phút / lần (đỡ tốn lượt đọc D1)
@@ -18025,7 +18025,7 @@
   function rbSteps() { if (S._rb && S._rb.cfg.saleOff) return []; return (S._rb && S._rb.cfg.saleSteps) || [[300000, 20000], [700000, 50000], [2000000, 100000]]; } // 10/11/2026: thưởng cố định đã thay bằng hoa hồng khách tự mang về
   /** Câu quyền lợi sale trong ô 🌱: luật 10% (chỉ nói rõ khi Quản trị đã bật mục Tự tạo khách), hoặc mức thưởng cố định cũ nếu luật 10% tắt. */
   function rbIntro(c) {
-    if (!c.saleOff) return 'Thưởng tính <b>cộng dồn</b> tiền hàng khách mới mua trong ' + (c.winDays || 60) + ' ngày đầu: <b>' + rbStepTxt(rbSteps()) + '</b> (đơn đã giao xong 7 ngày). Khách mua ít lần đầu thì chăm sóc để khách mua thêm. ' + (c.ownBonus && selfOn() ? 'Cộng thêm hoa hồng <b>' + c.ownPct + '%</b> mọi đơn bạn bán cho khách đó trong ' + c.ownMonths + ' tháng đầu. Khách giới thiệu: gửi <b>ảnh tin nhắn</b> khách cũ giới thiệu ở hồ sơ khách để được tính nhanh.' : 'Hoa hồng % vẫn tính trên mọi đơn như khách cũ, thưởng này là cộng thêm.');
+    if (!c.saleOff) return 'Thưởng tính <b>cộng dồn</b> tiền hàng khách mới mua trong ' + (c.winDays || 60) + ' ngày đầu: <b>' + rbStepTxt(rbSteps()) + '</b> (ghi ngay khi đơn <b>giao thành công</b>, tính vào <b>tháng lên đơn</b> nếu giao xong trước ngày 10 tháng sau; khách trả hàng thì trừ lại). Khách mua ít lần đầu thì chăm sóc để khách mua thêm. ' + (c.ownBonus && selfOn() ? 'Cộng thêm hoa hồng <b>' + c.ownPct + '%</b> mọi đơn bạn bán cho khách đó trong ' + c.ownMonths + ' tháng đầu. Khách giới thiệu: gửi <b>ảnh tin nhắn</b> khách cũ giới thiệu ở hồ sơ khách để được tính nhanh.' : 'Hoa hồng % vẫn tính trên mọi đơn như khách cũ, thưởng này là cộng thêm.');
     return selfOn() ? 'Khách được giới thiệu là <b>khách bạn tự mang về</b>: hoa hồng <b>' + c.ownPct + '%</b> tiền hàng <b>mọi đơn</b> bạn bán cho khách đó trong ' + c.ownMonths + ' tháng đầu (thay cho thưởng cố định trước đây). Xem tiền ở <b>💰 Thu nhập tạm tính</b>.' : 'Hoa hồng của khách được giới thiệu xem ở <b>💰 Thu nhập tạm tính</b>.';
   }
   function rbStepTxt(st) { return st.map(function (t, i) { return 'đủ ' + moneyShort(t[0]) + (i ? ' thêm ' + moneyShort(t[1] - st[i - 1][1]) + ' (tổng ' + moneyShort(t[1]) + ')' : ' → ' + moneyShort(t[1])); }).join(', '); }
@@ -18047,26 +18047,26 @@
   /** 1 dòng khách được giới thiệu: tiến độ tiền hàng 60 ngày → bậc thưởng tiếp theo. */
   function rbRow(r, showSale) {
     var t = RB_ST[r.st] || ['', ''], nx = rbNext(r), line;
-    if (r.st === 'run') line = r.next > 0 ? '📦 đã mua ' + moneyShort(r.goods) + ' · +' + money(r.next) + ' khi đơn giao xong 7 ngày'
+    if (r.st === 'run') line = r.next > 0 ? '📦 đã mua ' + moneyShort(r.goods) + ' · +' + money(r.next) + ' khi giao thành công'
       : '🛒 đã mua ' + moneyShort(r.goods) + (nx ? ' / ' + moneyShort(nx.at) + ' · còn ' + moneyShort(Math.max(0, nx.at - r.goods)) + ' nữa là +' + money(nx.add) : '') + (r.end ? ' · hạn ' + fDate(r.end) : '');
     else line = t[0] + ' ' + t[1];
     return '<div class="rsb-r" data-cust="' + esc(r.phone) + '"><b>' + esc(r.name || r.phone) + '</b> <span class="small muted">do ' + esc(r.refName || r.refPhone) + ' giới thiệu' + (showSale ? ' · 👤 ' + esc(r.sale) : '') + '</span><span class="small">' + line + (r.earned ? ' · đã thưởng ' + money(r.earned) : '') + '</span></div>';
   }
   /** Hiệu quả (1 người hoặc cả nhóm khi name = null) + cuối trang Hôm nay của sale. */
-  function refSaleBox(name) {
+  function refSaleBox(name, month) { // month = tháng đang chọn ở Báo cáo (09/12/2026)
     var rb = rbData(); if (!rb) return '';
-    var mk = monthOf(Date.now()), c = rb.cfg, mine = rb.list.filter(function (r) { return !name || r.sale === name; }), M = rbMonth(mine, mk);
+    var mk = month || monthOf(Date.now()), c = rb.cfg, mine = rb.list.filter(function (r) { return !name || r.sale === name; }), M = rbMonth(mine, mk);
     var tn = rb.team[mk] || 0, gp = c.goalN ? Math.min(100, pct(tn, c.goalN)) : 0;
     var h = '<div class="box rsb"><h3>🌱 Khách mới nhờ khách cũ giới thiệu · tháng ' + (+mk.slice(5)) + '</h3>' +
       '<p class="small muted" style="margin:0 0 10px">Khách đang dùng tốt giới thiệu người thân. Người đó là <b>số mới, chưa có trong CRM</b> → khách thuộc về sale phụ trách khách cũ. ' + rbIntro(c) + '</p>' +
-      '<div class="rsb-n"><div><b>' + M.nw + '</b><span>khách mới đã mua</span></div>' + (c.saleOff && !M.okV && !M.pendV ? (selfOn() ? '<div><b>' + c.ownPct + '%</b><span>hoa hồng mọi đơn trong ' + c.ownMonths + ' tháng</span></div>' : '') : '<div><b>' + moneyShort(M.okV) + '</b><span>thưởng đã ghi tháng này</span></div><div><b>' + moneyShort(M.pendV) + '</b><span>đang chờ · ' + M.pend.length + ' khách đang giao / chờ đủ 7 ngày</span></div>') + '</div>' +
+      '<div class="rsb-n"><div><b>' + M.nw + '</b><span>khách mới đã mua</span></div>' + (c.saleOff && !M.okV && !M.pendV ? (selfOn() ? '<div><b>' + c.ownPct + '%</b><span>hoa hồng mọi đơn trong ' + c.ownMonths + ' tháng</span></div>' : '') : '<div><b>' + moneyShort(M.okV) + '</b><span>thưởng đã ghi tháng ' + (+mk.slice(5)) + '</span></div><div><b>' + moneyShort(M.pendV) + '</b><span>đang chờ · ' + M.pend.length + ' khách đang giao</span></div>') + '</div>' +
       (M.run.length ? '<p class="small" style="margin:8px 0 0">🛒 ' + M.run.length + ' khách mua chưa đủ mức thưởng: chăm sóc để khách mua thêm (xem danh sách bên dưới).</p>' : '') +
       (M.wait.length ? '<p class="small" style="margin:6px 0 0">⏳ ' + M.wait.length + ' người được giới thiệu chưa mua: gọi tư vấn để chốt.</p>' : '') +
       (c.goalN ? '<div class="rsb-goal"><div><b>🤝 Mục tiêu cả nhóm:</b> ' + tn + ' / ' + c.goalN + ' khách mới' + (c.goalGift ? ' → 🎉 ' + esc(c.goalGift) : '') + '<span>' + (tn >= c.goalN ? '✅ Đã đạt!' : 'còn ' + (c.goalN - tn) + ' khách') + '</span></div><div class="bar sm"><i style="width:' + gp + '%"></i></div></div>' : '');
     if (!name && lvl() >= 2) { // quản lý: bảng thưởng từng người (tháng này + tháng trước để trả lương)
       var pk = monthOf(monthRange(mk)[0] - DAY), ns = [];
       rb.list.forEach(function (r) { if (ns.indexOf(r.sale) < 0) ns.push(r.sale); });
-      if (ns.length) h += '<div class="team-wrap"><table class="team"><thead><tr><th>Nhân sự</th><th>Khách mới<br><small>tháng này</small></th><th>Thưởng đã ghi<br><small>tháng này</small></th><th>Đang chờ</th><th>Thưởng<br><small>tháng ' + (+pk.slice(5)) + '</small></th></tr></thead><tbody>' +
+      if (ns.length) h += '<div class="team-wrap"><table class="team"><thead><tr><th>Nhân sự</th><th>Khách mới<br><small>tháng ' + (+mk.slice(5)) + '</small></th><th>Thưởng đã ghi<br><small>tháng ' + (+mk.slice(5)) + '</small></th><th>Đang chờ</th><th>Thưởng<br><small>tháng ' + (+pk.slice(5)) + '</small></th></tr></thead><tbody>' +
         ns.map(function (n) { var L = rb.list.filter(function (r) { return r.sale === n; }), A = rbMonth(L, mk), B = rbMonth(L, pk);
           return '<tr><td><b>' + esc(n) + '</b></td><td>' + (A.nw || '–') + '</td><td>' + (A.okV ? money(A.okV) : '–') + '</td><td>' + (A.pendV ? money(A.pendV) : '–') + '</td><td>' + (B.okV ? money(B.okV) : '–') + '</td></tr>'; }).join('') + '</tbody></table></div>';
     }

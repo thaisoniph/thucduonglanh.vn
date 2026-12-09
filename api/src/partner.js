@@ -219,25 +219,26 @@ export async function refClaim(x, phone, refPhone, src, by, skipLead) {
   await run(x.db, 'INSERT OR IGNORE INTO ref_sale (phone, sale, ref_phone, at, src, amount, by_name) VALUES (?, ?, ?, ?, ?, 0, ?)', phone, rc.owner, refPhone, Date.now(), src, by || ''); // amount = tổng đã thưởng (cộng dồn)
   return rc.owner;
 }
-/** Cron 8h: tiền hàng khách mới mua (đã giao + 7 ngày) trong winDays ngày đầu đạt bậc saleSteps → ghi phần thưởng còn thiếu cho sale (sổ ref_pay). Trả [{owner, text}] báo Telegram. */
+/** Cron mỗi giờ (09/12/2026, trước là 8h + chờ 7 ngày): tiền hàng khách mới đã giao thành công trong winDays ngày đầu đạt bậc saleSteps → ghi phần thưởng còn thiếu cho sale (sổ ref_pay). Trả [{owner, text}] báo Telegram. */
 export async function refSaleAuto(x) {
   const cfg = await partnerCfg(x), steps = stepsOf(cfg.saleSteps), max = stepVal(steps, Infinity), out = [];
   if (cfg.ownBonus) { // 11/11/2026: khách sale tự mang về (customers.own_src self / ref) đã chốt (own_ok = 1: qua 14 ngày không cờ, hoặc quản lý duyệt) → thưởng bậc theo tiền hàng winDays ngày đầu
     let R = {}; try { R = JSON.parse((await kvGet(x.db, 'rules_cfg')) || '{}') || {}; } catch (e) { }
     for (const c of await all(x.db, "SELECT phone, name, own_by, own_src FROM customers WHERE own_src IN ('self', 'ref') AND own_ok = 1 AND own_at >= ?", Date.now() - (cfg.winDays + 400) * DAY)) {
-      const given = Number((await first(x.db, "SELECT coalesce(sum(amount), 0) AS v FROM ref_pay WHERE phone = ? AND kind = 'sale'", c.phone)).v) || 0; if (given >= max) continue;
-      const G = await newGoods(x, c.phone, cfg.winDays); if (!G) continue;
-      const due = stepVal(steps, G.ready); if (due <= given) continue;
-      const add = due - given, next = steps.filter(t => t[1] > due)[0], nm = c.name || G.first.name || c.phone;
-      await run(x.db, "INSERT INTO ref_pay (phone, who, kind, amount, at, note) VALUES (?, ?, 'sale', ?, ?, ?)", c.phone, c.own_by, add, Date.now(), (c.own_src === 'self' ? 'Khách tự tìm' : 'Khách được giới thiệu') + ' mua ' + fmt(G.ready));
-      await run(x.db, 'INSERT INTO logs (time, by_name, what, ref, name, result, note) VALUES (?, ?, ?, ?, ?, ?, ?)', Date.now(), 'Hoa hồng (tự động)', 'Thưởng khách tự mang về', c.phone, nm, c.own_by + ' +' + fmt(add), 'Khách mua ' + fmt(G.ready));
-      if (R.selfOn) out.push({ owner: c.own_by, text: '🎉 ' + c.own_by + ' +' + fmt(add) + ' thưởng khách tự mang về: ' + nm + ' (' + (c.own_src === 'self' ? 'bạn tự tìm' : 'được giới thiệu') + ') đã mua ' + fmt(G.ready) + '.' + (next && Date.now() < G.end ? ' Mua đủ ' + fmt(next[0]) + ' trước ' + vnDay(G.end).split('-').reverse().join('/') + ' là thêm ' + fmt(next[1] - due) + '.' : '') });
+      const given = Number((await first(x.db, "SELECT coalesce(sum(amount), 0) AS v FROM ref_pay WHERE phone = ? AND kind = 'sale'", c.phone)).v) || 0;
+      const G = await newGoods(x, c.phone, cfg.winDays), nm = c.name || (G && G.first.name) || c.phone;
+      const due = stepVal(steps, G ? G.dlv : 0); if (due < given) { await claw(x, c.phone, c.own_by, due - given, nm, out, R.selfOn); continue; } if (!G || due === given) continue;
+      const add = due - given, next = steps.filter(t => t[1] > due)[0];
+      await run(x.db, "INSERT INTO ref_pay (phone, who, kind, amount, at, note) VALUES (?, ?, 'sale', ?, ?, ?)", c.phone, c.own_by, add, payAt(G.lastD), (c.own_src === 'self' ? 'Khách tự tìm' : 'Khách được giới thiệu') + ' mua ' + fmt(G.dlv));
+      await run(x.db, 'INSERT INTO logs (time, by_name, what, ref, name, result, note) VALUES (?, ?, ?, ?, ?, ?, ?)', Date.now(), 'Hoa hồng (tự động)', 'Thưởng khách tự mang về', c.phone, nm, c.own_by + ' +' + fmt(add), 'Khách mua ' + fmt(G.dlv));
+      if (R.selfOn) out.push({ owner: c.own_by, text: '🎉 ' + c.own_by + ' +' + fmt(add) + ' thưởng khách tự mang về: ' + nm + ' (' + (c.own_src === 'self' ? 'bạn tự tìm' : 'được giới thiệu') + ') đã nhận hàng ' + fmt(G.dlv) + '.' + (next && Date.now() < G.end ? ' Mua đủ ' + fmt(next[0]) + ' trước ' + vnDay(G.end).split('-').reverse().join('/') + ' là thêm ' + fmt(next[1] - due) + '.' : '') });
     }
     return out;
   }
-  for (const r of await all(x.db, 'SELECT * FROM ref_sale WHERE void = 0 AND amount < ? AND at >= ?', max, Date.now() - (cfg.winDays + 400) * DAY)) {
-    const G = await newGoods(x, r.phone, cfg.winDays); if (!G) continue;
-    const due = stepVal(steps, G.ready); if (due <= (r.amount || 0)) continue;
+  for (const r of await all(x.db, 'SELECT * FROM ref_sale WHERE void = 0 AND at >= ?', Date.now() - (cfg.winDays + 400) * DAY)) {
+    const G = await newGoods(x, r.phone, cfg.winDays), due = stepVal(steps, G ? G.dlv : 0);
+    if (due < (r.amount || 0)) { await claw(x, r.phone, r.sale, due - r.amount, (G && G.first.name) || r.phone, out, 1); await run(x.db, 'UPDATE ref_sale SET amount = ? WHERE phone = ?', due, r.phone); continue; }
+    if (!G || due === (r.amount || 0)) continue;
     const rc = (await first(x.db, 'SELECT name, address, ward FROM customers WHERE phone = ?', r.ref_phone)) || {}, ak = addrKey(G.first.address, G.first.ward), nm = G.first.name || r.phone;
     if (!r.amount && ak && ak === addrKey(rc.address, rc.ward)) { // cùng địa chỉ với người giới thiệu → không thưởng, quản lý xem lại
       await run(x.db, 'UPDATE ref_sale SET void = 1, order_id = ? WHERE phone = ?', G.first.id, r.phone);
@@ -245,11 +246,16 @@ export async function refSaleAuto(x) {
       continue;
     }
     const add = due - (r.amount || 0), next = steps.filter(t => t[1] > due)[0];
-    await run(x.db, 'UPDATE ref_sale SET amount = ?, ok_at = coalesce(ok_at, ?), order_id = ? WHERE phone = ?', due, Date.now(), G.last ? G.last.id : '', r.phone);
-    await run(x.db, "INSERT INTO ref_pay (phone, who, kind, amount, at, note) VALUES (?, ?, 'sale', ?, ?, ?)", r.phone, r.sale, add, Date.now(), 'Khách mua ' + fmt(G.ready));
-    out.push({ owner: r.sale, text: '🎉 ' + r.sale + ' +' + fmt(add) + ' thưởng giới thiệu: ' + nm + ' (do ' + (rc.name || r.ref_phone) + ' giới thiệu) đã mua ' + fmt(G.ready) + '.' + (next && Date.now() < G.end ? ' Mua đủ ' + fmt(next[0]) + ' trước ' + vnDay(G.end).split('-').reverse().join('/') + ' là thêm ' + fmt(next[1] - due) + '.' : '') });
+    await run(x.db, 'UPDATE ref_sale SET amount = ?, ok_at = coalesce(ok_at, ?), order_id = ? WHERE phone = ?', due, Date.now(), G.lastD ? G.lastD.id : '', r.phone);
+    await run(x.db, "INSERT INTO ref_pay (phone, who, kind, amount, at, note) VALUES (?, ?, 'sale', ?, ?, ?)", r.phone, r.sale, add, payAt(G.lastD), 'Khách mua ' + fmt(G.dlv));
+    out.push({ owner: r.sale, text: '🎉 ' + r.sale + ' +' + fmt(add) + ' thưởng giới thiệu: ' + nm + ' (do ' + (rc.name || r.ref_phone) + ' giới thiệu) đã nhận hàng ' + fmt(G.dlv) + '.' + (next && Date.now() < G.end ? ' Mua đủ ' + fmt(next[0]) + ' trước ' + vnDay(G.end).split('-').reverse().join('/') + ' là thêm ' + fmt(next[1] - due) + '.' : '') });
   }
   return out;
+}
+/** Khách trả hàng (đơn chuyển Hoàn / Huỷ) sau khi đã ghi thưởng → ghi khoản âm vào tháng hiện tại, báo sale + quản lý. */
+async function claw(x, phone, who, amt, nm, out, tell) {
+  await run(x.db, "INSERT INTO ref_pay (phone, who, kind, amount, at, note) VALUES (?, ?, 'sale', ?, ?, ?)", phone, who, amt, Date.now(), 'Trừ lại: khách trả hàng');
+  if (tell) out.push({ owner: who, text: '↩️ ' + who + ' ' + fmt(amt) + ' thưởng: ' + nm + ' trả hàng (đơn chuyển Hoàn / Huỷ), trừ lại vào tháng này.' });
 }
 /** CRM: khách mới nhờ giới thiệu (sale chỉ thấy của mình) kèm tiến độ tiền hàng 60 ngày, sổ thưởng (tính lương theo tháng trả), số khách mới cả nhóm theo tháng
  *  (mục tiêu nhóm) và khách đã có mã giới thiệu (để mời làm Đại sứ). */
@@ -346,7 +352,15 @@ async function newGoods(x, phone, winDays) {
   const os = await all(x.db, 'SELECT id, name, address, ward, total, shipping, status, time, ship_at, received_at FROM orders WHERE phone = ? AND ' + LIVE + ' ORDER BY time', phone);
   if (!os.length) return null;
   const t0 = Number(os[0].time), end = t0 + winDays * DAY, w = os.filter(o => Number(o.time) <= end), g = o => Math.max(0, (Number(o.total) || 0) - (Number(o.shipping) || 0)), rd = w.filter(ready);
-  return { first: os[0], t0, end, all: w.reduce((a, o) => a + g(o), 0), ready: rd.reduce((a, o) => a + g(o), 0), last: rd[rd.length - 1] || null };
+  const dv = w.filter(o => /đã giao/i.test(o.status || ''));
+  return { first: os[0], t0, end, all: w.reduce((a, o) => a + g(o), 0), ready: rd.reduce((a, o) => a + g(o), 0), last: rd[rd.length - 1] || null,
+    dlv: dv.reduce((a, o) => a + g(o), 0), lastD: dv[dv.length - 1] || null }; // dlv: thưởng sale ghi ngay khi giao thành công (09/12/2026)
+}
+/** 09/12/2026 anh Sơn: thưởng sale tính vào tháng lên đơn nếu giao thành công trước khi chốt lương (hết ngày PAY_CUT tháng sau, giống payMon ở crm/app.js); giao sau đó → tháng giao. */
+const PAY_CUT = 10;
+function payAt(o) {
+  const t = Number(o && o.time) || Date.now(), d = new Date(t + 7 * 3600e3), cut = Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1) - 7 * 3600e3 + PAY_CUT * DAY;
+  return (Number(o && o.received_at) || Date.now()) < cut ? t : Date.now();
 }
 const comm = o => Math.max(0, Math.round(((Number(o.total) || 0) - (Number(o.shipping) || 0)) * (Number(o.partner_rate) || 0) / 100));
 function mask(name, phone) {

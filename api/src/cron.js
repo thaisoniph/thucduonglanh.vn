@@ -136,8 +136,8 @@ export async function mirror(x) {
 }
 
 /** 🌱 Đại sứ Sống Lành (partner.js refAuto): tự phát voucher cảm ơn người giới thiệu + mốc quà, báo nhóm Telegram và người phụ trách. */
-async function refThanks(x) {
-  let msgs = await refAuto(x);
+async function refThanks(x, saleOnly) { // saleOnly: lượt mỗi giờ chỉ ghi thưởng sale (09/12/2026: ghi ngay khi giao thành công)
+  let msgs = saleOnly ? [] : await refAuto(x);
   try { msgs = msgs.concat(await refSaleAuto(x)); } catch (e) { console.error('refSaleAuto', e.message); } // 🌱 thưởng sale khách mới nhờ giới thiệu
   if (!msgs.length) return;
   await telegram(x.env, '<b>🌱 Cảm ơn khách giới thiệu</b>\n' + msgs.map(m => '• ' + esc(m.text) + (m.owner ? ' 👤' + esc(m.owner) : '')).join('\n') + '\n\n' + CRM_URL);
@@ -170,6 +170,10 @@ export async function scheduled(x, cron) {
   if (vn.getUTCHours() === 7 && vn.getUTCMinutes() >= 30 && vn.getUTCMinutes() < 50) { // 💼 7h30: tự đọc link Google Sheet kế toán (lượt riêng, lỗi không ảnh hưởng tin 8h)
     const fk = 'finsync_' + fmtDate(now, 'yyyyMMdd');
     if (!await kvGet(x.db, fk)) { await kvSet(x.db, fk, '1', 2 * DAY); try { await finSync(x); } catch (e) { console.error('finSync', e.message); } return; }
+  }
+  if (vn.getUTCHours() !== 8 && vn.getUTCMinutes() < 10) { // 🌱 mỗi giờ: thưởng sale khách giới thiệu / tự mang về đã giao thành công (8h đã có trong refThanks)
+    const rk = 'rsale_' + fmtDate(now, 'yyyyMMddHH');
+    if (!await kvGet(x.db, rk)) { await kvSet(x.db, rk, '1', DAY); x.later(refThanks(x, 1).catch(e => console.error('refSale', e.message))); }
   }
   if (vn.getUTCHours() === 8 && vn.getUTCMinutes() < 10) {
     const key = 'care_' + fmtDate(now, 'yyyyMMdd');
