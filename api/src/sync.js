@@ -197,6 +197,9 @@ function mapStatus(v, when) {
   if (/dang giao/.test(s)) return 'Đang giao';
   return when && Date.now() - when > 14 * DAY ? 'Đã giao' : 'Đang giao'; // "Đã lên đơn" / trống: đơn cũ coi như đã giao
 }
+function otFromText(v) { // 09/12/2026: giữ loại khách sale ghi trong file (“kh cũ”, “kh mới tối”, “Khách lễ”) – kế toán tính hoa hồng theo cột này
+  const s = nrm(v); return /(^| )le( |$)|tet/.test(s) ? 'Ngày lễ' : /toi|(^| )cn( |$)|chu nhat/.test(s) ? 'Ngoài giờ' : /(^| )cu( |$)/.test(s) ? 'Khách cũ' : /moi/.test(s) ? 'Khách mới' : '';
+}
 function caFromText(v, when, cfg) {
   const s = nrm(v);
   if (/(^| )le( |$)/.test(s)) return 'Lễ';
@@ -487,7 +490,7 @@ async function importOrders(x, src, shCfg, data, dry) {
     if (!phone) notes.unshift('Doanh thu sự kiện chia cho sale, không có SĐT khách');
     out.push({ id: key, time: when, name: String(cell(r, m, 'name') || '').trim() || 'Khách sự kiện', phone, email: '', province: '', ward: '', address: String(cell(r, m, 'address') || '').trim(), items: itemsText(items), subtotal: amount, shipping: 0, total: amount,
       payment: 'COD', note: notes.filter(String).join(' · '), status, source: label, first_source: label, consent: 1 /* khách trong file sale: mặc định đồng ý nhận ưu đãi (anh Sơn chọn 11/10/2026) */, paid: '', carrier: '', tracking: '', seller: sale, ca: caFromText(ctype, when, ca), line: normLine(cell(r, m, 'line'), product),
-      ship: String(cell(r, m, 'shipText') || '').trim() || shipText(items) });
+      ship: String(cell(r, m, 'shipText') || '').trim() || shipText(items), otype: otFromText(ctype) });
     if (!isVoid(status)) revenue += amount;
     if (phone) phones[phone] = String(cell(r, m, 'name') || '');
     if (!minD || when < minD) minD = when; if (!maxD || when > maxD) maxD = when;
@@ -567,6 +570,8 @@ async function importOrders(x, src, shCfg, data, dry) {
   }
   out.sort((a, b) => a.time - b.time);
   await insertMany(x.db, 'orders', ORDER_COLS, out);
+  const ots = out.filter(o => o.otype).map(o => ({ id: o.id, s: o.source, t: o.otype }));
+  for (let i = 0; i < ots.length; i += 500) await run(x.db, "UPDATE orders SET otype = json_extract(j.value, '$.t') FROM json_each(?) j WHERE orders.id = json_extract(j.value, '$.id') AND orders.source = json_extract(j.value, '$.s') AND COALESCE(orders.otype,'') = ''", JSON.stringify(ots.slice(i, i + 500)));
   for (const u of upd) if (u.from) await crmLog(x, { name: FILE_BY }, 'Đơn hàng', u.id, u.name, u.from + ' → ' + u.status, 'Sale sửa trong file ' + shCfg.name);
   for (let i = 0; i < upd.length; i += 500) await run(x.db, "UPDATE orders SET status = json_extract(j.value, '$.status') FROM json_each(?) j WHERE orders.rid = json_extract(j.value, '$.rid')", JSON.stringify(upd.slice(i, i + 500)));
   const own = {}, keep = await keepOf(x); Object.keys(phones).forEach(p => { own[p] = keep[p] || sale; });
