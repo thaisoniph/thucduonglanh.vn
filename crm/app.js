@@ -8356,6 +8356,7 @@
       if ((w === 'best' || w === 'vtp') && !o.tracking) why.push('chưa ghi mã vận đơn: máy không khớp được với file hãng');
       if (/^(Mới|Đã xác nhận|Đang giao)$/.test(o.status) && age > 10) why.push('vẫn ghi "' + o.status + '" sau ' + age + ' ngày: giao xong chưa, hay hoàn?');
       if (o.status === 'Đã giao' && (w === 'best' || w === 'vtp') && !o.cashAt && age > 20) why.push('ghi Đã giao ' + age + ' ngày mà hãng chưa trả tiền: kiểm tra có bị hoàn không');
+      if (o.oflag) why.push(/^🕐/.test(o.oflag) ? '⏳ chờ quản lý duyệt thành ' + ((o.oflag.match(/→ ([^:]+):/) || [])[1] || 'Ngoài giờ') + ' (đang tính tạm ' + otLabel(otypeOf(o)) + ')' : '⏳ chờ quản lý kiểm tra loại đơn (sale chọn khác gợi ý CRM)'); // 09/12/2026: loại khách / % hoa hồng còn đổi
       if (why.length) L.push({ o: o, why: why });
     });
     var h = '<section class="ktv-sec"><h2 class="ktv-h">🛠 Đơn cần sale kiểm tra <small>trước khi chốt lương · thay cho việc dò file Google Sheet từng sale</small></h2>';
@@ -8366,7 +8367,7 @@
     return h + '<div class="box"><p style="margin:0 0 8px">' + L.length + ' đơn · ' + Object.keys(by).map(function (k) { return esc(k) + ' ' + by[k]; }).join(' · ') + '</p>' +
       '<div class="ktk-scroll"><table class="ktk-t"><thead><tr><th>Sale</th><th>Ngày</th><th>Đơn · Khách</th><th class="num">Tiền</th><th>Trạng thái</th><th>Cần kiểm tra</th></tr></thead><tbody>' +
       L.map(function (x) { var o = x.o; return '<tr><td>' + esc(o.seller || '–') + '</td><td>' + fDate(o.time).slice(0, 5) + '</td><td><b>' + esc(o.id) + '</b><br><small>' + esc(o.name) + '</small></td><td class="num">' + moneyShort(o.total) + '</td><td>' + esc(o.status) + '</td><td><small>' + x.why.map(esc).join('<br>') + '</small></td></tr>'; }).join('') +
-      '</tbody></table></div><p class="small muted">Sale sửa trên CRM (mở đơn → ghi mã vận đơn / đổi trạng thái). Tải file Best mới nhất ở 📦 Cập nhật trạng thái đơn: máy tự khớp thêm theo 4 số cuối SĐT + tên khách.</p>' +
+      '</tbody></table></div><p class="small muted">Sale sửa trên CRM (mở đơn → ghi mã vận đơn / đổi trạng thái). Dòng ⏳ do chị Thủy / anh Sơn duyệt ở tab Đơn hàng → ⚠️ Kiểm tra loại đơn. Tải file Best mới nhất ở 📦 Cập nhật trạng thái đơn: máy tự khớp thêm theo 4 số cuối SĐT + tên khách.</p>' +
       '<p><button class="btn" id="ktfCopy">📋 Chép danh sách (gửi sale)</button></p></div></section>';
   }
   function ktvAccts() { var a = ktvCfg().accts; return a && a.length ? a : ['Công ty', 'Anh Sơn', 'Hộ kinh doanh']; }

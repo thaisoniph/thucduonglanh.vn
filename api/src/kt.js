@@ -29,7 +29,7 @@ const last4 = p => String(p || '').replace(/\D/g, '').slice(-4);
 export function ktOrderOut(r) {
   return { row: r.rid, time: r.time, id: r.id, name: r.name || '', phone: '', ph: last4(r.phone), email: '', province: '', ward: '', address: '', items: r.items || '', subtotal: r.subtotal || 0,
     shipping: r.shipping || 0, total: r.total || 0, payment: r.payment || '', note: '', status: r.status || 'Mới', source: r.source || '', consent: false, paid: r.paid || '', carrier: r.carrier || '', tracking: r.tracking || '', seller: r.seller || '', ca: r.ca || '', line: r.line || '', ship: r.ship || '',
-    shipAt: r.ship_at, receivedAt: r.received_at, otype: r.otype || '', oflag: '', trk: '', trkAt: null, trkCode: 0, voucher: r.voucher || '', refPhone: '', refGift: '', refTold: 0, partner: r.partner || '', pRate: r.partner_rate || 0, discount: r.discount || 0, addrOld: '', shipFee: r.ship_fee == null ? null : r.ship_fee, recon: r.recon || '',
+    shipAt: r.ship_at, receivedAt: r.received_at, otype: r.otype || '', oflag: r.oflag || '', trk: '', trkAt: null, trkCode: 0, voucher: r.voucher || '', refPhone: '', refGift: '', refTold: 0, partner: r.partner || '', pRate: r.partner_rate || 0, discount: r.discount || 0, addrOld: '', shipFee: r.ship_fee == null ? null : r.ship_fee, recon: r.recon || '',
     cashAt: r.cash_at || null, cashAmt: r.cash_amt == null ? null : r.cash_amt, cashSrc: r.cash_src || '', cashAcct: r.cash_acct || '', cashWhy: r.cash_why || '', adj: adjOut(r) };
 }
 

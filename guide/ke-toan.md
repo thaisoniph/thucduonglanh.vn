@@ -292,7 +292,8 @@ Bấm **📋 Chép bảng** rồi dán vào Google Sheet nếu cần gửi file.
 
 - **chưa ghi mã vận đơn** (Best / Viettel Post): máy khó khớp với file của hãng;
 - **vẫn ghi Mới / Đã xác nhận / Đang giao sau 10 ngày**: giao xong chưa, hay hoàn;
-- **ghi Đã giao hơn 20 ngày mà hãng chưa trả tiền**: dễ là đơn hoàn mà sale chưa sửa.
+- **ghi Đã giao hơn 20 ngày mà hãng chưa trả tiền**: dễ là đơn hoàn mà sale chưa sửa;
+- **⏳ chờ quản lý duyệt loại đơn** (sale lùi giờ chốt thành Khách tối / Lễ, hoặc chọn khác gợi ý CRM): trong lúc chờ, đơn tính tạm là Khách mới / Khách cũ. Nhắn chị Thủy duyệt trước khi chốt lương.
 
 Bấm **📋 Chép danh sách** rồi gửi vào nhóm Zalo sale. Sale sửa xong trên CRM thì đơn tự biến khỏi danh sách. Danh sách trống là chốt lương được.
 
