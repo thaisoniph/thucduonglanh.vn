@@ -901,11 +901,19 @@ async function crmBulk(x, u, d) {
     for (let k = 0; k < la.length; k += 500) await run(x.db, "UPDATE leads SET owner = json_extract(j.value, '$.o'), own_at = " + Date.now() + " FROM json_each(?) j WHERE leads.id = json_extract(j.value, '$.k')", JSON.stringify(la.slice(k, k + 500)));
     if (i >= 0) await kvSet(x.db, 'rr_last', names[i]);
     n = ca.length; ln = la.length;
+  } else if (d.to === '*') { // 09/12/2026: chia đều khách của 1 sale cho những người đang nhận khách mới (trừ chính người đó)
+    const to = names.filter(y => y !== d.from); if (!to.length) return { ok: false, error: 'Chưa có ai khác bật "Nhận khách mới".' };
+    const cs = await all(x.db, 'SELECT phone FROM customers WHERE owner = ?', d.from);
+    const ls = await all(x.db, "SELECT id FROM leads WHERE owner = ? AND status IN ('Mới hỏi', 'Đang tư vấn')", d.from);
+    const ca = cs.map((r, k) => ({ k: r.phone, o: to[k % to.length] })), la = ls.map((r, k) => ({ k: r.id, o: to[(k + ca.length) % to.length] }));
+    for (let k = 0; k < ca.length; k += 500) await run(x.db, "UPDATE customers SET owner = json_extract(j.value, '$.o') FROM json_each(?) j WHERE customers.phone = json_extract(j.value, '$.k')", JSON.stringify(ca.slice(k, k + 500)));
+    for (let k = 0; k < la.length; k += 500) await run(x.db, "UPDATE leads SET owner = json_extract(j.value, '$.o'), own_at = " + Date.now() + " FROM json_each(?) j WHERE leads.id = json_extract(j.value, '$.k')", JSON.stringify(la.slice(k, k + 500)));
+    n = ca.length; ln = la.length;
   } else {
     n = (await run(x.db, 'UPDATE customers SET owner = ? WHERE owner = ?', d.to, d.from)).meta.changes;
     ln = (await run(x.db, "UPDATE leads SET owner = ?, own_at = ? WHERE owner = ? AND status IN ('Mới hỏi', 'Đang tư vấn')", d.to, Date.now(), d.from)).meta.changes;
   }
-  await crmLog(x, u, 'Giao khách', '-', d.spread ? 'Chia đều khách chưa ai phụ trách' : d.from + ' → ' + d.to, n + ' khách, ' + ln + ' tiềm năng', '');
+  await crmLog(x, u, 'Giao khách', '-', d.spread ? 'Chia đều khách chưa ai phụ trách' : d.to === '*' ? 'Chia đều khách của ' + d.from + ' cho người nhận khách mới' : d.from + ' → ' + d.to, n + ' khách, ' + ln + ' tiềm năng', '');
   return { ok: true, customers: n, leads: ln };
 }
 async function crmRecv(x, u, d) {

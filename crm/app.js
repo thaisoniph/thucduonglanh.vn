@@ -16735,7 +16735,7 @@
     // Chuyển khách tách nhóm riêng, đầu mục Chia khách (09/12/2026: anh Sơn không tìm thấy khi nằm cuối nhóm 🔀)
     G.mv = '<div class="box"><h3>🔁 Chuyển khách</h3>' +
       '<p style="margin:0 0 8px">Có <b>' + noOwner + '</b> khách chưa ai phụ trách.</p><button class="btn" id="spreadBtn"' + (noOwner ? '' : ' disabled') + '>Chia đều cho những người đang “Nhận khách mới”</button>' +
-      '<div class="row2c" style="margin-top:12px"><label class="f"><span>Chuyển toàn bộ khách của</span><select id="mvFrom">' + ownerOptions('', true) + '</select></label><label class="f"><span>sang</span><select id="mvTo">' + ownerOptions('', true) + '</select></label></div>' +
+      '<div class="row2c" style="margin-top:12px"><label class="f"><span>Chuyển toàn bộ khách của</span><select id="mvFrom">' + ownerOptions('', true) + '</select></label><label class="f"><span>sang</span><select id="mvTo">' + ownerOptions('', true).replace('</option>', '</option><option value="*">🔀 Chia đều cho các sale đang “Nhận khách mới”</option>') + '</select></label></div>' +
       '<button class="btn" id="moveBtn">Chuyển khách</button><p class="hint" style="margin:8px 0 0">Dùng khi nhân viên nghỉ việc hoặc đổi ca. Khách hỏi đang theo dõi cũng được chuyển theo.</p></div>';
     G.self = '<div class="box"><h3>🔎 Tự tạo khách</h3><p class="hint" style="margin:0 0 10px">Bật thì sale thấy: khung <b>🌱 Mở rộng khách</b> ở tab Hôm nay, dòng <b>🙋 Khách tự tạo tháng này</b> dưới mục tiêu và ô đặt mục tiêu khách tự tạo, hạng <b>🙋 Khách tự mang về</b> trong bảng thi đua, và tin Telegram <i>“Khách bạn tự mang về → hoa hồng …%”</i>. Tắt thì ẩn hết các phần đó (máy vẫn tính hoa hồng và nhận diện khách ngầm, không mất dữ liệu). Kho chung và nguồn khách ở Tổng quan không bị ảnh hưởng.</p>' +
       '<label class="switch"><input type="checkbox" id="selfOn"' + (selfOn() ? ' checked' : '') + '> Hiện mục Tự tạo khách cho sale</label><p></p><button class="btn pri" id="selfSave">Lưu</button></div>';
@@ -17522,7 +17522,7 @@
     $('#moveBtn').onclick = function () {
       var from = $('#mvFrom').value, to = $('#mvTo').value, b = this;
       if (!from || !to || from === to) { toast('Chọn 2 người khác nhau', true); return; }
-      if (!confirm('Chuyển toàn bộ khách của ' + from + ' sang ' + to + '?')) return; b.disabled = true;
+      if (!confirm(to === '*' ? 'Chia đều toàn bộ khách của ' + from + ' cho các sale đang “Nhận khách mới” (trừ ' + from + ')?' : 'Chuyển toàn bộ khách của ' + from + ' sang ' + to + '?')) return; b.disabled = true;
       api('bulk', { from: from, to: to }).then(function (j) { toast('Đã chuyển ' + j.customers + ' khách, ' + j.leads + ' khách hỏi ✓'); load(true); }, function (e) { toast(e.message, true); b.disabled = false; });
     };
     $('#dupOpen').onclick = function () { openDups(); };

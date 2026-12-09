@@ -214,7 +214,7 @@ Cách đọc nhanh: **KPI tổng thấp nhưng Thái độ cao** là bạn chăm
 | Bạn muốn | Làm ở đâu |
 | --- | --- |
 | Đổi người phụ trách **1 khách** | [Việc 1](#gk-1) |
-| Chuyển **hết khách** của 1 sale sang người khác (nghỉ việc, đổi việc) | [Việc 2](#gk-2) |
+| Chuyển **hết khách** của 1 sale sang người khác, hoặc **chia đều** cho các sale còn lại | [Việc 2](#gk-2) |
 | Chọn cách **chia khách mới** cho sale | [Việc 3](#gk-3) |
 | Xử lý khách **trùng sale**, khách **dùng nhiều số** | [Việc 4](#gk-4) |
 | **Số quảng cáo**: chia theo nhóm, lịch trực, nhập số nhanh | [Việc 5](#gk-5) |
@@ -231,13 +231,16 @@ Cách đọc nhanh: **KPI tổng thấp nhưng Thái độ cao** là bạn chăm
 Khách hỏi (chưa mua) cũng làm giống vậy: mở khách hỏi, đổi ô **Người phụ trách** rồi lưu.
 
 <a id="gk-2"></a>
-**Việc 2. Chuyển hết khách của 1 sale sang người khác**
+**Việc 2. Chuyển hết khách của 1 sale sang người khác, hoặc chia đều cho các sale còn lại**
 
 Dùng khi có người nghỉ việc, hoặc đổi sang việc khác.
 
 1. Vào **Cài đặt → 🤝 Chia khách**, bấm dòng đầu tiên **🔁 Chuyển khách**.
-2. Ô **Chuyển toàn bộ khách của**: chọn người cũ. Ô **sang**: chọn người nhận.
-3. Bấm **Chuyển khách**, rồi bấm **OK** để xác nhận. CRM chuyển cả khách đã mua và khách hỏi.
+2. Ô **Chuyển toàn bộ khách của**: chọn người cũ.
+3. Ô **sang**:
+    - Giao hết cho **1 người**: chọn tên người đó.
+    - **Chia đều cho nhiều người**: chọn **🔀 Chia đều cho các sale đang “Nhận khách mới”**. CRM chia lần lượt từng khách cho những người đang bật **Nhận khách mới** (không chia lại cho người cũ). Ai không muốn nhận thì tắt **Nhận khách mới** của người đó trước (xem [Việc 3](#gk-3)).
+4. Bấm **Chuyển khách**, rồi bấm **OK** để xác nhận. CRM chuyển cả khách đã mua và khách hỏi.
 4. Nếu người cũ nghỉ hẳn: Quản trị vào **Cài đặt → Nhân sự**, bỏ tích **Đang dùng** của người đó (không cần xoá), bấm **Lưu nhân sự**.
 
 [[steps:ql-nghi]]
