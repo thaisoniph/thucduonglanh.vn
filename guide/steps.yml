@@ -1022,13 +1022,12 @@ ql-nghi:
   steps:
     - title: Cài đặt · Chia khách
       els:
-        - ["h", "🔀 Khách mới giao cho ai"]
-        - ["card", "Chuyển toàn bộ khách của A sang B", "", ""]
-        - ["in", "Từ", "Lan"]
-        - ["in", "Sang", "Thuỷ"]
-        - ["btn", "Chuyển", "g"]
-      hi: 1
-      text: "<b>Cài đặt → 🤝 Chia khách</b> → <b>Chuyển toàn bộ khách của A sang B</b>: chọn người nghỉ và người nhận."
+        - ["h", "🔁 Chuyển khách"]
+        - ["in", "Chuyển toàn bộ khách của", "Lan"]
+        - ["in", "sang", "Thuỷ"]
+        - ["btn", "Chuyển khách", "g"]
+      hi: 3
+      text: "<b>Cài đặt → 🤝 Chia khách → 🔁 Chuyển khách</b>: chọn người nghỉ và người nhận, bấm <b>Chuyển khách</b>."
     - title: Cài đặt · Nhân sự
       els:
         - ["card", "Lan · Sale & CSKH", "☐ Đang dùng · ☐ Nhận khách mới", "y"]

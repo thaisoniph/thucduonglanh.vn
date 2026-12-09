@@ -60,7 +60,7 @@ Số lấy thẳng trên máy chủ, cách tính giống khung 🌱 trên tab H�
 | Biết ai đang chậm, nhóm cần sửa khâu nào | [Đọc màn Hiệu quả](#doc-man-hinh-hieu-qua-cua-ca-nhom) |
 | Mục tiêu tháng, bảng thi đua | [Mục tiêu](#muc-tieu-thang-bang-thi-dua-14-11-2026) |
 | Giao khách, đổi người phụ trách, khách trùng sale | [Giao khách](#giao-khach-va-chuyen-khach) |
-| Luật Kho chung, số tự về kho | [Kho chung](#giao-khach-va-chuyen-khach) · [Luật cho sale](/huong-dan/kho-chung/) |
+| Luật Kho chung, số tự về kho | [Kho chung](#gk-6) · [Luật cho sale](/huong-dan/kho-chung/) |
 | Hoa hồng khách tự mang về, chống lách | [Hoa hồng tự mang về](#hoa-hong-khach-sale-tu-mang-ve-6-trong-6-thang-thuong-tien-tu-13-11-2026) |
 | Cộng tác viên, khách cũ giới thiệu | [CTV](#cong-tac-vien-va-doi-tac) |
 | Tạo mã giảm giá cho khách | [Mã ưu đãi](#ma-uu-dai-dat-hang-web) |
@@ -209,57 +209,122 @@ Cách đọc nhanh: **KPI tổng thấp nhưng Thái độ cao** là bạn chăm
 
 ## Giao khách và chuyển khách
 
-**Đổi người phụ trách 1 khách:** mở hồ sơ khách → **⚙️ Sửa thông tin** → ô **Người phụ trách** → **Lưu thay đổi**.
+> **Một câu dễ nhớ:** Mỗi khách chỉ có **1 người phụ trách**. Đổi 1 khách thì sửa ở hồ sơ khách. Đổi cả loạt thì vào **Cài đặt → 🤝 Chia khách**.
 
-**Số quảng cáo chia theo nhóm 🟢 A / 🟠 B / 🔴 C** (từ 16/11/2026): xem ở **Cài đặt → Đồng bộ → 📣 File số quảng cáo chung → 🅰️🅱️©️ Chia số quảng cáo theo nhóm**. Bảng ghi từng sale: nhóm, 1đ quảng cáo mang về bao nhiêu (60 ngày gần nhất), % gọi trong ngày, phần số được chia. Chỉ chạy khi file để **CRM tự chia** (bấm **⚙️ Cài đặt** của file → chọn **CRM tự chia**): mỗi vòng nhóm A nhận 3 số, B nhận 2, C nhận 1, tối đa 10 số / người / ngày, khách cũ vẫn về sale cũ. Đơn hoàn tính âm (từ 20/11/2026): không có doanh số và còn trừ phí ship mất (phí thật từ 📦 Đối soát vận chuyển, chưa đối soát tính theo mức ở Cài đặt → 🚦 Mức đèn Tổng quan, mặc định 30.000đ); cột 1đ QC mang về ghi rõ đã trừ bao nhiêu. Đơn huỷ chỉ không tính. CRM tự xếp lại nhóm 7 ngày / lần; Quản trị bấm **↻ Xếp lại ngay** khi cần. Ai không nên nhận số (nghỉ phép, kiêm kho) thì tắt **Nhận khách mới** ở Nhân sự.
+| Bạn muốn | Làm ở đâu |
+| --- | --- |
+| Đổi người phụ trách **1 khách** | [Việc 1](#gk-1) |
+| Chuyển **hết khách** của 1 sale sang người khác (nghỉ việc, đổi việc) | [Việc 2](#gk-2) |
+| Chọn cách **chia khách mới** cho sale | [Việc 3](#gk-3) |
+| Xử lý khách **trùng sale**, khách **dùng nhiều số** | [Việc 4](#gk-4) |
+| **Số quảng cáo**: chia theo nhóm, lịch trực, nhập số nhanh | [Việc 5](#gk-5) |
+| Luật **Kho chung** (số tự về kho) | [Việc 6](#gk-6) |
 
-**🗓 Lịch trực số tối / Chủ nhật / ngày lễ** (từ 19/11/2026): mở ở **Thêm → 🗓 Lịch trực số quảng cáo** (hoặc nút **🗓 Mở lịch trực số** dưới bảng nhóm A/B/C).
-- **👤 Người phụ trách chia số** (Quản lý / Quản trị giao): người này xếp lịch, nhặt số ban ngày vào file, được Telegram nhắc thứ 6 lúc 9h nếu tuần sau còn ca trống và khi tối nay chưa ai trực. Để trống = như hiện nay, sale cùng trực page tự nhặt số.
-- **☀️ Ban ngày: ai nhặt số**: chọn người nhặt số cho từng thứ (thứ 2 – thứ 7, 8h tới giờ ca tối). Để trống = người phụ trách chia số. Người này được Telegram nhắc lúc 8h. Đổi riêng 1 ngày ở dòng ☀️ trong phần 📅 4 tuần tới.
-- **🙋 Ca khó trên Fanpage** cũng giao theo lịch này: giờ hành chính cho người ☀️ nhặt số, tối / Chủ nhật / lễ cho người 🌙 trực. Ca chưa xếp ai thì báo Quản lý và anh Sơn.
-- **⏰ Cảnh báo số về chậm** (tự động, 8h – 21h30): Facebook báo thêm từ 3 tin nhắn quảng cáo mà 2 tiếng file chưa có số mới → Telegram báo người đang phụ trách (ban ngày: người nhặt số + người phụ trách; tối / Chủ nhật: người trực) và anh Sơn, tối đa 2 tiếng 1 lần. Không phải tin nhắn nào cũng có số, nên nhận cảnh báo thì mở page xem khách nào chưa được trả lời, xin số.
-- **🌙 Tối / Chủ nhật: lịch cố định mỗi tuần**: bấm tên sale vào từng ca (tối thứ 2 – thứ 7, cả ngày Chủ nhật). Xếp 1 lần, các tuần sau tự lặp lại. Chỉ hiện các bạn sale nhận số.
-- **📅 4 tuần tới**: đi theo lịch tuần. Đổi riêng 1 ngày (đổi ca, nghỉ phép) thì bấm tên ở ngày đó, có nhãn ✏️; bấm ↺ để về lịch tuần. Ngày lễ (theo Cài đặt → 🕘 Ca tối & ngày lễ) tính cả ngày.
-- Bấm **💾 Lưu lịch**. Ca nào trống thì CRM chia cho mọi người như ban ngày. Người trực được Telegram nhắc lúc vào ca (tối: giờ ca tối; Chủ nhật / lễ: 8h). Mỗi sale thấy ca của mình ở đầu tab Hôm nay.
+<a id="gk-1"></a>
+**Việc 1. Đổi người phụ trách 1 khách**
 
-**⚡ Nhập số quảng cáo** (từ 19/11/2026): người trực page dán tin nhắn khách vào **Khách hỏi → ⚡ Nhập số quảng cáo**, bấm **⚡ Giao ngay** → sale có Telegram trong vài giây, CRM tự ghi dòng vào file (cột Ngày, Tên, SĐT, Sale, Trùng sale nếu khách cũ, Ghi chú; ghi ngay sau dòng cuối có số điện thoại). Khách cũ / đang là khách hỏi → về người đang phụ trách; khách mới → chia theo nhóm A/B/C (tối / Chủ nhật / lễ: người trực). Quản lý / Quản trị chọn tay được người nhận. Cùng số nhập 2 lần trong ngày vào cùng sản phẩm thì CRM chặn. Xem ai nhập ở Nhật ký "Nhập số nhanh". File số quảng cáo giờ được đọc **mỗi phút** từ 7h đến 22h (trước đây 10 phút).
+1. Mở hồ sơ khách.
+2. Bấm **⚙️ Sửa thông tin**.
+3. Ở ô **Người phụ trách**, chọn người mới.
+4. Bấm **Lưu thay đổi**.
 
-**Khi CRM tự chia, người nhặt số làm gì?** Chỉ dán ngày, tên, số điện thoại (và Nguồn, Chiến dịch) vào file, **để trống ô Sale**. Khoảng 10 phút sau CRM tự ghi tên sale vào ô Sale và nhắn Telegram cho sale. **Không gõ tên sale sẵn theo lượt** như trước: ô Sale đã có tên thì CRM giữ nguyên, không chia theo nhóm. Khách xin gặp đúng 1 bạn thì gõ tên bạn đó ngay lúc dán số. Cần nhanh thì Quản trị bấm **🔄 Lấy số mới ngay**.
+Khách hỏi (chưa mua) cũng làm giống vậy: mở khách hỏi, đổi ô **Người phụ trách** rồi lưu.
 
-**Cài đặt → 🤝 Chia khách → 🔀 Khách mới giao cho ai:**
+<a id="gk-2"></a>
+**Việc 2. Chuyển hết khách của 1 sale sang người khác**
 
-- **Khách mới được giao thế nào:**
-    - *Tự chia đều*: lần lượt cho những người đang bật "Nhận khách mới".
-    - *Quản lý giao tay*: khách mới chờ quản lý giao.
-    - *Kho chung*: khách mới nằm ở Kho chung. Ai xác nhận đơn hoặc chăm sóc trước thì được khách.
-- **Khách để lại số trên web** (nhận ebook, xin vào nhóm Zalo, form liên hệ): dù chọn chế độ nào, khách mới chưa từng mua **luôn chờ quản lý giao**. Sale không thấy và không tự nhận được. Giao ở tab **Hôm nay → 🧺 Kho chung**, hoặc tab **Khách hỏi** bấm mục **🧺 Chờ giao** để xem danh sách. Khách đã có người phụ trách từ trước thì vẫn về người đó.
-- **⏳ Số chưa chốt tự về Kho chung** (chỉ chạy ở chế độ *Kho chung*; bật lại 13/11/2026 sau họp sale). Quản trị bật / tắt ở **Cài đặt → Chia khách → ô Bật Kho chung**. Luật đầy đủ cho sale: trang [Luật Kho chung](/huong-dan/kho-chung/).
-    - **3 mốc về kho** (mỗi mốc 1 ô, ghi 0 = tắt; gợi ý 2 / 10 / 30 ngày): ① chưa liên hệ lần nào sau N ngày kể từ lúc giao · ② đã liên hệ nhưng không chăm lại N ngày · ③ giữ tối đa N ngày. "Liên hệ" = sale ghi 💬 Tư vấn / Ghi nhanh / 📣 Gửi ưu đãi trên CRM. Có hẹn gọi lại (tối đa 30 ngày) thì giữ.
-    - **Chỉ áp cho số công ty giao** (file số quảng cáo, web, quản lý giao). Không áp cho khách sale tự tìm, khách cũ giới thiệu, file cũ. Mỗi số về kho tối đa 2 lần.
-    - **Ô thứ hai:** mỗi người nhận từ kho tối đa bao nhiêu số / ngày (mặc định 10, 0 = không giới hạn).
-    - **Khách hỏi quảng cáo "Không mua" quá 75 ngày** mà người giữ chưa gọi lại → tự mở lại và về kho (mỗi lượt tối đa 20 số). Không áp cho số không liên lạc được, khách đã mua, hỏi quá 180 ngày.
-    - **Sale tự trả số** bằng nút **🧺 Trả số này về Kho chung** (bắt buộc ghi lý do); từ 18/11/2026 **khách đã mua** cũng trả được ở hồ sơ khách (nút **🧺 Trả khách này về Kho chung**), nhật ký ghi "Khách đã mua, tự trả".
-    - **Báo tin:** sale được Telegram báo trước 1 ngày; khi số về kho thì báo sale và nhóm; khi có người nhận số, người giữ cũ được báo để ngừng nhắn Zalo khách. Nhật ký ghi dòng **Về kho chung**.
-    - **Đơn web qua link của sale khác:** người giữ đang chăm (chưa chạm mốc ①②, hoặc có hẹn) thì đơn tính cho người giữ; quá mốc thì tính cho sale gửi link.
-- **Ai được nhận khách mới**: bật hoặc tắt cho từng người. Ví dụ tắt khi nghỉ phép.
-- **Chia đều khách chưa ai phụ trách**: dùng 1 lần cho khách cũ.
-- **Chuyển toàn bộ khách của A sang B**: dùng khi có người nghỉ việc.
+Dùng khi có người nghỉ việc, hoặc đổi sang việc khác.
 
-**Cài đặt → 🤝 Chia khách → 👯 Khách trùng sale:** khách có trong file của 2 sale trở lên. Mỗi khách chỉ để **1 người giữ**.
-
-1. Xem khách có trong file của ai, ai đã bán bao nhiêu.
-2. Chọn người giữ (máy đã gợi ý sẵn). Bấm **Chốt**. Hoặc bấm **Chốt cả … khách theo lựa chọn đang hiện**.
-3. Chốt rồi thì máy không báo trùng nữa. Không cần nhắc các bạn xoá dòng trong file.
-
-- Cột **"Trùng sale"** trong file số quảng cáo và người phụ trách trên CRM luôn khớp nhau. **Sửa ở đâu sau cùng thì lấy theo đó** (khoảng 10 phút sau).
-- Sale kia vẫn lên đơn cho khách đó thì doanh số vẫn tính cho người lên đơn. Chỉ việc chăm sóc là của người giữ.
-- Muốn xem ngay thì bấm **🔄 Quét lại file sale**.
-
-**Cài đặt → 🤝 Chia khách → 🔗 Khách dùng nhiều số:** bấm **Xem khách nghi trùng**. Chọn số chính → **🔗 Gộp vào số đã chọn**. Không phải 1 người thì bấm **Không phải 1 người**.
-
-**Khi có người nghỉ việc:**
+1. Vào **Cài đặt → 🤝 Chia khách**, bấm dòng đầu tiên **🔁 Chuyển khách**.
+2. Ô **Chuyển toàn bộ khách của**: chọn người cũ. Ô **sang**: chọn người nhận.
+3. Bấm **Chuyển khách**, rồi bấm **OK** để xác nhận. CRM chuyển cả khách đã mua và khách hỏi.
+4. Nếu người cũ nghỉ hẳn: Quản trị vào **Cài đặt → Nhân sự**, bỏ tích **Đang dùng** của người đó (không cần xoá), bấm **Lưu nhân sự**.
 
 [[steps:ql-nghi]]
+
+<a id="gk-3"></a>
+**Việc 3. Chọn cách chia khách mới**
+
+Vào **Cài đặt → 🤝 Chia khách → 🔀 Khách mới giao cho ai**, chọn 1 trong 3 cách:
+
+| Cách | Khách mới đi đâu |
+| --- | --- |
+| **Tự chia đều** | Lần lượt cho từng người đang bật **Nhận khách mới** |
+| **Quản lý giao tay** | Nằm chờ, quản lý giao cho ai thì người đó nhận |
+| **Kho chung** | Nằm ở Kho chung, sale nào nhận trước thì được khách |
+
+Cần nhớ thêm:
+
+- **Khách để lại số trên web** (nhận ebook, xin vào nhóm Zalo, form liên hệ) mà chưa từng mua thì **luôn chờ quản lý giao**, chọn cách nào cũng vậy. Giao ở tab **Hôm nay → 🧺 Kho chung**, hoặc tab **Khách hỏi → 🧺 Chờ giao**.
+- **Ai được nhận khách mới:** bật hoặc tắt cho từng người. Người nghỉ phép hoặc kiêm kho thì tắt.
+- **Khách chưa ai phụ trách:** vào **🔁 Chuyển khách**, bấm **Chia đều cho những người đang “Nhận khách mới”**.
+
+<a id="gk-4"></a>
+**Việc 4. Khách trùng sale, khách dùng nhiều số**
+
+**👯 Khách trùng sale** (1 khách có trong file của 2 sale trở lên), ở **Cài đặt → 🤝 Chia khách**:
+
+1. Xem khách có trong file của ai, ai đã bán bao nhiêu.
+2. Chọn người giữ (máy đã gợi ý sẵn), bấm **Chốt**. Muốn chốt nhanh thì bấm **Chốt cả … khách theo lựa chọn đang hiện**.
+3. Xong. Máy không báo trùng nữa, không cần nhắc sale xoá dòng trong file.
+
+Cần nhớ: sale kia vẫn lên đơn cho khách đó được, và doanh số tính cho người lên đơn. Chỉ việc chăm sóc là của người giữ. Muốn máy xem lại ngay thì bấm **🔄 Quét lại file sale**.
+
+**🔗 Khách dùng nhiều số**, cũng ở **Cài đặt → 🤝 Chia khách**: bấm **Xem khách nghi trùng** → chọn số chính → bấm **🔗 Gộp vào số đã chọn**. Nếu không phải 1 người thì bấm **Không phải 1 người**.
+
+<a id="gk-5"></a>
+**Việc 5. Số quảng cáo: chia theo nhóm, lịch trực, nhập số nhanh**
+
+**① CRM tự chia số theo nhóm 🟢 A / 🟠 B / 🔴 C**
+
+- **Mở ở đâu:** **Cài đặt → Đồng bộ → 📣 File số quảng cáo chung → 🅰️🅱️©️ Chia số quảng cáo theo nhóm**.
+- **Bật thế nào:** bấm **⚙️ Cài đặt** của file → chọn **CRM tự chia**.
+- **Chia ra sao:** mỗi vòng nhóm A nhận 3 số, B nhận 2, C nhận 1. Mỗi người tối đa 10 số / ngày. Khách cũ vẫn về sale cũ.
+- **Xếp nhóm theo gì:** 1đ quảng cáo mang về bao nhiêu tiền trong 60 ngày gần nhất (đơn hoàn bị trừ cả phí ship mất), và % số được gọi ngay trong ngày. CRM tự xếp lại 7 ngày / lần. Quản trị bấm **↻ Xếp lại ngay** khi cần.
+- **Người nhặt số làm gì:** chỉ dán ngày, tên, số điện thoại vào file, **để trống ô Sale**. Khoảng 10 phút sau CRM tự điền tên sale và nhắn Telegram cho sale. Khách xin gặp đúng 1 bạn thì gõ tên bạn đó vào ô Sale. Cần nhanh thì Quản trị bấm **🔄 Lấy số mới ngay**.
+
+**② 🗓 Lịch trực số tối / Chủ nhật / ngày lễ**
+
+Mở ở **Thêm → 🗓 Lịch trực số quảng cáo**.
+
+1. **👤 Người phụ trách chia số:** chọn 1 người xếp lịch và nhặt số ban ngày. Để trống thì sale cùng trực page tự nhặt số như trước.
+2. **☀️ Ban ngày:** chọn người nhặt số cho từng ngày từ thứ 2 đến thứ 7. Để trống thì người phụ trách chia số làm.
+3. **🌙 Tối / Chủ nhật:** bấm tên sale vào từng ca. Xếp 1 lần, các tuần sau tự lặp lại.
+4. **📅 4 tuần tới:** muốn đổi riêng 1 ngày (đổi ca, nghỉ phép) thì bấm tên ở ngày đó. Bấm ↺ để về lịch tuần.
+5. Bấm **💾 Lưu lịch**.
+
+Sau đó máy tự làm:
+
+- Nhắc người trực qua Telegram lúc vào ca. Sale thấy ca của mình ở đầu tab Hôm nay.
+- Ca nào trống thì chia số cho mọi người như ban ngày.
+- Thứ 6 lúc 9h, nhắc người phụ trách nếu tuần sau còn ca trống.
+- **⏰ Báo số về chậm** (8h – 21h30): Facebook có thêm từ 3 tin nhắn quảng cáo mà 2 tiếng chưa có số mới thì báo người đang trực và anh Sơn. Nhận tin thì mở page xem khách nào chưa được trả lời, xin số.
+- **🙋 Ca khó trên Fanpage** cũng giao theo lịch này.
+
+**③ ⚡ Nhập số quảng cáo nhanh**
+
+Người trực page vào **Khách hỏi → ⚡ Nhập số quảng cáo**, dán tin nhắn của khách, bấm **⚡ Giao ngay**. Vài giây sau sale có tin Telegram, CRM tự ghi dòng vào file.
+
+- Khách cũ → về người đang phụ trách. Khách mới → chia theo nhóm A/B/C (tối, Chủ nhật, lễ thì về người trực).
+- Quản lý, Quản trị chọn tay được người nhận.
+- Cùng 1 số nhập 2 lần trong ngày cho cùng sản phẩm thì CRM chặn.
+
+<a id="gk-6"></a>
+**Việc 6. Kho chung: số chưa chốt tự về kho** (chỉ khi chọn cách **Kho chung** ở Việc 3)
+
+Quản trị bật / tắt ở **Cài đặt → 🤝 Chia khách → ô Bật Kho chung**. Luật đầy đủ để gửi sale: [Luật Kho chung](/huong-dan/kho-chung/).
+
+- **3 mốc về kho** (ghi 0 là tắt mốc đó; gợi ý 2 / 10 / 30 ngày):
+    1. Giao rồi mà N ngày chưa liên hệ lần nào.
+    2. Đã liên hệ nhưng N ngày không chăm lại.
+    3. Giữ quá N ngày.
+- **"Liên hệ"** là sale ghi 💬 Tư vấn, Ghi nhanh hoặc 📣 Gửi ưu đãi trên CRM. Có hẹn gọi lại (tối đa 30 ngày) thì vẫn giữ.
+- **Chỉ áp cho số công ty giao** (số quảng cáo, khách từ web, quản lý giao). Khách sale tự tìm, khách cũ giới thiệu thì không áp. Mỗi số về kho tối đa 2 lần.
+- **Mỗi người nhận từ kho tối đa bao nhiêu số / ngày:** ghi ở ô thứ hai (mặc định 10, ghi 0 là không giới hạn).
+- **Khách hỏi quảng cáo "Không mua" quá 75 ngày** mà chưa ai gọi lại thì tự về kho.
+- **Sale tự trả số** bằng nút **🧺 Trả số này về Kho chung** (phải ghi lý do). Khách đã mua thì trả ở hồ sơ khách bằng nút **🧺 Trả khách này về Kho chung**.
+- **Báo tin:** sale được báo trước 1 ngày. Khi số về kho, máy báo sale và nhóm. Khi có người nhận, người giữ cũ được báo để ngừng nhắn Zalo khách.
+- **Đơn web qua link của sale khác:** người giữ còn đang chăm (chưa quá mốc 1, 2, hoặc có hẹn) thì đơn tính cho người giữ. Quá mốc thì tính cho sale gửi link.
 
 ## Khách sale báo ngừng liên hệ
 
