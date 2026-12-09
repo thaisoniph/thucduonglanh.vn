@@ -5,6 +5,7 @@
  *  - 🤝 Cả nhóm đạt X% mục tiêu tháng (tổng mục tiêu của người bán đang làm).
  *  - 🌱🔥🏆 "<người> đã đạt 50 / 80 / 100% mục tiêu tháng của mình": tính theo % mục tiêu RIÊNG (người mới mục tiêu nhỏ vẫn được khen),
  *    giờ tin = lúc đơn vượt mốc. Chưa tới mốc thì không có tin gì, nên không ai bị lộ là ít đơn.
+ *  - 🎁 "<người> vừa nhận thưởng khách tự mang về" (09/12/2026, không ghi tiền cho người khác).
  *  - 🏁 "<người> đã chăm sóc xong hết khách hôm nay": app.js gửi bt_done khi danh sách Hôm nay về 0 (mỗi người 1 lần/ngày).
  *  - 💬 Lời khen của khách (14/11/2026): sale tích ⭐ khi ghi chăm sóc, hoặc ghi tay. 3 lời khen mới nhất 30 ngày, tên khách + tỉnh, KHÔNG số điện thoại.
  *  - 🙈 Ai tích "Ẩn tên mình" (bảng bt_hide) thì mọi tin về người đó ghi "Một bạn trong nhóm"; chỉ chính người đó thấy "Bạn".
@@ -72,6 +73,13 @@ export async function btFeed(x, u) {
   }
   const evs = await all(x.db, 'SELECT day, email, name, kind, n, at FROM bt_event WHERE at > ? ORDER BY at DESC LIMIT 30', since);
   for (const e of evs) items.push({ k: 'd' + e.day + ':' + hk(e.email), at: e.at, who: shown(e.name) === SOMEONE ? '' : e.name, me0: e.name === u.name, ic: '🏁', t: shown(e.name) + ' đã chăm sóc xong hết ' + (e.n ? e.n + ' khách' : 'khách') + ' hôm nay' + (e.day !== fmtDate(now, 'yyyy-MM-dd') ? ' (hôm qua)' : '') });
+  // 🎁 09/12/2026 anh Sơn: sale vừa được ghi thưởng khách tự mang về / được giới thiệu (partner.js refSaleAuto ghi logs) → cả nhóm thấy để cùng xin khách cũ giới thiệu.
+  //    Người khác không thấy số tiền (giữ luật thi đua không so tiền), chính người đó thấy "+100.000 ₫".
+  for (const g of await all(x.db, "SELECT rid, time, result FROM logs WHERE what = 'Thưởng khách tự mang về' AND time > ? ORDER BY time DESC LIMIT 10", since).catch(() => [])) {
+    const i = String(g.result || '').lastIndexOf(' +'), n = i > 0 ? g.result.slice(0, i) : '', amt = i > 0 ? g.result.slice(i + 1) : ''; if (!n) continue;
+    const me = n === u.name, w = me ? 'Bạn' : shown(n);
+    items.push({ k: 'rb' + (g.rid || g.time) + ':' + hk(n), at: g.time, who: w === SOMEONE ? '' : n, me0: me, ic: '🎁', t: w + ' vừa nhận thưởng khách tự mang về' + (me ? ' ' + amt : '') + ': khách mới do khách cũ giới thiệu / tự tìm đã nhận hàng. Mình cùng xin khách cũ giới thiệu người thân nhé!' });
+  }
   items.sort((a, b) => b.at - a.at);
   const pr = await all(x.db, 'SELECT id, at, cname, prov, text, by_email, by_name FROM bt_praise WHERE del = 0 AND at > ? ORDER BY at DESC LIMIT 3', now - 30 * DAY);
   const praise = pr.map(p => ({ k: 'p' + p.id, id: p.id, at: p.at, who: shown(p.by_name) === SOMEONE ? '' : p.by_name, me0: p.by_name === u.name, ic: '💬', pr: 1, t: (p.cname || 'Khách') + (p.prov ? ' (' + p.prov + ')' : '') + ': “' + p.text + '”' + (p.by_name && shown(p.by_name) !== SOMEONE ? ' · cảm ơn ' + p.by_name : ''), del: p.by_email === u.email || u.level >= 2 }));

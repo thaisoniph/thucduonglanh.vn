@@ -31,6 +31,7 @@ Tin tự lên khi:
 | 🎉 *Hôm nay cả nhà mình đã chốt 9 đơn, cùng cố lên nhé!* | Số đơn chung cả nhóm trong ngày, **không ghi tên ai** (sáng sớm chưa có đơn thì hiện số hôm qua) |
 | 🤝 *Cả nhóm đã đi được 62% mục tiêu tháng 11* | Cả nhóm cùng tiến về mục tiêu tháng |
 | 🌱 🔥 🏆 *Hoa đã đạt 50% / 80% / 100% mục tiêu tháng của mình* | Một bạn chạm mốc **mục tiêu riêng** của mình. Bạn mới có mục tiêu nhỏ vẫn được khen như mọi người |
+| 🎁 *Chang vừa nhận thưởng khách tự mang về* | Khách mới do khách cũ giới thiệu (hoặc bạn tự tìm) đã nhận hàng, CRM ghi thưởng. Người khác không thấy số tiền, chỉ bạn thấy |
 | 🏁 *Huy đã chăm sóc xong hết 12 khách hôm nay* | Một người làm xong hết danh sách chăm sóc trong ngày |
 | 💬 *Cô Hoa (Nghệ An): "Uống trà 2 tuần thấy ngủ ngon hơn" · cảm ơn Lan* | Bạn ghi lời khen của khách (xem cách ghi ở dưới) |
 

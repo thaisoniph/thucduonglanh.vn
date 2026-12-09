@@ -248,6 +248,7 @@ export async function refSaleAuto(x) {
     const add = due - (r.amount || 0), next = steps.filter(t => t[1] > due)[0];
     await run(x.db, 'UPDATE ref_sale SET amount = ?, ok_at = coalesce(ok_at, ?), order_id = ? WHERE phone = ?', due, Date.now(), G.lastD ? G.lastD.id : '', r.phone);
     await run(x.db, "INSERT INTO ref_pay (phone, who, kind, amount, at, note) VALUES (?, ?, 'sale', ?, ?, ?)", r.phone, r.sale, add, payAt(G.lastD), 'Khách mua ' + fmt(G.dlv));
+    await run(x.db, 'INSERT INTO logs (time, by_name, what, ref, name, result, note) VALUES (?, ?, ?, ?, ?, ?, ?)', Date.now(), 'Hoa hồng (tự động)', 'Thưởng khách tự mang về', r.phone, nm, r.sale + ' +' + fmt(add), 'Khách mua ' + fmt(G.dlv)); // 📣 Tin vui đọc dòng này
     out.push({ owner: r.sale, text: '🎉 ' + r.sale + ' +' + fmt(add) + ' thưởng giới thiệu: ' + nm + ' (do ' + (rc.name || r.ref_phone) + ' giới thiệu) đã nhận hàng ' + fmt(G.dlv) + '.' + (next && Date.now() < G.end ? ' Mua đủ ' + fmt(next[0]) + ' trước ' + vnDay(G.end).split('-').reverse().join('/') + ' là thêm ' + fmt(next[1] - due) + '.' : '') });
   }
   return out;
@@ -356,11 +357,11 @@ async function newGoods(x, phone, winDays) {
   return { first: os[0], t0, end, all: w.reduce((a, o) => a + g(o), 0), ready: rd.reduce((a, o) => a + g(o), 0), last: rd[rd.length - 1] || null,
     dlv: dv.reduce((a, o) => a + g(o), 0), lastD: dv[dv.length - 1] || null }; // dlv: thưởng sale ghi ngay khi giao thành công (09/12/2026)
 }
-/** 09/12/2026 anh Sơn: thưởng sale tính vào tháng lên đơn nếu giao thành công trước khi chốt lương (hết ngày PAY_CUT tháng sau, giống payMon ở crm/app.js); giao sau đó → tháng giao. */
+/** 09/12/2026 anh Sơn: thưởng sale tính vào tháng lên đơn nếu được ghi trước khi chốt lương (hết ngày PAY_CUT tháng sau, giống payMon ở crm/app.js); muộn hơn → tháng ghi. */
 const PAY_CUT = 10;
 function payAt(o) {
   const t = Number(o && o.time) || Date.now(), d = new Date(t + 7 * 3600e3), cut = Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1) - 7 * 3600e3 + PAY_CUT * DAY;
-  return (Number(o && o.received_at) || Date.now()) < cut ? t : Date.now();
+  return Date.now() < cut ? t : Date.now(); // ghi sau khi đã chốt lương tháng đó (vd quản lý duyệt muộn) → không lùi về tháng đã chốt
 }
 const comm = o => Math.max(0, Math.round(((Number(o.total) || 0) - (Number(o.shipping) || 0)) * (Number(o.partner_rate) || 0) / 100));
 function mask(name, phone) {
