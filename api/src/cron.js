@@ -159,13 +159,14 @@ export async function adsFast(x) {
   const ads = await adsCfg(x); if (ads && ads.auto) { await adsRun(x, true); await kvSet(x.db, 'ads_fast_at', String(Date.now())); } // ads_fast_at: biết lượt 1 phút có chạy
 }
 export async function scheduled(x, cron) {
-  if (cron === '* * * * *') { try { await ttmTick(x); } catch (e) { console.error('ttmTick', e.message); } return adsFast(x); } // 💬 tin nhắn TikTok mỗi phút, cả đêm (ttm.js)
+  const on = f => !(x.env.OFF || '').split(',').includes(f); // 🏢 tính năng tắt theo công ty: biến OFF trong wrangler (CRM Việt An 10/12/2026), Thực Dưỡng Lành để trống = chạy hết
+  if (cron === '* * * * *') { if (on('tiktok')) try { await ttmTick(x); } catch (e) { console.error('ttmTick', e.message); } return on('marketing') ? adsFast(x) : undefined; } // 💬 tin nhắn TikTok mỗi phút, cả đêm (ttm.js)
   if (!await kvGet(x.db, 'migrated')) return;
   const now = Date.now(), vn = new Date(now + 7 * 3600e3);
-  try { await mkSchTick(x, { mktFbEdit, crmLog, crmUsers, telegramUser }); } catch (e) { console.error('mkSchTick', e.message); } // 🕛 áp thay đổi quảng cáo lúc 0h theo múi giờ tài khoản (mksch.js), chạy cả đêm
+  if (on('marketing')) try { await mkSchTick(x, { mktFbEdit, crmLog, crmUsers, telegramUser }); } catch (e) { console.error('mkSchTick', e.message); } // 🕛 áp thay đổi quảng cáo lúc 0h theo múi giờ tài khoản (mksch.js), chạy cả đêm
   if (vn.getUTCHours() === 3 && vn.getUTCMinutes() < 10) x.later(x.db.prepare("DELETE FROM kv WHERE exp IS NOT NULL AND exp < ? AND (k LIKE 'rl\\_%' ESCAPE '\\' OR k LIKE 'otpn\\_%' ESCAPE '\\' OR k LIKE 'cotpn\\_%' ESCAPE '\\' OR k LIKE 'reff\\_%' ESCAPE '\\' OR k LIKE 'chat\\_ip\\_%' ESCAPE '\\')").bind(now).run().catch(e => console.error('kv clean', e.message))); // 🧹 3h sáng: xoá bộ đếm giới hạn đã hết hạn (kvIncr, 25/11/2026)
   if (vn.getUTCHours() < 7 || vn.getUTCHours() >= 22) return; // ban đêm
-  if (vn.getUTCMinutes() >= 20 && vn.getUTCMinutes() < 30) x.later(mkSnapBuild(x).catch(e => console.error('mkSnap', e.message))); // 📊 bảng số cho lệnh /so Telegram (mktg.js), 1 tiếng / lần (22h–7h) không ai làm việc → nghỉ, đỡ tốn lượt đọc
+  if (vn.getUTCMinutes() >= 20 && vn.getUTCMinutes() < 30) on('marketing') && x.later(mkSnapBuild(x).catch(e => console.error('mkSnap', e.message))); // 📊 bảng số cho lệnh /so Telegram (mktg.js), 1 tiếng / lần (22h–7h) không ai làm việc → nghỉ, đỡ tốn lượt đọc
   if (vn.getUTCDay() === 1 && vn.getUTCHours() >= 9) x.later(nccDriveTick(x).catch(e => console.error('nccDrive', e.message))); // ☁️ thứ Hai: chép chứng từ nhà cung cấp lên Google Drive (ncc.js)
   if (vn.getUTCHours() === 7 && vn.getUTCMinutes() >= 30 && vn.getUTCMinutes() < 50) { // 💼 7h30: tự đọc link Google Sheet kế toán (lượt riêng, lỗi không ảnh hưởng tin 8h)
     const fk = 'finsync_' + fmtDate(now, 'yyyyMMdd');
@@ -184,34 +185,34 @@ export async function scheduled(x, cron) {
     if (!await kvGet(x.db, kk)) { await kvSet(x.db, kk, '1', 2 * DAY); try { await khoMorning(x); } catch (e) { console.error('khoMorning', e.message); } }
     const wk = 'insw_' + fmtDate(now, 'yyyyMMdd'); // 📊 thứ Hai: tin content tuần (insight.js insWeekly) cho Quản trị, Quản lý, Marketing
     const imk = 'insm_' + fmtDate(now, 'yyyyMM'); // 🔍 mùng 1: tự tìm tension mới từ lời khách (inskill.js insMonthly, 02/12/2026)
-    if (vn.getUTCDate() === 1 && !await kvGet(x.db, imk)) { await kvSet(x.db, imk, '1', 40 * DAY); x.later((async () => { const t = await insMonthly(x); if (t) for (const u of await crmUsers(x)) if (u.active && u.tg && (u.level >= 2 || u.role === 'Marketing')) await telegramTo(x.env, u.tg, t); })().catch(e => console.error('insMonthly', e.message))); }
-    if (vn.getUTCDay() === 1 && !await kvGet(x.db, wk)) { await kvSet(x.db, wk, '1', 2 * DAY); try { const t = await insWeekly(x); for (const u of await crmUsers(x)) if (u.active && u.tg && (u.level >= 2 || u.role === 'Marketing')) await telegramTo(x.env, u.tg, t); } catch (e) { console.error('insWeekly', e.message); } }
-    x.later(ytWeekly(x).catch(e => console.error('ytWeekly', e.message))); // ▶️ thứ Hai: báo cáo YouTube (yt.js), chạy nền 1–2 phút
-    x.later(kenhMonthly(x).catch(e => console.error('kenhMonthly', e.message))); // 📺 mùng 1: lấy video nhiều view của kênh mẫu + nhắc Marketing (yt.js)
+    if (on('noi-dung') && vn.getUTCDate() === 1 && !await kvGet(x.db, imk)) { await kvSet(x.db, imk, '1', 40 * DAY); x.later((async () => { const t = await insMonthly(x); if (t) for (const u of await crmUsers(x)) if (u.active && u.tg && (u.level >= 2 || u.role === 'Marketing')) await telegramTo(x.env, u.tg, t); })().catch(e => console.error('insMonthly', e.message))); }
+    if (on('noi-dung') && vn.getUTCDay() === 1 && !await kvGet(x.db, wk)) { await kvSet(x.db, wk, '1', 2 * DAY); try { const t = await insWeekly(x); for (const u of await crmUsers(x)) if (u.active && u.tg && (u.level >= 2 || u.role === 'Marketing')) await telegramTo(x.env, u.tg, t); } catch (e) { console.error('insWeekly', e.message); } }
+    if (on('youtube')) x.later(ytWeekly(x).catch(e => console.error('ytWeekly', e.message))); // ▶️ thứ Hai: báo cáo YouTube (yt.js), chạy nền 1–2 phút
+    if (on('youtube')) x.later(kenhMonthly(x).catch(e => console.error('kenhMonthly', e.message))); // 📺 mùng 1: lấy video nhiều view của kênh mẫu + nhắc Marketing (yt.js)
     try { await stRemind(x); } catch (e) { console.error('stRemind', e.message); } // 📗 thứ Hai: Sổ tay doanh nghiệp còn mục chưa xác nhận / quá 90 ngày → Telegram Quản trị (sotay.js)
     const gk = 'gvm_' + fmtDate(now, 'yyyyMMdd'); // ✅ 8h: danh sách việc từng người + nhóm, thứ Hai tổng kết tuần (giaoviec.js)
     if (!await kvGet(x.db, gk)) { await kvSet(x.db, gk, '1', 2 * DAY); try { await gvMorning(x); } catch (e) { console.error('gvMorning', e.message); } }
     const sk = 'sanai_m_' + fmtDate(now, 'yyyyMMdd'); // 🛒 8h: nhắc người phụ trách sàn chấm sức khoẻ shop, thứ Hai xem đối thủ (sanai.js)
-    if (!await kvGet(x.db, sk)) { await kvSet(x.db, sk, '1', 2 * DAY); try { await sanAiMorning(x, await crmUsers(x), telegramTo); } catch (e) { console.error('sanAiMorning', e.message); } }
+    if (on('san') && !await kvGet(x.db, sk)) { await kvSet(x.db, sk, '1', 2 * DAY); try { await sanAiMorning(x, await crmUsers(x), telegramTo); } catch (e) { console.error('sanAiMorning', e.message); } }
     const pk = 'phat_' + fmtDate(now, 'yyyyMMdd'); // 🚨 8h: Phát báo giá 1 SĐT thật vượt trần (mktg.js mkPhatAlert, không AI) → Quản trị, Quản lý, Marketing
-    if (!await kvGet(x.db, pk)) { await kvSet(x.db, pk, '1', 2 * DAY); try { const t = mkPhatAlert(await kvJson(x.db, 'mk_snap', null)); if (t) for (const u of await crmUsers(x)) if (u.active && u.tg && mkSoOk(u)) await telegramTo(x.env, u.tg, t); } catch (e) { console.error('phat', e.message); } }
+    if (on('marketing') && !await kvGet(x.db, pk)) { await kvSet(x.db, pk, '1', 2 * DAY); try { const t = mkPhatAlert(await kvJson(x.db, 'mk_snap', null)); if (t) for (const u of await crmUsers(x)) if (u.active && u.tg && mkSoOk(u)) await telegramTo(x.env, u.tg, t); } catch (e) { console.error('phat', e.message); } }
     const mk = 'mktd_' + fmtDate(now, 'yyyyMMdd'); // tin Telegram marketing buổi sáng
-    if (!await kvGet(x.db, mk)) { await kvSet(x.db, mk, '1', 2 * DAY); try { for (const m of await mktDailyMsgs(x, await crmUsers(x))) await telegramTo(x.env, m.tg, m.text); } catch (e) { console.error('mktDaily', e.message); } }
+    if (on('marketing') && !await kvGet(x.db, mk)) { await kvSet(x.db, mk, '1', 2 * DAY); try { for (const m of await mktDailyMsgs(x, await crmUsers(x))) await telegramTo(x.env, m.tg, m.text); } catch (e) { console.error('mktDaily', e.message); } }
   }
-  if (vn.getUTCHours() === 21 && vn.getUTCMinutes() < 10) { const ek = 'sanai_e_' + fmtDate(now, 'yyyyMMdd'); if (!await kvGet(x.db, ek)) { await kvSet(x.db, ek, '1', 2 * DAY); try { await sanAiEvening(x, await crmUsers(x), telegramTo); } catch (e) { console.error('sanAiEvening', e.message); } } } // 📒 21h nhắc ghi sổ Shopee (sanai.js)
-  try { await shpTick(x, false); } catch (e) { console.error('shpTick', e.message); } // 🔗 Shopee chính chủ: tự lấy số 30 phút / lần khi đã nối (sanshp.js)
+  if (on('san') && vn.getUTCHours() === 21 && vn.getUTCMinutes() < 10) { const ek = 'sanai_e_' + fmtDate(now, 'yyyyMMdd'); if (!await kvGet(x.db, ek)) { await kvSet(x.db, ek, '1', 2 * DAY); try { await sanAiEvening(x, await crmUsers(x), telegramTo); } catch (e) { console.error('sanAiEvening', e.message); } } } // 📒 21h nhắc ghi sổ Shopee (sanai.js)
+  if (on('san')) try { await shpTick(x, false); } catch (e) { console.error('shpTick', e.message); } // 🔗 Shopee chính chủ: tự lấy số 30 phút / lần khi đã nối (sanshp.js)
   if (vn.getUTCHours() >= 8 && vn.getUTCHours() <= 20) { // 💼 ngoài 7h30: đọc lại file kế toán 3 tiếng / lần (gói Workers $5 đủ sức, đọc ~70ms)
     const L = await kvJson(x.db, 'kt_link', null);
     if (L && L.link && now - (L.last || 0) > 3 * 3600e3 && now - (L.errAt || 0) > 3 * 3600e3) { try { await finSync(x); } catch (e) { console.error('finSync', e.message); } }
   }
   try { await dutyTick(x, telegramUser); } catch (e) { console.error('dutyTick', e.message); }
-  try { await qcRetryTick(x); } catch (e) { console.error('qcRetry', e.message); } // 📝 ghi bù số trợ lý Fanpage chưa vào được file số QC (sync.js qcBotQueue)
+  if (on('fanpage')) try { await qcRetryTick(x); } catch (e) { console.error('qcRetry', e.message); } // 📝 ghi bù số trợ lý Fanpage chưa vào được file số QC (sync.js qcBotQueue)
   const ads = await adsCfg(x);
-  if (ads && ads.auto) await adsRun(x, false);
+  if (on('marketing') && ads && ads.auto) await adsRun(x, false);
   const lastAuto = Number(await kvGet(x.db, 'auto_tick_last') || 0);
   if (now - lastAuto > 25 * 60e3 && vn.getUTCHours() >= 7 && vn.getUTCHours() <= 21) {
     await kvSet(x.db, 'auto_tick_last', String(now));
-    try { if (await srcAutoTick(x)) await kvSet(x.db, 'auto_tick_last', String(now - 20 * 60e3)); } catch (e) { console.error('srcAutoTick', e.message); } // chưa hết sheet → 10 phút sau làm tiếp
+    if (on('file-sale')) try { if (await srcAutoTick(x)) await kvSet(x.db, 'auto_tick_last', String(now - 20 * 60e3)); } catch (e) { console.error('srcAutoTick', e.message); } // chưa hết sheet → 10 phút sau làm tiếp
     const lastUni = Number(await kvGet(x.db, 'unify_last') || 0); // gộp tên đọc hết các bảng → 6 tiếng 1 lần là đủ
     if (now - lastUni > 6 * 3600e3) { await kvSet(x.db, 'unify_last', String(now)); try { await unifyNames(x); } catch (e) { console.error('unifyNames', e.message); } try { await unifyProducts(x); } catch (e) { console.error('unifyProducts', e.message); } }
     try { await fixAdsLeads(x); } catch (e) { console.error('fixAdsLeads', e.message); } // 1 lần: khách hỏi ngày tương lai / file QC đã có số tiền đơn
@@ -222,35 +223,35 @@ export async function scheduled(x, cron) {
   try { await hrTick(x, await crmUsers(x)); } catch (e) { console.error('hrTick', e.message); } // 🧑‍💼 AI đọc CV ứng viên mới (≤ 3 hồ sơ / lượt), báo Quản trị; dọn hồ sơ quá 12 tháng (hr.js)
   try { await snhTick(x); } catch (e) { console.error('snhTick', e.message); } // 🎂 sinh nhật nhân sự: ngày 25 báo tháng sau, báo trước 3 ngày (Trưởng ban đời sống + Quản lý)
   try { await gvTick(x); } catch (e) { console.error('gvTick', e.message); } // ✅ việc sắp tới hạn / quá hạn → nhắc qua bot giao việc
-  try { await pmTick(x); } catch (e) { console.error('pmTick', e.message); } // 📣 việc Phòng Marketing AI chờ mà Mac của Lành tắt > 1 tiếng → báo anh 1 lần
+  if (on('phong-ai')) try { await pmTick(x); } catch (e) { console.error('pmTick', e.message); } // 📣 việc Phòng Marketing AI chờ mà Mac của Lành tắt > 1 tiếng → báo anh 1 lần
   try { await tbTick(x); } catch (e) { console.error('tbTick', e.message); } // 📢 thông báo hẹn giờ tới giờ hiện → gửi Telegram (thongbao.js)
-  try { await sanSheetTick(x); } catch (e) { console.error('sanSheet', e.message); } // Google Sheet báo cáo sàn, 30 phút/lần
+  if (on('san')) try { await sanSheetTick(x); } catch (e) { console.error('sanSheet', e.message); } // Google Sheet báo cáo sàn, 30 phút/lần
   try { await fixBestTiepNhan(x); } catch (e) { console.error('fixBestTiepNhan', e.message); } // 1 lần 14/11/2026: trả 7 đơn bị đọc nhầm Đã giao (Best "Tiếp nhận đơn hàng thành công")
-  try { await wbTick(x); } catch (e) { console.error('wbTick', e.message); } // ghi ngược vào file sale (hàng trống: 1 câu đọc theo chỉ mục)
+  if (on('file-sale')) try { await wbTick(x); } catch (e) { console.error('wbTick', e.message); } // ghi ngược vào file sale (hàng trống: 1 câu đọc theo chỉ mục)
   try { await khoTick(x); } catch (e) { console.error('khoTick', e.message); } // 📦 trừ kho theo đơn vừa đổi, báo ngay khi sản phẩm chạm mức cần đặt
   if (!await kvGet(x.db, 'cus_src_v2')) { await kvSet(x.db, 'cus_src_v2', '1'); await kvSet(x.db, 'recalc_all', '1'); } // 12/10/2026: tính lại Nguồn khách cho mọi khách (custSource)
   if (!await kvGet(x.db, 'fam_v2')) { await kvSet(x.db, 'fam_v2', '1'); await kvSet(x.db, 'recalc_all', '1'); } // 11/11/2026: khách quen sản phẩm bỏ giới hạn 180 ngày → tính lại mọi khách 1 lần
   if (await kvGet(x.db, 'recalc_all') === '1') { await kvSet(x.db, 'recalc_all', '0'); try { await recalcAll(x); } catch (e) { console.error('recalcAll', e.message); } } // 1 lần sau khi thêm cột ngày nhận / đơn hoàn / khách quen
   try { await backfillCustomerExtras(x); } catch (e) { console.error('backfill', e.message); } // 1 lần: Zalo / cộng đồng / ngày sinh từ Sheet cũ
-  try { await mktTick(x); } catch (e) { console.error('mktTick', e.message); } // chi phí Facebook Ads: 3 tiếng 1 lần
-  if (Date.now() - Number(await kvGet(x.db, 'sc_auto_at') || 0) > 3 * 3600e3) { await kvSet(x.db, 'sc_auto_at', String(Date.now()), 2 * DAY); x.later((async () => { // 🤖 tự chấm quảng cáo mới + tự lấy kết quả (score.js scoreAuto, 26/11/2026)
+  if (on('marketing')) try { await mktTick(x); } catch (e) { console.error('mktTick', e.message); } // chi phí Facebook Ads: 3 tiếng 1 lần
+  if (on('noi-dung') && Date.now() - Number(await kvGet(x.db, 'sc_auto_at') || 0) > 3 * 3600e3) { await kvSet(x.db, 'sc_auto_at', String(Date.now()), 2 * DAY); x.later((async () => { // 🤖 tự chấm quảng cáo mới + tự lấy kết quả (score.js scoreAuto, 26/11/2026)
     for (const r of await scoreAuto(x, mktAdText)) {
       const L = { ok: '🟢', sua: '🟡', lai: '🔴', luat: '⛔' }[r.v] || '•', t = '<b>🧪 Đã tự chấm quảng cáo mới</b>\n' + esc(r.camp) + '\n' + L + ' <b>' + r.score + '/100</b>' + (r.v === 'luat' ? ' · có chữ dễ phạm luật quảng cáo' : '') + (r.top ? '\n👉 Sửa trước: ' + esc(r.top) : '') + (r.video ? '\n(Máy mới đọc chữ + ảnh bìa, chưa xem video)' : '') + '\n\nXem chi tiết: CRM → 🎯 Insight & nội dung → 🧪 Chấm bài\n' + CRM_URL;
       for (const u of await crmUsers(x)) if (u.active && u.tg && (u.level >= 3 || u.role === 'Marketing')) await telegramTo(x.env, u.tg, t);
     }
   })().catch(e => console.error('scoreAuto', e.message))); }
-  x.later(spRepurposeTick(x).catch(e => console.error('spRepurposeTick', e.message)));
-  x.later(spFillTick(x).catch(e => console.error('spFillTick', e.message))); // 🗂 viết dần kho bài cho sale (spf_fill, 23/11/2026) // ♻️ bài web / nhóm Zalo → bài FB cá nhân + tin Zalo cho sale (13/11/2026)
-  x.later(vqTick(x).catch(e => console.error('vqTick', e.message))); // 🗣 9h mỗi ngày: gom lời khách nguyên văn vào kho + AI phân loại (voc.js)
-  x.later(blogTick(x)); // 📝 trợ lý viết bài web (blog.js): viết nháp trước 1 ngày, đăng bài đã duyệt đúng giờ. Chạy song song vì 1 bài mất 2–5 phút, không để chậm các việc khác
-  try { await zbotTick(x); } catch (e) { console.error('zbotTick', e.message); } // 🤖 trợ lý Zalo: soạn bài đăng nhóm trước 3 ngày (cfg.lead), 📋 tự lập / nhắc duyệt kế hoạch chủ đề, báo khi mất kết nối
-  try { await zsaleTick(x); } catch (e) { console.error('zsaleTick', e.message); } // 👀 Zalo của sale: báo khách chưa được trả lời, báo người đọc mất kết nối, dọn tin cũ
+  if (on('noi-dung')) x.later(spRepurposeTick(x).catch(e => console.error('spRepurposeTick', e.message)));
+  if (on('noi-dung')) x.later(spFillTick(x).catch(e => console.error('spFillTick', e.message))); // 🗂 viết dần kho bài cho sale (spf_fill, 23/11/2026) // ♻️ bài web / nhóm Zalo → bài FB cá nhân + tin Zalo cho sale (13/11/2026)
+  if (on('noi-dung')) x.later(vqTick(x).catch(e => console.error('vqTick', e.message))); // 🗣 9h mỗi ngày: gom lời khách nguyên văn vào kho + AI phân loại (voc.js)
+  if (on('bai-web')) x.later(blogTick(x)); // 📝 trợ lý viết bài web (blog.js): viết nháp trước 1 ngày, đăng bài đã duyệt đúng giờ. Chạy song song vì 1 bài mất 2–5 phút, không để chậm các việc khác
+  if (on('tro-ly-zalo')) try { await zbotTick(x); } catch (e) { console.error('zbotTick', e.message); } // 🤖 trợ lý Zalo: soạn bài đăng nhóm trước 3 ngày (cfg.lead), 📋 tự lập / nhắc duyệt kế hoạch chủ đề, báo khi mất kết nối
+  if (on('zalo-sale')) try { await zsaleTick(x); } catch (e) { console.error('zsaleTick', e.message); } // 👀 Zalo của sale: báo khách chưa được trả lời, báo người đọc mất kết nối, dọn tin cũ
   try { await aiTick(x); } catch (e) { console.error('aiTick', e.message); } // 💳 tiền AI ước tính sắp hết → nhắc Telegram (aiuse.js)
-  try { await flTick(x); } catch (e) { console.error('flTick', e.message); } // 📋 quét biểu mẫu Facebook → CRM + 📡 báo kết quả về Facebook (fblead.js)
-  try { await ytcTick(x); } catch (e) { console.error('ytcTick', e.message); }
-  try { await ttcTick(x); } catch (e) { console.error('ttcTick', e.message); } // 🎵 trợ lý TikTok: đọc bình luận mới, AI soạn trả lời (ttc.js) // ▶️ trợ lý YouTube: đọc bình luận mới, AI soạn trả lời (ytc.js)
-  try { await fpTick(x); } catch (e) { console.error('fpTick', e.message); } // 📘 trợ lý Fanpage: nhắc khách chưa để số, đăng bài tới giờ, soạn bài trước
+  if (on('fanpage')) try { await flTick(x); } catch (e) { console.error('flTick', e.message); } // 📋 quét biểu mẫu Facebook → CRM + 📡 báo kết quả về Facebook (fblead.js)
+  if (on('youtube')) try { await ytcTick(x); } catch (e) { console.error('ytcTick', e.message); }
+  if (on('tiktok')) try { await ttcTick(x); } catch (e) { console.error('ttcTick', e.message); } // 🎵 trợ lý TikTok: đọc bình luận mới, AI soạn trả lời (ttc.js) // ▶️ trợ lý YouTube: đọc bình luận mới, AI soạn trả lời (ytc.js)
+  if (on('fanpage')) try { await fpTick(x); } catch (e) { console.error('fpTick', e.message); } // 📘 trợ lý Fanpage: nhắc khách chưa để số, đăng bài tới giờ, soạn bài trước
   const last = Number(await kvGet(x.db, 'mirror_last') || 0);
-  if (now - last > 6 * 3600e3 - 5 * 60e3) { try { // đọc toàn bộ dữ liệu → 6 tiếng 1 lần
+  if (on('file-sale') && now - last > 6 * 3600e3 - 5 * 60e3) { try { // đọc toàn bộ dữ liệu → 6 tiếng 1 lần
      await mirror(x); } catch (e) { console.error('mirror', e.message); await kvSet(x.db, 'mirror_last', String(now)); await kvSet(x.db, 'mirror_err', fmtDate(now, 'HH:mm dd/MM') + ': ' + String(e.message).slice(0, 300)); } } // lỗi thì 6 tiếng sau mới thử lại (mỗi lần thử đọc hết dữ liệu)
 }

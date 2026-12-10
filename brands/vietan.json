@@ -1,0 +1,64 @@
+{
+  "key": "vietan",
+  "name": "Việt An",
+  "short": "Việt An",
+  "domain": "vietan.example",
+  "note": "CRM Việt An (Pet Lành + men vi sinh), GĐ1 10/12/2026. domain là tạm: chờ anh Sơn chốt tên miền thật rồi sửa 1 chỗ này. Logo: đặt logo.webp, icon-32.png, icon-180.png, icon-512.png vào brands/vietan/ (chưa có thì tạm dùng logo TDL, build báo ⚠️).",
+  "theme": "#2f6f8f",
+  "css": ":root{--primary:#24586f;--primary-2:#2f6f8f;--primary-light:#e6f0f4;--primary-soft:#f2f7f9}",
+  "replace": [
+    [
+      "CRM Thực Dưỡng Lành",
+      "CRM Việt An"
+    ],
+    [
+      "Thực Dưỡng Lành",
+      "Việt An"
+    ],
+    [
+      "thucduonglanh.vn",
+      "{domain}"
+    ],
+    [
+      "thucduonglanh\\.vn",
+      "{domain_re}"
+    ],
+    [
+      "CRM TDL",
+      "CRM Việt An"
+    ],
+    [
+      " TDL'",
+      " VA'"
+    ],
+    [
+      " TDL\"",
+      " VA\""
+    ]
+  ],
+  "cfg": {
+    "products": [],
+    "gifts": [],
+    "web_gift": "",
+    "zalo_group": "",
+    "free_ship_threshold": 0
+  },
+  "off": [
+    "tro-ly-zalo",
+    "zalo-sale",
+    "youtube",
+    "tiktok",
+    "fanpage",
+    "bai-web",
+    "san",
+    "noi-dung",
+    "link-qr",
+    "doi-ai",
+    "tuyen-dung",
+    "hoi-so-lieu",
+    "marketing",
+    "mau-video",
+    "file-sale",
+    "phong-ai"
+  ]
+}

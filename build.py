@@ -4407,7 +4407,10 @@ def crm_gifts():
 
 def build_crm():
     """CRM cho nhân sự tại crm.thucduonglanh.vn: trang tĩnh trong crm/, dữ liệu lấy qua Apps Script. Ra thư mục dist-crm/."""
-    src, out = ROOT / "crm", ROOT / "dist-crm"
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import brand as brandlib  # 🏢 mỗi công ty 1 tệp brands/<key>.json (CRM_BRAND=vietan python3 build.py → dist-crm-vietan/), mặc định tdl không đổi gì
+    B = brandlib.load()
+    src, out = ROOT / "crm", ROOT / ("dist-crm" if B["key"] == "tdl" else "dist-crm-" + B["key"])
     if not src.exists():
         return
     # Trùng tên hàm trong app.js → hàm sau đè hàm trước, cả tab hỏng (10/10/2026: webSrc làm tab Đơn hàng không mở được)
@@ -4465,7 +4468,9 @@ def build_crm():
            "free_ship_threshold": SITE.get("free_ship_threshold", 0), "products": products,
            "zalo_group": SITE.get("zalo_group", ""), "gifts": crm_gifts(),
            "web_gift": (WEB_OFFER.get("gift_title", "") + (" (trị giá " + WEB_OFFER["gift_value"] + ")" if WEB_OFFER.get("gift_value") else "")) if WEB_OFFER.get("gift_enabled") else ""}
-    (out / "crm-data.js").write_text("window.CRM_CONFIG=" + json.dumps(cfg, ensure_ascii=False) + ";\n", "utf-8")
+    cfg.update(B.get("cfg") or {})
+    (out / "crm-data.js").write_text("window.CRM_CONFIG=" + json.dumps(cfg, ensure_ascii=False) + ";\n" +
+                                     ("window.CRM_BRAND=" + json.dumps({"key": B["key"], "name": B["name"], "off": B["off"]}, ensure_ascii=False) + ";\n" if B["key"] != "tdl" else ""), "utf-8")
     (out / "manifest.webmanifest").write_text(json.dumps({
         "name": "CRM Thực Dưỡng Lành", "short_name": "CRM TDL", "start_url": "/", "display": "standalone",
         "background_color": "#f5f4ef", "theme_color": "#24805B",
@@ -4486,6 +4491,20 @@ def build_crm():
         "/qrcode.js\n  Cache-Control: public, max-age=86400\n"
         "/app.js\n  Cache-Control: public, max-age=31536000, immutable\n/app.css\n  Cache-Control: public, max-age=31536000, immutable\n", "utf-8")
     build_guide(out / "huong-dan")
+    if B["key"] != "tdl":  # bản công ty khác: thay chữ thương hiệu, màu, logo trên toàn bộ bản build (mã nguồn giữ nguyên)
+        brandlib.apply_tree(out, B)
+        if B.get("css"):
+            (out / "app.css").write_text((out / "app.css").read_text("utf-8") + B["css"], "utf-8")
+        if B.get("theme"):
+            for f in [out / "index.html"] + list(out.glob("*.webmanifest")):
+                f.write_text(f.read_text("utf-8").replace("#1f5f3a", B["theme"]).replace("#24805B", B["theme"]), "utf-8")
+        bd = ROOT / "brands" / B["key"]
+        miss = [f for f in ("logo.webp", "icon-32.png", "icon-180.png", "icon-512.png") if not (bd / f).exists()]
+        for f in ("logo.webp", "icon-32.png", "icon-180.png", "icon-512.png"):
+            if f not in miss:
+                shutil.copy(bd / f, out / f)
+        if miss:
+            print("⚠️  " + B["name"] + ": chưa có " + ", ".join(miss) + " trong brands/" + B["key"] + "/ → tạm dùng logo Thực Dưỡng Lành")
     print(f"Đã tạo CRM vào {out}")
 
 
