@@ -32,32 +32,47 @@
   ],
   "proofs": [
     {
+      "title": "Product self-declaration",
+      "org": "VitaGreen Group Co., Ltd.",
+      "scope": "Dietary supplement VitaGreen Nutritious Meal, made at Vitanuts Green Nutrition JSC under TCCS/012/VITANUTS/2025. Shelf life 24 months"
+    },
+    {
       "title": "Safety test report (microbiology, toxins, heavy metals)",
       "org": "National Institute for Food Control (NIFC) – Ministry of Health",
-      "number": "",
-      "date": "",
       "scope": "Listeria, Salmonella, Aflatoxin M1 and mercury not detected; lead and tin below the quantification limit"
     },
     {
       "title": "Nutrition test report",
       "org": "National Institute for Food Control (NIFC) – Ministry of Health",
-      "number": "",
-      "date": "",
       "scope": "Per 100g: 436 kcal, protein 11.2g, fiber 2.79g (FOS 1.20g), sodium 171mg"
+    },
+    {
+      "title": "Nutrition test report (2026 batch)",
+      "org": "Quality Assurance and Testing Center 3 (QUATEST 3)",
+      "scope": "Sample manufactured 11/04/2026. Per 100g: 431 kcal, protein 16.1g, fat 13.5g, carbohydrate 61.2g, sodium 161mg"
+    },
+    {
+      "title": "QUATEST 3 test report (sample information page)",
+      "org": "QUATEST 3"
     },
     {
       "title": "Factory certified ISO 22000:2018 (food safety management)",
       "org": "GOOD Vietnam National Certification JSC (GOODVN)",
-      "number": "",
       "date": "Issued 22/09/2025 – valid until 21/09/2028",
       "scope": "Vitanuts factory (Phu Nghia Industrial Park, Hanoi): blending and packing of cereal and nutrition powders"
     },
     {
       "title": "Factory certified GMP (TCVN 5603:2023)",
       "org": "GOOD Vietnam National Certification JSC (GOODVN)",
-      "number": "",
       "date": "Issued 04/04/2026 – valid until 03/04/2029",
       "scope": "Vitanuts factory: production of cereal powders, nutrition powders and powdered seed products"
+    },
+    {
+      "title": "Certificate of analysis: Okinawa Mozuku Fucoidan raw material",
+      "org": "Kanehide Bio Co., Ltd. (Okinawa, Japan)",
+      "number": "Lot 2240826",
+      "date": "30/09/2024 (raw material best before 25/08/2026)",
+      "scope": "Okinawa Mozuku brown seaweed extract powder (Cladosiphon okamuranus): Fucoidan 94.57%, coliforms negative. Measured on the raw material, not on the finished product"
     }
   ],
   "reviews": [],

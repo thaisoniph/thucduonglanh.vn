@@ -26,6 +26,21 @@
   ],
   "proofs": [
     {
+      "title": "Product self-declaration",
+      "org": "Huong Sac Vegan Co., Ltd.",
+      "scope": "Seaweed vegan floss for rice – ingredients: seaweed, vegan \"spare ribs\", sesame, lime leaves, vegetable oil, vegan seasoning. Shelf life 4 months from the production date"
+    },
+    {
+      "title": "Test report (nutrition, heavy metals, toxins)",
+      "org": "Techlab Global JSC (VILAS 217)",
+      "scope": "Per 100g: 562 kcal, protein 36.6g, fat 39.7g, carbohydrate 14.6g, sodium 1,553mg. Aflatoxin B1 and total Aflatoxin not detected; lead 0.090 and cadmium 0.032 mg/kg"
+    },
+    {
+      "title": "Microbiology test report",
+      "org": "Techlab Global JSC (VILAS 217)",
+      "scope": "Salmonella not detected; coliforms, E. coli, yeasts and moulds, Bacillus cereus, Staphylococcus aureus and Clostridium perfringens all below 10 CFU/g"
+    },
+    {
       "title": "Test report",
       "org": "AVATEK Center for Testing and Applied Science Consulting (ISO/IEC 17025)",
       "number": "",

@@ -51,6 +51,7 @@
   "images": [
     "/assets/img/products/bua-an-dinh-duong-1.webp",
     "/assets/img/products/vitanuts-nha-may-gmp-iso.webp",
+    "/assets/img/products/bua-an-fucoidan-okinawa-coa.webp",
     "/assets/img/products/bua-an-dinh-duong-2.webp",
     "/assets/img/products/bua-an-dinh-duong-3.webp",
     "/assets/img/products/bua-an-dinh-duong-4.webp",
@@ -125,6 +126,14 @@
       "date": "Cấp 04/04/2026 – hiệu lực đến 03/04/2029",
       "scope": "Nhà máy Vitanuts: sản xuất bột ngũ cốc, bột dinh dưỡng, sản phẩm từ hạt dạng bột",
       "file": "/assets/uploads/ho-so/vitanuts-gmp.webp"
+    },
+    {
+      "title": "Phiếu phân tích nguyên liệu Fucoidan Okinawa Mozuku (COA)",
+      "org": "Kanehide Bio Co., Ltd. (Okinawa, Nhật Bản)",
+      "number": "Lô 2240826",
+      "date": "30/09/2024 (hạn dùng nguyên liệu 25/08/2026)",
+      "scope": "Bột chiết xuất tảo nâu Okinawa Mozuku (Cladosiphon okamuranus): Fucoidan 94,57%, Coliforms âm tính. Đo trên nguyên liệu, không phải trên thành phẩm",
+      "file": "/assets/uploads/ho-so/bua-an-coa-fucoidan-kanehide.webp"
     }
   ],
   "needs": [
