@@ -2729,6 +2729,7 @@ def page_ocx():
   <details><summary>Một bộ dùng được bao lâu?</summary><p>Bộ 21 Ngày có {n * 15} gói. Uống 2 gói mỗi ngày thì đủ khoảng 3 tuần, 3 gói mỗi ngày thì khoảng 2 tuần. Ở cữ 6 tuần thì gói Trọn 6 Tuần tiện hơn: shop giao 2 lần để trà luôn mới.</p></details>
   <details><summary>Giao hàng và thanh toán thế nào?</summary><p>Shop gọi xác nhận trước khi giao, có thể giao thẳng tới nhà nội hoặc nhà ngoại nơi mẹ đang ở cữ. Miễn phí giao hàng, mẹ nhận hàng rồi trả tiền hoặc chuyển khoản.</p></details>
   <details><summary>Chỉ muốn mua lẻ 1 hộp?</summary><p>Mẹ xem và đặt ở <a href="/san-pham/{p["slug"]}/" data-cta="ocx_single">trang Trà DILVANG</a>. Mua lẻ không kèm quà tặng của bộ.</p></details>
+  <p class="ocx-ps"><b>Tái bút:</b> mẹ chưa chắc bà có ưng vị chè vằng không? Cứ uống thử 3 gói đầu, không ưng thì nhắn shop trong 7 ngày, VitaGreen hoàn tiền 2 hộp chưa bóc. Nhận hàng rồi mới trả tiền. <a href="#dat" data-cta="ocx_ps">Giữ 1 bộ cho mẹ</a></p>
   <p class="ocx-disc">{disc}</p>
 </div></section>
 </div>
@@ -2875,6 +2876,7 @@ def page_qtet():
   <details><summary>Có tự chọn món trong set được không?</summary><p>Có. Nhắn Zalo {esc(hot)}, shop ghép set theo món bố mẹ hay dùng, báo giá trước khi giao.</p></details>
   <details><summary>Bố mẹ đang dùng thuốc, có dùng được không?</summary><p>Sản phẩm là thực phẩm, không phải thuốc. Người đang dùng thuốc hoặc đang theo chế độ ăn của bác sĩ nên hỏi ý kiến bác sĩ trước khi dùng thực phẩm bổ sung.</p></details>
   <details><summary>Đổi trả thế nào?</summary><p>Kiểm tra hàng trước khi trả tiền. Đổi trả trong 7 ngày nếu lỗi nhà sản xuất. Xem <a href="/chinh-sach-doi-tra/">Chính sách đổi trả</a>.</p></details>
+  <p class="ocx-ps"><b>Tái bút:</b> quà Tết thì đúng hẹn mới quý. Đặt trước <b>{QTET["until_far"]}</b> để giao các tỉnh, thành kịp Tết (nội thành Hà Nội trước <b>{QTET["until_hn"]}</b>); chọn chuyển khoản là bố mẹ chỉ việc mở quà. <a href="#set" data-cta="qtet_ps">Chọn set cho bố mẹ</a></p>
   <p class="ocx-disc">{disc}</p>
 </div></section>
 </div>

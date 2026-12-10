@@ -2259,6 +2259,8 @@ body.buy-vis .bvb{opacity:0;visibility:hidden;pointer-events:none}
 .ocx-code{font-weight:700;font-size:1.5rem;color:var(--ox-leaf);letter-spacing:.04em}
 .ocx-faq details{border-bottom:1px solid var(--ox-line);padding:16px 0}
 .ocx-faq summary{cursor:pointer;font-weight:600;list-style:none}
+.ocx-ps{margin:22px 0 4px;padding:14px 16px;border-left:3px solid var(--ox-tea);background:rgba(0,0,0,.03);border-radius:8px;line-height:1.6}
+.ocx-ps a{font-weight:600;white-space:nowrap}
 .ocx-faq summary::-webkit-details-marker{display:none}
 .ocx-faq summary::after{content:"+";float:right;color:var(--ox-tea);font-weight:700}
 .ocx-faq details[open] summary::after{content:"–"}
