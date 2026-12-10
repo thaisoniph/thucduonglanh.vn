@@ -12,6 +12,8 @@ import { canIns } from './insight.js';
 
 const MODEL = 'claude-sonnet-5-5';
 const DUAN0 = ['Thực Dưỡng Lành', 'Pet Lành', 'Dùng chung'];
+/* 10/12/2026 anh Sơn: Thực Dưỡng Lành (VitaGreen), Pet Lành + men vi sinh (Việt An) đều chung anh Sơn + anh Hiếu → kho chạy trên CRM TDL, chia theo dự án.
+ * Người của dự án khác KHÔNG vào bảng users (không lọt bảng lương, danh sách sale, chia số): kv vm_mem { 'Pet Lành': [{ e, n }] } → vmMember tạo tài khoản ảo quyền MEM, chỉ dùng lệnh vm_*. */
 export const LOAI = ['Kể chuyện', 'Bẽ mặt → lật ngược', 'Trước → sau', 'Hướng dẫn / mẹo', 'Review / trải nghiệm', 'Một ngày của tôi (POV)', 'Hỏi đáp / giải thích', 'Hài / tình huống', 'Khác'];
 const QUAY = ['Người thật quay', 'AI làm được', 'Cả hai'];
 const BRIEF0 = { 'Thực Dưỡng Lành': 'Thực Dưỡng Lành (VitaGreen Nutrition): thực phẩm dinh dưỡng, ngũ cốc, bột, trà thảo mộc cho người muốn ăn lành sống khoẻ (mẹ sau sinh, trung niên, nhân viên văn phòng, người ăn chay). Web thucduonglanh.vn, hotline/Zalo 0966 326 522. Thực phẩm bổ sung: không phải là thuốc, không thay thế thuốc chữa bệnh; chỉ nói cảm nhận vị, cách dùng, không hứa công dụng.' };
@@ -19,7 +21,9 @@ const cut = (s, n) => String(s == null ? '' : s).trim().slice(0, n);
 let client = null;
 const ai = env => client || (client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, maxRetries: 1, timeout: 120e3, fetch: aiFetch(env), defaultHeaders: { 'x-tdl-muc': 'video' } }));
 const textOf = res => res.content.filter(b => b.type === 'text').map(b => b.text).join('\n').trim();
-const canUse = canIns; // cùng quyền tab 🎯 Insight & nội dung
+const canUse = u => canIns(u) || (!!u && u.role === MEM); // nhân sự TDL cùng quyền tab 🎯 Insight; thành viên dự án (Pet Lành, men vi sinh…) chỉ vào kho
+export const MEM = 'Thành viên dự án';
+const ALL = 'Dùng chung';
 export const VIDEO_RE = /https?:\/\/(?:[\w-]+\.)?(?:facebook\.com|fb\.watch|fb\.com|tiktok\.com|youtube\.com|youtu\.be|instagram\.com|threads\.net)\/\S+/i;
 
 let schemaOk = false;
@@ -33,6 +37,16 @@ async function schema(db) {
 }
 const platOf = u => /tiktok/i.test(u) ? 'tt' : /youtu/i.test(u) ? 'yt' : /instagram/i.test(u) ? 'ig' : /facebook|fb\./i.test(u) ? 'fb' : 'web';
 async function duAn(x) { const L = await kvJson(x.db, 'vm_duan', null); return Array.isArray(L) && L.length ? L : DUAN0; }
+async function members(x) { return (await kvJson(x.db, 'vm_mem', null)) || {}; }
+/** Thành viên dự án đăng nhập CRM (crm.js gọi khi email không có trong nhân sự) */
+export async function vmMember(x, email) {
+  const M = await members(x), P = (await duAn(x)).filter(p => (M[p] || []).some(m => m.e === email));
+  if (!P.length) return null;
+  const m = M[P[0]].find(z => z.e === email);
+  return { email, name: m.n || email.split('@')[0], role: MEM, level: 0, active: true, proj: P };
+}
+/** Dự án người này được xem / ghi: nhân sự TDL thấy hết, thành viên thấy dự án mình + Dùng chung */
+const mine = (u, P) => u.role === MEM ? P.filter(p => p === ALL || (u.proj || []).includes(p)) : P;
 async function briefs(x) { return Object.assign({}, BRIEF0, (await kvJson(x.db, 'vm_brief', null)) || {}); }
 const pub = r => Object.assign({}, r, { uses: JSON.parse(r.uses || '[]'), txt: undefined });
 
@@ -78,7 +92,8 @@ export async function vmAdd(x, u, d, bg) {
   const url = cut((String(d.url || '').match(VIDEO_RE) || [String(d.url || '')])[0], 500), now = Date.now();
   if (!/^https?:\/\//.test(url)) return { ok: false, error: 'Dán link video (Facebook, TikTok, YouTube, Instagram) nhé.' };
   const dup = await first(x.db, 'SELECT id FROM vd_mau WHERE url = ?', url); if (dup) return { ok: false, error: 'Mẫu này đã có trong kho rồi.', id: dup.id };
-  const P = await duAn(x), m = await meta(url);
+  const P = mine(u, await duAn(x)), m = await meta(url);
+  if (u.role === MEM && !P.includes(d.du_an)) d.du_an = u.proj[0]; // thành viên: lưu vào dự án mình nếu chưa chọn
   let img = '', shot = null;
   if (d.img) { const s = String(d.img), mm = s.match(/^data:(image\/(?:jpeg|png|webp|gif));base64,(.+)$/); const o = await zImgSave(x, s, now); if (o.error) return { ok: false, error: o.error }; img = o.img; if (mm) shot = { mt: mm[1], b64: mm[2] }; }
   if (!img) img = await keepImg(x, m.thumb, now);
@@ -93,7 +108,7 @@ export async function vmAdd(x, u, d, bg) {
 /** ✍️ Làm theo mẫu: kịch bản cho dự án chọn, giữ khung của mẫu, không chép lời / ý độc quyền */
 async function vmUse(x, u, d) {
   const r = await first(x.db, 'SELECT * FROM vd_mau WHERE id = ?', Number(d.id) || 0); if (!r) return { ok: false, error: 'Không thấy mẫu này, tải lại trang nhé.' };
-  const P = await duAn(x), da = P.includes(d.du_an) ? d.du_an : r.du_an || P[0], B = await briefs(x), brief = cut(d.brief, 1500) || B[da] || '';
+  const P = mine(u, await duAn(x)).filter(p => p !== ALL), da = P.includes(d.du_an) ? d.du_an : P.includes(r.du_an) ? r.du_an : P[0], B = await briefs(x), brief = cut(d.brief, 1500) || B[da] || '';
   if (!brief) return { ok: false, error: 'Ghi vài dòng dự án ' + da + ' bán gì, cho ai (ô "Dự án này là gì") để AI viết đúng nhé.' };
   if (cut(d.brief, 1500) && cut(d.brief, 1500) !== B[da]) { const s = (await kvJson(x.db, 'vm_brief', null)) || {}; s[da] = cut(d.brief, 1500); await kvSet(x.db, 'vm_brief', JSON.stringify(s)); }
   const sec = [15, 30, 45, 60, 90].includes(Number(d.sec)) ? Number(d.sec) : 60;
@@ -110,19 +125,24 @@ async function vmUse(x, u, d) {
   return { ok: true, text, du_an: da };
 }
 
+async function rowOk(x, u, id) {
+  const r = await first(x.db, 'SELECT * FROM vd_mau WHERE id = ?', Number(id) || 0);
+  return r && (u.role !== MEM || mine(u, await duAn(x)).includes(r.du_an)) ? r : null;
+}
 export async function crmVm(x, u, d, crmLog) {
   if (!canUse(u)) return { ok: false, error: 'Kho mẫu video cùng quyền với tab Insight & nội dung (Marketing, Quản lý, Quản trị, người phụ trách trợ lý).' };
   await schema(x.db);
   const a = d.action;
   if (a === 'vm_list') {
-    const L = await all(x.db, 'SELECT * FROM vd_mau ORDER BY star DESC, at DESC LIMIT 500');
-    return { ok: true, list: L.map(pub), duan: await duAn(x), loai: LOAI, briefs: await briefs(x), aiOn: !!x.env.ANTHROPIC_API_KEY };
+    const P = mine(u, await duAn(x)), B = await briefs(x), L = (await all(x.db, 'SELECT * FROM vd_mau ORDER BY star DESC, at DESC LIMIT 1000')).filter(m => u.role !== MEM || P.includes(m.du_an));
+    return { ok: true, list: L.map(pub), duan: P, loai: LOAI, briefs: Object.fromEntries(Object.entries(B).filter(([k]) => P.includes(k))), mem: u.level >= 2 ? await members(x) : null, me: u.role === MEM ? u.proj : null, aiOn: !!x.env.ANTHROPIC_API_KEY };
   }
   if (a === 'vm_add' || a === 'vm_use' || a === 'vm_redo') {
     if (!x.env.ANTHROPIC_API_KEY) return { ok: false, error: 'Máy chủ chưa có khoá AI.' };
     const dk = 'vm_ai_' + fmtDate(new Date(), 'yyMMdd'), n = Number(await kvGet(x.db, dk) || 0);
     if (n >= 80) return { ok: false, error: 'Hôm nay đã dùng 80 lần, mai thử tiếp nhé.' };
     await kvSet(x.db, dk, String(n + 1), 2 * DAY);
+    if (a !== 'vm_add' && !await rowOk(x, u, d.id)) return { ok: false, error: 'Không thấy mẫu này, tải lại trang nhé.' };
     try {
       if (a === 'vm_add') { const r = await vmAdd(x, u, d); if (r.ok) await crmLog(x, u, 'Kho mẫu video', '-', '', 'Thêm mẫu video', cut((r.m.du_an || '') + ' · ' + r.m.url, 200)); return r; }
       if (a === 'vm_redo') { await run(x.db, 'UPDATE vd_mau SET note = ?, txt = CASE WHEN ? = \'\' THEN txt ELSE ? END WHERE id = ?', cut(d.note, 1000), String(d.txt || ''), String(d.txt || '').slice(0, 20000), Number(d.id) || 0); const m = await analyze(x, Number(d.id) || 0, null).catch(e => { console.error('vm redo', e.message); return 'err'; }); if (m === 'err') return { ok: false, error: 'AI chưa đọc được, thử lại sau ít phút nhé.' }; return m ? { ok: true, m: pub(m) } : { ok: false, error: 'Không thấy mẫu này.' }; }
@@ -130,17 +150,28 @@ export async function crmVm(x, u, d, crmLog) {
     } catch (e) { return { ok: false, error: 'AI chưa làm xong: ' + String(e.message).slice(0, 150) }; }
   }
   if (a === 'vm_save') { // sửa nhãn dự án, loại, ghi chú, ⭐, xoá
-    const id = Number(d.id) || 0, r = await first(x.db, 'SELECT * FROM vd_mau WHERE id = ?', id); if (!r) return { ok: false, error: 'Không thấy mẫu này, tải lại trang nhé.' };
+    const id = Number(d.id) || 0, r = await rowOk(x, u, id); if (!r) return { ok: false, error: 'Không thấy mẫu này, tải lại trang nhé.' };
     if (d.del) { if (u.level < 2 && r.by_name !== u.name) return { ok: false, error: 'Chỉ người thêm mẫu hoặc Quản lý xoá được.' }; await run(x.db, 'DELETE FROM vd_mau WHERE id = ?', id); return { ok: true }; }
-    const P = await duAn(x);
+    if (u.role === MEM && r.du_an === ALL && r.by_name !== u.name && Object.keys(d).some(k => ['du_an', 'loai', 'note', 'title'].includes(k))) return { ok: false, error: 'Mẫu dùng chung do người khác lưu: bạn chỉ bấm ⭐ được, muốn sửa thì nhờ người lưu.' };
+    const P = mine(u, await duAn(x));
     await run(x.db, 'UPDATE vd_mau SET du_an = ?, loai = ?, note = ?, star = ?, title = ? WHERE id = ?', P.includes(d.du_an) ? d.du_an : r.du_an, LOAI.includes(d.loai) ? d.loai : r.loai,
       d.note == null ? r.note : cut(d.note, 1000), d.star == null ? r.star : d.star ? 1 : 0, cut(d.title, 120) || r.title, id);
     return { ok: true, m: pub(await first(x.db, 'SELECT * FROM vd_mau WHERE id = ?', id)) };
   }
   if (a === 'vm_duan') { // Quản lý / Quản trị thêm, đổi tên dự án
     if (u.level < 2) return { ok: false, error: 'Chỉ Quản lý, Quản trị sửa danh sách dự án.' };
-    const L = [...new Set(String(d.list || '').split('\n').map(s => cut(s, 40)).filter(Boolean))].slice(0, 20); if (!L.length) return { ok: false, error: 'Cần ít nhất 1 dự án.' };
-    await kvSet(x.db, 'vm_duan', JSON.stringify(L)); return { ok: true, duan: L };
+    // d.list = [{ n: tên, brief, mem: "email Tên\n…" }]; Dùng chung luôn có, không có thành viên riêng
+    const R = (Array.isArray(d.list) ? d.list : []).slice(0, 20), L = [], M = {}, B = (await kvJson(x.db, 'vm_brief', null)) || {}, staff = new Set((await all(x.db, 'SELECT email FROM users')).map(r => String(r.email).toLowerCase()));
+    for (const p of R) {
+      const n = cut(p && p.n, 40); if (!n || L.includes(n)) continue; L.push(n);
+      if (n === ALL) continue;
+      if (p.brief != null) B[n] = cut(p.brief, 1500);
+      M[n] = String(p.mem || '').split('\n').map(l => { const e = (l.match(/[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+/) || [''])[0].toLowerCase(); return e && !staff.has(e) ? { e, n: cut(l.replace(e, '').replace(/[,;<>()-]/g, ' ').replace(/\s+/g, ' '), 60) } : null; }).filter(Boolean).slice(0, 50);
+    }
+    if (!L.includes(ALL)) L.push(ALL);
+    await kvSet(x.db, 'vm_duan', JSON.stringify(L)); await kvSet(x.db, 'vm_mem', JSON.stringify(M)); await kvSet(x.db, 'vm_brief', JSON.stringify(B));
+    await crmLog(x, u, 'Kho mẫu video', '-', '', 'Sửa dự án & thành viên', cut(L.join(', '), 200));
+    return { ok: true, duan: L, mem: M, briefs: B };
   }
   return { ok: false, error: 'Không rõ thao tác.' };
 }

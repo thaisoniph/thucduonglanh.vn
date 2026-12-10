@@ -866,11 +866,13 @@
     { id: 'nhan-su', label: 'Hồ sơ nhân sự', short: 'Nhân sự', icon: 'users', min: 2, hr: 1 }, // 🗂 hồ sơ, sinh nhật, thâm niên, điểm mạnh đồng đội ghi nhận, giấy tờ (api/src/hrstaff.js, 15/11/2026): Quản lý + Quản trị
     { id: 'tuyen-dung', label: 'Tuyển dụng', short: 'Tuyển', icon: 'users', min: 2, hr: 1 }, // 🧑‍💼 hồ sơ ứng viên, AI chấm CV, hẹn phỏng vấn, thư mời nhận việc (api/src/hr.js, 15/11/2026): Quản lý + Quản trị, mở thẳng ở hr.thucduonglanh.vn
     { id: 'giao-viec', label: 'Việc tuần', short: 'Việc', icon: 'task', gv: 1 }, // ✅ giao việc + bot Telegram (api/src/giaoviec.js, 14/11/2026): 16/11/2026 chỉ người được bật ✅ Việc tuần (users.gv)
+    { id: 'mau-video', label: 'Kho mẫu video', short: 'Mẫu', icon: 'play', vm: 1 }, // 🎞 chỉ cho thành viên dự án (Pet Lành, men vi sinh…: api vdmau.js vmMember); nhân sự TDL vào từ 🎯 Insight → thẻ 🎞
     { id: 'cai-dat', label: 'Cài đặt', icon: 'gear' }
   ];
   // Marketing: tab Marketing, Link & QR, Khách hỏi (24/10/2026: chỉ xem khách để lại số trên web), Cài đặt
-  function myViews() { return myViews0().filter(function (v) { return !v.gv || !!(S.user && S.user.gv); }); } // ✅ Việc tuần chỉ hiện với người được bật ở Cài đặt → Nhân sự (16/11/2026)
-  function myViews0() { if (isKt()) return VIEWS.filter(function (v) { return v.kt || v.gv || v.id === 'cai-dat'; }); if (isKho()) return VIEWS.filter(function (v) { return v.kho || v.gv || v.id === 'cai-dat'; }); if (isMkt()) return VIEWS.filter(function (v) { return v.mkt || v.gv || v.lq || (v.bw && S.user && S.user.web) || v.id === 'tiem-nang' || v.id === 'cai-dat'; }); return VIEWS.filter(function (v) { return (!v.min || lvl() >= v.min) && (!v.ask || !!(S.user && S.user.ask)) && (!v.lq || lvl() >= 2 || (v.id === 'tro-ly-zalo' && S.user && S.user.zb)) && (!v.bw || lvl() >= 2 || !!(S.user && S.user.web)) && (!v.san || (S.d && S.d.sanOk) || lvl() >= 3) && (!v.kho || khoCan()) && (!v.kt || lvl() >= 3) && (!v.mkt || lvl() >= 3 || mkvOnly()); }); }
+  function myViews() { return myViews0().filter(function (v) { return (!v.vm || isVmMem()) && (!v.gv || !!(S.user && S.user.gv)); }); } // ✅ Việc tuần chỉ hiện với người được bật ở Cài đặt → Nhân sự (16/11/2026)
+  function isVmMem() { return !!(S.user && S.user.role === 'Thành viên dự án'); }
+  function myViews0() { if (isVmMem()) return VIEWS.filter(function (v) { return v.vm; }); if (isKt()) return VIEWS.filter(function (v) { return v.kt || v.gv || v.id === 'cai-dat'; }); if (isKho()) return VIEWS.filter(function (v) { return v.kho || v.gv || v.id === 'cai-dat'; }); if (isMkt()) return VIEWS.filter(function (v) { return v.mkt || v.gv || v.lq || (v.bw && S.user && S.user.web) || v.id === 'tiem-nang' || v.id === 'cai-dat'; }); return VIEWS.filter(function (v) { return (!v.min || lvl() >= v.min) && (!v.ask || !!(S.user && S.user.ask)) && (!v.lq || lvl() >= 2 || (v.id === 'tro-ly-zalo' && S.user && S.user.zb)) && (!v.bw || lvl() >= 2 || !!(S.user && S.user.web)) && (!v.san || (S.d && S.d.sanOk) || lvl() >= 3) && (!v.kho || khoCan()) && (!v.kt || lvl() >= 3) && (!v.mkt || lvl() >= 3 || mkvOnly()); }); }
   function navViews() { return myViews().filter(function (v) { return !gonHid(v) && !((v.san || v.lq || v.bw || v.ask || v.kho || v.kt || v.ait || (v.hr && HOST_KEY !== 'hr') || v.id === 'zalo-sale') && lvl() >= 2 && !isMkt()); }); } // Quản trị: Marketing có trên menu (29/10/2026), Sàn / Link & QR / Zalo / Fanpage vào từ Thêm; Quản lý cũng vậy (anh Sơn 31/10/2026: menu máy tính rối)
   /** Điện thoại (29/10/2026, kiểu Apple): thanh dưới chỉ 4 mục hay dùng + "Thêm"; mục còn lại, Cài đặt, Hướng dẫn, Góp ý nằm ở màn Thêm. Máy tính vẫn hiện đủ. */
   var NAV_FIRST = ['hom-nay', 'tiem-nang', 'khach-hang', 'don-hang', 'bao-cao'];
@@ -950,7 +952,7 @@
     var isCh = function (v) { return v.mkt || v.lq || v.san || v.ait; };
     var h = '<div class="mr"><div class="page-head"><h1>Thêm</h1></div>' +
       '<div class="mr-me"><span class="mr-av">' + esc((S.user.name || '?').trim().split(/\s+/).pop().charAt(0).toUpperCase()) + '</span><span class="mr-t"><b>' + esc(S.user.name) + '</b><small>' + esc(S.user.role || '') + ' · ' + esc(S.user.email || '') + '</small></span></div>' +
-      (isMkt() || isKho() || isKt() ? '' : '<button type="button" class="mr-search" data-mr="search">' + I.search + '<span>Tìm khách, số điện thoại, mã đơn</span></button>') +
+      (isMkt() || isKho() || isKt() || isVmMem() ? '' : '<button type="button" class="mr-search" data-mr="search">' + I.search + '<span>Tìm khách, số điện thoại, mã đơn</span></button>') +
       (gvV ? group('Việc của tôi', vrow(gvV)) : '') +
       (isCeo() ? moreCeo(rest, vrow, row, group) : // Quản trị (11/11/2026, PA A): chia 4 nhóm theo việc
       group('', rest.filter(function (v) { return v.ask; }).map(vrow).join('')) +
@@ -959,8 +961,8 @@
       group('Khác',
         vrow(VIEWS.filter(function (v) { return v.id === 'cai-dat'; })[0]) +
         row('<a class="mr-row" href="/huong-dan/' + (isMkt() ? 'marketing' : isKho() ? 'kho' : isKt() ? 'ke-toan' : 'crm') + '/" target="_blank" rel="noopener">', I.help, '#30b0c7', 'Hướng dẫn sử dụng', 'Cách dùng từng màn hình, có hình', 0) + '</a>' +
-        (isKho() || isKt() ? '' : row('<button type="button" class="mr-row" data-mr="qcq">', '⚡', '#c26a00', 'Nhập số quảng cáo', 'Dán tin nhắn khách → giao sale ngay', 0) + '</button>') +
-        row('<button type="button" class="mr-row" data-mr="duty">', '🗓', '#1f5fa8', 'Lịch trực số quảng cáo', 'Ai trực tối, Chủ nhật, ngày lễ', 0) + '</button>' +
+        (isKho() || isKt() || isVmMem() ? '' : row('<button type="button" class="mr-row" data-mr="qcq">', '⚡', '#c26a00', 'Nhập số quảng cáo', 'Dán tin nhắn khách → giao sale ngay', 0) + '</button>') +
+        (isVmMem() ? '' : row('<button type="button" class="mr-row" data-mr="duty">', '🗓', '#1f5fa8', 'Lịch trực số quảng cáo', 'Ai trực tối, Chủ nhật, ngày lễ', 0) + '</button>') +
         (htForms().pf ? row('<button type="button" class="mr-row" data-mr="pf">', '📝', '#3a7bd5', 'Thông tin của tôi', 'Cập nhật để công ty hỗ trợ, chăm sóc bạn', 0) + '</button>' : '') +
         (htForms().ht ? row('<button type="button" class="mr-row" data-mr="ht">', '🤝', '#2f7d5b', 'Hiểu & Thương của tôi', '9 câu để đội hiểu bạn, ghép Đệ nhị thân', 0) + '</button>' : '') +
         row('<button type="button" class="mr-row" data-mr="fb">', '💡', '#ffcc00', 'Góp ý', 'Báo lỗi, chỗ khó dùng, ý tưởng', lvl() >= 2 ? S.d.fbNew : 0) + '</button>' +
@@ -999,8 +1001,8 @@
       group('④ Công cụ & trợ giúp',
         pick(['hoi-so-lieu']) +
         row('<a class="mr-row" href="/huong-dan/crm/" target="_blank" rel="noopener">', I.help, '#30b0c7', 'Hướng dẫn sử dụng', 'Từng bước làm, có hình minh hoạ', 0) + '</a>' +
-        (isKho() || isKt() ? '' : row('<button type="button" class="mr-row" data-mr="qcq">', '⚡', '#c26a00', 'Nhập số quảng cáo', 'Dán tin nhắn khách → giao sale ngay', 0) + '</button>') +
-        row('<button type="button" class="mr-row" data-mr="duty">', '🗓', '#1f5fa8', 'Lịch trực số quảng cáo', 'Ai trực tối, Chủ nhật, ngày lễ', 0) + '</button>' +
+        (isKho() || isKt() || isVmMem() ? '' : row('<button type="button" class="mr-row" data-mr="qcq">', '⚡', '#c26a00', 'Nhập số quảng cáo', 'Dán tin nhắn khách → giao sale ngay', 0) + '</button>') +
+        (isVmMem() ? '' : row('<button type="button" class="mr-row" data-mr="duty">', '🗓', '#1f5fa8', 'Lịch trực số quảng cáo', 'Ai trực tối, Chủ nhật, ngày lễ', 0) + '</button>') +
         vrow(VIEWS.filter(function (v) { return v.id === 'cai-dat'; })[0]) +
         (fb ? '' : row('<button type="button" class="mr-row" data-mr="fb">', '💡', '#ffcc00', 'Góp ý', 'Báo lỗi, chỗ khó dùng, ý tưởng', 0) + '</button>') +
         '<details class="mr-fold"><summary>Công cụ ít dùng</summary>' + more + '</details>');
@@ -1268,7 +1270,7 @@
   /** Quản lý / Quản trị: số trên tab là của cả nhóm, hoặc của người đang lọc ở ô 👥. Sale: rỗng. */
   function navWho() { return lvl() >= 2 ? (S.who ? ' của ' + (S.who === '-' ? 'khách chưa giao' : S.who) : ' (cả nhóm)') : ''; }
   /** Tab mở mặc định theo quyền: Quản trị → Tổng quan, Quản lý → Hiệu quả, nhân viên → Hôm nay. */
-  function homeView() { var gm = S.user && !gonBoss(S.user.email) && (gonCfg(S.user.email).main || [])[0]; if (gm && myViews().some(function (x) { return x.id === gm; }) && !gonHid({ id: gm })) return gm; if (HOST && myViews().some(function (x) { return x.id === HOST.home; })) return HOST.home; return isKt() ? 'ke-toan' : isKho() ? 'kho' : isMkt() ? 'marketing' : lvl() >= 3 ? 'tong-quan' : lvl() >= 2 ? 'bao-cao' : S.user && S.user.kho ? 'kho' : 'hom-nay'; } // tên miền vai trò (quantri. / mkt. / kho. / ketoan.) mở thẳng tab của vai trò đó
+  function homeView() { var gm = S.user && !gonBoss(S.user.email) && (gonCfg(S.user.email).main || [])[0]; if (gm && myViews().some(function (x) { return x.id === gm; }) && !gonHid({ id: gm })) return gm; if (HOST && myViews().some(function (x) { return x.id === HOST.home; })) return HOST.home; return isVmMem() ? 'mau-video' : isKt() ? 'ke-toan' : isKho() ? 'kho' : isMkt() ? 'marketing' : lvl() >= 3 ? 'tong-quan' : lvl() >= 2 ? 'bao-cao' : S.user && S.user.kho ? 'kho' : 'hom-nay'; } // tên miền vai trò (quantri. / mkt. / kho. / ketoan.) mở thẳng tab của vai trò đó
   function route() { var h = (location.hash || '').slice(1).split('/'); return { view: h[0] === 'lien-he' ? 'tiem-nang' : h[0] || homeView(), id: decodeURIComponent(h[1] || '') }; }
   var lastView = '';
   function render() {
@@ -1278,7 +1280,7 @@
     var keepScroll = lastView === v, y = window.scrollY;
     var el = $('#view');
     var focusId = document.activeElement && document.activeElement.id, selStart = document.activeElement && document.activeElement.selectionStart;
-    el.innerHTML = ({ 'hom-nay': viewToday, 'khach-hang': viewCustomers, 'don-hang': viewOrders, 'tiem-nang': viewLeads, 'bao-cao': viewReport, 'cai-dat': viewSettings, 'tong-quan': viewDash, san: viewSan, marketing: viewMkt, 'link-qr': viewLinks, 'tro-ly-zalo': viewZbot, 'zalo-sale': viewZsale, fanpage: viewFp, youtube: viewYt, tiktok: viewTt, 'bai-web': viewBlog, 'noi-dung': viewIns, 'hoi-so-lieu': viewAsk, kho: viewKho, 'ke-toan': viewKtab, 'giao-viec': viewGv, 'tuyen-dung': viewTuy, 'nhan-su': viewHso, 'doi-ai': viewAit, them: viewMore })[v]();
+    el.innerHTML = ({ 'hom-nay': viewToday, 'khach-hang': viewCustomers, 'don-hang': viewOrders, 'tiem-nang': viewLeads, 'bao-cao': viewReport, 'cai-dat': viewSettings, 'tong-quan': viewDash, san: viewSan, marketing: viewMkt, 'link-qr': viewLinks, 'tro-ly-zalo': viewZbot, 'zalo-sale': viewZsale, fanpage: viewFp, youtube: viewYt, tiktok: viewTt, 'bai-web': viewBlog, 'noi-dung': viewIns, 'hoi-so-lieu': viewAsk, kho: viewKho, 'ke-toan': viewKtab, 'giao-viec': viewGv, 'tuyen-dung': viewTuy, 'nhan-su': viewHso, 'doi-ai': viewAit, 'mau-video': viewVmk, them: viewMore })[v]();
     if (v === homeView()) { btMount(el); htMount(el); snhMount(el); tbMount(el); vhMount(el); hiwMount(el); gvHomeMount(el); topFold(el); goalNag(); } // ☀️ lời chào + lời chúc trên cùng, ngay dưới là 🌿 điều văn hoá hôm nay (16/11/2026 liền mạch với lời chào), rồi 📢 Thông báo
     el.insertAdjacentHTML('beforeend', updatedLine());
     if (focusId && $('#' + focusId)) { var f = $('#' + focusId); f.focus(); try { f.setSelectionRange(selStart, selStart); } catch (e) { } }
@@ -9998,11 +10000,11 @@
     var L = D.list.filter(function (m) { return (!F.da || m.du_an === F.da || (F.da !== 'Dùng chung' && m.du_an === 'Dùng chung')) && (!F.loai || m.loai === F.loai) && (!F.star || m.star) && (!q || norm([m.title, m.author, m.note, m.hook, m.steps, m.loai].join(' ')).indexOf(q) >= 0); });
     var cnt = function (da) { return D.list.filter(function (m) { return !da || m.du_an === da; }).length; };
     var h = inTabi('Lưu video quảng cáo hay (của mình hay của người khác) vào <b>1 kho chung cho mọi dự án</b>, để cả đội học cách làm và làm theo. Chỉ mượn khung, không chép nội dung.',
-      ['Thấy video hay: bấm <b>➕ Thêm mẫu</b>, dán link. Đang lướt điện thoại thì nhắn bot Telegram Lành: <i>/mau link-video</i>', 'AI tự ghi: 3 giây đầu làm gì, các bước, vì sao hay, người thật quay hay AI làm được', 'Cần làm video: lọc theo dự án, chọn mẫu, bấm <b>✍️ Làm theo mẫu</b> để AI viết kịch bản cho dự án của mình', 'Video làm theo ra kết quả tốt (nhiều view, ra đơn) thì bấm ⭐ để mẫu lên đầu kho']);
+      ['Thấy video hay: bấm <b>➕ Thêm mẫu</b>, dán link' + (isVmMem() ? '. Lưu riêng dự án mình hoặc chọn <b>🌐 Dùng chung</b> để mọi dự án cùng học' : '. Đang lướt điện thoại thì nhắn bot Telegram Lành: <i>/mau link-video</i>'), 'AI tự ghi: 3 giây đầu làm gì, các bước, vì sao hay, người thật quay hay AI làm được', 'Cần làm video: lọc theo dự án, chọn mẫu, bấm <b>✍️ Làm theo mẫu</b> để AI viết kịch bản cho dự án của mình', 'Video làm theo ra kết quả tốt (nhiều view, ra đơn) thì bấm ⭐ để mẫu lên đầu kho']);
     h += '<div class="vmk-bar"><div class="vmk-chips">' + [''].concat(D.duan).map(function (da) { return '<button class="btn sm' + (F.da === da ? ' pri' : ' ghost') + '" data-vmk="da|' + esc(da) + '">' + (da ? esc(da) : 'Tất cả') + ' <small>' + cnt(da) + '</small></button>'; }).join('') + '</div>' +
       '<div class="vmk-tools"><select id="vmkLoai" aria-label="Loại video"><option value="">Mọi loại video</option>' + D.loai.map(function (l) { return '<option' + (F.loai === l ? ' selected' : '') + '>' + esc(l) + '</option>'; }).join('') + '</select>' +
       '<input type="search" id="vmkQ" placeholder="🔍 Tìm trong kho" value="' + esc(F.q) + '"><label class="switch"><input type="checkbox" id="vmkStar"' + (F.star ? ' checked' : '') + '> ⭐ Chỉ mẫu đã làm theo hiệu quả</label>' +
-      (D.aiOn ? '<button class="btn pri" data-vmk="add">➕ Thêm mẫu</button>' : '<span class="small">⚠️ Máy chủ chưa có khoá AI.</span>') + (lvl() >= 2 ? '<button class="btn sm ghost" data-vmk="duan">✏️ Danh sách dự án</button>' : '') + '</div></div>';
+      (D.aiOn ? '<button class="btn pri" data-vmk="add">➕ Thêm mẫu</button>' : '<span class="small">⚠️ Máy chủ chưa có khoá AI.</span>') + (lvl() >= 2 ? '<button class="btn sm ghost" data-vmk="duan">✏️ Dự án &amp; thành viên</button>' : '') + '</div></div>';
     if (F.da && F.da !== 'Dùng chung') h += '<p class="small muted">Đang xem mẫu của <b>' + esc(F.da) + '</b> và mẫu <b>Dùng chung</b>.</p>';
     if (!L.length) return h + '<p class="notice">' + (D.list.length ? 'Không có mẫu nào khớp bộ lọc.' : 'Kho chưa có mẫu nào. Bấm ➕ Thêm mẫu, dán link 1 video quảng cáo bạn thấy hay.') + '</p>';
     return h + '<div class="vmk-grid">' + L.map(function (m) {
@@ -10016,13 +10018,32 @@
         '<div class="lq-btns">' + (D.aiOn ? '<button class="btn sm pri" data-vmk="use|' + m.id + '">✍️ Làm theo mẫu</button>' : '') + '<button class="btn sm' + (m.star ? '' : ' ghost') + '" data-vmk="star|' + m.id + '" title="Đã làm theo và ra kết quả tốt">⭐</button><button class="btn sm ghost" data-vmk="ed|' + m.id + '">✏️ Sửa</button></div></div></div>';
     }).join('') + '</div>';
   }
+  function viewVmk() { return '<h1 class="zb-h">🎞 Kho mẫu video</h1>' + (S.user ? '<p class="small muted">Xin chào ' + esc(S.user.name) + ' · dự án của bạn: <b>' + esc(((VMK.d && VMK.d.me) || []).join(', ')) + '</b></p>' : '') + vmkHtml(); }
+  /** ✏️ Dự án & thành viên (Quản lý, Quản trị): thêm dự án mới (vd men vi sinh) = 1 dòng tên + vài dòng mô tả + email người của dự án. Người có trong Nhân sự TDL thì không cần ghi (đã thấy hết). */
+  function vmkDuanForm() {
+    var M = VMK.d.mem || {}, B = VMK.d.briefs || {};
+    var row = function (n) { return '<div class="box vmk-pj"><label class="f"><span>Tên dự án</span><input type="text" data-vp="n" value="' + esc(n) + '" placeholder="Vd: Men vi sinh"></label>' +
+      '<label class="f"><span>Dự án này là gì <small class="muted">bán gì, cho ai, luật riêng (AI đọc khi viết kịch bản)</small></span><textarea data-vp="brief" rows="2">' + esc(B[n] || '') + '</textarea></label>' +
+      '<label class="f"><span>Thành viên <small class="muted">mỗi dòng 1 người: email Tên. Họ đăng nhập CRM bằng mã email, chỉ thấy kho mẫu của dự án này + Dùng chung</small></span><textarea data-vp="mem" rows="3" placeholder="lan@gmail.com Chị Lan">' + esc((M[n] || []).map(function (m) { return m.e + (m.n ? ' ' + m.n : ''); }).join('\n')) + '</textarea></label>' +
+      '<button class="btn sm ghost" data-vprm>🗑 Bỏ dự án này</button></div>'; };
+    var m = modal('✏️ Dự án & thành viên',
+      '<p class="small muted">Nhân sự Thực Dưỡng Lành (Marketing, Quản lý, Quản trị) thấy mọi dự án. Người của dự án khác chỉ cần ghi email ở đây, không thêm vào Nhân sự (không vào bảng lương, danh sách sale). Mẫu <b>🌐 Dùng chung</b> thì mọi dự án đều thấy.</p>' +
+      '<div id="vmkPjL">' + VMK.d.duan.filter(function (n) { return n !== 'Dùng chung'; }).map(row).join('') + '</div><button class="btn sm" id="vmkPjAdd">➕ Thêm dự án</button>',
+      '<button class="btn" data-close>Đóng</button><button class="btn pri" id="vmkPjGo">Lưu</button>');
+    $('#vmkPjAdd', m).onclick = function () { $('#vmkPjL', m).insertAdjacentHTML('beforeend', row('')); };
+    $('#vmkPjL', m).onclick = function (e) { var b = e.target.closest('[data-vprm]'); if (b && confirm('Bỏ dự án này? Mẫu đã lưu vẫn giữ, chỉ không lọc được theo dự án này nữa.')) b.closest('.vmk-pj').remove(); };
+    $('#vmkPjGo', m).onclick = function () {
+      var b = this, L = Array.prototype.map.call(m.querySelectorAll('.vmk-pj'), function (el) { return { n: el.querySelector('[data-vp="n"]').value.trim(), brief: el.querySelector('[data-vp="brief"]').value, mem: el.querySelector('[data-vp="mem"]').value }; }).filter(function (p) { return p.n; });
+      b.disabled = true; api('vm_duan', { list: L }).then(function (r) { VMK.d.duan = r.duan; VMK.d.mem = r.mem; VMK.d.briefs = r.briefs; closeModal(); toast('Đã lưu dự án ✓'); render(); }, function (e) { b.disabled = false; toast(e.message, true); });
+    };
+  }
   function vmkOf(id) { return (VMK.d.list || []).filter(function (m) { return m.id === id; })[0]; }
   function vmkPut(m) { VMK.d.list = VMK.d.list.map(function (o) { return o.id === m.id ? m : o; }); if (!vmkOf(m.id)) VMK.d.list.unshift(m); render(); }
-  function vmkDaSel(id, cur, blank) { return '<select id="' + id + '">' + (blank ? '<option value="">' + blank + '</option>' : '') + VMK.d.duan.map(function (d) { return '<option' + (d === cur ? ' selected' : '') + '>' + esc(d) + '</option>'; }).join('') + '</select>'; }
+  function vmkDaSel(id, cur, blank, noAll) { return '<select id="' + id + '">' + (blank ? '<option value="">' + blank + '</option>' : '') + VMK.d.duan.filter(function (d) { return !noAll || d !== 'Dùng chung'; }).map(function (d) { return '<option value="' + esc(d) + '"' + (d === cur ? ' selected' : '') + '>' + (d === 'Dùng chung' ? '🌐 Dùng chung cho mọi dự án' : esc(d)) + '</option>'; }).join('') + '</select>'; }
   function vmkAddForm() {
     var m = modal('➕ Thêm mẫu video',
       '<label class="f"><span>Link video</span><input type="url" id="vmkU" placeholder="https://www.facebook.com/reel/… · tiktok.com/… · youtube.com/…"></label>' +
-      '<label class="f"><span>Dành cho dự án</span>' + vmkDaSel('vmkD', VMK.f.da, '🤖 Để AI đoán') + '</label>' +
+      '<label class="f"><span>Dành cho dự án</span>' + vmkDaSel('vmkD', VMK.f.da || (VMK.d.me ? VMK.d.me[0] : ''), VMK.d.me ? '' : '🤖 Để AI đoán') + '</label><p class="small muted" style="margin-top:-4px">Chọn <b>🌐 Dùng chung</b> nếu mẫu hay cho mọi dự án.</p>' +
       '<label class="f"><span>Ghi chú <small class="muted">không bắt buộc: thấy hay ở đâu</small></span><input type="text" id="vmkN" placeholder="Vd: câu mở rất cuốn, 2 triệu view, có giỏ hàng"></label>' +
       '<details class="small"><summary>Thêm ảnh chụp / lời thoại để AI đọc kỹ hơn <span class="muted">(nên làm với video Facebook)</span></summary>' +
       '<p class="muted">Facebook không cho máy đọc video. Chụp 1 ảnh màn hình video, hoặc dán lời thoại / phụ đề, AI sẽ ghi cách làm đúng hơn.</p>' +
@@ -10038,9 +10059,9 @@
     };
   }
   function vmkUseForm(mm) {
-    var da = mm.du_an && mm.du_an !== 'Dùng chung' ? mm.du_an : VMK.f.da && VMK.f.da !== 'Dùng chung' ? VMK.f.da : VMK.d.duan[0];
+    var da = mm.du_an && mm.du_an !== 'Dùng chung' ? mm.du_an : VMK.f.da && VMK.f.da !== 'Dùng chung' ? VMK.f.da : VMK.d.me ? VMK.d.me[0] : VMK.d.duan[0];
     var m = modal('✍️ Làm theo mẫu: ' + esc(mm.title || ''),
-      '<label class="f"><span>Làm cho dự án</span>' + vmkDaSel('vmkUD', da) + '</label>' +
+      '<label class="f"><span>Làm cho dự án</span>' + vmkDaSel('vmkUD', da, '', 1) + '</label>' +
       '<label class="f"><span>Dự án này là gì <small class="muted">bán gì, cho ai; lưu lại cho lần sau</small></span><textarea id="vmkUB" rows="3"></textarea></label>' +
       '<label class="f"><span>Độ dài</span><select id="vmkUS">' + [15, 30, 45, 60, 90].map(function (n) { return '<option value="' + n + '"' + (n === 60 ? ' selected' : '') + '>' + n + ' giây</option>'; }).join('') + '</select></label>' +
       '<label class="f"><span>Yêu cầu thêm <small class="muted">không bắt buộc</small></span><textarea id="vmkUH" rows="2" placeholder="Vd: nhân vật là mẹ bỉm, quay ở bếp, nhắc sản phẩm ngũ cốc"></textarea></label><div id="vmkUO"></div>',
@@ -10077,7 +10098,7 @@
     if (a === 'use') return vmkUseForm(vmkOf(id));
     if (a === 'ed') return vmkEdForm(vmkOf(id));
     if (a === 'star') { var mm = vmkOf(id); t.disabled = true; return api('vm_save', { id: id, star: mm.star ? 0 : 1 }).then(function (r) { vmkPut(r.m); }, function (er) { t.disabled = false; toast(er.message, true); }); }
-    if (a === 'duan') { var s = prompt('Danh sách dự án, cách nhau bằng dấu phẩy:', VMK.d.duan.join(', ')); if (!s) return; return api('vm_duan', { list: s.split(',').join('\n') }).then(function (r) { VMK.d.duan = r.duan; render(); }, function (er) { toast(er.message, true); }); }
+    if (a === 'duan') return vmkDuanForm();
   });
   document.addEventListener('change', function (e) {
     if (e.target.id === 'vmkLoai') { VMK.f.loai = e.target.value; render(); }

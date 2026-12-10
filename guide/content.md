@@ -110,7 +110,9 @@ Mở **🎯 Insight & nội dung → thẻ 🎞 Kho mẫu video**. Đây là **1
 
 **Mẫu khác khuôn thế nào?** Mẫu là 1 video cụ thể. Khuôn (📐 ở Việc 2) là khung chung rút ra từ 3–5 video nhiều view. Nhiều mẫu cùng 1 loại thì nên bóc thành khuôn.
 
-Quản lý, Quản trị bấm **✏️ Danh sách dự án** để thêm dự án mới.
+**Thêm dự án mới (vd men vi sinh) và người của dự án đó** (Quản lý, Quản trị): bấm **✏️ Dự án & thành viên** → **➕ Thêm dự án**, ghi tên, vài dòng "dự án này bán gì, cho ai", và email người của dự án (mỗi dòng: `email Tên`) → **Lưu**. Người đó vào crm.thucduonglanh.vn, đăng nhập bằng mã gửi về email, chỉ thấy **🎞 Kho mẫu video**: mẫu của dự án mình + mẫu **🌐 Dùng chung**. Họ không có trong Nhân sự, không thấy khách, đơn, số liệu Thực Dưỡng Lành. Xoá email khỏi danh sách là họ không vào được nữa.
+
+Lưu mẫu: chọn **dự án của mình** (chỉ dự án đó thấy) hoặc **🌐 Dùng chung cho mọi dự án** (Thực Dưỡng Lành, Pet Lành, men vi sinh… đều học được).
 
 ## Việc 3: Chấm bài trước khi đăng
 

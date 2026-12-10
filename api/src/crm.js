@@ -18,7 +18,7 @@ import { mkSchSchema, mkSchEdit, mkSchAct } from './mksch.js';
 import { crmFl } from './fblead.js';
 import { crmBlog } from './blog.js';
 import { crmIns } from './insight.js';
-import { crmVm } from './vdmau.js';
+import { crmVm, vmMember, MEM as VM_MEM } from './vdmau.js';
 import { crmSpf } from './spost.js';
 import { sendMail, telegram, telegramTo, telegramPhoto, tgUpdates, tgConf, bridge } from './google.js';
 import { crmGa, crmGaProp } from './ga.js';
@@ -362,6 +362,8 @@ export async function unifyNames(x, ren) {
   }
   return n;
 }
+/** Nhân sự TDL, hoặc thành viên dự án của 🎞 Kho mẫu video (Pet Lành, men vi sinh…: không có trong users, chỉ dùng lệnh vm_*). Chỉ dùng cho đăng nhập CRM, không dùng cho MCP / Xem như. */
+async function crmLoginUser(x, email) { return await crmUser(x, email) || await vmMember(x, String(email || '').trim().toLowerCase()); }
 export async function crmUser(x, email) { email = String(email || '').trim().toLowerCase(); return (await crmUsers(x)).find(u => u.email === email && u.active) || null; }
 function publicUser(u) { return { email: u.email, name: u.name, role: u.role, level: u.level, web: !!u.web || u.level >= 3, ask: askAllowed(u), va: u.viewAs || '', tg: !!u.tg, prefix: u.prefix || codePre(u.name), mkv: !!u.mkv, zb: !!u.zb, kho: !!u.kho, gv: !!u.gv }; }
 async function userSet(x, email, field, value) {
@@ -663,6 +665,11 @@ async function loadSmall(x, u, R, mode, adV) {
  * d.part = 'core': đợt 1 (khách, đơn 100 ngày + đơn đang xử lý, nhật ký 60 ngày) – hiện màn hình ngay; 'rest': đợt 2 (đơn, nhật ký cũ hơn) – tải ngầm;
  * 'delta': chỉ những dòng đổi từ lần tải trước (d.since = giờ máy chủ lần trước, d.lr = số dòng nhật ký cuối) – dùng khi tự làm mới.
  * Không có d.part (CRM bản cũ): tải 1 lần đủ hết. */
+/** Thành viên dự án: chỉ khung CRM rỗng (không khách, đơn, quy định lương / hoa hồng), kho mẫu tải riêng bằng vm_list */
+async function vmLoad(x, u) {
+  return { ok: true, user: publicUser(u), today: startOfDay(Date.now()), customers: [], orders: [], leads: [], log: [], contacts: [], targets: [], users: [], sources: [], ads: null, adRows: [], adV: '', fbNew: 0, sanOk: false, sv: 0, lr: 0, qrLinks: [], occ: [],
+    rules: { statuses: ORDER_STATUS, results: CARE_RESULTS, leadStatus: LEAD_STATUS, otypes: OTYPES, lines: [] } };
+}
 async function crmLoad(x, u, d) {
   d = d || {};
   if (u.role === 'Kho') { // 09/11/2026: tài khoản Kho chỉ có khung + tab Kho (số liệu kho tải riêng bằng kho_load), không 1 dòng khách / đơn nào
@@ -1292,7 +1299,7 @@ export async function telegramUser(x, name, text) { const y = (await crmUsers(x)
 export async function crmLogin(x, d) {
   const email = String(d.email || '').trim().toLowerCase();
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { ok: false, error: 'Email chưa đúng.' };
-  const lu = await crmUser(x, email);
+  const lu = await crmLoginUser(x, email);
   if (!lu) return { ok: false, error: 'Email này chưa được cấp quyền vào CRM (hoặc tài khoản đang tạm khoá). Bạn nhắn anh Sơn thêm đúng email này ở Cài đặt → Nhân sự nhé.' };
   const rk = 'rl_' + email, n = Number(await kvGet(x.db, rk) || 0);
   if (n >= 5) return { ok: false, error: 'Bạn đã xin mã quá nhiều lần. Vui lòng đợi 15 phút rồi thử lại.' };
@@ -1314,7 +1321,7 @@ export async function crmVerify(x, d) {
   }
   await kvDel(x.db, 'otpn_' + email);
   await kvDel(x.db, key);
-  const u = await crmUser(x, email); if (!u) return { ok: false, error: 'Tài khoản đã bị khoá.' };
+  const u = await crmLoginUser(x, email); if (!u) return { ok: false, error: 'Tài khoản đã bị khoá.' };
   await run(x.db, 'DELETE FROM sessions WHERE exp < ?', Date.now());
   const token = randHex(32);
   await run(x.db, 'INSERT INTO sessions (token, email, exp, seen, at, ua) VALUES (?, ?, ?, ?, ?, ?)', token, email, Date.now() + SESSION_DAYS * DAY, Date.now(), Date.now(), uaName(x.ua));
@@ -1330,7 +1337,7 @@ async function crmSession(x, token) {
   const s = (sr.results || [])[0]; if (!s) return null;
   if (!x._users) usersFrom(x, ur.results || []);
   if (s.exp < Date.now()) { await run(x.db, 'DELETE FROM sessions WHERE token = ?', token); return null; }
-  const u = await crmUser(x, s.email); if (!u) { await run(x.db, 'DELETE FROM sessions WHERE token = ?', token); return null; }
+  const u = await crmLoginUser(x, s.email); if (!u) { await run(x.db, 'DELETE FROM sessions WHERE token = ?', token); return null; }
   if (VA_UA.test(s.ua || '')) return Object.assign({}, u, { viewAs: String(s.ua).replace(VA_UA, '').trim() || 'Quản trị' }); // 👁 Quản trị đang xem như người này: không gia hạn, không ghi "lần cuối vào CRM"
   const now = Date.now(); // 16/11/2026: đang dùng thì tự gia hạn 30 ngày (không phải nhập mã lại giữa chừng), bỏ 30 ngày không vào mới phải đăng nhập lại; ghi lần cuối vào (tối đa 1 lần / giờ)
   if (!s.seen || now - s.seen > 3600e3) { try { await run(x.db, 'UPDATE sessions SET seen = ?, exp = ? WHERE token = ?', now, Math.max(s.exp, now + SESSION_DAYS * DAY), token); } catch (e) { } }
@@ -2800,6 +2807,7 @@ export async function crmApi(x, d, sync, mgr) {
   if (!u) return { ok: false, auth: true, error: 'Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.' };
   x.user = u;
   if (a === 'logout') { await run(x.db, 'DELETE FROM sessions WHERE token = ?', d.token); return { ok: true }; }
+  if (u.role === VM_MEM) { if (a === 'load') return vmLoad(x, u); if (!/^vm_/.test(a) && !{ logout: 1, prefs: 1, feedback: 1 }[a]) return { ok: false, error: 'Tài khoản thành viên dự án chỉ dùng được 🎞 Kho mẫu video.' }; }
   if (u.viewAs) { // 👁 Quản trị đang xem như nhân sự: chỉ đọc
     if (a === 'perf' || a === 'usage' || a === 'prefs' || a === 'vh_ack') return { ok: true, va: 1 }; // đo tốc độ / lượt dùng / ẩn gợi ý / đã đọc quy tắc: bỏ qua im lặng, không tính vào số liệu của nhân sự
     if (!vaOk(a, d)) return { ok: false, va: 1, error: '👁 Anh đang xem như ' + u.name + ' nên chỉ xem được, không lưu / gửi được gì. Muốn sửa thì làm ở tài khoản của anh.' };
