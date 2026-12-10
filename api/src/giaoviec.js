@@ -17,6 +17,8 @@ import { aiFetch } from './airelay.js';
 import { run, all, first, esc, DAY, TZ_MS, CRM_URL, kvGet, kvSet, kvDel, kvJson, fmtDate, startOfDay, randHex, nrm, md5hex } from './lib.js';
 import { crmUsers } from './crm.js';
 import { mkSoOk, mkSoAnswer } from './mktg.js';
+import { vmAdd, VIDEO_RE } from './vdmau.js';
+import { canIns } from './insight.js';
 
 const API = 'https://api.thucduonglanh.vn';
 const AI_MODEL = 'claude-haiku-5-5';
@@ -415,6 +417,13 @@ async function onUpdate(x, C, up) {
     const pc = await privChat(x, u); if (!pc) return reply('Số quảng cáo chỉ gửi riêng. Bạn bấm vào tên em → Nhắn tin → gõ /start, rồi hỏi lại trong chat riêng nhé.');
     await say(x, C, pc, ans); return reply('📩 Em đã nhắn riêng số liệu cho bạn.');
   }
+  if (cmd === 'mau') { // 🎞 lưu video hay vào kho mẫu (vdmau.js): /mau <link> [ghi chú, tên dự án]
+    if (!canIns(u)) return reply('Lệnh /mau dành cho người dùng tab Insight & nội dung (Marketing, Quản lý, Quản trị).');
+    const lk = (text.match(VIDEO_RE) || [])[0]; if (!lk) return reply('Gõ <i>/mau</i> rồi dán link video Facebook / TikTok / YouTube, có thể thêm ghi chú. Vd: <i>/mau https://… mẫu hay cho Pet Lành</i>');
+    const note = text.replace(/^\/mau(@\w+)?/i, '').replace(lk, '').trim(), da = /pet/i.test(note) ? 'Pet Lành' : /thực dưỡng|tdl|thuc duong/i.test(note) ? 'Thực Dưỡng Lành' : '';
+    const r = await vmAdd(x, u, { url: lk, note, du_an: da }, true);
+    return reply(r.ok ? '🎞 Đã lưu vào Kho mẫu video ✓ AI đang đọc cách làm (khoảng 1 phút). Xem ở CRM → 🎯 Insight & nội dung → 🎞 Kho mẫu video.' : '⚠️ ' + esc(r.error));
+  }
   if (cmd === 'help' || cmd === 'huongdan') return reply(helpText(u, C));
   if (cmd === 'viec') return reply(await listText(x, C, u, 'me'));
   if (cmd === 'phong' || cmd === 'ca') return reply(await listText(x, C, u, 'all'));
@@ -493,7 +502,7 @@ async function onButton(x, C, q) {
 }
 function helpText(u, C) {
   const b = C.bot ? '@' + C.bot : 'em';
-  return (mkSoOk(u) ? '📊 <b>Hỏi số quảng cáo</b> (chỉ trong chat riêng): <i>/so</i> = tóm tắt hôm qua + 7 ngày · <i>/so hôm qua giá 1 SĐT thật bao nhiêu?</i>\n\n' : '') + '<b>Nhịp tuần của mình</b>\n• Trước <b>9h sáng thứ Ba</b>: chốt tối đa 3 việc ⭐ trọng tâm\n• Trước <b>21h thứ Năm</b>: cập nhật tiến độ\n• Trước <b>21h Chủ nhật</b>: kết quả + link minh chứng\n\n' +
+  return (canIns(u) ? '🎞 <b>Lưu video hay làm mẫu</b>: <i>/mau https://link-video ghi chú</i> (ghi "Pet Lành" nếu cho Pet Lành)\n\n' : '') + (mkSoOk(u) ? '📊 <b>Hỏi số quảng cáo</b> (chỉ trong chat riêng): <i>/so</i> = tóm tắt hôm qua + 7 ngày · <i>/so hôm qua giá 1 SĐT thật bao nhiêu?</i>\n\n' : '') + '<b>Nhịp tuần của mình</b>\n• Trước <b>9h sáng thứ Ba</b>: chốt tối đa 3 việc ⭐ trọng tâm\n• Trước <b>21h thứ Năm</b>: cập nhật tiến độ\n• Trước <b>21h Chủ nhật</b>: kết quả + link minh chứng\n\n' +
     '<b>Cách nhắn</b>\n• Chốt việc: <i>' + b + ' trọng tâm tuần: đăng 3 video trà DILVANG lên TikTok, hạn thứ Sáu</i>\n• Nhờ ai đó: <i>' + b + ' nhờ Trang gửi bảng lương trước 17h thứ Sáu</i>\n' +
     '• Bấm <b>🙋 Mình nhận</b> / <b>✅ Xong rồi</b> dưới tin việc\n• Trả lời (reply) tin việc: <i>xong, đăng 3 video https://…</i> · gửi ảnh kết quả · <i>xin lùi sang thứ Hai</i>\n• <i>+1 https://link</i>: cộng 1 vào 🎯 mục tiêu đếm được của bạn\n• /viec: việc của tôi · /baocao: báo cáo tuần của tôi' + (canAssign(u, C) ? ' · /phong: việc cả công ty' : '') + '\n• Xem đủ trong CRM: ' + VIEW_URL;
 }

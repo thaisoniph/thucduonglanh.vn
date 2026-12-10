@@ -4181,3 +4181,19 @@ table.dly-caps td:first-child { position: static; }
 
 /* 📝 khảo sát khách cũ (04/12/2026) */
 .ksy-bar{display:grid;grid-template-columns:minmax(120px,40%) 1fr 42px;align-items:center;gap:8px;margin:3px 0}.ksy-bar i{display:block;height:10px;border-radius:5px;background:var(--primary);min-width:2px}.ksy-bar b{text-align:right}
+
+/* 🎞 Kho mẫu video (10/12/2026) */
+.vmk-bar { display: grid; gap: 8px; margin: 10px 0; }
+.vmk-chips, .vmk-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.vmk-chips small { opacity: .7; }
+.vmk-tools input[type=search] { flex: 1 1 160px; min-width: 0; }
+.vmk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.vmk-card { padding: 0; overflow: hidden; display: flex; flex-direction: column; margin: 0; }
+.vmk-img { display: block; aspect-ratio: 16 / 10; background: var(--primary-soft); }
+.vmk-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vmk-noimg { display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 36px; text-decoration: none; }
+.vmk-noimg small { font-size: 13px; }
+.vmk-b { padding: 10px 12px; display: grid; gap: 4px; }
+.vmk-b p { margin: 0; }
+.vmk-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.vmk-tags span { background: var(--primary-soft); border-radius: 999px; padding: 1px 8px; }

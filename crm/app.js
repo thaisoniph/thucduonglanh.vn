@@ -361,7 +361,7 @@
     if (!CFG.endpoint) return Promise.reject(new Error('Chưa cấu hình máy chủ.'));
     tries = tries || 0; var t0 = Date.now();
     // chờ tối đa 30 giây (việc nặng của quản trị 90 giây) rồi báo, không để vòng quay mãi (16/10/2026)
-    var ac = typeof AbortController === 'function' ? new AbortController() : null, wait = action === 'ins_score' ? 240e3 : action === 'ai_ask' ? 180e3 : /^(san_ai_(shop|dt|scread)|spf_write|ins_(video|import|find|offer|big|img|kw|stt|ytrun|vqrun|trendai)|zb_(regen|plan_make|plan_redo)|fp_(plan_make|plan_redo))$/.test(action) ? 180e3 : API_HEAVY.test(action) ? 90e3 : 30e3, tm = ac && setTimeout(function () { ac.abort(); }, wait);
+    var ac = typeof AbortController === 'function' ? new AbortController() : null, wait = action === 'ins_score' ? 240e3 : action === 'ai_ask' ? 180e3 : /^(san_ai_(shop|dt|scread)|spf_write|vm_(add|use|redo)|ins_(video|import|find|offer|big|img|kw|stt|ytrun|vqrun|trendai)|zb_(regen|plan_make|plan_redo)|fp_(plan_make|plan_redo))$/.test(action) ? 180e3 : API_HEAVY.test(action) ? 90e3 : 30e3, tm = ac && setTimeout(function () { ac.abort(); }, wait);
     return fetch(CFG.endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), signal: ac ? ac.signal : undefined })
       .then(function (r) { clearTimeout(tm); return r.text().then(function (t) { return { t: t, st: r.status }; }); }, function (er) { clearTimeout(tm); var slow = er && er.name === 'AbortError', e0 = new Error(slow ? 'Máy chủ trả lời chậm quá ' + (wait / 1000) + ' giây. Bạn kiểm tra mạng rồi bấm lại nhé.' : 'Mất kết nối mạng. Bạn thử lại nhé.'); e0.net = true; throw e0; })
       .then(function (x) {
@@ -9870,7 +9870,7 @@
   /** Thẻ của trang chia 3 nhóm theo việc (18/11/2026): [biểu tượng + tên nhóm, nhóm này để làm gì, [[mã, biểu tượng, tên, khi nào dùng]…]] */
   var IN_GROUPS = [
     ['📊 Xem kết quả', 'mỗi tuần mở 1 lần', [['tong', '📊', 'Kết quả', 'bài đã viết, câu bị giữ']]],
-    ['✍️ Tự làm thêm', 'khi cần, ngoài bài tự viết', [['tao', '✍️', 'Tạo & chấm bài', 'video, ảnh, offer, chấm']]],
+    ['✍️ Tự làm thêm', 'khi cần, ngoài bài tự viết', [['tao', '✍️', 'Tạo & chấm bài', 'video, ảnh, offer, chấm'], ['mau', '🎞', 'Kho mẫu video', 'video hay của mọi dự án để học theo']]],
     ['🧠 Dạy trợ lý', 'trợ lý đọc trước khi viết', [['nhom', '👥', 'Hiểu khách', 'nhóm khách, lời khách'], ['dip', '📅', 'Dịp & tài liệu', 'lễ, trend, sổ tay, từ khoá']]]]; // 27/11/2026: 8 thẻ → 4 (thẻ cũ tự đổi trong viewIns: IN_OLD)
   var IN_OLD = { gac: 'tong', cham: 'tao', loi: 'nhom', nen: 'dip' };
   var IN_TABS = [].concat.apply([], IN_GROUPS.map(function (g) { return g[2]; }));
@@ -9981,8 +9981,109 @@
       h += inTabi('Biết 30 ngày qua trợ lý đã viết bao nhiêu bài, cho nhóm khách nào, để không bỏ sót nhóm khách nào.', ['Mỗi tuần mở xem 1 lần', 'Nhóm nào chưa có bài: bấm tên nhóm để viết video']) + inStatsHtml(j) + inLearnHtml(j.learn, j.fpNf) + inAngHtml(j.angw);
       h += '<h2 class="mk-why-h" id="inGac">🛡 Câu bị giữ</h2><p class="small muted">Câu trả lời khách mà trợ lý bị chặn lại vì dễ sai luật / sai thông tin. Mở khi Telegram báo.</p>' + gtkHtml(); // 27/11/2026 gộp thẻ 🛡 Câu bị giữ vào 📊 Kết quả
     }
+    if (tab === 'mau') h += vmkHtml();
     return h;
   }
+  /* ---------------------------------------------------------------- 🎞 Kho mẫu video quảng cáo (10/12/2026, anh Sơn duyệt PA A, api vdmau.js: vm_list / vm_add / vm_redo / vm_use / vm_save / vm_duan)
+   * 1 kho chung mọi dự án, lọc theo nhãn dự án. Thêm = dán link (hoặc /mau <link> gửi bot Telegram Lành), AI tự ghi cách làm. ✍️ Làm theo mẫu → kịch bản cho dự án chọn. */
+  var VMK = { d: null, busy: 0, err: '', f: { da: '', loai: '', q: '', star: 0 } };
+  var VMK_P = { fb: '📘', tt: '🎵', yt: '▶️', ig: '📷', web: '🌐' };
+  function vmkFetch() {
+    VMK.busy = 1; VMK.err = '';
+    api('vm_list', {}).then(function (r) { VMK.d = r; VMK.busy = 0; render(); }, function (e) { VMK.busy = 0; VMK.err = e.message; render(); });
+  }
+  function vmkHtml() {
+    if (!VMK.d) { if (!VMK.busy && !VMK.err) vmkFetch(); return VMK.err ? '<p class="notice">⚠️ ' + esc(VMK.err) + ' <button class="btn sm" data-vmk="reload">Thử lại</button></p>' : '<p class="muted">Đang tải kho mẫu…</p>'; }
+    var D = VMK.d, F = VMK.f, q = norm(F.q || '');
+    var L = D.list.filter(function (m) { return (!F.da || m.du_an === F.da || (F.da !== 'Dùng chung' && m.du_an === 'Dùng chung')) && (!F.loai || m.loai === F.loai) && (!F.star || m.star) && (!q || norm([m.title, m.author, m.note, m.hook, m.steps, m.loai].join(' ')).indexOf(q) >= 0); });
+    var cnt = function (da) { return D.list.filter(function (m) { return !da || m.du_an === da; }).length; };
+    var h = inTabi('Lưu video quảng cáo hay (của mình hay của người khác) vào <b>1 kho chung cho mọi dự án</b>, để cả đội học cách làm và làm theo. Chỉ mượn khung, không chép nội dung.',
+      ['Thấy video hay: bấm <b>➕ Thêm mẫu</b>, dán link. Đang lướt điện thoại thì nhắn bot Telegram Lành: <i>/mau link-video</i>', 'AI tự ghi: 3 giây đầu làm gì, các bước, vì sao hay, người thật quay hay AI làm được', 'Cần làm video: lọc theo dự án, chọn mẫu, bấm <b>✍️ Làm theo mẫu</b> để AI viết kịch bản cho dự án của mình', 'Video làm theo ra kết quả tốt (nhiều view, ra đơn) thì bấm ⭐ để mẫu lên đầu kho']);
+    h += '<div class="vmk-bar"><div class="vmk-chips">' + [''].concat(D.duan).map(function (da) { return '<button class="btn sm' + (F.da === da ? ' pri' : ' ghost') + '" data-vmk="da|' + esc(da) + '">' + (da ? esc(da) : 'Tất cả') + ' <small>' + cnt(da) + '</small></button>'; }).join('') + '</div>' +
+      '<div class="vmk-tools"><select id="vmkLoai" aria-label="Loại video"><option value="">Mọi loại video</option>' + D.loai.map(function (l) { return '<option' + (F.loai === l ? ' selected' : '') + '>' + esc(l) + '</option>'; }).join('') + '</select>' +
+      '<input type="search" id="vmkQ" placeholder="🔍 Tìm trong kho" value="' + esc(F.q) + '"><label class="switch"><input type="checkbox" id="vmkStar"' + (F.star ? ' checked' : '') + '> ⭐ Chỉ mẫu đã làm theo hiệu quả</label>' +
+      (D.aiOn ? '<button class="btn pri" data-vmk="add">➕ Thêm mẫu</button>' : '<span class="small">⚠️ Máy chủ chưa có khoá AI.</span>') + (lvl() >= 2 ? '<button class="btn sm ghost" data-vmk="duan">✏️ Danh sách dự án</button>' : '') + '</div></div>';
+    if (F.da && F.da !== 'Dùng chung') h += '<p class="small muted">Đang xem mẫu của <b>' + esc(F.da) + '</b> và mẫu <b>Dùng chung</b>.</p>';
+    if (!L.length) return h + '<p class="notice">' + (D.list.length ? 'Không có mẫu nào khớp bộ lọc.' : 'Kho chưa có mẫu nào. Bấm ➕ Thêm mẫu, dán link 1 video quảng cáo bạn thấy hay.') + '</p>';
+    return h + '<div class="vmk-grid">' + L.map(function (m) {
+      return '<div class="box vmk-card">' + (m.img ? '<a class="vmk-img" href="' + esc(m.url) + '" target="_blank" rel="noopener"><img src="' + esc(m.img) + '" alt="" loading="lazy"></a>' : '<a class="vmk-img vmk-noimg" href="' + esc(m.url) + '" target="_blank" rel="noopener">' + (VMK_P[m.plat] || '🎞') + '<small>Xem video</small></a>') +
+        '<div class="vmk-b"><b>' + (m.star ? '⭐ ' : '') + esc(m.title || 'Mẫu chưa có tên') + '</b>' +
+        '<p class="small vmk-tags"><span>' + esc(m.du_an || 'Chưa gắn dự án') + '</span>' + (m.loai ? '<span>' + esc(m.loai) + '</span>' : '') + (m.quay ? '<span>' + (m.quay === 'Người thật quay' ? '🙋 ' : m.quay === 'AI làm được' ? '🤖 ' : '') + esc(m.quay) + '</span>' : '') + '</p>' +
+        (m.hook ? '<p class="small"><b>3 giây đầu:</b> ' + esc(m.hook) + '</p>' : m.ai > 0 ? '' : m.ai < 0 ? '<p class="small notice">⚠️ AI chưa đọc được video này. Bấm ✏️ Sửa → 🔄 AI đọc lại (dán thêm lời thoại nếu có).</p>' : '<p class="small muted">⏳ AI đang đọc cách làm, tải lại trang sau 1 phút.</p>') +
+        '<details class="small"><summary>📖 Cách làm, vì sao hay</summary>' + (m.steps ? '<div class="spf-txt">' + esc(m.steps) + '</div>' : '') + (m.why ? '<p><b>Vì sao hay</b></p><div class="spf-txt">' + esc(m.why) + '</div>' : '') + (m.note ? '<p><b>Ghi chú:</b> ' + esc(m.note) + '</p>' : '') +
+        (m.uses.length ? '<p><b>Kịch bản đã làm theo</b></p>' + m.uses.map(function (u, k) { return '<details><summary>' + esc(u.du_an) + ' · ' + fDate(u.at) + ' · ' + esc(u.by) + '</summary><div class="spf-txt">' + esc(u.text) + '</div><button class="btn sm" data-copy="' + esc(u.text) + '">📋 Copy</button></details>'; }).join('') : '') + '</details>' +
+        '<p class="small muted">' + (VMK_P[m.plat] || '') + ' ' + esc(m.author || '') + ' · ' + esc(m.by_name) + ' lưu ' + fDate(m.at) + (m.used ? ' · ✍️ đã làm theo ' + m.used + ' lần' : '') + '</p>' +
+        '<div class="lq-btns">' + (D.aiOn ? '<button class="btn sm pri" data-vmk="use|' + m.id + '">✍️ Làm theo mẫu</button>' : '') + '<button class="btn sm' + (m.star ? '' : ' ghost') + '" data-vmk="star|' + m.id + '" title="Đã làm theo và ra kết quả tốt">⭐</button><button class="btn sm ghost" data-vmk="ed|' + m.id + '">✏️ Sửa</button></div></div></div>';
+    }).join('') + '</div>';
+  }
+  function vmkOf(id) { return (VMK.d.list || []).filter(function (m) { return m.id === id; })[0]; }
+  function vmkPut(m) { VMK.d.list = VMK.d.list.map(function (o) { return o.id === m.id ? m : o; }); if (!vmkOf(m.id)) VMK.d.list.unshift(m); render(); }
+  function vmkDaSel(id, cur, blank) { return '<select id="' + id + '">' + (blank ? '<option value="">' + blank + '</option>' : '') + VMK.d.duan.map(function (d) { return '<option' + (d === cur ? ' selected' : '') + '>' + esc(d) + '</option>'; }).join('') + '</select>'; }
+  function vmkAddForm() {
+    var m = modal('➕ Thêm mẫu video',
+      '<label class="f"><span>Link video</span><input type="url" id="vmkU" placeholder="https://www.facebook.com/reel/… · tiktok.com/… · youtube.com/…"></label>' +
+      '<label class="f"><span>Dành cho dự án</span>' + vmkDaSel('vmkD', VMK.f.da, '🤖 Để AI đoán') + '</label>' +
+      '<label class="f"><span>Ghi chú <small class="muted">không bắt buộc: thấy hay ở đâu</small></span><input type="text" id="vmkN" placeholder="Vd: câu mở rất cuốn, 2 triệu view, có giỏ hàng"></label>' +
+      '<details class="small"><summary>Thêm ảnh chụp / lời thoại để AI đọc kỹ hơn <span class="muted">(nên làm với video Facebook)</span></summary>' +
+      '<p class="muted">Facebook không cho máy đọc video. Chụp 1 ảnh màn hình video, hoặc dán lời thoại / phụ đề, AI sẽ ghi cách làm đúng hơn.</p>' +
+      '<label class="f"><span>📷 Ảnh chụp màn hình video</span><input type="file" id="vmkI" accept="image/*"></label>' +
+      '<label class="f"><span>Lời thoại / mô tả cảnh</span><textarea id="vmkT" rows="5"></textarea></label></details><div id="vmkO"></div>',
+      '<button class="btn" data-close>Đóng</button><button class="btn pri" id="vmkGo">➕ Lưu mẫu</button>');
+    $('#vmkGo', m).onclick = function () {
+      var b = this, f = $('#vmkI', m).files[0], u = $('#vmkU', m).value.trim(); if (!u) return toast('Dán link video nhé', true);
+      b.disabled = true; b.textContent = '⏳ AI đang đọc (khoảng 30 giây)…';
+      (f ? shrinkImage(f) : Promise.resolve('')).then(function (img) {
+        return api('vm_add', { url: u, du_an: $('#vmkD', m).value, note: $('#vmkN', m).value, txt: $('#vmkT', m).value, img: img });
+      }).then(function (r) { closeModal(); toast('Đã lưu mẫu “' + (r.m.title || '') + '” ✓'); vmkPut(r.m); }, function (e) { b.disabled = false; b.textContent = '➕ Lưu mẫu'; toast(e.message, true); });
+    };
+  }
+  function vmkUseForm(mm) {
+    var da = mm.du_an && mm.du_an !== 'Dùng chung' ? mm.du_an : VMK.f.da && VMK.f.da !== 'Dùng chung' ? VMK.f.da : VMK.d.duan[0];
+    var m = modal('✍️ Làm theo mẫu: ' + esc(mm.title || ''),
+      '<label class="f"><span>Làm cho dự án</span>' + vmkDaSel('vmkUD', da) + '</label>' +
+      '<label class="f"><span>Dự án này là gì <small class="muted">bán gì, cho ai; lưu lại cho lần sau</small></span><textarea id="vmkUB" rows="3"></textarea></label>' +
+      '<label class="f"><span>Độ dài</span><select id="vmkUS">' + [15, 30, 45, 60, 90].map(function (n) { return '<option value="' + n + '"' + (n === 60 ? ' selected' : '') + '>' + n + ' giây</option>'; }).join('') + '</select></label>' +
+      '<label class="f"><span>Yêu cầu thêm <small class="muted">không bắt buộc</small></span><textarea id="vmkUH" rows="2" placeholder="Vd: nhân vật là mẹ bỉm, quay ở bếp, nhắc sản phẩm ngũ cốc"></textarea></label><div id="vmkUO"></div>',
+      '<button class="btn" data-close>Đóng</button><button class="btn pri" id="vmkUGo">✍️ Viết kịch bản</button>');
+    var sel = $('#vmkUD', m), br = $('#vmkUB', m), fill = function () { br.value = (VMK.d.briefs || {})[sel.value] || ''; }; fill(); sel.onchange = fill;
+    $('#vmkUGo', m).onclick = function () {
+      var b = this; b.disabled = true; b.textContent = '⏳ AI đang viết (khoảng 1 phút)…';
+      api('vm_use', { id: mm.id, du_an: sel.value, brief: br.value, sec: $('#vmkUS', m).value, hint: $('#vmkUH', m).value }).then(function (r) {
+        b.disabled = false; b.textContent = '✍️ Viết lại'; VMK.d.briefs = VMK.d.briefs || {}; if (br.value.trim()) VMK.d.briefs[r.du_an] = br.value.trim();
+        mm.used = (mm.used || 0) + 1; mm.uses = [{ at: Date.now(), by: S.user.name, du_an: r.du_an, text: r.text }].concat(mm.uses || []).slice(0, 5);
+        $('#vmkUO', m).innerHTML = '<div class="box"><div class="spf-txt">' + esc(r.text) + '</div><div class="lq-btns"><button class="btn sm pri" data-copy="' + esc(r.text) + '">📋 Copy kịch bản</button></div><p class="small muted">Đã lưu vào mẫu (mục 📖). Quay xong, video ra kết quả tốt thì bấm ⭐ ở mẫu.</p></div>';
+      }, function (e) { b.disabled = false; b.textContent = '✍️ Viết kịch bản'; toast(e.message, true); });
+    };
+  }
+  function vmkEdForm(mm) {
+    var m = modal('✏️ Sửa mẫu',
+      '<label class="f"><span>Tên mẫu</span><input type="text" id="vmkET" value="' + esc(mm.title) + '"></label>' +
+      '<label class="f"><span>Dự án</span>' + vmkDaSel('vmkED', mm.du_an) + '</label>' +
+      '<label class="f"><span>Loại video</span><select id="vmkEL">' + VMK.d.loai.map(function (l) { return '<option' + (l === mm.loai ? ' selected' : '') + '>' + esc(l) + '</option>'; }).join('') + '</select></label>' +
+      '<label class="f"><span>Ghi chú</span><input type="text" id="vmkEN" value="' + esc(mm.note) + '"></label>' +
+      '<details class="small"><summary>🔄 Cho AI đọc lại (dán thêm lời thoại)</summary><textarea id="vmkEX" rows="5" placeholder="Lời thoại / phụ đề / mô tả cảnh"></textarea><button class="btn sm" id="vmkERe">🔄 AI đọc lại</button></details>',
+      '<button class="btn ghost" id="vmkEDel">🗑 Xoá</button><button class="btn" data-close>Đóng</button><button class="btn pri" id="vmkEGo">Lưu</button>');
+    $('#vmkEGo', m).onclick = function () { var b = this; b.disabled = true; api('vm_save', { id: mm.id, title: $('#vmkET', m).value, du_an: $('#vmkED', m).value, loai: $('#vmkEL', m).value, note: $('#vmkEN', m).value }).then(function (r) { closeModal(); vmkPut(r.m); }, function (e) { b.disabled = false; toast(e.message, true); }); };
+    $('#vmkERe', m).onclick = function () { var b = this; b.disabled = true; b.textContent = '⏳ AI đang đọc…'; api('vm_redo', { id: mm.id, note: $('#vmkEN', m).value, txt: $('#vmkEX', m).value }).then(function (r) { closeModal(); toast('AI đã đọc lại ✓'); vmkPut(r.m); }, function (e) { b.disabled = false; b.textContent = '🔄 AI đọc lại'; toast(e.message, true); }); };
+    $('#vmkEDel', m).onclick = function () { if (!confirm('Xoá mẫu “' + (mm.title || mm.url) + '”?')) return; api('vm_save', { id: mm.id, del: 1 }).then(function () { closeModal(); VMK.d.list = VMK.d.list.filter(function (o) { return o.id !== mm.id; }); render(); }, function (e) { toast(e.message, true); }); };
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-vmk]'); if (!t) return;
+    var v = t.getAttribute('data-vmk').split('|'), a = v[0], id = Number(v[1]);
+    if (a === 'reload') { VMK.err = ''; VMK.d = null; return render(); }
+    if (!VMK.d) return;
+    if (a === 'da') { VMK.f.da = v.slice(1).join('|'); return render(); }
+    if (a === 'add') return vmkAddForm();
+    if (a === 'use') return vmkUseForm(vmkOf(id));
+    if (a === 'ed') return vmkEdForm(vmkOf(id));
+    if (a === 'star') { var mm = vmkOf(id); t.disabled = true; return api('vm_save', { id: id, star: mm.star ? 0 : 1 }).then(function (r) { vmkPut(r.m); }, function (er) { t.disabled = false; toast(er.message, true); }); }
+    if (a === 'duan') { var s = prompt('Danh sách dự án, cách nhau bằng dấu phẩy:', VMK.d.duan.join(', ')); if (!s) return; return api('vm_duan', { list: s.split(',').join('\n') }).then(function (r) { VMK.d.duan = r.duan; render(); }, function (er) { toast(er.message, true); }); }
+  });
+  document.addEventListener('change', function (e) {
+    if (e.target.id === 'vmkLoai') { VMK.f.loai = e.target.value; render(); }
+    if (e.target.id === 'vmkStar') { VMK.f.star = e.target.checked ? 1 : 0; render(); }
+    if (e.target.id === 'vmkQ') { VMK.f.q = e.target.value; render(); }
+  });
   /* ---------------------------------------------------------------- 🗣 Kho lời khách nguyên văn (14/11/2026, api voc.js: ins_vqlist / ins_vqsave / ins_vqdel / ins_vqadd / ins_vqrun)
    * Câu thật của khách (Fanpage, nhóm Zalo, chat web, lý do chưa mua…) lưu lâu dài, đã che số; ô nỗi đau / ngần ngại / mong muốn / điều kích hoạt / hành trình; màu 🟢 lời thật · 🟡 suy ra · ⚪ cũ. */
   var VQ = { d: null, busy: 0, err: '', f: { slot: '', color: '', prod: '', q: '' } };

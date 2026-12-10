@@ -18,6 +18,7 @@ import { mkSchSchema, mkSchEdit, mkSchAct } from './mksch.js';
 import { crmFl } from './fblead.js';
 import { crmBlog } from './blog.js';
 import { crmIns } from './insight.js';
+import { crmVm } from './vdmau.js';
 import { crmSpf } from './spost.js';
 import { sendMail, telegram, telegramTo, telegramPhoto, tgUpdates, tgConf, bridge } from './google.js';
 import { crmGa, crmGaProp } from './ga.js';
@@ -2812,7 +2813,7 @@ export async function crmApi(x, d, sync, mgr) {
   if (/^tb_/.test(a)) return crmTb(x, u, d); // 📢 Thông báo nội bộ (thongbao.js): mọi vai trò đều đọc được
   if (/^bt_/.test(a)) return crmBt(x, u, d); // 📣 Bảng tin vui đồng đội (bangtin.js, 14/11/2026): mọi vai trò
   if (a === 'guide_me') return { ok: true, me: publicUser(u) }; // 📖 trang hướng dẫn (guide.js) hỏi vai trò để chỉ hiện phần của vai trò đó; mọi vai trò đều gọi được
-  if (u.role === 'Marketing' && !MKT_ACTIONS[a]) return { ok: false, error: 'Tài khoản Marketing chỉ xem được phần quảng cáo.' };
+  if (u.role === 'Marketing' && !MKT_ACTIONS[a] && !/^vm_/.test(a)) return { ok: false, error: 'Tài khoản Marketing chỉ xem được phần quảng cáo.' };
   if (u.role === 'Kho' && !KHO_ROLE_OK[a] && !/^kho_/.test(a)) return { ok: false, error: 'Tài khoản Kho chỉ dùng được tab 📦 Kho.' };
   if (u.role === 'Kế toán' && ((!KT_ROLE_OK[a] && !/^kt_/.test(a)) || (a === 'settings' && !ktSettingsOk(d)))) return { ok: false, error: 'Tài khoản Kế toán chỉ dùng được tab 💼 Kế toán.' };
   if (a === 'kt_bl' || a === 'kt_badd' || a === 'kt_bpay' || a === 'kt_bdel') return crmKtBatch(x, u, d, crmLog, o => crmOrderStatus(x, u, { row: o.rid, id: o.id, status: 'Đã giao', reason: 'Có trong phiếu đối soát của hãng (hãng đã thu tiền)' }, true)); // 🧾 phiếu đối soát COD chờ tiền về (kt.js)
@@ -2925,6 +2926,7 @@ export async function crmApi(x, d, sync, mgr) {
   if (/^fp_/.test(a)) return crmFp(x, u, d, crmLog); // 📘 Trợ lý Fanpage (Quản lý, Quản trị, Marketing; kết nối: Quản trị)
   if (/^spf_/.test(a)) return crmSpf(x, u, d, crmLog); // 📣 bài viết sẵn cho sale đăng Facebook cá nhân (spost.js)
   if (a === 'mk_aud') return crmMkAud(x, u); // 📇 tệp nhắc lại: để số nhận quà + đồng ý nhận tin, chưa mua (nhaclai.js)
+  if (/^vm_/.test(a)) return crmVm(x, u, d, crmLog); // 🎞 kho mẫu video quảng cáo chung mọi dự án (vdmau.js, 10/12/2026)
   if (/^ins_/.test(a)) return crmIns(x, u, d, crmLog); // 🎯 Insight & nội dung: ngân hàng insight chung + 🎬 kịch bản video (insight.js)
   if (/^link_/.test(a)) return crmLinks(x, u, d, crmLog); // 📍 Link & mã QR (Marketing, Quản lý, Quản trị)
   if (/^voucher_/.test(a)) return crmVoucher(x, u, d, crmLog); // 🎟 Mã ưu đãi (Quản lý trở lên)

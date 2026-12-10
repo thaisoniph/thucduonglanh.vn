@@ -94,6 +94,24 @@ Dùng cho TikTok, Reels, Shorts (video dọc), hoặc YouTube (chọn độ dài
 
 **📺 Kênh mẫu để học theo** (trong khung 📐): danh sách cố định tối đa 30 kênh dẫn đầu ngách (TikTok, YouTube, Facebook). Bấm **➕ Thêm kênh**, dán link kênh. Ngày 1 hằng tháng CRM tự lấy **5 video nhiều lượt xem nhất** của mỗi kênh YouTube và nhắn Telegram: mở video, chép lời thoại, bấm **➕ Bóc khuôn mới**. Kênh TikTok / Facebook: bấm tên kênh, xếp theo nhiều lượt xem rồi làm như trên. Mục tiêu: **mỗi tháng ít nhất 1 khuôn mới** (dòng đầu khung ghi số khuôn đã bóc trong tháng). Dưới tên mỗi kênh có câu **Bán được hàng không?**: mở kênh, thấy giỏ hàng / link mua / bình luận hỏi giá thì bấm **🛒 Có bán** hoặc **💬 Có người hỏi mua**; chỉ đông người xem thì bấm **👀 Chỉ nhiều view**. Kênh có bán tự xếp lên đầu: học kênh đó trước, vì nhiều view chưa chắc ra đơn.
 
+## Kho mẫu video (mọi dự án)
+
+**Câu dễ nhớ:** thấy video hay thì lưu link, cần làm video thì lấy mẫu ra làm theo.
+
+Mở **🎯 Insight & nội dung → thẻ 🎞 Kho mẫu video**. Đây là **1 kho chung** cho Thực Dưỡng Lành, Pet Lành và các dự án khác. Bấm tên dự án ở hàng nút trên cùng để chỉ xem mẫu của dự án đó (kèm mẫu Dùng chung).
+
+1. **Lưu mẫu:** bấm **➕ Thêm mẫu**, dán link video (Facebook, TikTok, YouTube, Instagram), chọn dự án hoặc để AI đoán, bấm **Lưu mẫu**. Khoảng 30 giây sau AI ghi sẵn: 3 giây đầu làm gì, các bước, vì sao hay, người thật quay hay AI làm được.
+   - Video Facebook: máy không xem được video, nên bấm **Thêm ảnh chụp / lời thoại**, chụp 1 ảnh màn hình video hoặc dán phụ đề để AI ghi đúng hơn.
+   - Đang lướt điện thoại: nhắn bot Telegram **Lành** `/mau link-video ghi chú` (ghi "Pet Lành" nếu mẫu cho Pet Lành). Mẫu tự vào kho.
+2. **Làm theo mẫu:** chọn mẫu, bấm **✍️ Làm theo mẫu**, chọn dự án, độ dài, bấm **Viết kịch bản**. Lần đầu làm cho dự án mới thì ghi vài dòng ở ô **Dự án này là gì** (bán gì, cho ai), CRM nhớ cho lần sau. Kịch bản lưu lại trong mẫu (mục 📖 Cách làm).
+3. **Đánh dấu mẫu hiệu quả:** video quay theo mẫu ra nhiều view hoặc ra đơn thì bấm **⭐** ở mẫu. Mẫu ⭐ lên đầu kho, tích **⭐ Chỉ mẫu đã làm theo hiệu quả** để xem riêng.
+
+> Chỉ mượn khung và nhịp của mẫu, không chép lời, không dùng lại hình của người khác. Mẫu cần **người thật quay** thì không dùng người do AI tạo.
+
+**Mẫu khác khuôn thế nào?** Mẫu là 1 video cụ thể. Khuôn (📐 ở Việc 2) là khung chung rút ra từ 3–5 video nhiều view. Nhiều mẫu cùng 1 loại thì nên bóc thành khuôn.
+
+Quản lý, Quản trị bấm **✏️ Danh sách dự án** để thêm dự án mới.
+
 ## Việc 3: Chấm bài trước khi đăng
 
 Bạn tự viết bài hoặc quay video? Trước khi đăng hay chạy quảng cáo, cho AI chấm: thẻ **✍️ Tạo & chấm bài** → phần **🧪 Chấm bài** → dán bài (hoặc link video trên Drive) → **🧪 Chấm điểm**. AI chấm 100 điểm, chỉ 3 chỗ cần sửa và viết sẵn bản sửa.
