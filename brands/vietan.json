@@ -3,9 +3,9 @@
   "name": "Việt An",
   "short": "Việt An",
   "domain": "vietan.example",
-  "note": "CRM Việt An (Pet Lành + men vi sinh), GĐ1 10/12/2026. domain là tạm: chờ anh Sơn chốt tên miền thật rồi sửa 1 chỗ này. Logo: đặt logo.webp, icon-32.png, icon-180.png, icon-512.png vào brands/vietan/ (chưa có thì tạm dùng logo TDL, build báo ⚠️).",
-  "theme": "#2f6f8f",
-  "css": ":root{--primary:#24586f;--primary-2:#2f6f8f;--primary-light:#e6f0f4;--primary-soft:#f2f7f9}",
+  "note": "CRM Việt An (Pet Lành + men vi sinh), GĐ1 10/12/2026. domain là tạm: chờ anh Sơn chốt tên miền thật rồi sửa 1 chỗ này. Logo tạm = logo PET LÀNH bản xanh (bộ nhận diện PetLanh247 2026, Drive thư mục LOGO PET LÀNH RGB), màu theo logo (#92C4D2, đậm hơn cho nút). Có logo Việt An / men vi sinh thì thay 4 tệp trong brands/vietan/.",
+  "theme": "#2e7488",
+  "css": ":root{--primary:#2e7488;--primary-2:#3a8ba1;--primary-light:#e4f1f5;--primary-soft:#f1f8fa}",
   "replace": [
     [
       "CRM Thực Dưỡng Lành",
