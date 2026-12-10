@@ -8,7 +8,7 @@ import { aiFetch } from './airelay.js';
 import { run, all, first, kvGet, kvJson, kvSet, fmtDate, DAY } from './lib.js';
 import { TRUTH_RULES } from './chat.js';
 import { zImgSave } from './zbot.js';
-import { canIns } from './insight.js';
+import { canIns, VIET, TANGBANG, KIEM3C } from './insight.js';
 
 const MODEL = 'claude-sonnet-5-5';
 const DUAN0 = ['Thực Dưỡng Lành', 'Pet Lành', 'Dùng chung'];
@@ -117,7 +117,10 @@ async function vmUse(x, u, d) {
     'Mẫu: ' + (r.title || r.url) + ' · loại: ' + r.loai, 'Câu mở của mẫu: ' + r.hook, 'Các bước của mẫu:\n' + r.steps, 'Vì sao mẫu hay:\n' + r.why,
     r.quay === 'Người thật quay' ? 'Mẫu cần người thật diễn: kịch bản cho nhân viên / người thật quay bằng điện thoại, không dùng người do AI tạo.' : '',
     cut(d.hint, 800) ? 'Yêu cầu thêm: ' + cut(d.hint, 800) : '', '',
-    'Trả về (không in đậm, không lời dẫn):', 'TÊN VIDEO: <…>', 'CÂU MỞ 3 GIÂY: <…>', 'BẢNG CẢNH: mỗi cảnh 1 dòng "Cảnh N (giây a–b) | Hình: … | Lời: … | Chữ trên màn hình: …"', 'CÂU KẾT / LỜI MỜI: <…>', 'CẦN CHUẨN BỊ: <người, đồ, bối cảnh>'].filter(s => s !== '').join('\n');
+    // 3C khoá K131/K133 (anh Sơn 10/12/2026): kịch bản cũng phải gợi tưởng tượng như bài viết, không thành văn kể thông tin
+    'Chạm cảm xúc trước, thông tin sau; bán cảm giác, không kể thông số. 🎨 4 TẦNG NGÔN TỪ, lời thoại + chữ trên màn hình dùng ÍT NHẤT 2 tầng, xếp chồng ở câu mở 3 giây hoặc câu đắt nhất: GIÁC QUAN (từ láy, tượng thanh, mùi, tiếng, màu thật của cảnh; hình quay cận chi tiết gợi giác quan) · CẤU TRÚC (câu ngắn nhấn rồi câu dài kể, nhịp 2-3-4, vế đối) · Ý NGHĨA (ẩn dụ, so sánh đời thường, nghĩa kép; không làm sai công dụng) · VĂN HOÁ (ca dao, thành ngữ có thật, khi hợp).',
+    TANGBANG, VIET, KIEM3C, '',
+    'Trả về (không in đậm, không lời dẫn):', 'TÊN VIDEO: <…>', 'CÂU MỞ 3 GIÂY: <…>', 'NGÔN TỪ: <các tầng đã dùng + chữ minh hoạ>', 'BẢNG CẢNH: mỗi cảnh 1 dòng "Cảnh N (giây a–b) | Hình: … | Lời: … | Chữ trên màn hình: …"', 'CÂU KẾT / LỜI MỜI: <…>', 'CẦN CHUẨN BỊ: <người, đồ, bối cảnh>'].filter(s => s !== '').join('\n');
   const res = await ai(x.env).messages.create({ model: MODEL, max_tokens: 3000, system: [{ type: 'text', text: 'Bạn là biên kịch video ngắn cho doanh nghiệp nhỏ Việt Nam. Lời thoại tự nhiên như người thật nói.\n' + TRUTH_RULES + '\nThực phẩm / thực phẩm bổ sung: chỉ nói cảm nhận vị, cách dùng; không dùng chữ "chữa", "điều trị", "khỏi bệnh"; không hứa công dụng; không bịa lời khách.' }], messages: [{ role: 'user', content: ask }] });
   const text = textOf(res).replace(/\*\*/g, '').trim(); if (!text) return { ok: false, error: 'AI chưa viết được, thử lại nhé.' };
   const uses = [{ at: Date.now(), by: u.name, du_an: da, text }].concat(JSON.parse(r.uses || '[]')).slice(0, 5);
