@@ -11287,8 +11287,8 @@
   }
   function bwFun(f) { return BW_FUN[f] ? '<span class="zb-fun zb-fun-' + f.toLowerCase() + '">' + BW_FUN[f] + '</span>' : ''; }
   /** Nút trên thẻ bài (19/11/2026 gọn lại): 2 nút chính + ✏️ Sửa nhanh + 👎 Chưa ưng (mở hộp chọn cách xử lý) */
-  function bwBtns(p, inModal) {
-    var k = p.day + '|' + p.at, view = inModal ? '' : '<button class="btn" data-bw="view|' + k + '">👁 Đọc bài</button>';
+  function bwBtns(p) {
+    var k = p.day + '|' + p.at, view = '<button class="btn" data-bw="view|' + k + '">👁 Đọc bài</button>';
     var edit = '<button class="btn" data-bw="edit|' + k + '">✏️ Sửa · ⏰ Hẹn giờ</button>', no = '<button class="btn" data-bw="no|' + k + '">👎 Chưa ưng ▾</button>';
     var now = '<button class="btn" data-bw="now|' + k + '">🚀 Đăng ngay</button>'; // 22/11/2026: đưa ra ngoài thẻ, không phải mở Sửa nhanh
     if (p.status === 'approved') return '<div class="lq-btns">' + view + now + edit + '<button class="btn" data-bw="unok|' + k + '">↩️ Huỷ duyệt</button>' + no + '</div>';
@@ -11469,14 +11469,10 @@
         .then(function () { closeModal(); toast('Đã lưu cài đặt ✓'); bwFetch(); }, function (e) { b.disabled = false; b.textContent = 'Lưu cài đặt'; toast(e.message, true); });
     };
   }
-  function bwView(day) {
-    api('bl_post', { day: day }).then(function (j) {
-      var p = (BW.d.posts || []).filter(function (x) { return x.day === day; })[0] || { day: day, at: j.at, status: j.status }, m = j.meta || {};
-      var srcs = [], seen = {}; String(j.html).replace(/<a href="(https?:\/\/[^"]+)"[^>]*>([^<]*)<\/a>/g, function (x, u, t) { if (!/thucduonglanh\.vn/.test(u) && !seen[u]) { seen[u] = 1; srcs.push('<li><a href="' + u + '" target="_blank" rel="noopener">' + (t || u) + '</a> <span class="muted">' + esc(u.replace(/^https?:\/\/(www\.)?/, '').split('/')[0]) + '</span></li>'); } });
-      modal('👁 ' + esc(j.title), bwInfo(m) + '<div class="bw-art">' + (m.cover ? '<img src="https://thucduonglanh.vn' + esc(m.cover) + '" alt="">' : '') + '<p class="muted small">' + esc(m.excerpt || '') + '</p><h1>' + esc(j.title) + '</h1>' + j.html + '</div>' +
-        '<div class="box bw-srcs small"><b>🔗 Nguồn bài dẫn (' + srcs.length + ')</b>' + (srcs.length ? '<ol>' + srcs.join('') + '</ol>' : '<p class="muted">Bài không dẫn nguồn ngoài. Có số liệu mà không có nguồn thì nên bấm 👎 Chưa ưng → Viết lại, ghi “thêm nguồn tin uy tín”.</p>') + '</div>',
-        p.status === 'wait' || p.status === 'approved' ? bwBtns(p, true) : '');
-    }, function (e) { toast(e.message, true); });
+  function bwView(day) { // 👁 11/12/2026 (anh Sơn): mở trang /bai riêng, đọc như bài thật trên web, duyệt / viết lại ngay cuối bài; thay khung modal
+    var p = bwPost(day); if (!p || !p.lk) return toast('Không mở được bài, bấm ↻ Tải lại rồi thử lại.', true);
+    window.open(p.lk, '_blank', 'noopener');
+    window.addEventListener('focus', function f() { window.removeEventListener('focus', f); bwFetch(); }); // quay lại CRM → thấy trạng thái mới
   }
   /** 👎 Chưa ưng: 4 cách xử lý, mỗi cách 1 dòng giải thích */
   function bwNo(p) {

@@ -3788,6 +3788,23 @@ def post_with_pbox(p):
     return html, post_pbox(items[:2], "end")
 
 
+def post_faq(html):
+    """Mục "Hỏi đáp nhanh" / "Câu hỏi thường gặp" trong bài → [(hỏi, đáp)] cho FAQPage (11/12/2026, mang từ dinhminhthaison.com).
+    Nhận 2 dạng: <p><strong>Hỏi?</strong> đáp</p> (trợ lý viết bài) và <h3>Hỏi?</h3><p>đáp</p>. Đoạn không phải hỏi đáp (gợi ý sản phẩm, câu miễn trừ) bị bỏ qua."""
+    m = re.search(r"<h2[^>]*>\s*(?:Hỏi đáp nhanh|Câu hỏi thường gặp|Hỏi đáp)\s*</h2>(.*?)(?=<h2|\Z)", html, re.S | re.I)
+    if not m:
+        return []
+    sec, out = m.group(1), []
+    for q, a in re.findall(r"<p>\s*<strong>([^<]{3,200}\?)\s*</strong>(?:\s*<br\s*/?>)?(.*?)</p>", sec, re.S):
+        out.append((q, a))
+    for q, a in re.findall(r"<h3[^>]*>(.*?)</h3>\s*<p>(.*?)</p>", sec, re.S):
+        out.append((q, a))
+    return [(strip_tags(q).strip(), " ".join(strip_tags(a).split())) for q, a in out if strip_tags(a).strip()]
+
+
+assert post_faq('<h2>Hỏi đáp nhanh</h2><p><strong>Có nên uống tối?</strong>\nNên uống <a href="/x">ít</a>.</p><p>Gợi ý sản phẩm.</p><h2>Khác</h2><p><strong>Ngoài?</strong> x</p>') == [("Có nên uống tối?", "Nên uống ít.")]
+
+
 def page_post(p):
     path = f"/goc-song-lanh/{p['slug']}/"
     post_html, pbox_end = post_with_pbox(p)
@@ -3833,6 +3850,10 @@ def page_post(p):
         person = {"@type": "Person", "name": rv["name"], "url": rv["url"]}
         ld["mainEntityOfPage"] = {"@type": "WebPage", "@id": DOMAIN + path, "reviewedBy": person, "lastReviewed": p["modified"]}
         ld["editor"] = person
+    faq = post_faq(p["content"])
+    if faq:  # Google / ChatGPT / Gemini đọc phần hỏi đáp của bài
+        jl.append({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]})
     meta = f'<meta property="article:published_time" content="{p["date"]}"><meta property="article:modified_time" content="{p["modified"]}">'
     return layout(path, p["title"], p["excerpt"], body + bv_float(), og=img_url(p["image"], 1200), jsonld=jl, og_type="article", extra_head=meta)
 

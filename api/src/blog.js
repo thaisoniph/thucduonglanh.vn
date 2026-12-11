@@ -399,7 +399,7 @@ function stName(p) { return { writing: 'Đang viết', wait: 'Chờ duyệt', re
 function view(p, note) {
   const m = meta(p), body = fixDisc(p.md).replace(/^---[\s\S]*?\n---\n/, '');
   const can = p.status === 'wait' || p.status === 'error' && p.md;
-  const st = '<p class="st">' + stName(p) + (p.by_name && p.status !== 'wait' ? ' · ' + esc(p.by_name) : '') + (p.url && p.status === 'published' && !p.hidden ? ' · <a href="' + esc(p.url) + '">Xem bài trên web</a>' : '') + '</p>';
+  const st = '<p class="rv-st">' + stName(p) + (p.by_name && p.status !== 'wait' ? ' · ' + esc(p.by_name) : '') + (p.url && p.status === 'published' && !p.hidden ? ' · <a href="' + esc(p.url) + '">Xem bài trên web</a>' : '') + '</p>';
   const form = can ? `<form method="post" class="acts"><input type="hidden" name="at" value="${p.at}">
 <button name="act" value="ok" class="b ok">✅ Đăng bài này</button>
 <p class="hint">Bài lên web lúc ${m.ph || m.hour || 9}h ${dayTxt(p.day)}. Duyệt muộn hơn thì bài lên ngay.</p>
@@ -410,11 +410,17 @@ function view(p, note) {
 <button name="act" value="admin" class="b">🖊 Tôi tự sửa trong /admin</button>
 <button name="act" value="new" class="b">🔁 Đổi chủ đề khác</button>
 <button name="act" value="skip" class="b no" onclick="return confirm('Bỏ bài này? Ngày này sẽ không đăng bài.')">❌ Bỏ, ngày này không đăng</button></form>` : '';
-  return (note ? '<div class="note">' + note + '</div>' : '') + st +
-    '<div class="info"><b>' + (FUNNEL[p.funnel] ? FUNNEL[p.funnel].name : '') + '</b>' + (m.who ? ' · ' + esc(m.who) : '') + '<br>Chủ đề: ' + esc(p.topic) + '<br>📅 Ngày đăng: ' + dayTxt(p.day) + (m.fb ? '<br>Ý kiến lần trước: ' + esc(m.fb) : '') + '</div>' +
-    '<details class="chk" open><summary>Trợ lý tự kiểm tra</summary><ul>' + (m.checks || []).map(c => '<li>' + esc(c) + '</li>').join('') + '</ul></details>' +
-    form + '<article><p class="ex">' + esc(m.excerpt || '') + '</p>' + (m.cover ? '<img class="cv" src="' + esc(SITE + m.cover) + '" alt="">' : '') + '<h1>' + esc(p.title) + '</h1>' + mdHtml(body) + '</article>' +
-    (p.err ? '<p class="err">Lỗi gần nhất: ' + esc(p.err) + '</p>' : '');
+  const srcs = [...new Set([...body.matchAll(/\]\((https?:\/\/[^)\s]+)\)/g)].map(v => v[1]).filter(u => !/thucduonglanh\.vn/.test(u)))];
+  const d8 = p.day.slice(8, 10) + '/' + p.day.slice(5, 7) + '/' + p.day.slice(0, 4);
+  // 📖 11/12/2026: bài đọc như trên web thật (CSS + khung trang bài của thucduonglanh.vn), việc của người duyệt ở cuối bài
+  const art = '<section class="section pt-2"><div class="container narrow"><article class="prose post"><div class="post-meta">' + (FUNNEL[p.funnel] ? FUNNEL[p.funnel].name + ' · ' : '') + d8 + '</div><h1>' + esc(p.title) + '</h1>' + (m.excerpt ? '<p class="rv-ex">' + esc(m.excerpt) + '</p>' : '') +
+    (m.cover ? '<img class="post-cover" src="' + esc(SITE + m.cover) + '" alt="">' : '') + mdHtml(body) + '</article></div></section>';
+  return '<div class="rv">' + (note ? '<div class="note">' + note + '</div>' : '') + st.replace('</p>', (can ? ' · <a href="#acts">Duyệt / sửa ↓</a>' : '') + '</p>') + '</div>' + art +
+    '<div class="rv" id="acts">' +
+    '<div class="info"><b>' + (FUNNEL[p.funnel] ? FUNNEL[p.funnel].name : '') + '</b>' + (m.who ? ' · ' + esc(m.who) : '') + '<br>Chủ đề: ' + esc(p.topic) + '<br>📅 Ngày đăng: ' + dayTxt(p.day) + (m.fb ? '<br>Ý kiến lần trước: “' + esc(m.fb) + '”' : '') + '</div>' +
+    '<details class="chk"><summary>Trợ lý tự kiểm tra</summary><ul>' + (m.checks || []).map(c => '<li>' + esc(c) + '</li>').join('') + '</ul></details>' +
+    '<details class="chk"><summary>🔗 Nguồn bài dẫn (' + srcs.length + ')</summary>' + (srcs.length ? '<ol>' + srcs.map(u => '<li><a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(u.replace(/^https?:\/\/(www\.)?/, '').slice(0, 70)) + '</a></li>').join('') + '</ol>' : '<p>Bài không dẫn nguồn ngoài.</p>') + '</details>' +
+    form + (p.err ? '<p class="err">Lỗi gần nhất: ' + esc(p.err) + '</p>' : '') + '</div>';
 }
 
 /** Markdown → HTML gọn để xem trước (web thật build bằng build.py). */
@@ -436,26 +442,21 @@ function mdHtml(s) {
   flush(); return out;
 }
 
-function page(title, html, status) {
+function page(title, html, status) { // 11/12/2026: dùng CSS bài thật của thucduonglanh.vn; khung duyệt (.rv) có kiểu riêng
   return new Response(`<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>${esc(title)} · Duyệt bài web</title><style>
-:root{--g:#24805B;--t:#262A1F;--m:#5d6158;--bg:#F7F8F4;--line:#E2E6DE}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:17px/1.6 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
-main{max-width:720px;margin:0 auto;padding:16px}a{color:var(--g)}
-.top{font-size:14px;color:var(--m);margin:4px 0 12px}.st{font-weight:600;margin:0 0 10px}
-.note{background:#EAF4EF;border:1px solid #bfdccd;border-radius:12px;padding:12px 14px;margin:0 0 14px}
-.info,.chk{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:15px}
-.chk ul{margin:6px 0 0;padding-left:20px}.chk summary{font-weight:600;cursor:pointer}
-.acts{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 0 16px;display:flex;flex-direction:column;gap:10px}
-.b{font:inherit;font-weight:600;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--t);cursor:pointer;text-align:left}
-.b.ok{background:var(--g);border-color:var(--g);color:#fff;text-align:center;font-size:18px}.b.no{color:#B5523B}
-.hint{margin:-4px 0 4px;font-size:14px;color:var(--m)}label{font-size:15px;font-weight:600;margin-top:6px}
-textarea{font:inherit;font-size:16px;width:100%;padding:10px;border:1px solid var(--line);border-radius:10px}
-article{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
-article h1{font-size:26px;line-height:1.3;margin:12px 0}article h2{font-size:21px;margin:26px 0 8px}article h3{font-size:18px}
-.cv{width:100%;border-radius:10px;display:block}.ex{color:var(--m);font-size:15px;margin:0 0 10px}
-blockquote{margin:12px 0;padding:6px 14px;border-left:3px solid var(--g);color:var(--m)}.err{color:#B5523B;font-size:14px}
-</style></head><body><main><p class="top">🤖 Trợ lý viết bài · Góc Sống Lành · thucduonglanh.vn</p>${html}</main></body></html>`,
+<title>${esc(title)} · Duyệt bài web</title><link rel="stylesheet" href="${SITE}/assets/fonts/fonts.css"><link rel="stylesheet" href="${SITE}/assets/css/style.css"><style>
+.rv{--g:#24805B;--m:#5d6158;--line:#E2E6DE;max-width:760px;margin:0 auto;padding:12px 16px;font-size:16px}.rv a{color:var(--g)}
+.rv-top{background:#24805B;color:#fff;font-size:15px;padding:10px 16px}.rv-top div{max-width:760px;margin:0 auto}
+.rv .rv-st{font-weight:600;margin:0}.rv .note{background:#EAF4EF;border:1px solid #bfdccd;border-radius:12px;padding:12px 14px;margin:0 0 12px}
+.rv .info,.rv .chk{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:15px}
+.rv .chk ul,.rv .chk ol{margin:6px 0 0;padding-left:20px}.rv .chk summary{font-weight:600;cursor:pointer}
+.rv .acts{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 0 16px;display:flex;flex-direction:column;gap:10px}
+.rv .b{font:inherit;font-weight:600;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:#fff;color:inherit;cursor:pointer;text-align:left}
+.rv .b.ok{background:var(--g);border-color:var(--g);color:#fff;text-align:center;font-size:18px}.rv .b.no{color:#B5523B}
+.rv .hint{margin:-4px 0 4px;font-size:14px;color:var(--m)}.rv label{font-size:15px;font-weight:600;margin-top:6px}
+.rv textarea{font:inherit;font-size:16px;width:100%;padding:10px;border:1px solid var(--line);border-radius:10px}.rv .err{color:#B5523B;font-size:14px}
+.rv-ex{font-style:italic;opacity:.8}
+</style></head><body><div class="rv-top"><div>👁 Bản xem trước · 🤖 Trợ lý viết bài · Góc Sống Lành</div></div>${html}</body></html>`,
     { status: status || 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } });
 }
 
@@ -472,6 +473,7 @@ export async function crmBlog(x, u, d) {
     const cfg = raw ? cfgOf(raw) : null, today = fmtDate(now, 'yyyy-MM-dd'), next = [];
     if (cfg) for (let i = 0; i < 15; i++) { const dd = addDays(today, i); if (cfg.days.includes(wdOf(dd))) next.push(dd); }
     const posts = (await all(x.db, 'SELECT day, status, title, slug, funnel, topic, meta, by_name, at, pub_at, url, err, hidden, tries FROM bl_posts ORDER BY day DESC LIMIT 60')).map(r => Object.assign(r, { meta: meta(r), st: stName(r) }));
+    for (const r of posts) r.lk = await linkFor(x, r.day, u); // 👁 Đọc bài (11/12/2026, mang từ dinhminhthaison.com): mở trang /bai riêng, giống bài thật, thay khung modal
     return { ok: true, now, today, next, posts, cerr, aiOn: !!x.env.ANTHROPIC_API_KEY, gh: !!await cmsToken(x),
       cfg: cfg && { on: cfg.on, per_week: cfg.per, hour: cfg.hour, audience: cfg.audience, topics: cfg.topics },
       approvers: (await approvers(x)).map(y => ({ name: y.name, tg: !!y.tg })), insG: (await insBank(x)).map(g => ({ id: g.id, name: g.name, on: g.on })), dayNames: Object.fromEntries(Object.entries(DAYS).map(([k, v]) => [k, v.map(i => WD[i]).join(', ')])) };
@@ -602,3 +604,4 @@ async function blogStats(x, days) {
   const list = [...slugs].map(s => { const g = pages[s] || {}, o = ord[s] || {}, m = mine.find(p => p.slug === s); return { slug: s, title: title[s] || '', ai: ai.has(s), funnel: m ? m.funnel : '', day: m ? m.day : '', v: g.v || 0, u: g.u || 0, sec: g.u ? Math.round(g.sec / g.u) : 0, cart: g.cart || 0, cta: g.cta || 0, n: o.n || 0, rev: o.rev || 0, yes: (help[s] || {}).yes || 0, no: (help[s] || {}).no || 0 }; });
   return { days, list, gaErr: ga && ga.err || '', gaAt: ga && ga.at || 0, published: mine.filter(p => (p.pub_at || 0) >= since).length, costVnd: Math.round(((cost && cost.usd) || 0) * rate) };
 }
+export const _test = { view, page }; // scripts/test-bai.mjs

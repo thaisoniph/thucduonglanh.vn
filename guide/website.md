@@ -60,6 +60,8 @@ Trợ lý tự viết bài cho Góc Sống Lành. **Bài chỉ lên web khi có 
 
 [[steps:wb-duyet]]
 
+**👁 Đọc bài** mở bài ở một trang riêng, trình bày giống hệt bài trên web (đọc trên điện thoại cũng dễ). Đọc hết bài, cuối trang có sẵn ✅ Đăng, 🚀 Đăng ngay, ✍️ Viết lại theo ý kiến, 🔁 Đổi chủ đề, ❌ Bỏ, cùng phần trợ lý tự kiểm tra và 🔗 nguồn bài dẫn. Đọc xong quay lại tab CRM, danh sách tự cập nhật.
+
 **👎 Chưa ưng** có 4 cách: **✍️ Viết lại theo ý kiến**, **🔁 Đổi chủ đề khác**, **🖊 Tôi tự sửa trong /admin** (bài vào /admin ở dạng ẩn; sửa xong bật "Hiển thị trên web" rồi Lưu), **❌ Bỏ, ngày này không đăng**. Bài đã duyệt mà muốn xem lại thì bấm **↩️ Huỷ duyệt**. Tới giờ đăng mà chưa ai duyệt, trợ lý nhắc thêm 1 lần. Ai bấm trước (Telegram hay CRM) thì bài theo người đó.
 
 **📅 Lịch 7 ngày tới** (đầu thẻ Bài sắp đăng): mỗi ngày 1 ô màu. Vàng = chờ duyệt, xanh = đã duyệt / đã đăng, viền chấm ➕ = chưa viết. Bấm ô có bài để tới bài đó. Bấm ô trống để **✍️ Nhờ trợ lý viết ngay** hoặc **💡 Giao chủ đề cho ngày này** (trợ lý viết luôn chủ đề bạn giao).
