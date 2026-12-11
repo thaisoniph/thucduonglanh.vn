@@ -158,12 +158,13 @@ Từ 15/11/2026 Sổ tay **sửa trong CRM** (không còn ở trang quản trị
 
 **Sổ tay doanh nghiệp** là **một nơi duy nhất** ghi những điều mọi trợ lý AI phải nói đúng: trợ lý chat trên web, trợ lý nhóm Zalo và tin nhắn riêng, trợ lý Fanpage, trợ lý viết bài, chấm bài, và ChatGPT / Gemini / Claude nối vào CRM.
 
-Sổ tay có 5 nhóm:
+Sổ tay có 6 nhóm:
 
 - 📖 **Câu chuyện công ty**: công ty là ai, câu chuyện ra đời, sứ mệnh, văn hoá.
 - 📜 **Chính sách**: phí ship, thanh toán, đổi trả, khuyến mãi.
 - 🎨 **Bản sắc thương hiệu**: giọng nói, câu chuyện thật được kể, quan điểm, điều tránh khi viết, cách dẫn dắt khách.
 - ❓ **Câu hỏi khó + câu trả lời đã duyệt**: khách hỏi câu khó thì trợ lý trả lời theo ý này.
+- 📚 **Chuyện khách gỡ lời từ chối**: khách nói *"đắt quá"*, *"chưa thấy cần"*… thì sale và trợ lý kể lại chuyện thật của một khách giống họ (xem dưới).
 - 🚫 **Điều không được nói**: từ cấm, hứa hẹn, doạ, số điện thoại khác…
 
 [[steps:wb-sotay]]
@@ -175,6 +176,18 @@ Sổ tay có 5 nhóm:
 > - Mục nào **quá 90 ngày** chưa xác nhận lại, sáng thứ Hai anh Sơn nhận tin Telegram kèm link mở thẳng Sổ tay.
 > - Không muốn trợ lý dùng một mục nữa thì **✏️ Sửa → Tạm tắt** (không cần xoá).
 > - **Không ghi** mật khẩu, tên hay số điện thoại khách.
+
+### 📚 Chuyện khách gỡ lời từ chối
+
+Khách lưỡng lự thì giải thích thêm ít tác dụng. Kể chuyện một người giống họ, cũng từng lo y vậy, thì tác dụng hơn.
+
+1. Bấm chip **📚 Chuyện khách gỡ lời từ chối** trong Sổ tay.
+2. Bấm **✨ AI soạn nháp từ lời khách thật**. AI chỉ ghép từ **🗣 Lời khách** và **lời khen khách** sale đã ghi, không bịa. Chưa đủ lời thật thì AI báo, không soạn.
+3. Mỗi chuyện có đoạn **Lời thật đã dùng** ở cuối. Đọc so với câu chuyện: đúng thì **✅ Xác nhận**, sai thì **✏️ Sửa** hoặc **🗑 Xoá**.
+4. Có chuyện thật tự biết thì bấm **➕ Tự viết 1 chuyện**. Tiêu đề ghi *nhóm khách · "lời từ chối"*.
+
+> - **Chỉ chuyện đã ✅ xác nhận** mới tới tay sale (khung **📚 Chuyện khách giống mình** trong kịch bản gọi) và trợ lý chat web, Zalo, Fanpage. Chuyện còn 🟡 thì chưa ai dùng.
+> - Không gắn tên khách thật. Không thêm chi tiết không có trong lời khách.
 
 ## Cài đặt website
 

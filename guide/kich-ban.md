@@ -28,12 +28,14 @@ Bạn **không cần học thuộc**. Mở ra, đọc theo, nói bằng giọng 
 | Mốc | Gọi để làm gì |
 | --- | --- |
 | 📦 Hỏi nhận hàng | Hỏi khách nhận hàng chưa, **hướng dẫn cách dùng**, xin kết bạn Zalo |
-| 🤝 Hỏi thăm sau 1 tuần | Khách dùng có quen không, dùng đúng cách chưa |
+| 🤝 Hỏi thăm sau 1 tuần | Khách dùng có quen không, dùng đúng cách chưa, rồi hỏi **chấm 0–10 điểm** (9–10 mời làm Đại sứ, 0–6 quản lý gọi lại) |
 | 💬 Xin cảm nhận (14 ngày) | Xin khách 1–2 câu cảm nhận, khách khen thì mời giới thiệu bạn bè |
 | 🌿 Giới thiệu sản phẩm (30 ngày) | Hỏi nhu cầu cả nhà, gợi **1** sản phẩm hợp nhất |
 | ⏰ Sắp hết hàng | Nhắc đặt sớm để không bị đứt, gợi số lượng |
 | 💌 Mời quay lại / 🔁 Khách cũ | Hỏi thăm, hỏi vì sao khách tạm ngưng |
 | 📞 Hẹn gọi lại | Nhắc đúng chuyện khách đã hẹn |
+
+> 📚 Cuối kịch bản có khung **📚 Chuyện khách giống mình**: khách còn lưỡng lự (*"đắt quá"*, *"chưa thấy cần"*…) thì kể 1 chuyện hợp với câu khách vừa nói, bằng giọng mình. Chỉ có chuyện khách thật đã được anh Sơn xác nhận.
 
 ## Cách dùng: 3 bước
 

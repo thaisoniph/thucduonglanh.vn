@@ -13,7 +13,9 @@ import { telegramTo } from './google.js';
  * Trợ lý đọc qua kb() (chat.js nối stKb() vào cuối chat-kb.txt), giữ 2 phút. */
 const URL_ST = 'https://thucduonglanh.vn/so-tay.json';
 export const ST_CRM = 'https://quantri.thucduonglanh.vn/#noi-dung/so-tay';
-export const ST_GROUPS = ['📖 Câu chuyện công ty', '📜 Chính sách', '🎨 Bản sắc thương hiệu', '❓ Câu hỏi khó + câu trả lời đã duyệt', '🚫 Điều không được nói'];
+// 📚 11/12/2026 (sách Bán hàng bằng câu chuyện – Paul Smith, anh Sơn duyệt): chuyện khách thật gỡ lời từ chối. Chỉ mục ĐÃ XÁC NHẬN mới tới trợ lý + kịch bản sale.
+export const ST_STORY = '📚 Chuyện khách gỡ lời từ chối';
+export const ST_GROUPS = ['📖 Câu chuyện công ty', '📜 Chính sách', '🎨 Bản sắc thương hiệu', '❓ Câu hỏi khó + câu trả lời đã duyệt', ST_STORY, '🚫 Điều không được nói'];
 export const ST_STATUS = ['Chờ anh xác nhận', 'Đã xác nhận', 'Tắt'];
 let DB = null;
 /** index.js gọi mỗi lượt để kb() (không có x) đọc được Sổ tay trong D1 */
@@ -49,7 +51,7 @@ export async function stFill(s) { const v = (await stWeb()).vars || {}; return S
 /** { remind_days, items } đang dùng (bỏ mục Tắt), đã điền số – cho trợ lý, nhắc xác nhận, MCP */
 export async function soTay(db) {
   const d = await stRaw(db), items = [];
-  for (const v of d.items) if (v.title && v.status !== 'Tắt') items.push({ id: v.id, group: v.group, title: await stFill(v.title), body: await stFill(v.body), status: v.status, by: v.by, date: v.date });
+  for (const v of d.items) if (v.title && v.status !== 'Tắt' && (v.group !== ST_STORY || v.status === 'Đã xác nhận')) items.push({ id: v.id, group: v.group, title: await stFill(v.title), body: await stFill(v.body), status: v.status, by: v.by, date: v.date });
   return { remind_days: Number(d.remind_days) || 90, items };
 }
 /** Phần Sổ tay nối vào cuối kiến thức trợ lý (thay sotay_kb() cũ của build.py) */
@@ -62,6 +64,8 @@ export async function stKb() {
     return out.join('\n');
   } catch (e) { console.error('stKb', e.message); return ''; }
 }
+/** 📚 Chuyện khách đã xác nhận – cho kịch bản gọi của sale (mọi nhân sự đọc được) */
+export async function stStories(db) { return (await soTay(db)).items.filter(v => v.group === ST_STORY).map(v => ({ t: v.title, b: v.body })); }
 /** Mục quá hạn: chưa xác nhận lần nào, hoặc ngày xác nhận cũ hơn remind_days */
 export function stDue(d, now) {
   const lim = (Number(d.remind_days) || 90) * DAY;
@@ -104,6 +108,17 @@ export async function crmSt(x, u, d, crmLog) {
   if (raw.from === 'tmp') return { ok: false, error: 'Web đang cập nhật bản mới, thử lại sau 2–3 phút.' };
   if (!ed) return { ok: false, error: 'Bạn chưa có quyền sửa Sổ tay. Nhờ Quản trị cấp quyền Marketing hoặc ô 🌐 Sửa website.' };
   const find = id => raw.items.find(v => v.id === String(id || ''));
+  if (a === 'ins_ststory') { // ✨ AI soạn nháp từ lời khách thật (voc.js) → mục "Chờ anh xác nhận"
+    const { vqStories } = await import('./voc.js');
+    const have = new Set(raw.items.filter(v => v.group === ST_STORY).map(v => v.title));
+    const r = await vqStories(x, have);
+    if (r.error) return { ok: false, error: r.error };
+    const add = r.list.filter(v => !have.has(v.title));
+    for (const v of add) raw.items.push(Object.assign(norm({ group: ST_STORY, title: v.title, body: v.body }), { status: 'Chờ anh xác nhận', by: '', date: '', upd: Date.now(), ub: u.name + ' (✨ AI soạn nháp)' }));
+    if (add.length) await stPut(x.db, raw);
+    await crmLog(x, u, 'Sổ tay', '-', '', 'AI soạn nháp ' + add.length + ' chuyện khách', add.map(v => v.title).join(' · ').slice(0, 300));
+    return Object.assign(await out(), { added: add.length });
+  }
   if (a === 'ins_stsave') {
     const n = norm(Object.assign({}, d.item || {}, { hist: [] }));
     if (!n.title || !n.body) return { ok: false, error: 'Cần có tiêu đề và nội dung.' };

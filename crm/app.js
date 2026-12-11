@@ -51,6 +51,10 @@
     { k: 'nhan', l: '📦 Đã nhận, đã hướng dẫn dùng', r: 'Đã hỏi thăm', n: 'kh đã nhận hàng, đã hướng dẫn dùng', d: 0, received: 1, only: 'd1', s: 'không hẹn', g: 'talk' },
     { k: 'chuanhan', l: '🚚 Chưa nhận hàng', r: 'Hẹn gọi lại', n: 'kh chưa nhận được hàng', d: 2, only: 'd1', g: 'talk' },
     { k: 'ok', l: '👍 Dùng ok', r: 'Đã hỏi thăm', n: 'kh dùng ok', d: 0, s: 'không hẹn', g: 'talk' },
+    // 11/12/2026 (sách Mô hình kinh doanh tối ưu): mốc 1 tuần hỏi "chấm 0–10 có giới thiệu bạn bè không" → 9–10 mời Đại sứ, 0–6 báo quản lý gọi lại
+    { k: 'np9', l: '😍 Chấm 9–10', r: 'Đã hỏi thăm', n: 'kh chấm 9–10 điểm', d: 0, only: 'd7', s: 'mở mời giới thiệu', g: 'talk', nps: 'hi' },
+    { k: 'np7', l: '🙂 Chấm 7–8', r: 'Đã hỏi thăm', n: 'kh chấm 7–8 điểm', d: 0, only: 'd7', s: 'không hẹn', g: 'talk', nps: 'mid' },
+    { k: 'np0', l: '😟 Chấm 0–6', r: 'Hẹn gọi lại', n: 'kh chấm 0–6 điểm, cần quản lý gọi lại', d: 1, only: 'd7', g: 'talk', nps: 'lo' },
     { k: 'con', l: '📦 Còn hàng', r: 'Hẹn gọi lại', n: 'kh còn nhiều', d: 14, g: 'talk' },
     { k: 'tien', l: '💸 Hết tiền', r: 'Hẹn gọi lại', n: 'kh hết tiền, hẹn tháng sau', d: 30, g: 'talk' },
     { k: 'thoi', l: '🚫 Không dùng nữa', r: 'Không có nhu cầu', n: 'kh không dùng nữa', d: 0, s: '6 tháng sau chào lại', g: 'stop' }
@@ -361,7 +365,7 @@
     if (!CFG.endpoint) return Promise.reject(new Error('Chưa cấu hình máy chủ.'));
     tries = tries || 0; var t0 = Date.now();
     // chờ tối đa 30 giây (việc nặng của quản trị 90 giây) rồi báo, không để vòng quay mãi (16/10/2026)
-    var ac = typeof AbortController === 'function' ? new AbortController() : null, wait = action === 'ins_score' ? 240e3 : action === 'ai_ask' ? 180e3 : /^(san_ai_(shop|dt|scread)|spf_write|vm_(add|use|redo)|ins_(video|import|find|offer|big|img|kw|stt|ytrun|vqrun|trendai)|zb_(regen|plan_make|plan_redo)|fp_(plan_make|plan_redo))$/.test(action) ? 180e3 : API_HEAVY.test(action) ? 90e3 : 30e3, tm = ac && setTimeout(function () { ac.abort(); }, wait);
+    var ac = typeof AbortController === 'function' ? new AbortController() : null, wait = action === 'ins_score' ? 240e3 : action === 'ai_ask' ? 180e3 : /^(san_ai_(shop|dt|scread)|spf_write|vm_(add|use|redo)|ins_(video|import|find|offer|big|img|kw|stt|ststory|ytrun|vqrun|trendai)|zb_(regen|plan_make|plan_redo)|fp_(plan_make|plan_redo))$/.test(action) ? 180e3 : API_HEAVY.test(action) ? 90e3 : 30e3, tm = ac && setTimeout(function () { ac.abort(); }, wait);
     return fetch(CFG.endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), signal: ac ? ac.signal : undefined })
       .then(function (r) { clearTimeout(tm); return r.text().then(function (t) { return { t: t, st: r.status }; }); }, function (er) { clearTimeout(tm); var slow = er && er.name === 'AbortError', e0 = new Error(slow ? 'Máy chủ trả lời chậm quá ' + (wait / 1000) + ' giây. Bạn kiểm tra mạng rồi bấm lại nhé.' : 'Mất kết nối mạng. Bạn thử lại nhé.'); e0.net = true; throw e0; })
       .then(function (x) {
@@ -2793,7 +2797,8 @@
       ['1. Hỏi dùng có quen không', 'Dạ em chào anh/chị [Tên], mình dùng [Sản phẩm] được khoảng 1 tuần rồi, thấy dễ uống không ạ? Mỗi ngày mình dùng mấy lần ạ?', ''],
       ['2. Kiểm tra cách dùng', '', 'So câu trả lời với <b>📋 Cách dùng</b> ở trên. Khách dùng ít, pha sai, quên dùng thì hướng dẫn lại nhẹ nhàng.'],
       ['3. Hỏi thay đổi nhỏ', 'Mấy hôm nay ăn uống, giấc ngủ, đi lại của mình thế nào ạ?', 'Khách khen gì thì ghi <b>nguyên câu</b> vào ô <b>Khách nói gì</b>.'],
-      ['4. Ghi kết quả', '', 'Ổn thì bấm <b>👍 Dùng ok</b>. CRM tự nhắc xin cảm nhận ở ngày 14.']
+      ['4. Hỏi chấm điểm', 'Em hỏi thêm 1 câu thôi ạ: nếu chấm từ 0 đến 10, [Tên] sẵn lòng giới thiệu sản phẩm cho bạn bè, người thân ở mức mấy điểm ạ?', 'Nghe khách nói số nào thì bấm đúng nút ở dưới: <b>😍 Chấm 9–10</b> (mở luôn khung mời giới thiệu, mời khách làm Đại sứ) · <b>🙂 Chấm 7–8</b> · <b>😟 Chấm 0–6</b> (hỏi thêm “mình chưa ưng điều gì ạ?”, ghi vào ô <b>Khách nói gì</b>; quản lý nhận tin Telegram để gọi lại).'],
+      ['5. Ghi kết quả', '', 'Khách không muốn chấm điểm thì bấm <b>👍 Dùng ok</b>. CRM tự nhắc xin cảm nhận ở ngày 14.']
     ], c: [
       ['“Chưa thấy gì”', 'Dạ mới 1 tuần thôi ạ. Thực phẩm dinh dưỡng cần dùng đều mỗi ngày một thời gian để cơ thể làm quen, không nhanh như thuốc. Mình cố dùng đều, em hỏi thăm [Tên] tiếp nhé.', 'Hỏi kỹ mỗi ngày dùng mấy lần. Bấm <b>📅 1 tuần</b>.'],
       ['“Khó uống / ngọt quá / nhạt quá”', 'Dạ mình chỉnh lượng nước theo khẩu vị ạ: ngọt quá thì thêm nước, nhạt thì bớt nước. Có thể xay cùng hoa quả cho dễ uống hơn ạ.', 'Ghi khẩu vị của khách vào ô <b>Khách nói gì</b>.'],
@@ -2842,6 +2847,14 @@
     ] }
   };
   CARE_SCRIPT.old = CARE_SCRIPT.winback;
+  /** 📚 Chuyện khách giống mình (11/12/2026, sách Bán hàng bằng câu chuyện): chỉ mục Sổ tay đã xác nhận (api st_story), tải 1 lần mỗi phiên. */
+  function csStories() {
+    if (!S.stories) { S.stories = []; api('st_story', {}).then(function (j) { S.stories = (j && j.list) || []; var al = $('.modal .k-scr .cs-alert'); if (al && S.stories.length) al.insertAdjacentHTML('beforebegin', csStories()); }, function () { }); return ''; } // lần đầu: tải xong thì chèn vào hộp đang mở
+    if (!S.stories.length) return '';
+    return '<details class="rs-step cs-story"><summary><b>📚 Chuyện khách giống mình (' + S.stories.length + ')</b> <small>khách còn lưỡng lự thì kể 1 chuyện hợp với câu khách vừa nói</small></summary>' +
+      S.stories.slice(0, 12).map(function (v) { return '<div class="cs-case"><p class="cs-q">🗣 ' + esc(v.t) + '</p><p class="rs-say">' + esc(String(v.b).split(/\n\s*Lời thật đã dùng/)[0].trim()).replace(/\n/g, '<br>') + '</p></div>'; }).join('') +
+      '<p class="rs-tip">👉 Kể bằng giọng mình, không thêm chi tiết không có trong chuyện, không gắn tên khách thật.</p></details>';
+  }
   /** Khung 💬 Kịch bản gọi trong hộp chăm sóc. Mở / đóng lần trước thì lần sau giữ nguyên (nhân sự mới mở sẵn). */
   function careScript(c, type) {
     var k = CARE_SCRIPT[type]; if (!k) return '';
@@ -2853,7 +2866,7 @@
       (k.use ? '<div class="cs-use"><b>📋 Cách dùng</b>' + (uses.length ? uses.map(function (u) { return '<p><b>' + esc(u.n) + ':</b> ' + esc(u.u) + '</p>'; }).join('') : '<p class="muted">Chưa nhận ra sản phẩm. Xem cách dùng in trên hộp hoặc trang sản phẩm trên thucduonglanh.vn.</p>') + '</div>' : '') +
       '<p class="rs-tip">👉 Chỗ có tên khách, nhớ thêm <b>cô / chú / anh / chị</b> cho đúng tuổi khách (vd “chị Lan”, “cô Hoa”). Đọc tự nhiên theo giọng mình, không cần đọc y nguyên.</p>' +
       k.s.map(function (x) { return '<div class="rs-step"><b>' + x[0] + '</b>' + say(x[1]) + (x[2] ? '<p class="rs-tip">👉 ' + f(x[2]) + '</p>' : '') + '</div>'; }).join('') +
-      '<div class="rs-step"><b>Khách nói gì thì làm gì</b>' + k.c.concat(CS_COMMON).map(row).join('') + '</div>' +
+      '<div class="rs-step"><b>Khách nói gì thì làm gì</b>' + k.c.concat(CS_COMMON).map(row).join('') + '</div>' + csStories() +
       '<div class="cs-alert"><b>🚨 Báo quản lý ngay khi</b><ul>' + CS_ALERT.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul><p>Nói với khách: “Dạ em ghi lại đầy đủ và báo quản lý gọi lại cho ' + esc(f('[Tên]')) + ' trong hôm nay ạ.” Ghi vào ô <b>Khách nói gì</b>, bấm <b>📅 Mai</b>.</p></div>' +
       '<p class="rs-note">⚠️ Không nói sản phẩm chữa / điều trị / khỏi bệnh. Sản phẩm là thực phẩm, không phải là thuốc. Đổi “anh/chị” cho đúng khách.</p></details>';
   }
@@ -3048,11 +3061,12 @@
     var q = QUICK.filter(function (x) { return x.k === key; })[0]; if (!q) return;
     var p = { phone: c.phone, task: task && TASK_LOG[task] ? task : 'other', result: q.r, note: q.n + (extra ? ', ' + extra : ''), callback: q.d ? isoDate(Date.now() + q.d * DAY) : '' };
     if (q.received) p.received = 1;
+    if (q.nps) p.nps = q.nps;
     var txt = btn ? btn.textContent : ''; if (btn) { btn.disabled = true; btn.textContent = 'Đang lưu…'; }
     saveCare(c, p).then(function () {
       store('draft_k_' + c.phone, null); if ($('.modal')) closeModal();
       toast('Đã lưu “' + p.note + '”' + (q.d ? ' · ' + q.d + ' ngày sau tự nhắc gọi lại' : '') + ' ✓'); navBadges(); render();
-      if (q.order) { S.flow = null; openOrderForm({ phone: c.phone, autoRepeat: true }); } else if (S.flow) setTimeout(nextFlow, 200);
+      if (q.order) { S.flow = null; openOrderForm({ phone: c.phone, autoRepeat: true }); } else if (q.nps === 'hi') { S.flow = null; setTimeout(function () { openRefCode(c.phone); }, 200); } else if (S.flow) setTimeout(nextFlow, 200);
     }, function (e) { if (btn) { btn.disabled = false; btn.textContent = txt; } if (errEl) errEl.textContent = e.message; else toast(e.message, true); });
   }
 
@@ -10515,6 +10529,9 @@
     h += due.length ? '<div class="st-due"><p><b>🟡 ' + due.length + ' / ' + nOn + ' mục chờ ' + (d.adm ? 'anh' : 'Quản trị') + ' xác nhận.</b> ' + (d.adm ? 'Đọc từng mục, đúng thì bấm <b>✅ Xác nhận</b> ngay trên dòng đó. Chưa đúng thì bấm vào mục → <b>✏️ Sửa</b>.' : 'Trợ lý vẫn dùng tạm các mục này; chỉ Quản trị bấm được ✅ Xác nhận.') + '</p>' +
       '<div class="lq-btns">' + (SBK.g === 'due' ? '<button class="btn sm" data-st="g|">📋 Xem tất cả mục</button>' : '<button class="btn sm' + (d.adm ? ' pri' : '') + '" data-st="g|due">👀 Chỉ xem ' + due.length + ' mục chờ</button>') + (d.adm ? '<button class="btn sm ghost" data-st="okall">✅ Xác nhận cả ' + due.length + ' mục</button>' : '') + '</div></div>'
       : (its.length ? '<p class="st-due ok">✅ <b>Đã xác nhận hết ' + nOn + ' mục.</b> Sau ' + d.remind_days + ' ngày Telegram nhắc xác nhận lại.</p>' : '');
+    var STORY = '📚 Chuyện khách gỡ lời từ chối'; // 11/12/2026 (sách Bán hàng bằng câu chuyện): AI soạn nháp từ lời khách thật, Quản trị xác nhận mới dùng
+    if (d.groups.indexOf(STORY) >= 0 && (!SBK.g || SBK.g === STORY)) h += '<div class="st-due ok st-story"><p><b>' + STORY + '</b> · ' + (cnt[STORY] || 0) + ' mục. Khách nói “đắt quá”, “chưa thấy cần”… thì sale và trợ lý kể lại chuyện thật của một khách giống họ. Chỉ mục <b>✅ Đã xác nhận</b> mới được dùng (kịch bản gọi của sale, chat web, Zalo, Fanpage). AI chỉ ghép từ 🗣 Lời khách và lời khen khách có thật, kèm nguyên văn để anh đọc lại.</p>' +
+      (d.ed ? '<div class="lq-btns"><button class="btn sm" data-st="story">✨ AI soạn nháp từ lời khách thật</button><button class="btn sm ghost" data-st="newstory">➕ Tự viết 1 chuyện</button></div>' : '') + '</div>';
     h += '<div class="st-bar"><div class="voq-chips"><button type="button" class="chip' + (!SBK.g ? ' on' : '') + '" data-st="g|">Tất cả <em>' + its.length + '</em></button>' +
       (due.length ? '<button type="button" class="chip' + (SBK.g === 'due' ? ' on' : '') + '" data-st="g|due">🟡 Cần xác nhận <em>' + due.length + '</em></button>' : '') +
       d.groups.map(function (g) { return cnt[g] ? '<button type="button" class="chip' + (SBK.g === g ? ' on' : '') + '" data-st="g|' + esc(g) + '">' + esc(g.replace(' + câu trả lời đã duyệt', '')) + ' <em>' + cnt[g] + '</em></button>' : ''; }).join('') + '</div>' +
@@ -10571,6 +10588,8 @@
     if (!SBK.d) return;
     if (a === 'g') { SBK.g = v.slice(1).join('|'); return render(); }
     if (a === 'new') return stForm(null);
+    if (a === 'newstory') { SBK.g = '📚 Chuyện khách gỡ lời từ chối'; return stForm(null); }
+    if (a === 'story') { t.disabled = true; t.textContent = '⏳ AI đang đọc lời khách…'; return api('ins_ststory', {}).then(function (r) { SBK.d = r.st; SBK.g = '📚 Chuyện khách gỡ lời từ chối'; S.stories = null; toast('✨ AI soạn ' + (r.added || 0) + ' chuyện nháp. Đọc lại, đúng thì bấm ✅ Xác nhận.'); render(); }, function (er) { t.disabled = false; t.textContent = '✨ AI soạn nháp từ lời khách thật'; toast(er.message, true); }); }
     if (a === 'ed') { SBK.open = v[1]; return stForm(v[1]); }
     var done = function (msg) { return function (r) { SBK.d = r.st; toast(msg); render(); }; }, fail = function (er) { t.disabled = false; toast(er.message, true); };
     if (a === 'ok') { t.disabled = true; if (!t.closest('summary')) SBK.open = v[1]; return api('ins_stok', { id: v[1] }).then(done('✅ Đã xác nhận'), fail); }
@@ -10724,7 +10743,7 @@
     var row = function (w) { return '<li><b class="' + (w.p >= 60 ? 'spf-up' : w.p < 40 ? 'spf-down' : '') + '">' + w.p + '</b> · ' + esc(w.a) + ' <span class="muted">(' + w.n + ' bài)</span></li>'; };
     return '<details class="box spf-learn"><summary><b>🏆 Góc kể nào thắng</b> <span class="small muted">điểm 0–100 so với bài cùng loại, 60 ngày</span></summary>' +
       (ks.length ? ks.map(function (f) { return '<p class="small" style="margin:8px 0 2px"><b>' + TN[f] + '</b></p><ul class="small inx-lrn">' + A[f].slice(0, 8).map(row).join('') + '</ul>'; }).join('') :
-        '<p class="small muted">Chưa đủ số: mỗi góc kể cần ít nhất 2 bài đã đăng hơn 2 ngày có số tương tác, cùng kênh có từ 4 bài cùng loại trở lên.</p>') +
+        '<p class="small muted">Chưa đủ số: mỗi góc kể cần ít nhất 3 bài đã đăng hơn 2 ngày có số tương tác, cùng kênh có từ 4 bài cùng loại trở lên.</p>') +
       '<p class="small muted" style="margin:8px 0 0">Khoá K131: viết nhiều góc kể rồi đo xem góc nào được khách thích. Góc từ <b>60</b> điểm trở lên (bài của góc này thường xếp nửa trên) được trợ lý dùng cho khoảng 7/10 bài cùng loại; 3/10 bài còn lại vẫn thử góc khác để tiếp tục học.</p></details>';
   }
   /** 📈 Học từ tương tác (learn.js): 3 bài nhiều / ít tương tác nhất mỗi kênh, 60 ngày; trợ lý viết đọc đúng danh sách này trước khi viết */

@@ -1347,7 +1347,7 @@ async function crmSession(x, token) {
  * Quản trị bấm 👁 Xem như cạnh tên 1 nhân sự → mở tab riêng đúng giao diện người đó (đúng vai trò, đúng dữ liệu người đó thấy) mà không cần xin mã email.
  * Phiên xem thử: 8 tiếng, ghi ở sessions.ua = "👁 <tên Quản trị>", CHỈ XEM: mọi thao tác lưu / gửi bị chặn ở crmApi (vaOk), để không ghi nhầm dưới tên nhân sự. */
 const VA_UA = /^👁\s*/, VA_HOURS = 8;
-const VA_READ = { ads_duty_get: 1, load: 1, zs_mine: 1, race: 1, sales_all: 1, cust_orders: 1, check_phone: 1, wb_order: 1, mktv: 1, mkt: 1, san: 1, ga: 1, camp_view: 1, aiteam: 1, guide_me: 1, guide_ask_list: 1, vh_today: 1, vh_admin: 1, tb_list: 1, bt_feed: 1, gv_list: 1, pm_view: 1, merge_suggest: 1, dups: 1, kho_load: 1, kho_find: 1, kt_kho: 1, kt_bl: 1, kt_shp: 1, kt_chi: 1, kt_fetch: 1, offers: 1, link_list: 1, fb_list: 1, fb_img: 1, ai_usage: 1, mcp_list: 1, sess_list: 1, voucher_list: 1, partner_list: 1, partner_orders: 1, dl_list: 1, ref_tiers: 1, ref_find: 1, spf_list: 1, spf_imgs: 1, san_list: 1, san_people: 1, mkt_list: 1, mkt_kpi: 1, snh: 1, ht: 1, hr: 1, kt_luong: 1, kt_kpi: 1, kt_ncc: 1, own: 1, sale_kpi: 1 };
+const VA_READ = { ads_duty_get: 1, st_story: 1, load: 1, zs_mine: 1, race: 1, sales_all: 1, cust_orders: 1, check_phone: 1, wb_order: 1, mktv: 1, mkt: 1, san: 1, ga: 1, camp_view: 1, aiteam: 1, guide_me: 1, guide_ask_list: 1, vh_today: 1, vh_admin: 1, tb_list: 1, bt_feed: 1, gv_list: 1, pm_view: 1, merge_suggest: 1, dups: 1, kho_load: 1, kho_find: 1, kt_kho: 1, kt_bl: 1, kt_shp: 1, kt_chi: 1, kt_fetch: 1, offers: 1, link_list: 1, fb_list: 1, fb_img: 1, ai_usage: 1, mcp_list: 1, sess_list: 1, voucher_list: 1, partner_list: 1, partner_orders: 1, dl_list: 1, ref_tiers: 1, ref_find: 1, spf_list: 1, spf_imgs: 1, san_list: 1, san_people: 1, mkt_list: 1, mkt_kpi: 1, snh: 1, ht: 1, hr: 1, kt_luong: 1, kt_kpi: 1, kt_ncc: 1, own: 1, sale_kpi: 1 };
 const VA_OP = { list: 1, me: 1, st_list: 1, cv: 1, ct_doc: 1, st_doc_get: 1, proof_get: 1 }; // hr / ht / kt_luong / snh… dùng chung 1 lệnh: chỉ cho các "op" đọc
 const VA_KEYS = { type: 1, action: 1, token: 1, part: 1, since: 1, lr: 1, adV: 1, o: 1, l: 1, from: 1, to: 1, pf: 1, pt: 1, sfb: 1, fresh: 1, month: 1, q: 1, phone: 1, id: 1, all: 1, op: 1, act: 1, combos: 1, email: 1 };
 function vaOk(a, d) {
@@ -1970,6 +1970,11 @@ async function crmCare(x, u, d) {
   }
   await wbSafe(() => wbQueue(x, owner, phone, c.name, (note || WB_SHORT[d.result] || d.result) + cbTxt(d.callback)));
   await crmLog(x, u, TASK_LABEL[d.task] || TASK_LABEL.other, phone, c.name, d.result, note + (d.callback ? (note ? ' – ' : '') + 'hẹn gọi lại ' + String(d.callback).split('-').reverse().join('/') : ''));
+  if (d.nps === 'lo') { // 😟 khách chấm 0–6 ở mốc 1 tuần (sách Mô hình kinh doanh tối ưu, anh Sơn duyệt 11/12/2026) → quản lý gọi lại cứu khách
+    const msg = '😟 Khách <b>' + esc(c.name || '') + '</b> – ' + phone + ' chấm <b>0–6 điểm</b> (hỏi “có giới thiệu cho bạn bè không”) khi <b>' + esc(u.name) + '</b> gọi hỏi thăm sau 1 tuần.' +
+      (note ? '\nGhi chú: ' + esc(note) : '') + '\n\nQuản lý gọi lại trong hôm nay để hỏi khách chưa ưng điều gì: ' + CRM_URL + '#khach-hang';
+    for (const m of await crmUsers(x)) if (m.active && m.tg && m.level >= 2 && m.name !== u.name) { try { await telegramTo(x.env, m.tg, msg); } catch (e) { } }
+  }
   return { ok: true, careAt: now, owner, callback: cb };
 }
 /** 📵 Ngừng liên hệ (anh Sơn 31/10/2026): khách đã mất / bỏ số → không hiện ở chăm sóc nữa.
@@ -2935,6 +2940,7 @@ export async function crmApi(x, d, sync, mgr) {
   if (/^spf_/.test(a)) return crmSpf(x, u, d, crmLog); // 📣 bài viết sẵn cho sale đăng Facebook cá nhân (spost.js)
   if (a === 'mk_aud') return crmMkAud(x, u); // 📇 tệp nhắc lại: để số nhận quà + đồng ý nhận tin, chưa mua (nhaclai.js)
   if (/^vm_/.test(a)) return crmVm(x, u, d, crmLog); // 🎞 kho mẫu video quảng cáo chung mọi dự án (vdmau.js, 10/12/2026)
+  if (a === 'st_story') return { ok: true, list: await (await import('./sotay.js')).stStories(x.db) }; // 📚 chuyện khách đã xác nhận cho kịch bản gọi (mọi nhân sự)
   if (/^ins_/.test(a)) return crmIns(x, u, d, crmLog); // 🎯 Insight & nội dung: ngân hàng insight chung + 🎬 kịch bản video (insight.js)
   if (/^link_/.test(a)) return crmLinks(x, u, d, crmLog); // 📍 Link & mã QR (Marketing, Quản lý, Quản trị)
   if (/^voucher_/.test(a)) return crmVoucher(x, u, d, crmLog); // 🎟 Mã ưu đãi (Quản lý trở lên)

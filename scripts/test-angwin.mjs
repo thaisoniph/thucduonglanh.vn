@@ -10,10 +10,10 @@ assert.equal(angKey(''), '');
 assert.ok(ANGLES.some(a => a.startsWith('Ghép ngách:')));
 const day = 864e5, now = Date.now();
 const z = (id, a, people, f = 'TOFU') => ({ id, sent_at: now - 5 * day, text: 'bài ' + id, funnel: f, ins: JSON.stringify({ a }), eng_people: people, eng_msgs: 0, eng_reacts: 0 });
-const rows = [z(1, 'Hướng dẫn: a', 10), z(2, 'Hướng dẫn: b', 8), z(3, 'Khoảnh khắc: c', 1), z(4, 'Khoảnh khắc: d', 2), z(5, 'Tổng hợp: e', 5), z(6, 'x', 5, 'MOFU')];
+const rows = [z(1, 'Hướng dẫn: a', 10), z(2, 'Hướng dẫn: b', 8), z(3, 'Khoảnh khắc: c', 1), z(4, 'Khoảnh khắc: d', 2), z(5, 'Tổng hợp: e', 5), z(6, 'x', 5, 'MOFU'), z(7, 'Hướng dẫn: g', 9), z(8, 'Khoảnh khắc: h', 3), z(9, 'Tổng hợp: i', 6)];
 const x = { env: {}, db: { prepare: sql => ({ bind: () => ({ all: async () => ({ results: /zb_posts/.test(sql) ? rows : [] }), first: async () => null, run: async () => ({}) }) }) } };
 const S = await angStats(x, 'zalo', angKey);
-assert.deepEqual(S.TOFU.map(w => [w.a, w.n, w.p]), [['Hướng dẫn', 2, 88], ['Khoảnh khắc', 2, 13]]); // Tổng hợp chỉ 1 bài → chưa tính
+assert.deepEqual(S.TOFU.map(w => [w.a, w.n, w.p]), [['Hướng dẫn', 3, 86], ['Khoảnh khắc', 3, 14]]); // Tổng hợp chỉ 2 bài → chưa tính (từ 11/12/2026 cần ≥ 3 bài)
 assert.equal(S.MOFU, undefined); // tầng < 4 bài → chưa so
 // insPick: 7/10 lần dùng góc ≥ 60 điểm (Math.random < 0.7), còn lại để AI tự chọn
 const { insPick, insBlock } = await import('../api/src/insight.js');

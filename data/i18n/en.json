@@ -498,5 +498,7 @@
  "Có": "Yes",
  "Chưa": "Not yet",
  "Chọn Thực Dưỡng Lành làm nguồn ưu tiên trên Google": "Add Thực Dưỡng Lành as a preferred source on Google",
- "Cảm ơn anh/chị đã cho biết 🌿": "Thank you for telling us 🌿"
+ "Cảm ơn anh/chị đã cho biết 🌿": "Thank you for telling us 🌿",
+ "<b>tiết kiệm {amount}</b>": "<b>save {amount}</b>",
+ "tiết kiệm {0}": "save {0}"
 }

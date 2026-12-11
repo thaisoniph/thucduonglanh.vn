@@ -26,7 +26,7 @@ export const MUC = {
   chat: '💬 Chat An Lành trên web', zalo: '🤖 Trợ lý Zalo trả lời, chào, nhắn riêng', 'zalo-bai': '📝 Soạn bài nhóm Zalo', 'zalo-kh': '📋 Kế hoạch chủ đề nhóm Zalo',
   fanpage: '📘 Trợ lý Fanpage trả lời', 'yt-bl': '▶️ Trợ lý YouTube trả lời bình luận', 'tt-bl': '🎵 Trợ lý TikTok trả lời bình luận', 'tt-bai': '🎵 Soạn bài TikTok', 'tt-tn': '🎵 Trợ lý TikTok trả lời tin nhắn', 'tt-video': '🎬 Mô tả video TikTok', 'yt-video': '🎬 Tiêu đề + mô tả YouTube Shorts', 'fb-bai': '📝 Soạn bài Fanpage', 'fb-kh': '📋 Kế hoạch chủ đề Fanpage', 'web-bai': '📰 Trợ lý Website viết bài', video: '🎬 Kịch bản video', insight: '🔍 Tìm / đọc insight', offer: '🎁 Viết offer', chamdiem: '🧪 Chấm bài trước khi đăng', crm: '✨ AI trong CRM (tóm tắt khách, gợi ý tin)',
   loikhach: '🗣 Kho lời khách (phân loại câu)', youtube: '▶️ Báo cáo tuần YouTube', hoi: '📊 Hỏi số liệu CRM', giaoviec: '✅ Bot giao việc đọc tin Telegram', 'tg-so': '📊 Hỏi số quảng cáo qua Telegram', huongdan: '📖 Hỏi trợ lý ở trang hướng dẫn', tuyendung: '🧑‍💼 AI đọc CV ứng viên', san: '🛒 Trợ lý sàn Shopee (sức khoẻ shop, đối thủ)', ketoan: '🧾 AI đọc chứng từ nhà cung cấp',
-  'insight-anh': '📸 Câu lệnh tạo ảnh', 'insight-big': '💡 Big idea', 'insight-kw': '🔑 Lập từ khoá bài web', 'fb-ca-nhan': '👤 Bài Facebook cá nhân cho sale', khac: 'Khác',
+  'insight-anh': '📸 Câu lệnh tạo ảnh', 'insight-big': '💡 Big idea', 'insight-kw': '🔑 Lập từ khoá bài web', 'fb-ca-nhan': '👤 Bài Facebook cá nhân cho sale', chuyenkhach: '📚 Soạn nháp chuyện khách gỡ lời từ chối', khac: 'Khác',
 };
 
 /* 🎛 Chọn mô hình theo việc (20/11/2026, anh Sơn: "setup để anh chủ động chọn mô hình với từng loại công việc").
@@ -36,7 +36,7 @@ export const MODELS = { haiku: 'claude-haiku-5-5', sonnet: 'claude-sonnet-5-5', 
 const CF_PRICE = [0.35, 0.75]; // $/1 triệu token gpt-oss-120b trên Workers AI (vào, ra; không có cache → đọc / ghi cache tính như vào). Chỉ để ước tính; tiền thật Cloudflare tính riêng, không trừ tiền Anthropic
 /** Mô hình code đang dùng cho từng mục (để CRM hiện "Mặc định (…)"); 'mix' = trong mục có nhiều việc dùng mô hình khác nhau. */
 export const DEF = { 'yt-bl': 'haiku', 'tt-bl': 'haiku', 'tt-bai': 'sonnet', 'tt-tn': 'haiku', 'tt-video': 'sonnet', 'yt-video': 'sonnet', chat: 'haiku', zalo: 'haiku', 'zalo-bai': 'sonnet', 'zalo-kh': 'sonnet', fanpage: 'haiku', 'fb-bai': 'sonnet', 'fb-kh': 'sonnet', 'web-bai': 'opus', video: 'sonnet', insight: 'mix', offer: 'opus', chamdiem: 'sonnet', crm: 'haiku',
-  loikhach: 'haiku', youtube: 'sonnet', hoi: 'sonnet', giaoviec: 'haiku', 'tg-so': 'haiku', huongdan: 'haiku', tuyendung: 'sonnet', san: 'mix', ketoan: 'sonnet', 'insight-anh': 'sonnet', 'insight-big': 'sonnet', 'insight-kw': 'sonnet', 'fb-ca-nhan': 'sonnet' };
+  chuyenkhach: 'sonnet', loikhach: 'haiku', youtube: 'sonnet', hoi: 'sonnet', giaoviec: 'haiku', 'tg-so': 'haiku', huongdan: 'haiku', tuyendung: 'sonnet', san: 'mix', ketoan: 'sonnet', 'insight-anh': 'sonnet', 'insight-big': 'sonnet', 'insight-kw': 'sonnet', 'fb-ca-nhan': 'sonnet' };
 let pickCache = null, pickAt = 0;
 async function pickMap(db) {
   if (pickCache && Date.now() - pickAt < 60e3) return pickCache; // đọc lại sau 1 phút (mỗi máy chủ giữ bản riêng)

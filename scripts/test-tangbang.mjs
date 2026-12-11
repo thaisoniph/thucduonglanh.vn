@@ -11,6 +11,6 @@ for (const f of ['TOFU', 'MOFU', 'BOFU', '']) {
 }
 assert.ok(insBlock({ g, bank: [g] }, 'TOFU', { light: true }).includes(TANGBANG), 'bài theo dịp cũng theo tảng băng');
 assert.match(TANGBANG, /lời mời[^.]*RÕ/i, 'lời mời và câu luật vẫn phải rõ');
-assert.equal(CRIT.length, 10); assert.equal(CRIT.reduce((a, c) => a + c[1], 0), 100);
+assert.equal(CRIT.length, 11); assert.equal(CRIT.reduce((a, c) => a + c[1], 0), 100);
 assert.match(CRIT.find(c => c[0] === 'camxuc')[3], /TẢNG BĂNG/);
-console.log('✅ tảng băng trôi + tự kiểm 3C: có ở mọi tầng phễu, chấm bài vẫn 10 tiêu chí / 100');
+console.log('✅ tảng băng trôi + tự kiểm 3C: có ở mọi tầng phễu, chấm bài 11 tiêu chí / 100');

@@ -54,7 +54,7 @@ const chans = ch => ch === 'zalo' || ch === 'fb' || ch === 'web' ? [ch] : ch ===
 
 /** 🏆 Góc kể nào thắng (khoá K131 Buổi 5 "10 bài 10 góc rồi đo", anh Sơn duyệt 02/12/2026): trong từng kênh + tầng phễu (≥ 4 bài), xếp bài theo điểm
  * thành thứ hạng 0–100 (bài cao nhất 100, hoà điểm lấy trung bình) rồi gom theo góc kể (ins.a, key() đổi về tên góc gọn). Thứ hạng giúp so được
- * giữa nhóm Zalo, Fanpage, web dù cách chấm điểm khác nhau. Trả { TOFU: [{ a, n, p }], … }: góc có ≥ 2 bài, p cao → thấp. */
+ * giữa nhóm Zalo, Fanpage, web dù cách chấm điểm khác nhau. Trả { TOFU: [{ a, n, p }], … }: góc có ≥ 3 bài (11/12/2026 anh Sơn duyệt: 2 bài còn hên xui, chưa đủ để kết luận góc thắng), p cao → thấp. */
 export async function angStats(x, ch, key) {
   const now = Date.now(), by = {};
   for (const c of chans(ch)) {
@@ -68,7 +68,7 @@ export async function angStats(x, ch, key) {
       }
     }
   }
-  return Object.fromEntries(Object.entries(by).map(([f, o]) => [f, Object.values(o).filter(v => v.n >= 2).map(v => ({ a: v.a, n: v.n, p: Math.round(100 * v.p / v.n) })).sort((a, b) => b.p - a.p)]));
+  return Object.fromEntries(Object.entries(by).map(([f, o]) => [f, Object.values(o).filter(v => v.n >= 3).map(v => ({ a: v.a, n: v.n, p: Math.round(100 * v.p / v.n) })).sort((a, b) => b.p - a.p)]));
 }
 
 /** { kênh: { n, tiers: { TOFU: { n, top[], flop[] }, … } } } cho từng kênh có đủ bài. ch = 'zalo' | 'fb' → chỉ kênh đó; kênh khác → cả 2. */

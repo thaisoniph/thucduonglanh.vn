@@ -134,6 +134,9 @@ Trên màn hình:
 | Thuê bao, tắt máy | **📴 Thuê bao / tắt máy** | sau 3 ngày |
 | Không muốn nghe | **🙅 Từ chối nghe** | sau 7 ngày |
 | Dùng tốt | **👍 Dùng ok** | không |
+| Mốc 1 tuần: khách chấm 9–10 điểm | **😍 Chấm 9–10** | không, CRM mở luôn mã giới thiệu để mời khách làm Đại sứ |
+| Mốc 1 tuần: khách chấm 7–8 điểm | **🙂 Chấm 7–8** | không |
+| Mốc 1 tuần: khách chấm 0–6 điểm | **😟 Chấm 0–6** | mai, và báo quản lý qua Telegram để gọi lại |
 | Còn nhiều hàng | **📦 Còn hàng** | sau 14 ngày |
 | Chưa có tiền | **💸 Hết tiền** | sau 30 ngày |
 | Muốn mua thêm | **🛒 Lên đơn ngay** (trên cùng) hoặc **🛒 Khách mua** | mở form tạo đơn điền sẵn như đơn trước |

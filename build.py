@@ -331,6 +331,9 @@ def variant_units(p):
         elif s0 and num(v.get("servings")) and num(v["servings"]) % s0 == 0:
             u = int(num(v["servings"]) // s0)
         v["units"] = u
+    # sách Hiệu ứng chim mồi / Tư duy nhanh và chậm (anh Sơn duyệt 11/12/2026): đa số khách giữ lựa chọn mặc định → chọn sẵn combo nhỏ nhất (liệu trình), khách vẫn đổi được
+    multi = [(v["units"], i) for i, v in enumerate(vs) if (v.get("units") or 0) >= 2 and v.get("price")]
+    p["vdef"] = min(multi)[1] if multi else 0
 
 
 for p in PRODUCTS:
@@ -3163,7 +3166,7 @@ def page_product(p):
     variants = ""
     if p.get("variants"):
         best = max(((discount(v), i) for i, v in enumerate(p["variants"]) if (v.get("units") or 0) >= 2 and v.get("price")), default=(0, -1))
-        opts = "".join(v_opt(i, v, p, i == best[1] and best[0] > 0) for i, v in enumerate(p["variants"]))
+        opts = "".join(v_opt(i, v, p, i == best[1] and best[0] > 0, i == p.get("vdef", 0)) for i, v in enumerate(p["variants"]))
         variants = f'<div class="variants"><span class="lbl">{t("Chọn quy cách:")}</span><div class="v-opts">{opts}</div></div>'
     unit = f'<p class="unit"><span class="lbl">{t("Quy cách:")}</span> {esc(p["unit"])}</p>' if p.get("unit") else ""
     _bset = {(b or "").strip().lower() for b in (p.get("badges") or [])}  # ý đã có trong khung "Vì sao nên chọn" thì không lặp lại
@@ -3190,7 +3193,7 @@ def page_product(p):
     cert_img = f' data-cert-img="{esc(pimg(p["test_cert_img"]))}"' if p.get("test_cert_img") else ""
     badges = "".join((f'<a class="p-badge" href="#kiem-nghiem" data-cert{cert_img}>✓ {esc(b)}</a>' if has_cert and (TEST_RE.search(b) or "nifc" in b.lower()) else f'<span class="p-badge">✓ {esc(b)}</span>')
                      for b in (p.get("badges") or []) if b)
-    v0 = p["variants"][0] if p.get("variants") else p
+    v0 = p["variants"][p.get("vdef", 0)] if p.get("variants") else p
     proof_cta, proof_box = proof_drawer(p)
     unit_line = f'<p class="p-unit">{t("Quy cách:")} <b>{esc(p["unit"])}</b></p>' if p.get("unit") and not p.get("variants") and not p.get("combo") else ""
     why = "".join(f"<li>{ic('check', 'ic why-ic')}<span>{esc(b)}</span></li>" for b in (p.get("badges") or []) if b)
@@ -3200,7 +3203,7 @@ def page_product(p):
     else:
         info_top = f'''<h1 class="p-title">{esc(p["name"])}</h1>{f'<a class="p-rating" href="#danh-gia">{stars_html(p)}</a>' if rating_of(p) else ""}
       <div class="p-summary">{p["summary"]}</div>
-      <div class="p-price" id="pPrice">{price_html(p, "price big", off=True)}<div class="p-save" id="pSave">{save_text(v0)}</div><div class="p-per" id="pPer">{per_serving(v0, p)}</div>{unit_line}{f'<p class="p-ship" id="pShip">{ship_hint(p, v0)}</p>' if purchasable else ""}</div>'''
+      <div class="p-price" id="pPrice">{price_html(v0, "price big", off=True)}<div class="p-save" id="pSave">{save_text(v0)}</div><div class="p-per" id="pPer">{per_serving(v0, p)}</div>{unit_line}{f'<p class="p-ship" id="pShip">{ship_hint(p, v0)}</p>' if purchasable else ""}</div>'''
     share_url = DOMAIN + path
     proof_i = next((i for i, s in enumerate(p.get("sections", []), 1) if PROOF_ANCHOR_RE.search(s.get("title") or "")), 0)
     sections = "".join(section_html(i, s, i == proof_i) for i, s in enumerate(p.get("sections", []), 1))
@@ -3414,7 +3417,7 @@ def save_text(v):
     return tf('Tiết kiệm <b>{amount}</b> so với giá gốc', amount=money(v["regular_price"] - v["price"])) if d else ""
 
 
-def v_opt(i, v, p=None, best=False):
+def v_opt(i, v, p=None, best=False, sel=False):
     """Nút chọn quy cách: tên + giá (người lớn tuổi không phải bấm thử mới biết giá).
     Quy cách nhiều hộp: thêm "≈ giá/hộp", "-X%" (so với giá gốc, khớp nhãn giảm giá) và nhãn "Lợi nhất" cho combo tiết kiệm nhiều nhất."""
     price = f"<small>{money(v['price'])}</small>" if v.get("price") is not None else ""
@@ -3423,18 +3426,19 @@ def v_opt(i, v, p=None, best=False):
         uw = unit_word(p, p["variants"][0]) if IS_VI else "unit"
         uw = uw if uw != "sản phẩm" else "hộp"
         extra.append(f'≈ {money(round(v["price"] / u / 1000) * 1000).replace(" ₫", "đ")}/{uw}')
-    if d and u >= 2:
-        extra.append(f'<b>-{d}%</b>')
+    if d and u >= 2:  # quy luật 100 (Hiệu ứng chim mồi): từ 100.000đ ghi số tiền tiết kiệm, dưới 100.000đ ghi %
+        save = (v.get("regular_price") or 0) - v["price"]
+        extra.append(tf('<b>tiết kiệm {amount}</b>', amount=money(save).replace(" ₫", "đ")) if v["price"] >= 100000 and save > 0 else f'<b>-{d}%</b>')
     more = f'<i class="v-per">{" · ".join(extra)}</i>' if extra else ""
     tag = f'<em class="v-best">{t("Lợi nhất")}</em>' if best else ""
-    on = "true" if i == 0 else "false"
-    return f'<button type="button" class="v-opt{" is-active" if i == 0 else ""}{" v-has-best" if best else ""}" data-variant="{i}" aria-pressed="{on}">{tag}<span>{esc(v["name"])}</span>{price}{more}</button>'
+    on = "true" if sel else "false"
+    return f'<button type="button" class="v-opt{" is-active" if sel else ""}{" v-has-best" if best else ""}" data-variant="{i}" aria-pressed="{on}">{tag}<span>{esc(v["name"])}</span>{price}{more}</button>'
 
 
 def satc_html(p):
     """Thanh mua nhanh dính đáy (chỉ điện thoại < 768px): tên + quy cách, tổng tiền theo số lượng, − số lượng +, Thêm vào giỏ.
     Chỉ hiện sau khi khách đã cuộn qua hẳn nút Mua ngay. Logic trong main.js (initSatc) – mọi thao tác dùng lại ô số lượng và nút Thêm vào giỏ gốc."""
-    v0 = (p.get("variants") or [p])[0]
+    v0 = p["variants"][p.get("vdef", 0)] if p.get("variants") else p
     return f'''<div class="satc" id="satc" role="region" aria-label="{t("Thanh mua nhanh")}" aria-hidden="true" inert>
   <div class="satc-row"><div class="satc-txt"><div class="satc-name">{esc(p.get("short_name") or p["name"])}</div><div class="satc-var" id="satcVar">{esc(v0.get("name") or p.get("unit") or "")}</div></div>
   <div class="satc-sum" aria-live="polite" aria-atomic="true"><b class="satc-price" id="satcPrice">{money(v0.get("price"))}</b><small id="satcEach"></small></div></div>
@@ -4056,7 +4060,7 @@ def main():
     for p in PRODUCTS_ALL:
         jp = {
             "slug": p["slug"], "name": p["name"], "short": p.get("short_name") or p["name"], "price": p.get("price"),
-            "regular": p.get("regular_price"), "off": p.get("web_off") or 0, "fs": bool(p.get("free_ship")), "days": num(p.get("days")) or 0, "servings": p.get("servings"), "serving_unit": p.get("serving_unit") or "", "unit": p.get("unit", ""),
+            "regular": p.get("regular_price"), "off": p.get("web_off") or 0, "fs": bool(p.get("free_ship")), "days": num(p.get("days")) or 0, "servings": p.get("servings"), "vdef": p.get("vdef", 0), "serving_unit": p.get("serving_unit") or "", "unit": p.get("unit", ""),
             "variants": [{k: v for k, v in x.items() if IS_VI is False or k != "name_vi"} for x in p.get("variants", [])],
             "img": pimg(p["images"][0], True), "url": lp(f"/san-pham/{p['slug']}/") if p["slug"] in shown else f"/san-pham/{p['slug']}/", "cat": CAT_BY[p["category"]]["name"],
             "text": strip_tags(p["name"] + " " + p["summary"] + " " + " ".join(p.get("highlights", []))),

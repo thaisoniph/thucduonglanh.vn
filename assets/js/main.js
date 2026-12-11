@@ -470,7 +470,7 @@
     if ($('.g-main')) swipe($('.g-main'), function () { g(gi + 1); }, function () { g(gi - 1); });
 
     var qin = $('#qtyInput');
-    var vi = (p && p.variants && p.variants.length) ? 0 : -1;
+    var vi = (p && p.variants && p.variants.length) ? (p.vdef || 0) : -1; // chọn sẵn combo nhỏ nhất (build.py variant_units → vdef)
     // số lượng 1–99; mọi thay đổi (ô gốc, nút −/+, thanh dính đáy) đi qua setQty để hai nơi luôn khớp
     var clampQ = function (n) { return Math.max(1, Math.min(99, parseInt(n, 10) || 1)); };
     function setQty(n, from) { if (!qin) return; qin.value = clampQ(n); document.dispatchEvent(new CustomEvent('tdl:qty', { detail: { qty: +qin.value, from: from || '' } })); }
@@ -1222,14 +1222,14 @@
   function openPick(slug) {
     var p = BY[slug]; if (!p) return;
     if (!(p.variants && p.variants.length)) { location.href = p.url; return; }
-    var vi = 0, opener = document.activeElement;
+    var vi = p.vdef || 0, opener = document.activeElement;
     var pkBest = -1, pkD = 0; p.variants.forEach(function (v, i) { var d = v.units >= 2 && v.price ? offPct(v) : 0; if (d > pkD) { pkD = d; pkBest = i; } });
     var m = document.createElement('div'); m.className = 'qo pk'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', T('Chọn loại'));
     m.innerHTML = '<div class="qo-box"><div class="qo-head"><b>' + T('Chọn loại') + '</b><button type="button" class="icon-btn qo-x" aria-label="' + T('Đóng') + '">' + ICON.close + '</button></div>' +
       '<div class="qo-prod"><img src="' + p.img + '" alt=""><div><b>' + esc(p.name) + '</b><small class="qo-var"></small></div></div>' +
       '<div class="pk-opts" role="radiogroup" aria-label="' + T('Chọn loại') + '">' + p.variants.map(function (v, i) {
-        var d = v.units >= 2 ? offPct(v) : 0;
-        return '<label class="pk-opt"><input type="radio" name="pk" value="' + i + '"' + (i ? '' : ' checked') + '><span class="pk-n">' + esc(v.name) + (i === pkBest ? ' <em class="v-best">' + T('Lợi nhất') + '</em>' : '') + (v.units >= 2 && v.price ? '<small>≈ ' + money(Math.round(v.price / v.units / 1000) * 1000).replace(' ₫', 'đ') + '/' + (LANG === 'vi' ? unitWordOf(p) : 'unit') + (d ? ' · <b>-' + d + '%</b>' : '') + '</small>' : '') + '</span><span class="pk-p">' + (v.price != null ? money(v.price) : '') + (v.regular_price && v.regular_price > v.price ? ' <s>' + money(v.regular_price) + '</s>' : '') + '</span></label>';
+        var d = v.units >= 2 ? offPct(v) : 0, sv = (v.regular_price || 0) - v.price; // quy luật 100: từ 100.000đ ghi số tiền tiết kiệm
+        return '<label class="pk-opt"><input type="radio" name="pk" value="' + i + '"' + (i === vi ? ' checked' : '') + '><span class="pk-n">' + esc(v.name) + (i === pkBest ? ' <em class="v-best">' + T('Lợi nhất') + '</em>' : '') + (v.units >= 2 && v.price ? '<small>≈ ' + money(Math.round(v.price / v.units / 1000) * 1000).replace(' ₫', 'đ') + '/' + (LANG === 'vi' ? unitWordOf(p) : 'unit') + (d ? ' · <b>' + (v.price >= 100000 && sv > 0 ? TF('tiết kiệm {0}', money(sv).replace(' ₫', 'đ')) : '-' + d + '%') + '</b>' : '') + '</small>' : '') + '</span><span class="pk-p">' + (v.price != null ? money(v.price) : '') + (v.regular_price && v.regular_price > v.price ? ' <s>' + money(v.regular_price) + '</s>' : '') + '</span></label>';
       }).join('') + '</div>' +
       '<div class="qo-qty"><span>' + T('Số lượng') + '</span><div class="qty"><button type="button" data-q="-1" aria-label="' + T('Giảm số lượng') + '">−</button><input type="number" min="1" max="99" value="1" aria-label="' + T('Số lượng') + '"><button type="button" data-q="1" aria-label="' + T('Tăng số lượng') + '">+</button></div></div>' +
       '<div class="pk-acts"><button type="button" class="btn btn-lg pk-add">' + ICON.cart + ' ' + T('Thêm vào giỏ') + '</button><button type="button" class="btn btn-lg btn-outline pk-buy">' + T('Mua ngay') + '</button></div>' +
@@ -1304,7 +1304,9 @@
       var max = L[L.length - 1].n, n = Math.min(j.n, max), mk = {}, dots = '', nx = null;
       L.forEach(function (t) { mk[t.n] = 1; if (!nx && j.n < t.n) nx = t; });
       for (var i = 1; i <= max; i++) dots += '<i class="' + (i <= n ? 'on' : '') + (mk[i] ? ' mk' : '') + '">' + (mk[i] ? (i <= n ? '🎁' : i) : '') + '</i>';
-      h += '<div class="rf-prog"><p class="rf-eye">🌱 Hành trình Đại sứ của bạn</p><div class="rf-dots">' + dots + '</div>' +
+      // sách Hiệu ứng chim mồi T3 (tiến triển ảo, 11/12/2026): ô đầu "✓ Bạn" đã tô sẵn – bước lấy link đã xong; mốc quà thật vẫn tính theo số bạn bè
+      dots = '<i class="mk on" title="Bạn đã bắt đầu: đã có link giới thiệu">✓</i>' + dots;
+      h += '<div class="rf-prog"><p class="rf-eye">🌱 Hành trình Đại sứ của bạn</p><div class="rf-dots">' + dots + '</div><p>✓ Bước đầu tiên đã xong: bạn đã có link giới thiệu.</p>' +
         '<p>Đã có <b>' + j.n + '</b> người bạn mua' + (j.rwSteps && j.rwSteps.length ? ' đủ ' + vnd(j.rwSteps[0][0]) + '. Mỗi người bạn mua đủ ' + vnd(j.rwSteps[0][0]) + ', bạn nhận voucher <b>' + vnd(j.rwSteps[0][1]) + '</b>' + (j.rwSteps[1] ? ', đủ ' + vnd(j.rwSteps[1][0]) + ' thêm <b>' + vnd(j.rwSteps[1][1] - j.rwSteps[0][1]) + '</b>' : '') + ' (cộng dồn ' + (j.winDays || 60) + ' ngày)' : j.rwAmt ? ' · mỗi người bạn mua, bạn nhận voucher <b>' + vnd(j.rwAmt) + '</b>' : '') + '.' + (nx ? ' Còn <b>' + (nx.n - j.n) + '</b> người nữa là nhận <b>' + esc(nx.gift) + '</b>.' : ' 🎉 Bạn đã đạt mọi mốc quà. Cảm ơn bạn!') + '</p><ul class="rf-ladder">' +
         L.map(function (t) { var got = (j.tiers || []).filter(function (x) { return x.tier === t.n; })[0];
           return '<li class="' + (j.n >= t.n ? 'ok' : '') + '"><b>' + t.n + ' bạn</b><span>' + esc(t.gift) + '</span><em>' + (got ? (got.done ? '✅ Đã nhận' : '🎉 Nhân viên sẽ liên hệ gửi quà') : j.n >= t.n ? '🎉 Đã đạt' : 'còn ' + (t.n - j.n) + ' bạn') + '</em></li>'; }).join('') + '</ul></div>';
