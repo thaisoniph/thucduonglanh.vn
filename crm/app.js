@@ -1081,7 +1081,7 @@
   }
   /** 👁 Xem như (16/11/2026, anh Sơn: "mỗi lần cần xem vai trò gì lại phải nhắn người đó gửi mã email"): Quản trị chọn 1 người → tab mới đúng giao diện người đó, chỉ xem. */
   function vaBar() {
-    if (DEMO && !VA_TK) return '<div class="va-bar"><span>🧪 <b>Bản xem thử</b>: khách, đơn hàng, doanh số đều là số bịa. Cứ bấm thử thoải mái, mỗi ngày tự làm mới.</span></div>';
+    if (DEMO && !VA_TK) return '<div class="va-bar"><span>🧪 <b>Bản xem thử</b>: khách, đơn hàng, doanh số đều là dữ liệu demo. Cứ bấm thử thoải mái, mỗi ngày tự làm mới.</span></div>';
     if (!VA_TK || !S.user) return '';
     return '<div class="va-bar"><span>👁 Đang xem như <b>' + esc(S.user.name) + '</b> (' + esc(S.user.role) + ') · chỉ xem</span><button class="btn sm" id="vaOut">Thoát</button></div>';
   }
