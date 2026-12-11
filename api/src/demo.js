@@ -116,9 +116,9 @@ export function demoData(now) {
 
 /* ---- 📣 Marketing + 📦 Kho bịa (anh Sơn 11/12/2026: tab Marketing / Kho của bản xem thử không còn trống) */
 const ACC = 'act_100000000000001'; // tài khoản quảng cáo bịa, không có token → máy không gọi Facebook
-const CAMPS = [ // [tên chiến dịch, sản phẩm (cột Nguồn quảng cáo), chi / ngày, mục tiêu]
-  ['DILVANG | Tin nhắn | Trung niên 45+', 'DILVANG', 900000, 'OUTCOME_ENGAGEMENT'], ['Bữa ăn VitaGreen | Tin nhắn | Mẹ sau sinh', 'Bữa ăn VitaGreen', 650000, 'OUTCOME_ENGAGEMENT'],
-  ['Curcumin | Đơn trên web | Dân văn phòng', 'Curcumin', 450000, 'OUTCOME_SALES'], ['Ruốc rong biển | Video | Ăn chay', 'Ruốc rong biển', 250000, 'OUTCOME_ENGAGEMENT']];
+const CAMPS = [ // [tên chiến dịch, sản phẩm (cột Nguồn quảng cáo), chi / ngày, mục tiêu]: chi ~25% doanh thu khách mới của dữ liệu bịa (cao quá CRM báo đỏ)
+  ['DILVANG | Tin nhắn | Trung niên 45+', 'DILVANG', 60000, 'OUTCOME_ENGAGEMENT'], ['Bữa ăn VitaGreen | Tin nhắn | Mẹ sau sinh', 'Bữa ăn VitaGreen', 45000, 'OUTCOME_ENGAGEMENT'],
+  ['Curcumin | Đơn trên web | Dân văn phòng', 'Curcumin', 30000, 'OUTCOME_SALES'], ['Ruốc rong biển | Video | Ăn chay', 'Ruốc rong biển', 20000, 'OUTCOME_ENGAGEMENT']];
 const KHO = [ // [mã, tên (máy đọc loại + trọng lượng để khớp đơn), đơn vị, ngày NCC giao, dự phòng, số ngày muốn còn đủ bán → đèn khác nhau]
   ['kdil', 'Trà DILVANG hộp 75g', 'hộp', 10, 7, 45], ['kbua', 'Bữa ăn VitaGreen hộp 500g', 'hộp', 10, 7, 12], ['kbg', 'Bữa ăn VitaGreen gói 25g', 'gói', 10, 5, 0],
   ['kcur', 'Dinh dưỡng hạt Curcumin hộp 400g', 'hộp', 14, 7, 9], ['kcur2', 'Dinh dưỡng hạt Curcumin hộp 125g', 'hộp', 14, 7, 30], ['kruoc', 'Ruốc rong biển hũ 165g', 'hũ', 7, 5, 5], ['kxd', 'Xì dầu đỗ đen chai 500ml', 'chai', 12, 7, 60]];
@@ -136,9 +136,9 @@ async function demoMkt(x, D, now) {
   await insertMany(x.db, 'ad_spend', ['day', 'channel', 'account', 'campaign', 'spend', 'impressions', 'clicks', 'msgs', 'leads', 'purchases', 'src', 'batch', 'note', 'at'], spend);
   const rows = [], seen = {}, camp = () => CAMPS[Math.floor(r() * (r() < 0.5 ? 2 : 4))], add = (t, ph, sale) => { if (seen[ph] || t < today - 74 * DAY || t > now) return; seen[ph] = 1; const c = camp(); rows.push([dayOf(t), ph, sale, c[1], c[0]]); };
   const first = {}; D.orders.forEach(o => { if (!first[o.phone] || o.time < first[o.phone].time) first[o.phone] = o; });
-  Object.values(first).forEach(o => { if (o.first_source === 'Facebook') add(o.time - int(0, 2) * DAY, o.phone, o.seller || SALES[int(0, 3)]); }); // khách mua lần đầu nhờ quảng cáo
+  Object.values(first).forEach(o => { if (/Facebook|Zalo/.test(o.first_source)) add(o.time - int(0, 2) * DAY, o.phone, o.seller || SALES[int(0, 3)]); }); // khách mua lần đầu nhờ quảng cáo
   D.leads.forEach(l => { if (/Facebook|Fanpage/.test(l.channel)) add(l.time, l.phone, l.owner || SALES[int(0, 3)]); });
-  for (let k = 60; k >= 0; k--) for (let j = int(6, 12); j > 0; j--) { const ph = '0123' + String(int(0, 999999)).padStart(6, '0'); add(today - k * DAY + int(8, 21) * 3600e3, ph, SALES[int(0, 3)]); } // số hỏi rồi chưa mua
+  for (let k = 60; k >= 0; k--) for (let j = int(2, 4); j > 0; j--) { const ph = '0123' + String(int(0, 999999)).padStart(6, '0'); add(today - k * DAY + int(8, 21) * 3600e3, ph, SALES[int(0, 3)]); } // số hỏi rồi chưa mua
   rows.sort((a, b) => a[0] - b[0]);
   await kvSet(x.db, 'ads_rows', JSON.stringify(rows)); await kvSet(x.db, 'ads_rows_v', 'demo' + iso(now));
   await kvSet(x.db, 'mkt_cfg', JSON.stringify({ fb: { accounts: [ACC], all: [{ id: ACC, name: 'TK quảng cáo Thực Dưỡng Lành', cur: 'VND' }], last: now, listed: now, fx: 26500 } }));
@@ -165,6 +165,7 @@ async function demoKho(x, now) {
     await run(x.db, "UPDATE kho_moves SET qty = max(0, qty + ?) WHERE item = ? AND kind = 'count'", want - (s.avail || 0), s.id);
     if (s.id === 'kcur') await run(x.db, "INSERT INTO kho_po (item, qty, eta, note, by_name, at, status, got) VALUES ('kcur', ?, ?, 'NCC hẹn giao trước 10h', 'Văn Toàn', ?, 'open', 0)", Math.max(20, Math.ceil(s.rate * 30)), today + 4 * DAY, now - 6 * DAY);
   }
+  await run(x.db, "UPDATE users SET tg = '100000001' WHERE email = 'vantoan@demo.thucduonglanh.vn'"); // người lo kho "đã nối Telegram" (demoGuard chặn gửi thật)
   await kvSet(x.db, 'kho_star', JSON.stringify({ kcur2: { note: 'Lô mới về nhiều, ưu tiên giới thiệu', by: 'Văn Toàn', at: now - DAY } }));
   await khoCheck(x, { notify: false });
 }
