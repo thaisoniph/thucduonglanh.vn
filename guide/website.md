@@ -72,7 +72,7 @@ Trợ lý tự viết bài cho Góc Sống Lành. **Bài chỉ lên web khi có 
 
 **⏰ Hẹn / dời ngày giờ:** ✏️ Sửa · ⏰ Hẹn giờ → chọn ngày (trong 60 ngày tới) và giờ (6h–21h). Ngày cũ không đăng bài nữa; muốn có bài cho ngày cũ thì bấm **✍️ Nhờ trợ lý viết bài cho ngày này** trên thẻ ngày đó.
 
-**Thẻ 📚 Đã viết** hiện số lượt đọc, thời gian đọc, lần bấm mua và số đơn của từng bài.
+**Thẻ 📚 Đã viết** hiện số lượt đọc, thời gian đọc, lần bấm mua và số đơn của từng bài. **📖 đọc thật** = số người ở lại bài từ 10 giây và bao nhiêu % đọc tới cuối, đếm được cả khách không bấm Đồng ý cookie. Trợ lý viết bài học từ các số này cùng nút 👍 có ích.
 
 **Giao chủ đề kèm trải nghiệm thật:** ở /admin → Cài đặt website → 🤖 Trợ lý Website (viết bài tự động) → Chủ đề chờ viết, có thêm ô **🌿 Trải nghiệm thật**. Ghi chuyện thật vào đó: trợ lý nhắc lại đúng ý trong bài (không thêm thắt) và web hiện riêng trong khung xanh đầu bài.
 

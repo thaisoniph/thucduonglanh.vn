@@ -2048,6 +2048,16 @@
   function initPostHelp() {
     var box = $('[data-help]'); if (!box || !CFG.endpoint) return;
     var slug = box.getAttribute('data-help'), key = 'tdl_help_' + slug;
+    // ⏱ 11/12/2026: thời gian đọc thật (chỉ lúc tab đang mở trước mắt), gửi 1 lần khi rời bài nếu ≥10 giây; không cookie, không ghi gì về khách → đếm được cả người không bấm Đồng ý
+    var rdMs = 0, rdT = document.visibilityState === 'visible' ? Date.now() : 0, rdEnd = 0, rdSent = 0;
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { if (es[0].isIntersecting) rdEnd = 1; }).observe(box);
+    function rdSend() {
+      if (rdT) { rdMs += Date.now() - rdT; rdT = 0; }
+      if (rdSent || rdMs < 10000 || !navigator.sendBeacon) return;
+      rdSent = 1; navigator.sendBeacon(CFG.endpoint, JSON.stringify({ type: 'bl_ev', slug: slug, v: 'read', s: Math.round(rdMs / 1000), e: rdEnd }));
+    }
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') rdT = Date.now(); else rdSend(); });
+    window.addEventListener('pagehide', rdSend);
     function thanks() { box.innerHTML = '<b>' + esc(T('Cảm ơn anh/chị đã cho biết 🌿')) + '</b>'; }
     if (load(key, null)) return thanks();
     box.addEventListener('click', function (e) {

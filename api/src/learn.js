@@ -12,7 +12,7 @@
  *     Bài web chỉ học từ bài web (khác cách đọc với mạng xã hội); Zalo, Fanpage, video vẫn học từ nhóm Zalo + Fanpage.
  * Dùng ở: insPick (insight.js) gắn p.learn → insBlock chèn lrnBlock vào prompt; CRM 🎯 Insight & nội dung → 📈 Học từ tương tác (ins_view.learn). */
 import { all, DAY } from './lib.js';
-import { gaPosts } from './blog.js';
+import { gaPosts, rdStats, rdSec, rdDone } from './blog.js';
 
 const cut = (s, n) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, n);
 const insOf = s => { try { return JSON.parse(s || '{}') || {}; } catch (e) { return {}; } };
@@ -37,12 +37,13 @@ async function rowsOf(x, ch, since, until) {
     if (ch === 'web') {
       const ga = await gaPosts(x, 60), pages = (ga && ga.pages) || {}, od = {};
       for (const c of await all(x.db, 'SELECT c.slug, o.status FROM bl_conv c LEFT JOIN orders o ON o.id = c.oid WHERE c.at >= ?', since)) { if (/huỷ|hủy|hoàn/i.test(String(c.status || ''))) continue; od[c.slug] = (od[c.slug] || 0) + 1; }
-      if (!Object.keys(pages).length && !Object.keys(od).length) return []; // GA4 chưa nối / lỗi và chưa có đơn → chưa đủ số
+      const rd = await rdStats(x, since); // ⏱ đọc thật + 👍 có ích (11/12/2026): đếm mọi người đọc, kể cả người không bấm Đồng ý cookie
+      if (!Object.keys(pages).length && !Object.keys(od).length && !Object.keys(rd).length) return []; // GA4 chưa nối / lỗi, chưa có đơn, chưa có lượt đọc → chưa đủ số
       return (await all(x.db, "SELECT day, title, slug, funnel, md, meta, pub_at FROM bl_posts WHERE status = 'published' AND hidden = 0 AND pub_at BETWEEN ? AND ?", since, until)).map(r => {
-        const g = pages[r.slug] || {}, n = od[r.slug] || 0, wk = Math.max(1, (Date.now() - r.pub_at) / (7 * DAY)), pw = (g.u || 0) / wk, sec = g.u ? Math.round(g.sec / g.u) : 0, bo = r.funnel === 'BOFU';
-        const s = bo ? n * 20 + (g.cart || 0) * 3 + (g.cta || 0) * 2 + pw * 0.2 : pw * (1 + Math.min(sec, 240) / 240) + (g.cart || 0) * 3 + n * 20;
+        const g = pages[r.slug] || {}, h = rd[r.slug] || {}, n = od[r.slug] || 0, u = Math.max(g.u || 0, h.n || 0), wk = Math.max(1, (Date.now() - r.pub_at) / (7 * DAY)), pw = u / wk, sec = rdSec(h) || (g.u ? Math.round(g.sec / g.u) : 0), bo = r.funnel === 'BOFU';
+        const s = (bo ? n * 20 + (g.cart || 0) * 3 + (g.cta || 0) * 2 + pw * 0.2 : pw * (1 + Math.min(sec, 240) / 240) + (g.cart || 0) * 3 + n * 20) + ((h.yes || 0) - (h.no || 0)) * 5;
         return { ch, id: r.day, at: r.pub_at, f: r.funnel || '', ins: insOf(r.meta), text: r.title + ': ' + String(r.md || '').replace(/^---[\s\S]*?\n---\n/, '').replace(/[#*>_`\[\]]/g, ''), s: Math.round(s * 10) / 10,
-          m: (g.u || 0) + ' người đọc (~' + Math.round(pw) + '/tuần), đọc trung bình ' + sec + ' giây, ' + (g.cart || 0) + ' bấm thêm giỏ' + (n ? ', ' + n + ' đơn' : '') };
+          m: u + ' người đọc (~' + Math.round(pw) + '/tuần), đọc trung bình ' + sec + ' giây' + (h.n ? ', ' + rdDone(h) + '% đọc tới cuối' : '') + ', ' + (g.cart || 0) + ' bấm thêm giỏ' + (n ? ', ' + n + ' đơn' : '') + (h.yes || h.no ? ', 👍 ' + (h.yes || 0) + ' thấy có ích, 🤔 ' + (h.no || 0) + ' chưa' : '') };
       });
     }
   } catch (e) { } // bảng chưa có (kênh chưa dùng lần nào)

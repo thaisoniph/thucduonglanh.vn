@@ -11297,6 +11297,8 @@
   function bwPost(day) { return ((BW.d && BW.d.posts) || []).filter(function (x) { return x.day === day; })[0]; }
   function bwHour(p) { var v = Number(p && p.meta && p.meta.ph); return v >= 6 && v <= 21 ? v : (BW.d && BW.d.cfg ? BW.d.cfg.hour : 9); }
   /** 📄 số chữ · ⏱ phút đọc · 🔗 số nguồn (đọc từ dòng tự kiểm tra) */
+  /** 📖 lượt đọc thật (ở lại bài ≥10 giây, đếm cả khách không bấm Đồng ý cookie, 11/12/2026) */
+  function bwRd(p) { return p && p.rn ? ' · 📖 ' + p.rn + ' đọc thật, ' + p.rdone + '% tới cuối' : ''; }
   function bwInfo(m) {
     var ck = (m.checks || []).join('\n'), w = Number((ck.match(/Dài khoảng (\d+) chữ/) || [])[1]) || 0, src = Number((ck.match(/(\d+) chỗ có dẫn nguồn/) || [])[1]) || 0, out = [];
     if (w) out.push('📄 ~' + w.toLocaleString('vi-VN') + ' chữ', '⏱ ' + Math.max(1, Math.round(w / 220)) + ' phút đọc');
@@ -11344,11 +11346,11 @@
       return '<div class="box zb-funbox">' + bwFun(k) + '<p><b>' + a.length + '</b> bài · trung bình <b>' + (s.gaErr ? '–' : Math.round(v / a.length)) + '</b> lượt xem / bài</p><p class="small muted">🛒 ' + (sum(a, 'cart') + sum(a, 'cta')) + ' lần bấm mua · 🧾 ' + sum(a, 'n') + ' đơn' + (sum(a, 'rev') ? ' · ' + money(sum(a, 'rev')) : '') + '</p></div>';
     }).join('') + '</div>';
     // bài được đọc nhiều nhất (cả bài người viết tay để so)
-    var top = L.filter(function (p) { return p.v || p.n || p.yes || p.no; }).sort(function (a, b) { return (b.v + b.n * 50) - (a.v + a.n * 50); }).slice(0, 12);
+    var top = L.filter(function (p) { return p.v || p.n || p.yes || p.no || p.rn; }).sort(function (a, b) { return (Math.max(b.v, b.rn || 0) + b.n * 50) - (Math.max(a.v, a.rn || 0) + a.n * 50); }).slice(0, 12);
     h += '<details class="zb-info small bw-top"' + (top.length ? ' open' : '') + '><summary>🏆 Bài được đọc nhiều nhất (' + days + ' ngày, cả bài viết tay để so)</summary>';
     h += top.length ? '<div class="box bw-topics">' + top.map(function (p, i) {
       return '<div class="bw-trow"><span class="bw-rank">' + (i + 1) + '</span><div class="bw-tx"><a href="https://thucduonglanh.vn/goc-song-lanh/' + esc(p.slug) + '/" target="_blank" rel="noopener">' + esc(p.title || p.slug) + '</a>' + (p.ai ? ' <span class="bw-tag">🤖 trợ lý</span>' : '') +
-        '<br><span class="small muted">👀 ' + p.v + ' lượt · ⏱ ' + bwSec(p.sec) + ' · 🛒 ' + (p.cart + p.cta) + ' bấm mua' + (p.yes || p.no ? ' · 👍 ' + (p.yes || 0) + ' thấy có ích · 🤔 ' + (p.no || 0) + ' chưa' : '') + (p.n ? ' · <b>🧾 ' + p.n + ' đơn, ' + money(p.rev) + '</b>' : '') + '</span></div></div>';
+        '<br><span class="small muted">👀 ' + p.v + ' lượt' + bwRd(p) + ' · ⏱ ' + bwSec(p.sec) + ' · 🛒 ' + (p.cart + p.cta) + ' bấm mua' + (p.yes || p.no ? ' · 👍 ' + (p.yes || 0) + ' thấy có ích · 🤔 ' + (p.no || 0) + ' chưa' : '') + (p.n ? ' · <b>🧾 ' + p.n + ' đơn, ' + money(p.rev) + '</b>' : '') + '</span></div></div>';
     }).join('') + '</div>' : '<p class="muted">Chưa có số liệu trong ' + days + ' ngày qua.</p>';
     h += '</details><p class="small muted">Cách đếm: lượt xem, thời gian đọc, bấm mua lấy từ Google Analytics' + (s.gaAt ? ' (cập nhật ' + fDateTime(s.gaAt) + ', 3 tiếng / lần)' : '') + '. Đơn: khách đọc bài rồi đặt trên web trong 7 ngày, tính cho bài đọc gần nhất. 👍 / 🤔: bạn đọc bấm ở cuối bài, đếm cả người không đồng ý cookie. Cả web có ' + allN + ' đơn sau khi đọc bài' + (allRev ? ' (' + money(allRev) + ')' : '') + '.</p>';
     return h;
@@ -11421,7 +11423,7 @@
     if (done.length) h += '<details class="zb-info small"><summary>📚 Bài trợ lý đã viết (' + done.length + ')</summary><div class="box bw-topics">' + done.slice(0, 40).map(function (p) {
       return '<div class="bw-trow"><div class="bw-tx">' + bwDay(p.day) + ' · ' + (p.url && !p.hidden ? '<a href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.title) + '</a>' : esc(p.title)) + '<br><span class="small muted">' + bwFun(p.funnel) + ' ' + esc(p.st) + (p.by_name ? ' · ' + esc(p.by_name) : '') + '</span>' +
         (p.status === 'dropped' && p.title ? ' <button class="btn sm" data-bw="restore|' + p.day + '|' + p.at + '">♻️ Dùng lại</button>' : '') +
-        (p.status === 'published' && !p.hidden ? '<br><span class="small">' + (!BW.st ? '<span class="muted">' + (BW.stErr ? 'chưa lấy được số đọc' : '⏳ đang lấy số đọc…') + '</span>' : stBy[p.slug] ? '👀 ' + stBy[p.slug].v + ' lượt · ⏱ ' + bwSec(stBy[p.slug].sec) + ' · 🛒 ' + (stBy[p.slug].cart + stBy[p.slug].cta) + ' bấm mua' + (stBy[p.slug].n ? ' · <b>🧾 ' + stBy[p.slug].n + ' đơn, ' + money(stBy[p.slug].rev) + '</b>' : '') + ' <span class="muted">(' + (BW.days || 30) + ' ngày)</span>' : '<span class="muted">chưa có lượt đọc trong ' + (BW.days || 30) + ' ngày</span>') + '</span>' : '') + '</div></div>';
+        (p.status === 'published' && !p.hidden ? '<br><span class="small">' + (!BW.st ? '<span class="muted">' + (BW.stErr ? 'chưa lấy được số đọc' : '⏳ đang lấy số đọc…') + '</span>' : stBy[p.slug] ? '👀 ' + stBy[p.slug].v + ' lượt' + bwRd(stBy[p.slug]) + ' · ⏱ ' + bwSec(stBy[p.slug].sec) + ' · 🛒 ' + (stBy[p.slug].cart + stBy[p.slug].cta) + ' bấm mua' + (stBy[p.slug].n ? ' · <b>🧾 ' + stBy[p.slug].n + ' đơn, ' + money(stBy[p.slug].rev) + '</b>' : '') + ' <span class="muted">(' + (BW.days || 30) + ' ngày)</span>' : '<span class="muted">chưa có lượt đọc trong ' + (BW.days || 30) + ' ngày</span>') + '</span>' : '') + '</div></div>';
     }).join('') + '</div></details>';
     var DONE = h.replace('<details class="zb-info small"><summary>', '<details class="zb-info small" open><summary>');
     var bt = pgTab('blog', ['posts', 'stats', 'done', 'topics'], 'posts');
