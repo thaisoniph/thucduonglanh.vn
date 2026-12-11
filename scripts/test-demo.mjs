@@ -16,3 +16,12 @@ assert.ok(D.users.every(u => /@demo\.thucduonglanh\.vn$/.test(u.email)), 'không
 assert.ok(D.targets.every(t => t.amount > 0));
 assert.deepEqual(demoData(Date.now()).orders.length, D.orders.length, 'cùng ngày = cùng dữ liệu');
 console.log('✅ Dữ liệu bản xem thử đúng:', D.orders.length, 'đơn,', D.leads.length, 'khách hỏi');
+
+// 11/12/2026: tên sản phẩm kho bịa phải khớp được mọi quy cách trong đơn bịa (không thì tab Kho hiện "Ghép tên hàng")
+import { khoKey } from '../api/src/kho.js';
+const KN = ['Trà DILVANG hộp 75g', 'Bữa ăn VitaGreen hộp 500g', 'Bữa ăn VitaGreen gói 25g', 'Dinh dưỡng hạt Curcumin hộp 400g', 'Dinh dưỡng hạt Curcumin hộp 125g', 'Ruốc rong biển hũ 165g', 'Xì dầu đỗ đen chai 500ml'].map(khoKey);
+for (const o of D.orders) for (const l of o.items.split('\n')) {
+  const k = khoKey(l.replace(/ x\d+ = .*$/, '')); assert.ok(k.f, 'đọc được loại: ' + l);
+  assert.ok(KN.some(i => i.f === k.f && (i.w === k.w || !k.w)), 'có sản phẩm kho cho: ' + l);
+}
+console.log('✅ Sản phẩm kho bịa khớp mọi dòng hàng');
