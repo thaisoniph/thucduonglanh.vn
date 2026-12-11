@@ -43,6 +43,6 @@ enabled = true
 name = "thucduonglanh-api-demo"
 workers_dev = false
 routes = [{ pattern = "api-demo.thucduonglanh.vn", custom_domain = true }]
-d1_databases = [{ binding = "DB", database_name = "thucduonglanh-crm-demo", database_id = "__D1_DEMO_ID__" }]
+d1_databases = [{ binding = "DB", database_name = "thucduonglanh-crm-demo-apac", database_id = "__D1_DEMO_ID__" }]
 triggers = { crons = [] }
 vars = { DEMO = "1", ANTHROPIC_API_KEY = "demo" }

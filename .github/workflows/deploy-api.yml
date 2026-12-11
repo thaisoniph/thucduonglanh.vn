@@ -42,10 +42,10 @@ jobs:
             exit 1
           fi
           sed -i -E "s/database_id = \"__D1_ID__\"/database_id = \"$ID\"/" api/wrangler.toml
-          # 🧪 bản xem thử (env.demo, 11/12/2026): D1 riêng thucduonglanh-crm-demo, dữ liệu bịa
-          DID=$(echo "$LIST" | python3 -c "import sys,json; d=json.load(sys.stdin); res=d.get('result') or []; print(next((x['uuid'] for x in res if x.get('name')=='thucduonglanh-crm-demo'),''))" 2>/dev/null || echo "")
+          # 🧪 bản xem thử (env.demo, 11/12/2026): D1 riêng thucduonglanh-crm-demo-apac, dữ liệu bịa; đặt ở châu Á (máy GitHub ở Mỹ, không ghi vị trí thì D1 nằm ở Mỹ → CRM chậm 10–15 giây)
+          DID=$(echo "$LIST" | python3 -c "import sys,json; d=json.load(sys.stdin); res=d.get('result') or []; print(next((x['uuid'] for x in res if x.get('name')=='thucduonglanh-crm-demo-apac'),''))" 2>/dev/null || echo "")
           if [ -z "$DID" ]; then
-            DID=$(curl -s "${H[@]}" -X POST "$API/accounts/$CF_ACCOUNT/d1/database" -d '{"name":"thucduonglanh-crm-demo"}' | python3 -c "import sys,json; d=json.load(sys.stdin); print((d.get('result') or {}).get('uuid',''))" 2>/dev/null || echo "")
+            DID=$(curl -s "${H[@]}" -X POST "$API/accounts/$CF_ACCOUNT/d1/database" -d '{"name":"thucduonglanh-crm-demo-apac","primary_location_hint":"apac"}' | python3 -c "import sys,json; d=json.load(sys.stdin); print((d.get('result') or {}).get('uuid',''))" 2>/dev/null || echo "")
           fi
           echo "D1 demo ID: $DID"
           [ -n "$DID" ] && sed -i -E "s/database_id = \"__D1_DEMO_ID__\"/database_id = \"$DID\"/" api/wrangler.toml
@@ -79,5 +79,5 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           grep -q "__D1_DEMO_ID__" wrangler.toml && { echo "::warning::Chưa có D1 bản xem thử"; exit 1; }
-          wrangler d1 execute thucduonglanh-crm-demo --env demo --remote --file=schema.sql > /dev/null 2>&1 || echo "::warning::Lỗi d1 execute bản xem thử"
+          wrangler d1 execute thucduonglanh-crm-demo-apac --env demo --remote --file=schema.sql > /dev/null 2>&1 || echo "::warning::Lỗi d1 execute bản xem thử"
           wrangler deploy --env demo
