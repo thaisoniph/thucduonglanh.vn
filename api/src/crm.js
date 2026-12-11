@@ -55,6 +55,7 @@ import { mkToday } from './mktg.js';
 import { crmAsk, askAllowed } from './ask.js';
 import { crmMcp } from './mcp.js';
 import { saleDays } from './zday.js';
+import { DEMO_EMAIL, DEMO_TOKEN } from './demo.js'; // 🧪 bản xem thử (env.DEMO)
 import { wbQueue, wbOrderQueue, wbStatusQueue, wbEditQueue, wbDeleteQueue, wbInfoQueue, wbOrderInfo, wbWebOrder, WB_SHORT } from './wb.js';
 
 let schemaDone = false, deltaOk = false; // deltaOk: đã có cột upd + trigger → cho CRM tải phần thay đổi
@@ -337,8 +338,9 @@ function usersFrom(x, rows) {
     return { email: e, name: String(r.name || e.split('@')[0]).trim(), role, active: !!r.active, recv: role === 'Marketing' || role === 'Kho' || role === 'Kế toán' ? false : String(r.recv || '').trim() === '' ? role === SALE : !no(r.recv), tg: String(r.tg || '').trim(), alias: String(r.alias || '').trim(), prefix: String(r.prefix || '').trim(), web: String(r.web || '').trim() === 'Có', phone: String(r.phone || '').trim(), full: String(r.full || '').trim(), acct: String(r.acct || '').trim(), joined: String(r.joined || '').trim(), dob: String(r.dob || '').trim(), ctv: role === SALE && String(r.ctv || '').trim() === 'Có', mkv: role !== 'Marketing' && role !== 'Kho' && String(r.mkv || '').trim() === 'Có', zb: role !== 'Kho' && String(r.zb || '').trim() === 'Có', kho: role === 'Kho' || String(r.kho || '').trim() === 'Có', gv: e === SUPER_ADMIN || String(r.gv || '').trim() === 'Có', gvsee: String(r.gvsee || '').toLowerCase().split(/[,\s]+/).filter(v => /@/.test(v) && v !== e) };
   }).filter(u => /@/.test(u.email));
   const sa = list.find(u => u.email === SUPER_ADMIN);
-  if (!sa) list.unshift({ email: SUPER_ADMIN, name: 'Thái Sơn', role: 'Quản trị', active: true, recv: false, tg: '', alias: '', prefix: '', web: true, gv: true });
+  if (!sa) { if (!(x.env && x.env.DEMO)) list.unshift({ email: SUPER_ADMIN, name: 'Thái Sơn', role: 'Quản trị', active: true, recv: false, tg: '', alias: '', prefix: '', web: true, gv: true }); } // 🧪 bản xem thử: không hiện email thật
   else { sa.role = 'Quản trị'; sa.active = true; sa.gv = true; }
+  const dm = x.env && x.env.DEMO && list.find(u => u.email === DEMO_EMAIL); if (dm) dm.gv = true; // 🧪 bản xem thử: mở ✅ Việc tuần
   list.forEach(u => { u.level = ROLES[u.role]; });
   return (x._users = list);
 }
@@ -1297,6 +1299,7 @@ export async function telegramUser(x, name, text) { const y = (await crmUsers(x)
 
 /* ================================================================ đăng nhập */
 export async function crmLogin(x, d) {
+  if (x.env?.DEMO) return { ok: true }; // 🧪 bản xem thử: không gửi mã, mã nào cũng vào (crmVerify)
   const email = String(d.email || '').trim().toLowerCase();
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { ok: false, error: 'Email chưa đúng.' };
   const lu = await crmLoginUser(x, email);
@@ -1311,6 +1314,7 @@ export async function crmLogin(x, d) {
   return { ok: true };
 }
 export async function crmVerify(x, d) {
+  if (x.env?.DEMO) return { ok: true, token: DEMO_TOKEN, user: publicUser(await crmLoginUser(x, DEMO_EMAIL)) };
   const email = String(d.email || '').trim().toLowerCase(), code = String(d.code || '').replace(/\D/g, ''), key = 'otp_' + email;
   const raw = await kvGet(x.db, key); if (!raw) return { ok: false, error: 'Mã đã hết hạn. Bấm "Gửi lại mã".' };
   const o = JSON.parse(raw), tries = await kvIncr(x.db, 'otpn_' + email, 600e3); // 25/11/2026: đếm lần thử bằng 1 câu lệnh cộng TRƯỚC khi so mã – trước đây đọc rồi mới ghi, gửi 1.000 lần cùng lúc đều thấy "sai 0 lần"
@@ -1334,7 +1338,7 @@ export async function adminByToken(x, token) { const u = await crmSession(x, tok
 async function crmSession(x, token) {
   if (!/^[a-f0-9]{64}$/.test(String(token || ''))) return null;
   const [sr, ur] = await x.db.batch([x.db.prepare('SELECT email, exp, seen, ua FROM sessions WHERE token = ?').bind(token), x.db.prepare(USERS_SQL)]); // 1 lượt hỏi thay vì 2
-  const s = (sr.results || [])[0]; if (!s) return null;
+  const s = (sr.results || [])[0]; if (!s) { if (!x.env?.DEMO) return null; if (!x._users) usersFrom(x, ur.results || []); return crmLoginUser(x, DEMO_EMAIL); } // 🧪 bản xem thử: ai mở cũng là Quản trị
   if (!x._users) usersFrom(x, ur.results || []);
   if (s.exp < Date.now()) { await run(x.db, 'DELETE FROM sessions WHERE token = ?', token); return null; }
   const u = await crmLoginUser(x, s.email); if (!u) { await run(x.db, 'DELETE FROM sessions WHERE token = ?', token); return null; }

@@ -3,11 +3,14 @@
 (function () {
   'use strict';
   var CFG = window.CRM_CONFIG || {};
+  /* 🧪 Bản xem thử cho khách (demo.thucduonglanh.vn, 11/12/2026): gọi máy chủ riêng api-demo (dữ liệu bịa, ai mở cũng là Quản trị, không gửi gì ra ngoài, AI trả lời soạn sẵn). */
+  var DEMO = /^demo\./.test(location.hostname);
+  if (DEMO) CFG.endpoint = CFG.demoEndpoint || 'https://api-demo.thucduonglanh.vn/api';
   var DAY = 864e5;
   /* 👁 Xem như (16/11/2026): Quản trị bấm 👁 Xem như → tab mới mở địa chỉ vai trò với #as=<phiên xem thử>. Phiên này chỉ sống trong tab đó (sessionStorage),
    * không đụng phiên đăng nhập / dữ liệu lưu trên máy của anh (localStorage, IndexedDB). Máy chủ chặn mọi thao tác lưu (crmApi → vaOk). Đóng tab là xong. */
   var VA_TK = (function () { try { var m = location.hash.match(/[#&]as=([a-f0-9]{64})/); if (m) { sessionStorage.setItem('crm_as', m[1]); history.replaceState(null, '', location.pathname + location.search); } return sessionStorage.getItem('crm_as') || ''; } catch (e) { return ''; } })();
-  var S = { token: VA_TK || store('crm_token'), user: null, d: null, loading: false, loadedAt: 0, who: store('crm_who') || '', f: {}, units: null };
+  var S = { token: VA_TK || store('crm_token') || (DEMO ? new Array(65).join('d') : null), user: null, d: null, loading: false, loadedAt: 0, who: store('crm_who') || '', f: {}, units: null };
 
   var TASKS = {
     callback: { icon: '📞', title: 'Hẹn gọi lại', tip: 'khách đã hẹn đến hôm nay', tpl: '' },
@@ -246,7 +249,7 @@
       '<p style="text-align:center;margin:10px 0 0"><button type="button" class="link" data-gout>Đăng xuất</button></p></div></div>';
   }
   function hostTip() { // trên crm.: tài khoản có địa chỉ riêng được gợi ý, bấm "Đã biết" là thôi
-    if (HOST || !S.user) return '';
+    if (HOST || DEMO || !S.user) return ''; // 🧪 bản xem thử: không mời sang địa chỉ CRM thật
     var u = roleHost(S.user.role); if (u === roleHost('') || store('crm_hosttip') === S.user.role) return '';
     return '<div class="host-tip" id="hostTip"><span>📍 Địa chỉ dành riêng cho <b>' + esc(S.user.role) + '</b>: <a href="' + u + '"><b>' + u.replace('https://', '') + '</b></a> – mở thẳng màn hình của bạn; lưu ra màn hình điện thoại sẽ có tên riêng.</span><span class="grow"></span><a class="btn sm pri" href="' + u + '">Mở</a><button type="button" class="btn sm" data-ht>Đã biết</button></div>';
   }
@@ -263,11 +266,11 @@
   function instName() { return HOST ? HOST.short + ' TDL' : 'CRM TDL'; }
   /** Điện thoại chưa cài, lần đầu vào CRM trên máy này → tự mở hướng dẫn 1 lần (anh Sơn 12/11/2026: lần đầu đăng nhập bằng điện thoại phải thấy nổi bật). */
   function instAuto() {
-    if (!INST_OS || isApp() || store('crm_inst_auto') || store('crm_inst') || $('.modal')) return;
+    if (DEMO || !INST_OS || isApp() || store('crm_inst_auto') || store('crm_inst') || $('.modal')) return; // 🧪 bản xem thử: không tự bật hướng dẫn cài
     store('crm_inst_auto', '1'); setTimeout(function () { if (!$('.modal')) openInstall(); }, 800);
   }
   function instTip() {
-    if (isApp() || !INST_OS || store('crm_inst')) return '';
+    if (DEMO || isApp() || !INST_OS || store('crm_inst')) return '';
     return '<div class="host-tip inst-tip" id="instTip"><span>📲 <b>Cài CRM ra màn hình điện thoại</b>: có biểu tượng ' + esc(instName()) + ', mở 1 chạm như Zalo, không phải tìm lại link.</span><span class="grow"></span><button type="button" class="btn sm pri" data-inst>Xem cách cài</button><button type="button" class="btn sm" data-inst-x>Để sau</button></div>';
   }
   function bindInstTip() {
@@ -1078,6 +1081,7 @@
   }
   /** 👁 Xem như (16/11/2026, anh Sơn: "mỗi lần cần xem vai trò gì lại phải nhắn người đó gửi mã email"): Quản trị chọn 1 người → tab mới đúng giao diện người đó, chỉ xem. */
   function vaBar() {
+    if (DEMO && !VA_TK) return '<div class="va-bar"><span>🧪 <b>Bản xem thử</b>: khách, đơn hàng, doanh số đều là số bịa. Cứ bấm thử thoải mái, mỗi ngày tự làm mới.</span></div>';
     if (!VA_TK || !S.user) return '';
     return '<div class="va-bar"><span>👁 Đang xem như <b>' + esc(S.user.name) + '</b> (' + esc(S.user.role) + ') · chỉ xem</span><button class="btn sm" id="vaOut">Thoát</button></div>';
   }
@@ -1096,7 +1100,7 @@
         var w = window.open('', '_blank'); // mở tab ngay lúc bấm (trình duyệt không chặn), có địa chỉ thì chuyển tới
         b.disabled = true;
         api('as_open', { email: b.getAttribute('data-va') }).then(function (j) {
-          b.disabled = false; var url = (/thucduonglanh\.vn$/.test(location.hostname) ? j.url : location.origin) + '/#as=' + j.token; // bản thử trên máy: mở cùng địa chỉ
+          b.disabled = false; var url = (/thucduonglanh\.vn$/.test(location.hostname) && !DEMO ? j.url : location.origin) + '/#as=' + j.token; // 🧪 bản xem thử: ở lại địa chỉ demo // bản thử trên máy: mở cùng địa chỉ
           if (w) w.location.href = url; else location.href = url;
         }, function (e) { b.disabled = false; if (w) w.close(); toast(e.message, true); });
       };

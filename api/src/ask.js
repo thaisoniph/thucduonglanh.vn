@@ -14,6 +14,7 @@ import { all, allIn, fmtDate, kvGet, kvSet, kvJson, startOfDay, nrm, normPhone, 
 import { SUPER_ADMIN } from './crm.js';
 import { finMorning, finFull } from './fin.js';
 import { sanAllowed } from './san.js';
+import { DEMO_EMAIL } from './demo.js'; // 🧪 bản xem thử: Quản trị demo dùng được Hỏi số liệu
 
 const ASK_MODEL = 'claude-sonnet-5-5'; // 20/11/2026 anh Sơn: Opus → Sonnet cho rẻ (~1.000–2.500đ / câu); đổi lại được ở CRM → Cài đặt → 🤖 Chi phí AI → 🎛. Trước: tra số cần chính xác (tự viết SQL, đối chiếu nhiều bảng) → Opus. ~2.000–5.000đ / câu. Muốn rẻ hơn: 'claude-sonnet-5-5' (~½) hoặc 'claude-haiku-5-5' (~1/30, kém chính xác hơn)
 const PRICE = { in: 4, out: 20, cw: 5, cr: 0.2 }; // USD / 1 triệu token của ASK_MODEL (cw = ghi đệm, cr = đọc đệm)
@@ -286,7 +287,7 @@ function whoLine(ctx) { const u = ctx.u; return 'Người hỏi: ' + u.name + ' 
 
 /** Ai dùng được ✨ Hỏi số liệu. 06/11/2026 anh Sơn: tạm thời chỉ anh Sơn (SUPER_ADMIN) và tài khoản Quản trị tên Hiếu.
  *  Mở cho cả Quản trị: return u.level >= 3 · mở thêm Quản lý: return u.level >= 2 && u.role !== 'Marketing' (công cụ, bảng tra đã chia theo quyền sẵn). CRM đọc user.ask (publicUser) để hiện / ẩn. */
-export function askAllowed(u) { return !!u && (u.email === SUPER_ADMIN || (u.level >= 3 && /(^| )hieu( |$)/.test(nrm(u.name)))); }
+export function askAllowed(u) { return !!u && (u.email === SUPER_ADMIN || u.email === DEMO_EMAIL || (u.level >= 3 && /(^| )hieu( |$)/.test(nrm(u.name)))); }
 
 /** Lệnh CRM 'ai_ask'. */
 export async function crmAsk(x, u, d) {

@@ -36,3 +36,13 @@ mode = "smart"
 
 [observability]
 enabled = true
+
+# 🧪 Bản xem thử cho khách (demo.thucduonglanh.vn → api-demo.thucduonglanh.vn, anh Sơn 11/12/2026): cùng code, Worker + D1 riêng, dữ liệu bịa (src/demo.js).
+# Không cron, không mã bí mật nào; DEMO = "1" → ai mở cũng là Quản trị, mọi lời gọi ra ngoài bị chặn, AI trả lời soạn sẵn.
+[env.demo]
+name = "thucduonglanh-api-demo"
+workers_dev = false
+routes = [{ pattern = "api-demo.thucduonglanh.vn", custom_domain = true }]
+d1_databases = [{ binding = "DB", database_name = "thucduonglanh-crm-demo", database_id = "__D1_DEMO_ID__" }]
+triggers = { crons = [] }
+vars = { DEMO = "1", ANTHROPIC_API_KEY = "demo" }
