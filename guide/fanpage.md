@@ -78,7 +78,7 @@ Trợ lý Fanpage làm việc giống Trợ lý Zalo:
 3. **Trợ lý soạn bài trước 2 ngày** đúng chủ đề đã duyệt, kèm ảnh thật. Chủ đề chưa duyệt thì trợ lý vẫn viết theo chủ đề nháp.
 4. Bài bán hàng (🟠) dùng đúng **ưu đãi đang chạy** ở tab Marketing → 🎁 Ưu đãi. Không có ưu đãi thì trợ lý mời đặt trên web, được kiểm hàng trước khi nhận.
 5. **Trợ lý Fanpage tạm thời không nói về miễn phí ship** (tin nhắn, bình luận, tin quà, bài đăng), để không chồng chéo với chương trình quảng cáo và lời nhân sự. Khách hỏi phí ship thì trợ lý nói "chuyên viên báo phí ship khi lên đơn". Các trợ lý khác (nhóm Zalo, YouTube, TikTok) vẫn mời khách về web đặt: đơn từ 300.000đ miễn phí ship khi tự đặt trên web.
-6. Trợ lý **học từ số đo**: bài nào nhiều thích, bình luận, chia sẻ thì phát huy, bài ít thì tránh. Mỗi bài đã đăng hiện 👍 💬 ↗ và 🛒 số đơn từ link trong bài.
+6. Trợ lý **học từ số đo**: bài nào nhiều thích, bình luận, chia sẻ thì phát huy, bài ít thì tránh. Mỗi bài đã đăng hiện 👍 💬 ↗ và 🛒 số đơn từ link ở bình luận.
 
 Fanpage là trang công khai nên trợ lý **không dùng cảm nhận khách hàng** như nhóm Zalo.
 
@@ -103,7 +103,14 @@ AI soạn sẵn bài cho **2 ngày tới**, mỗi trang một bài riêng. Bài 
 
 Bài đã đăng thu gọn thành 1 dòng ở mục **📤 Đã đăng gần đây**. Bấm vào dòng để xem lại, hoặc bấm **👁 Xem trên Facebook**.
 
-Kiểm tra kỹ trước khi duyệt: giá và ưu đãi phải đúng với web, và bài **không có** chữ "chữa", "điều trị", "khỏi bệnh". Facebook không hiện chữ đậm, nên bài chỉ có chữ thường và emoji. Bài có ảnh như bài nhóm Zalo: AI tự chọn ảnh sản phẩm hoặc ảnh thật trên web khớp nội dung. Bài nói về sản phẩm có thêm dòng **👉 Xem chi tiết** kèm link sản phẩm ở cuối bài.
+Kiểm tra kỹ trước khi duyệt: giá và ưu đãi phải đúng với web, và bài **không có** chữ "chữa", "điều trị", "khỏi bệnh". Facebook không hiện chữ đậm, nên bài chỉ có chữ thường và emoji. Bài nào cũng có ảnh: AI tự chọn ảnh sản phẩm hoặc ảnh thật trên web hợp nội dung. Không hợp thì bấm **🖼 Đổi ảnh**.
+
+**Link không nằm trong bài** (Facebook ít cho người khác thấy bài có link ra ngoài). Khoảng 2 đến 2,5 tiếng sau khi đăng, trang tự bình luận 1 câu mời, rồi tự trả lời chính bình luận đó bằng link:
+- Bài nói về sản phẩm: link sản phẩm.
+- Bài bán (🟠): link vào nhóm Zalo.
+- Bài không có sản phẩm: link trang quà tặng thucduonglanh.vn/qua-tang/.
+
+Facebook không cho phần mềm tự ghim bình luận, nên bạn ghim tay: khi bài đã đăng hiện **✅ Đã bình luận link**, bấm **📌 Mở để ghim bình luận** → bấm dấu **…** cạnh bình luận của trang → **Ghim bình luận**.
 
 ## Việc 2: Ca cần người thật
 

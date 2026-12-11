@@ -12769,12 +12769,20 @@
     return esc(String(t || '')).replace(/\*\*([^*\n]+)\*\*/g, '$1').replace(/(https?:\/\/[^\s<]+)/g, '<span class="fp-lnk">$1</span>').replace(/\n/g, '<br>');
   }
   function fpPreview(p, pg) {
-    var nm = pg.name || '?', lk = String(p.link || ''), dom = lk.replace(/^https?:\/\//, '').split(/[\/?#]/)[0], path = lk.replace(/^https?:\/\/[^\/]+/, '').split(/[?#]/)[0].replace(/\/$/, '');
+    var nm = pg.name || '?';
     return '<div class="fp-card"><div class="fp-hd"><span class="fp-av">' + esc(nm.charAt(0).toUpperCase()) + '</span><span><b>' + esc(nm) + '</b><small>' + (p.sent_at ? fDateTime(p.sent_at) : p.slot + ' ' + zbDay(p.day).toLowerCase()) + ' · 🌐</small></span></div>' +
-      '<div class="fp-tx">' + fpRender(p.text) + (p.img && lk ? '<br><br>👉 Xem chi tiết: <span class="fp-lnk">' + esc(lk) + '</span>' : '') + '</div>' +
+      '<div class="fp-tx">' + fpRender(p.text) + '</div>' +
       imgsHtml(p.img, 'display:block;width:100%;max-height:360px;object-fit:cover') +
-      (lk && !p.img ? '<div class="fp-lk"><small>' + esc(dom.toUpperCase()) + '</small><b>' + esc(decodeURIComponent(path.split('/').pop() || dom).replace(/-/g, ' ')) + '</b><span class="small muted">Ảnh xem trước lấy từ trang này</span></div>' : '') +
-      '<div class="fp-ft"><span>👍 Thích</span><span>💬 Bình luận</span><span>↗ Chia sẻ</span></div></div>';
+      '<div class="fp-ft"><span>👍 Thích</span><span>💬 Bình luận</span><span>↗ Chia sẻ</span></div>' + fpCmHtml(p, nm) + '</div>';
+  }
+  // 🔗 11/12/2026: link không nằm trong bài; trang tự bình luận + trả lời bằng link 2–2,5 tiếng sau khi đăng (fb.js fpCmt). Facebook không cho app ghim → nút 📌 mở bình luận để ghim tay
+  function fpCmHtml(p, nm) {
+    var cm = (FP.d && FP.d.cm) || {}, lk = p.link || 'https://thucduonglanh.vn/qua-tang/', k = cm[/\/nhom-zalo\//.test(lk) ? 'zalo' : p.link ? 'sp' : 'qua'];
+    if (!k || p.cmt === '-') return '';
+    var st = String(p.cmt || ''), ok = st && st !== '…' && st.indexOf('err') !== 0;
+    return '<div class="fp-cm"><div class="fp-cmb"><b>' + esc(nm) + '</b> ' + esc(k[0]) + '</div><div class="fp-cmb fp-cmr"><b>' + esc(nm) + '</b> ' + esc(k[1]) + '<span class="fp-lnk">' + esc(lk) + '</span></div>' +
+      '<p class="small muted" style="margin:4px 0 0">' + (ok ? '✅ Đã bình luận link · <a class="btn sm" href="https://www.facebook.com/' + esc(p.fb_id) + '?comment_id=' + esc(st.split('_').pop()) + '" target="_blank" rel="noopener">📌 Mở để ghim bình luận</a>'
+        : st.indexOf('err') === 0 ? '⚠️ Chưa bình luận được: ' + esc(st.slice(5)) : '🔗 Trang tự bình luận link này 2–2,5 tiếng sau khi đăng (bài có link bị Facebook hạn chế hiển thị)') + '</p></div>';
   }
   function fpPostBox(p, d) {
     var pg = fpPageOf(p.page), lbl = zbDay(d) + ' · ' + p.slot + ' · ' + esc(pg.name), auto = pg.cfg.mode === 'auto';
@@ -12791,7 +12799,7 @@
       '<button class="btn sm" data-fp="img|' + esc(p.id) + '">🖼 ' + imgsLbl(p.img) + '</button><button class="btn sm" data-fp="time|' + esc(p.id) + '">🕐 Đổi giờ đăng</button>' +
       (p.status === 'ok' ? '<button class="btn sm ghost" data-fp="draft|' + esc(p.id) + '">↩️ Bỏ duyệt</button>' : '') + '<button class="btn sm ghost" data-fp="skip|' + esc(p.id) + '">⏸ Bỏ bài này</button></div>' +
       '<div class="zb-edit"><textarea class="zb-text" id="fpT_' + esc(p.id) + '" rows="' + Math.min(16, Math.max(5, String(p.text).split('\n').length + 1)) + '">' + esc(p.text) + '</textarea>' +
-      '<label class="f"><span>Link kèm bài <small class="muted">hiện ảnh xem trước; để trống = không kèm link</small></span><input class="zb-text" id="fpL_' + esc(p.id) + '" value="' + esc(p.link || '') + '"></label>' +
+      '<label class="f"><span>Link ở bình luận <small class="muted">trang tự bình luận link 2–2,5 tiếng sau khi đăng; để trống = link quà tặng</small></span><input class="zb-text" id="fpL_' + esc(p.id) + '" value="' + esc(p.link || '') + '"></label>' +
       '<div class="lq-btns"><button class="btn sm pri" data-fp="save|' + esc(p.id) + '">💾 Lưu</button><button class="btn sm ghost" data-fp="edit|' + esc(p.id) + '">Huỷ</button></div></div>' +
       '</div></div></div>';
   }
