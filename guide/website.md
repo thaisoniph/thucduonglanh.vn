@@ -66,6 +66,10 @@ Trợ lý tự viết bài cho Góc Sống Lành. **Bài chỉ lên web khi có 
 
 **📅 Lịch 7 ngày tới** (đầu thẻ Bài sắp đăng): mỗi ngày 1 ô màu. Vàng = chờ duyệt, xanh = đã duyệt / đã đăng, viền chấm ➕ = chưa viết. Bấm ô có bài để tới bài đó. Bấm ô trống để **✍️ Nhờ trợ lý viết ngay** hoặc **💡 Giao chủ đề cho ngày này** (trợ lý viết luôn chủ đề bạn giao).
 
+**📷 Gửi ảnh chụp thật cho trợ lý:** trong hộp **💡 Giao chủ đề cho ngày này** bấm **📷 Thêm ảnh** (tối đa 3 ảnh, chụp bằng điện thoại cũng được). Máy tự xoay ảnh cho thẳng, cắt mép thừa (mặt bàn, ngón tay, nền lộn xộn), làm rõ ảnh chụp tối; dưới ảnh ghi "✨ đã xoay, cắt gọn, rõ hơn". Không ưng thì bấm **↩️ Ảnh gốc**. Ảnh đầu tiên làm ảnh bìa, ảnh 2–3 trợ lý tự đặt vào đúng đoạn trong bài, và viết bài xoay quanh điều thấy trong ảnh (không bịa chuyện khách).
+
+**🎨 Ảnh minh hoạ AI vẽ:** bài nào cũng được trợ lý vẽ thêm 1–2 ảnh minh hoạ (cảnh bếp, món ăn, bàn tay…) đặt dưới tiêu đề mục cho đỡ khô. Kho ảnh không có ảnh hợp chủ đề thì trợ lý vẽ luôn ảnh bìa. Trợ lý không vẽ sản phẩm, bao bì, logo (ảnh sản phẩm luôn là ảnh thật), không vẽ bác sĩ, thuốc, người ốm. Khi đọc bài để duyệt, nhìn kỹ ảnh AI vẽ: ảnh nào lạ (tay méo, món ăn kỳ) thì bấm **✏️ Sửa** xoá dòng ảnh đó rồi mới đăng. Mục **Trợ lý tự kiểm tra** ghi rõ bài có mấy ảnh AI vẽ.
+
 **🚀 Đăng ngay:** nút ngay trên thẻ bài, bài lên web luôn (ngày đăng là hôm nay). Có cả trong link duyệt gửi qua Telegram.
 
 **♻️ Dùng lại bài đã bỏ:** thẻ bài ❌ Đã bỏ (hoặc thẻ 📚 Đã viết) có nút **♻️ Dùng lại**. Bài quay lại chờ duyệt, giữ nguyên nội dung; rồi bấm 🚀 Đăng ngay hoặc ⏰ hẹn giờ như dưới.

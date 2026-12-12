@@ -11436,6 +11436,43 @@
     return h;
   }
   function bwSaveTopics(tp, msg) { return api('bl_cfg', { topics: tp }).then(function () { toast(msg); bwFetch(); }, function (e) { toast(e.message, true); bwFetch(); }); }
+  // 🖼 12/12/2026 (mang từ dinhminhthaison.com): ảnh chụp điện thoại gửi kèm chủ đề → nén ≤ 1600px, AI (bl_crop) chọn xoay + khung cắt, CRM cắt + kéo sáng; ↩️ Ảnh gốc nếu không ưng
+  function bwShrink(file) {
+    return new Promise(function (ok, no) {
+      var img = new Image(), url = URL.createObjectURL(file);
+      img.onload = function () {
+        var k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+        var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); ok(bwEnc(c));
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); no(new Error('Không đọc được 1 ảnh (ảnh HEIC thì chụp màn hình hoặc xuất JPG rồi chọn lại).')); };
+      img.src = url;
+    });
+  }
+  function bwEnc(c) { var w = c.toDataURL('image/webp', 0.82); return /^data:image\/webp/.test(w) ? w : c.toDataURL('image/jpeg', 0.85); } // Safari không làm được WebP → JPEG
+  function bwLevels(x, w, h) { // giãn mức sáng 1%–99%: ảnh chụp trong nhà tối / mờ → rõ hơn; ảnh đã đủ tương phản thì để nguyên
+    var d = x.getImageData(0, 0, w, h), p = d.data, hist = new Uint32Array(256), n = w * h, lo = 0, hi = 255, a = 0, i;
+    for (i = 0; i < p.length; i += 4) hist[(p[i] * 77 + p[i + 1] * 150 + p[i + 2] * 29) >> 8]++;
+    while (lo < 254 && (a += hist[lo]) < n * 0.01) lo++; a = 0; while (hi > lo + 1 && (a += hist[hi]) < n * 0.01) hi--;
+    if (hi - lo > 225 || hi - lo < 60) return false;
+    var s = 255 / (hi - lo); for (i = 0; i < p.length; i++) if ((i & 3) !== 3) p[i] = (p[i] - lo) * s;
+    x.putImageData(d, 0, 0); return true;
+  }
+  function bwFix(src, idea) {
+    var img = new Image();
+    return new Promise(function (ok, no) { img.onload = ok; img.onerror = no; img.src = src; }).then(function () {
+      var k = Math.min(1, 640 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      return api('bl_crop', { img: c.toDataURL('image/jpeg', 0.8), idea: idea }).catch(function () { return {}; });
+    }).then(function (r) {
+      var W = img.naturalWidth, H = img.naturalHeight, b = r.box || [0, 0, 100, 100], rot = r.rot || 0;
+      var sx = Math.round(b[0] * W / 100), sy = Math.round(b[1] * H / 100), sw = Math.round(b[2] * W / 100), sh = Math.round(b[3] * H / 100);
+      var c = document.createElement('canvas'), q = rot % 180; c.width = q ? sh : sw; c.height = q ? sw : sh;
+      var x = c.getContext('2d'); x.translate(c.width / 2, c.height / 2); x.rotate(rot * Math.PI / 180); x.drawImage(img, sx, sy, sw, sh, -sw / 2, -sh / 2, sw, sh);
+      var lv = bwLevels(x, c.width, c.height), note = [rot ? 'xoay' : '', b[2] < 97 || b[3] < 97 ? 'cắt gọn' : '', lv ? 'rõ hơn' : ''].filter(Boolean).join(', ');
+      return { src: note ? bwEnc(c) : src, orig: src, about: r.about || '', note: note, fix: !!note };
+    }, function () { return { src: src, orig: src, about: '', note: '', fix: false }; });
+  }
   function bwTopicForm(i, day) {
     var tp = (BW.d.cfg && BW.d.cfg.topics || []).slice(), t = i == null ? { funnel: 'Tự chọn', status: 'Chờ viết' } : tp[i];
     var sel = function (id, list, v) { return '<select id="' + id + '">' + list.map(function (o) { return '<option' + (o === v ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>'; };
@@ -11446,12 +11483,39 @@
       '<label class="f"><span>Tầng phễu</span>' + sel('bwTf', BW_TFN, t.funnel || 'Tự chọn') + '</label>' +
       '<label class="f"><span>🎯 Nhóm khách bài nhắm tới</span><select id="bwTg"><option value="">Trợ lý tự chọn (nhóm ít được viết nhất)</option>' + (BW.d.insG || []).filter(function (g) { return g.on || g.id === t.group; }).map(function (g) { return '<option value="' + esc(g.id) + '"' + (g.id === t.group ? ' selected' : '') + '>' + esc(g.name) + '</option>'; }).join('') + '</select><small class="muted">Trợ lý chọn 1 tension của nhóm này rồi mới viết. Sửa nhóm ở tab 🎯 Insight & nội dung.</small></label>' +
       '<label class="f"><span>Sản phẩm muốn nhắc (mã, không bắt buộc)</span><input id="bwTp" value="' + esc(t.product || '') + '" placeholder="Ví dụ: bua-an-dinh-duong-vitagreen"></label>' +
+      (day ? '<div class="f"><span>📷 Ảnh chụp thật (không bắt buộc, tối đa 3)</span><div id="bwPics"></div><small class="muted">Ảnh đầu tiên làm ảnh bìa. Máy tự xoay, cắt mép thừa, làm rõ ảnh tối; không có ảnh thì trợ lý dùng kho ảnh và tự vẽ ảnh minh hoạ.</small></div>' : '') +
       (i == null ? '' : '<label class="f"><span>Trạng thái</span>' + sel('bwTs', BW_TST, t.status || 'Chờ viết') + '</label>'),
       '<button class="btn" data-close>Huỷ</button><button class="btn pri" id="bwTsave">Lưu</button>');
+    var pics = [], fixing = 0;
+    function drawPics() {
+      var box = $('#bwPics', m); if (!box) return;
+      box.innerHTML = pics.map(function (p, k) {
+        return '<div class="bw-pic" style="display:inline-block;vertical-align:top;width:120px;margin:0 8px 8px 0"><img src="' + p.src + '" alt="" style="width:120px;height:90px;object-fit:cover;border-radius:6px;display:block">' +
+          '<span class="small muted">' + (k ? 'Ảnh ' + (k + 1) : '⭐ Ảnh bìa') + (p.fix ? ' · ✨ đã ' + esc(p.note) : '') + '</span><br>' +
+          (p.note ? '<button class="btn sm" data-pk="o|' + k + '">' + (p.fix ? '↩️ Ảnh gốc' : '✨ Ảnh đã chỉnh') + '</button>' : '') + '<button class="btn sm" data-pk="x|' + k + '">🗑 Bỏ</button></div>';
+      }).join('') + (fixing ? '<p class="small">⏳ Đang chỉnh ảnh…</p>' : pics.length < 3 ? '<button class="btn sm" data-pk="add">📷 Thêm ảnh</button>' : '');
+    }
+    if (day) {
+      drawPics();
+      $('#bwPics', m).onclick = function (e) {
+        var b = e.target.closest('[data-pk]'); if (!b) return; var a = b.getAttribute('data-pk').split('|'), k = Number(a[1]);
+        if (a[0] === 'x') { pics.splice(k, 1); return drawPics(); }
+        if (a[0] === 'o') { var p = pics[k]; p.fix = !p.fix; p.src = p.fix ? p.fixed : p.orig; return drawPics(); }
+        var inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.multiple = true;
+        inp.onchange = function () {
+          var f = [].slice.call(inp.files || [], 0, 3 - pics.length); if (!f.length) return;
+          fixing++; drawPics();
+          Promise.all(f.map(bwShrink)).then(function (a) { return Promise.all(a.map(function (src) { return bwFix(src, $('#bwTt', m).value.trim()); })); })
+            .then(function (a) { a.forEach(function (p) { p.fixed = p.src; }); pics = pics.concat(a).slice(0, 3); }, function (er) { toast(er.message, true); }).then(function () { fixing--; drawPics(); });
+        };
+        inp.click();
+      };
+    }
     $('#bwTsave', m).onclick = function () {
+      if (fixing) return toast('Đợi máy chỉnh ảnh xong đã nhé.', true);
       var nt = { title: $('#bwTt', m).value.trim(), note: $('#bwTn', m).value.trim(), funnel: $('#bwTf', m).value, group: $('#bwTg', m).value, product: $('#bwTp', m).value.trim(), status: i == null ? 'Chờ viết' : $('#bwTs', m).value, link: t.link || '' };
       if (!nt.title) return toast('Bạn ghi chủ đề trước nhé.', true);
-      if (day) { tp.unshift(nt); this.disabled = true; closeModal(); return api('bl_cfg', { topics: tp }).then(function () { return api('bl_early', { day: day }); }).then(function (r) { toast(r.note || 'Đã giao ✓'); bwFetch(); }, function (e) { toast(e.message, true); bwFetch(); }); }
+      if (day) { tp.unshift(nt); this.disabled = true; closeModal(); return api('bl_cfg', { topics: tp }).then(function () { return api('bl_early', { day: day, imgs: pics.map(function (p) { return p.src; }), abouts: pics.map(function (p) { return p.about; }) }); }).then(function (r) { toast(r.note || 'Đã giao ✓'); bwFetch(); }, function (e) { toast(e.message, true); bwFetch(); }); }
       if (i == null) tp.push(nt); else tp[i] = nt;
       this.disabled = true; closeModal(); bwSaveTopics(tp, i == null ? 'Đã thêm chủ đề ✓' : 'Đã lưu chủ đề ✓');
     };

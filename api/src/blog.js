@@ -51,6 +51,8 @@ async function schema(db) {
   await run(db, "CREATE TABLE IF NOT EXISTS bl_conv (oid TEXT PRIMARY KEY, slug TEXT, at INTEGER, total INTEGER DEFAULT 0)"); // đơn đặt trong 7 ngày sau khi khách đọc 1 bài viết (bài đọc gần nhất)
   await run(db, 'CREATE TABLE IF NOT EXISTS bl_help (slug TEXT, day TEXT, yes INTEGER DEFAULT 0, no INTEGER DEFAULT 0, PRIMARY KEY (slug, day))');
   await run(db, 'CREATE TABLE IF NOT EXISTS bl_rd (slug TEXT, day TEXT, n INTEGER DEFAULT 0, sec INTEGER DEFAULT 0, done INTEGER DEFAULT 0, PRIMARY KEY (slug, day))'); // ⏱ lượt đọc thật (≥10 giây), không cần cookie (11/12/2026)
+  // 🖼 12/12/2026 (mang từ dinhminhthaison.com): ảnh của bài chưa lên web (base64). n 1–3: ảnh nhân sự gửi (đã tự cắt / xoay ở CRM) · 10: bìa AI vẽ · 11–12: ảnh minh hoạ AI vẽ. Xoá sau khi đăng.
+  await run(db, "CREATE TABLE IF NOT EXISTS bl_img (day TEXT, n INTEGER, mt TEXT, data TEXT, about TEXT DEFAULT '', PRIMARY KEY (day, n))");
   schemaOk = true;
 }
 const addDays = (d, n) => fmtDate(new Date(d + 'T12:00:00+07:00').getTime() + n * DAY, 'yyyy-MM-dd');
@@ -59,6 +61,56 @@ const dayTxt = d => WD[wdOf(d)] + ' ' + d.slice(8, 10) + '/' + d.slice(5, 7);
 const meta = p => { try { return JSON.parse(p.meta || '{}'); } catch (e) { return {}; } };
 /** Giờ đăng của 1 bài: người duyệt hẹn riêng (meta.ph, 19/11/2026) hoặc giờ chung trong cài đặt */
 const hourOf = (p, cfg) => { const v = Number(meta(p).ph); return v >= 6 && v <= 21 ? v : cfg.hour; };
+
+/* ---------------------------------------------------------------- 🖼 ảnh trong bài (12/12/2026, mang từ dinhminhthaison.com) */
+const IMG_MT = { 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/png': 'png' }, IMG_RE = /^data:(image\/(?:webp|jpeg|png));base64,([A-Za-z0-9+/=]+)$/;
+const altOf = (t, d) => String(t || d || '').replace(/[\[\]]/g, '').trim().slice(0, 120);
+/** [ẢNH n: mô tả] AI đặt trong bài → ![mô tả](đường dẫn); ảnh chưa đặt thì để cuối bài. Ảnh 1 = ảnh bìa, không lặp trong bài. */
+export function placeImgs(body, list, alt0) {
+  const used = new Set();
+  let out = body.replace(/^[ \t]*\[ẢNH\s*(\d)(?::\s*([^\]\n]*))?\][ \t]*$/gim, (m, n, alt) => {
+    const im = list.find(x => x.n === Number(n)); if (!im || im.n === 1 || used.has(im.n)) return '';
+    used.add(im.n); return '![' + altOf(alt, alt0) + '](' + im.path + ')';
+  });
+  for (const im of list) if (im.n > 1 && !used.has(im.n)) out += '\n\n![' + altOf('', alt0) + '](' + im.path + ')';
+  return out.replace(/\n{3,}/g, '\n\n').trim();
+}
+/** [MINH HOẠ: cảnh tiếng Anh | chú thích] → chỗ giữ @@Gk@@ + danh sách cần vẽ (tối đa 2) */
+export function illMarks(body, base, alt0) {
+  const gens = [];
+  const out = body.replace(/^[ \t]*\[MINH H(?:OẠ|ỌA|OA)\s*:\s*([^|\]\n]+?)\s*(?:\|\s*([^\]\n]*))?\][ \t]*$/gimu, (m, pr, alt) => {
+    if (gens.length >= 2) return ''; gens.push({ n: 11 + gens.length, pr, alt: altOf(alt, alt0), path: base + '-m' + (gens.length + 1) + '.jpg' }); return '@@G' + gens.length + '@@';
+  });
+  return { body: out, gens };
+}
+export const illPut = (body, gens, drawn) => body.replace(/@@G(\d)@@/g, (m, k) => { const g = gens[k - 1]; return g && drawn.includes(g) ? '![' + g.alt + '](' + g.path + ')' : ''; })
+  .replace(/\[(?:MINH H(?:OẠ|ỌA|OA)|ẢNH\s*\d)[^\]\n]*\]/giu, '').replace(/\n{3,}/g, '\n\n').trim();
+/** ✨ Cắt ảnh chụp điện thoại: AI trả {rot, box:[x,y,w,h] % ảnh gốc, about}; khung < 25% coi như AI nhầm → giữ nguyên */
+export function cropParse(t) {
+  let j = {}; try { j = JSON.parse((String(t || '').match(/\{[\s\S]*\}/) || ['{}'])[0]) || {}; } catch (e) { }
+  const rot = [0, 90, 180, 270].includes(Number(j.rot)) ? Number(j.rot) : 0, b = Array.isArray(j.box) && j.box.length === 4 ? j.box.map(Number) : [];
+  let box = [0, 0, 100, 100];
+  if (b.length && b.every(Number.isFinite)) { const x = Math.max(0, Math.min(75, b[0])), y = Math.max(0, Math.min(75, b[1])), w = Math.min(100 - x, b[2]), h = Math.min(100 - y, b[3]); if (w >= 25 && h >= 25) box = [x, y, w, h]; }
+  return { rot, box, about: String(j.about || '').slice(0, 160) };
+}
+const CROP_ASK = 'Đây là ảnh nhân sự Thực Dưỡng Lành chụp bằng điện thoại để đưa vào bài web. Hãy chọn cách chỉnh cho ảnh gọn, dễ nhìn trên web:\n' +
+  '- rot: số độ xoay theo chiều kim đồng hồ (0, 90, 180, 270) để cảnh / chữ đứng thẳng.\n' +
+  '- box: [x, y, rộng, cao] tính theo % ảnh GỐC (trước khi xoay), giữ phần đáng xem nhất, bỏ mép thừa (mặt bàn, ngón tay, nền lộn xộn, phần không liên quan). Ảnh đã gọn thì [0, 0, 100, 100]. Không cắt mất chữ trên bao bì, người, món ăn, chi tiết chính.\n' +
+  '- about: ảnh có gì, tối đa 25 chữ tiếng Việt; đọc được tên sản phẩm, món ăn, chữ trên bao bì thì ghi ra.\n' +
+  'Chỉ trả 1 dòng JSON: {"rot":0,"box":[0,0,100,100],"about":"..."}';
+/** 🎨 Ảnh minh hoạ AI vẽ: Workers AI FLUX schnell (trong hạn mức miễn phí mỗi ngày của Cloudflare) → JPEG base64 */
+async function genImg(env, prompt) {
+  if (!env.AI) throw new Error('chưa có Workers AI');
+  const r = await env.AI.run('@cf/black-forest-labs/flux-1-schnell', { prompt: String(prompt).slice(0, 1200) + '. Natural light, realistic photo, Vietnamese everyday setting, no text, no letters, no logo, no packaging, no watermark.', steps: 6 });
+  if (!r || !r.image) throw new Error('AI vẽ không ra ảnh'); return { mt: 'image/jpeg', data: r.image };
+}
+/** ảnh bài chưa lên web → { đường dẫn: data: } để trang duyệt hiện được */
+async function picMap(x, p) {
+  const o = {}; if (p.status === 'published') return o;
+  const rows = await all(x.db, 'SELECT n, mt, data FROM bl_img WHERE day = ?', p.day);
+  for (const im of meta(p).imgs || []) { const r = rows.find(y => y.n === im.n); if (r) o[im.path] = 'data:' + r.mt + ';base64,' + r.data; }
+  return o;
+}
 
 /* ---------------------------------------------------------------- GitHub (mã của công ty, cùng mã /admin dùng) */
 async function gh(x, method, path, body) {
@@ -76,7 +128,9 @@ async function ghCommit(x, make, message) {
   for (let i = 0; i < 3; i++) {
     const base = (await gh(x, 'GET', '/repos/' + REPO + '/git/ref/heads/main')).object.sha;
     const c = await gh(x, 'GET', '/repos/' + REPO + '/git/commits/' + base), files = await make();
-    const tree = await gh(x, 'POST', '/repos/' + REPO + '/git/trees', { base_tree: c.tree.sha, tree: Object.entries(files).map(([path, content]) => ({ path, mode: '100644', type: 'blob', content })) });
+    const tree = await gh(x, 'POST', '/repos/' + REPO + '/git/trees', { base_tree: c.tree.sha, tree: await Promise.all(Object.entries(files).map(async ([path, content]) => content && content.b64 // 🖼 ảnh (base64) → blob riêng rồi gắn vào cùng 1 commit
+      ? { path, mode: '100644', type: 'blob', sha: (await gh(x, 'POST', '/repos/' + REPO + '/git/blobs', { content: content.b64, encoding: 'base64' })).sha }
+      : { path, mode: '100644', type: 'blob', content })) });
     const nc = await gh(x, 'POST', '/repos/' + REPO + '/git/commits', { message, tree: tree.sha, parents: [base] });
     try { await gh(x, 'PATCH', '/repos/' + REPO + '/git/refs/heads/main', { sha: nc.sha }); return nc.sha; }
     catch (e) { if (e.status !== 422 && e.status !== 409) throw e; } // main vừa đổi → làm lại trên bản mới
@@ -166,6 +220,7 @@ async function write(x, cfg, day, row) {
     const funnel = funnelOf(topic && topic.funnel) || (row && !newTopic && row.funnel) || pickFunnel(recent);
     const [know, slugs, lib] = await Promise.all([kb(), postSlugs(x), imgLib()]);
     const prods = prodMap(know), imgs = lib.slice(0, 90);
+    const pics = await all(x.db, 'SELECT n, mt, data, about FROM bl_img WHERE day = ? AND n < 10 ORDER BY n', day); // 🖼 ảnh nhân sự gửi kèm chủ đề (giữ khi viết lại)
     const keep = row && !newTopic && row.md ? row : null; // bản cũ khi viết lại
     let km = {}; try { km = JSON.parse(keep && keep.meta || '{}') || {}; } catch (e) { }
     // 🎯 nhóm khách: chủ đề có ghi nhóm → nhóm đó; viết lại → giữ nhóm cũ; còn lại xoay vòng nhóm ít được viết nhất (insight.js)
@@ -194,17 +249,25 @@ async function write(x, cfg, day, row) {
       '- Khi bài nói tới giá sản phẩm (thường MOFU / BOFU): đặt giá cạnh chi phí THẬT của cách khác (tự nấu: tiền nguyên liệu, thời gian; mua ngoài) hoặc quy ra tiền mỗi ngày / mỗi ly; chỉ dùng con số có trong TÀI LIỆU hoặc tính được từ đó, không bịa giá nơi khác, không chê nơi khác.',
       '- Cuối bài có mục "## Hỏi đáp nhanh" gồm 3 câu hỏi in đậm (**…?**), mỗi câu trả lời 1–3 câu.',
       '- Số liệu, nghiên cứu, khuyến nghị của chuyên gia/tổ chức: PHẢI tìm trên mạng (công cụ web_search), ưu tiên nguồn uy tín tiếng Việt (Bộ Y tế, Viện Dinh dưỡng Quốc gia, bệnh viện lớn, báo chính thống) hoặc WHO. Ghi nguồn ngay trong câu dạng ([Tên nguồn](link)), link lấy đúng từ kết quả tìm kiếm. Không tìm được nguồn thì không nêu con số.',
-      '- Thông tin sản phẩm, giá, thành phần, giấy tờ, chính sách CHỈ lấy từ TÀI LIỆU. Link sản phẩm dạng **[Tên sản phẩm](' + SITE + '/san-pham/<mã>/)** (web tự chèn khung mua nhanh theo link này). Không chèn ảnh trong bài.',
+      '- Thông tin sản phẩm, giá, thành phần, giấy tờ, chính sách CHỈ lấy từ TÀI LIỆU. Link sản phẩm dạng **[Tên sản phẩm](' + SITE + '/san-pham/<mã>/)** (web tự chèn khung mua nhanh theo link này). Không tự chèn ảnh dạng ![](…); ảnh chỉ đặt theo 2 mục ẢNH bên dưới.',
       '- Tuyệt đối không dùng các từ "chữa", "điều trị", "khỏi bệnh", "đặc trị", "thần dược", "thay thuốc". Không chẩn đoán, không kê đơn; với người đang điều trị bệnh, mang thai, cho con bú thì khuyên hỏi bác sĩ. Bài có nhắc sản phẩm thì dòng cuối cùng là: ' + DISCLAIMER,
       '- Không bịa khuyến mãi, câu chuyện khách hàng, đánh giá, số lượng đã bán.',
       '',
-      imgs.length ? 'KHO ẢNH THẬT (số. mô tả) – chọn 1 ảnh bìa khớp rõ nhất với nội dung bài; không ảnh nào khớp thì ghi "không":\n' + imgs.map((i, n) => (n + 1) + '. ' + i.alt).join('\n') : '',
       '',
-      'Trả về ĐÚNG định dạng sau (không thêm lời dẫn):\nTIÊU ĐỀ: <tiêu đề 50–80 ký tự, có từ khóa người đọc hay tìm>\nMÃ: <đường dẫn không dấu, chữ thường, nối bằng gạch ngang, tối đa 8 từ>\nMÔ TẢ: <1–2 câu, tối đa 160 ký tự, hiện khi chia sẻ Facebook/Zalo và trên Google>\nCHUYÊN MỤC: <một trong: ' + CATS.join(', ') + '>\nTẦNG PHỄU: <TOFU | MOFU | BOFU>\n' + INS_HEAD + '\nSẢN PHẨM: <mã sản phẩm chính nếu có, không thì "không">\nẢNH: <số ảnh hoặc "không">\n---\n<nội dung bài, Markdown, KHÔNG lặp lại tiêu đề>'
+      '# ẢNH MINH HOẠ (máy tự vẽ bằng AI để bài đỡ khô)',
+      '- Đặt 1–2 dòng riêng đúng dạng [MINH HOẠ: <cảnh cần vẽ, viết bằng tiếng Anh, cụ thể: ai / ở đâu / đang làm gì / ánh sáng; bối cảnh gia đình Việt Nam đời thường, ấm áp> | <chú thích tiếng Việt ngắn, có từ khoá>] ngay dưới tiêu đề "## " của các mục chưa có ảnh nhân sự gửi, mỗi mục tối đa 1.',
+      '- Chỉ vẽ cảnh đời thường, nguyên liệu, món ăn, bàn tay, người không rõ mặt. KHÔNG vẽ sản phẩm / bao bì / logo Thực Dưỡng Lành (ảnh sản phẩm phải là ảnh thật), không vẽ người nổi tiếng, bác sĩ, bệnh viện, thuốc, người ốm, sơ đồ hay bảng có chữ (AI vẽ chữ bị méo).',
+      pics.length ? '# ẢNH NHÂN SỰ GỬI (' + pics.length + ' ảnh ở đầu tin này, theo thứ tự ẢNH 1' + (pics.length > 1 ? '…ẢNH ' + pics.length : '') + ')\n' +
+        '- Bài dùng ảnh thật này: nhìn kỹ ảnh (món ăn, sản phẩm, người, chữ trên bao bì) để kể đúng điều thấy được, nối với chủ đề và tension của nhóm khách. Chỉ tả đúng những gì thấy; tên người, nơi chốn, thời gian chỉ dùng khi chủ đề / ghi chú hoặc chữ trong ảnh có nói, không đoán, không bịa câu chuyện khách hàng.\n' +
+        (pics.some(p => p.about) ? '- Máy đọc sơ: ' + pics.map(p => 'ẢNH ' + p.n + ': ' + (p.about || '?')).join(' · ') + '\n' : '') +
+        '- ẢNH 1 là ảnh bìa (đã tự đặt đầu bài, không nhắc lại).' + (pics.length > 1 ? ' Đặt ' + pics.slice(1).map(p => 'ẢNH ' + p.n).join(', ') + ' vào chỗ hợp nhất trong bài: 1 dòng riêng đúng dạng [ẢNH 2: mô tả ngắn có từ khoá].' : '') + '\n- Ô "ẢNH" bên dưới ghi "không".'
+        : imgs.length ? 'KHO ẢNH THẬT (số. mô tả) – chọn 1 ảnh bìa khớp rõ nhất với nội dung bài; không ảnh nào khớp thì ghi "không":\n' + imgs.map((i, n) => (n + 1) + '. ' + i.alt).join('\n') : '',
+      '',
+      'Trả về ĐÚNG định dạng sau (không thêm lời dẫn):\nTIÊU ĐỀ: <tiêu đề 50–80 ký tự, có từ khóa người đọc hay tìm>\nMÃ: <đường dẫn không dấu, chữ thường, nối bằng gạch ngang, tối đa 8 từ>\nMÔ TẢ: <1–2 câu, tối đa 160 ký tự, hiện khi chia sẻ Facebook/Zalo và trên Google>\nCHUYÊN MỤC: <một trong: ' + CATS.join(', ') + '>\nTẦNG PHỄU: <TOFU | MOFU | BOFU>\n' + INS_HEAD + '\nSẢN PHẨM: <mã sản phẩm chính nếu có, không thì "không">\nẢNH: <số ảnh hoặc "không">\n' + (pics.length ? '' : 'VẼ BÌA: <cảnh cho ảnh bìa bằng tiếng Anh, theo luật ẢNH MINH HOẠ; chỉ dùng khi kho ảnh không có ảnh khớp>\n') + '---\n<nội dung bài, Markdown, KHÔNG lặp lại tiêu đề>'
     ].filter(Boolean).join('\n');
     const system = [{ type: 'text', text: 'Bạn là biên tập viên nội dung của Thực Dưỡng Lành (VitaGreen Nutrition): thực phẩm dinh dưỡng từ hạt, trà thảo mộc, đồ chay. Bạn viết bài chuẩn SEO, đúng sự thật, đúng luật quảng cáo thực phẩm Việt Nam.' },
       { type: 'text', text: 'TÀI LIỆU (thông tin chính thức của Thực Dưỡng Lành):\n\n' + know, cache_control: { type: 'ephemeral' } }];
-    const { text, urls } = await aiWrite(x.env, system, ask);
+    const { text, urls } = await aiWrite(x.env, system, ask, pics);
     const parts = text.split(/\n-{3,}\n/), head = parts.length > 1 ? parts[0] : '';
     const get = k => ((head.match(new RegExp(k + ':\\s*(.+)')) || [])[1] || '').trim();
     let body = insViet((parts.length > 1 ? parts.slice(1).join('\n---\n') : '').trim()); // ✍️ bỏ gạch ngang dài (khoá K131)
@@ -233,11 +296,24 @@ async function write(x, cfg, day, row) {
     // mã bài (đường dẫn) không trùng bài đã có
     let slug = get('MÃ').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').split('-').slice(0, 10).join('-') || 'bai-' + day;
     const taken = new Set(slugs); if (taken.has(slug)) slug += '-' + day.slice(5).replace('-', '');
-    const code = get('SẢN PHẨM'), pick = imgs[Number(get('ẢNH')) - 1];
+    // 🖼 ảnh nhân sự gửi + 🎨 ảnh AI vẽ (12/12/2026): tên file theo mã bài (tốt cho Google), lưu D1 tới lúc đăng
+    const base = '/assets/uploads/' + slug.slice(0, 60), own = pics.map(p => ({ n: p.n, path: base + '-' + p.n + '.' + IMG_MT[p.mt] }));
+    if (own.length) body = placeImgs(body, own, title);
+    const il = illMarks(body, base, title); body = il.body;
+    const code = get('SẢN PHẨM'), pick = own.length ? null : imgs[Number(get('ẢNH')) - 1];
     const prodImg = prods[code] && prods[code].img;
-    const cover = String(pick ? pick.url : prodImg || (imgs[0] && imgs[0].url) || '').replace(SITE, '');
-    if (!pick) checks.push('⚠️ Ảnh bìa lấy tạm ' + (prodImg ? 'ảnh sản phẩm' : 'ảnh có sẵn') + ', nên đổi ảnh khác trong /admin');
+    const vb = !own.length && !pick && get('VẼ BÌA') ? { n: 10, pr: get('VẼ BÌA'), path: base + '-bia.jpg' } : null; // kho ảnh không có ảnh khớp → vẽ bìa thay vì lấy tạm ảnh lệch chủ đề
+    await run(x.db, 'DELETE FROM bl_img WHERE day = ? AND n >= 10', day);
+    const drawn = (await Promise.all([vb, ...il.gens].filter(Boolean).map(async g => {
+      try { const r = await genImg(x.env, g.pr); await run(x.db, 'INSERT OR REPLACE INTO bl_img (day, n, mt, data) VALUES (?, ?, ?, ?)', day, g.n, r.mt, r.data); return g; } catch (e) { console.error('blog vẽ ảnh', e.message); return null; }
+    }))).filter(Boolean);
+    body = illPut(body, il.gens, drawn);
+    const cover = own.length ? own[0].path : drawn.includes(vb) ? vb.path : String(pick ? pick.url : prodImg || (imgs[0] && imgs[0].url) || '').replace(SITE, '');
+    if (own.length) checks.push('🖼 Ảnh bìa + ' + (own.length - 1) + ' ảnh trong bài là ảnh nhân sự gửi (đã tự cắt gọn)');
+    else if (drawn.includes(vb)) checks.push('🎨 Kho ảnh không có ảnh khớp nên ảnh bìa do AI vẽ, xem kỹ ảnh có hợp không; muốn dùng ảnh thật thì đổi trong /admin');
+    else if (!pick) checks.push('⚠️ Ảnh bìa lấy tạm ' + (prodImg ? 'ảnh sản phẩm' : 'ảnh có sẵn') + ', nên đổi ảnh khác trong /admin');
     else checks.push('ℹ️ Ảnh bìa lấy từ kho ảnh đã dùng trên web' + (pick.bai ? ' (bài "' + pick.bai.slice(0, 60) + '")' : '') + ', đổi được trong /admin');
+    const ills = drawn.filter(g => g !== vb).length; if (ills) checks.push('🎨 ' + ills + ' ảnh minh hoạ AI vẽ trong bài: xem ảnh có lạ / sai không, không ưng thì ✏️ Sửa xoá dòng ảnh đó');
     const cat = CATS.includes(get('CHUYÊN MỤC')) ? get('CHUYÊN MỤC') : CATS[0];
     const excerpt = get('MÔ TẢ').slice(0, 200), f2 = funnelOf(get('TẦNG PHỄU')) || funnel;
     const q = s => JSON.stringify(String(s)); // chuỗi YAML an toàn (có dấu : vẫn đúng)
@@ -245,7 +321,7 @@ async function write(x, cfg, day, row) {
     const ins = insParse(head, ip.bank, ip.g), rw = insRisk(body), rv = insStyle(body); if (ip.angle) ins.a = ip.angle;
     if (rv.length) checks.push('✍️ Văn còn giống AI: ' + rv.join(', ') + ' → sửa cho liền mạch, dùng dấu phẩy');
     if (rw.length) checks.push('⚠️ Đọc lại: ' + rw.join(', ') + ' → cụm dễ phạm luật quảng cáo chỉ giữ nếu đúng hồ sơ công bố hoặc là câu phủ định; hotline cũ 0896 869 333 đổi thành 0966 326 522');
-    const m = { excerpt, cat, cover, who: ins.gn, g: ins.g, is: ins.is, t: ins.t, i: ins.i, d: ins.d, a: ins.a, b: ip.big ? ip.big.t : '', kw: kw ? kw.k : '', w: rw, v: rv, checks, hour: cfg.hour, sources: [...urls].slice(0, 30), fb };
+    const m = { excerpt, cat, cover, imgs: own.concat(drawn.map(g => ({ n: g.n, path: g.path }))), who: ins.gn, g: ins.g, is: ins.is, t: ins.t, i: ins.i, d: ins.d, a: ins.a, b: ip.big ? ip.big.t : '', kw: kw ? kw.k : '', w: rw, v: rv, checks, hour: cfg.hour, sources: [...urls].slice(0, 30), fb };
     try { const ph = JSON.parse(row && row.meta || '{}').ph; if (ph) m.ph = ph; } catch (e) { } // ⏰ giữ giờ hẹn riêng khi viết lại
     if (!ins.t) checks.push('⚠️ Trợ lý chưa ghi rõ tension bài này giải, nên đọc kỹ xem bài có chạm đúng nỗi lòng của nhóm khách không');
     if (kw) { checks.unshift('🔑 Từ khoá chính: ' + kw.k); await kwUse(x, kw.k, day).catch(() => { }); }
@@ -266,9 +342,10 @@ async function write(x, cfg, day, row) {
 
 let SEARCH_TOOL = 'web_search_20260209';
 /** Gọi Claude có công cụ tìm kiếm trên mạng. Trả chữ + danh sách link đã tìm được (để chỉ giữ link có thật). */
-async function aiWrite(env, system, ask) {
+async function aiWrite(env, system, ask, pics) {
   const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, maxRetries: 1, timeout: 9 * 60e3, fetch: aiFetch(env), defaultHeaders: { 'x-tdl-muc': 'web-bai' } });
-  const messages = [{ role: 'user', content: ask }], urls = new Set(); let text = '';
+  const content = pics && pics.length ? pics.map(p => ({ type: 'image', source: { type: 'base64', media_type: p.mt, data: p.data } })).concat([{ type: 'text', text: ask }]) : ask;
+  const messages = [{ role: 'user', content }], urls = new Set(); let text = '';
   for (let i = 0; i < 4; i++) {
     // 13/11/2026 tối ưu chi phí: bản tìm kiếm 20260209 tự lọc kết quả trước khi đưa vào bài (ít token hơn, chạy code miễn phí); bị từ chối thì dùng bản cũ
     let res;
@@ -312,9 +389,16 @@ async function publish(x, p, hidden, force) {
   const today = fmtDate(Date.now(), 'yyyy-MM-dd'), day = force || p.day < today ? today : p.day; // duyệt muộn / 🚀 Đăng ngay → ngày đăng là hôm nay
   let slug = p.slug;
   const md = fixDisc(p.md).replace(/^date: .*$/m, 'date: ' + day).replace(/^published: .*$/m, 'published: ' + (hidden ? 'false' : 'true'));
+  const pics = {}; // 🖼 ảnh nhân sự gửi + ảnh AI vẽ: lên cùng commit với bài (thiếu ảnh thì không đăng, tránh bài có ảnh hỏng)
+  for (const im of meta(p).imgs || []) {
+    if (!md.includes(im.path)) continue; // người duyệt đã xoá ảnh này khi sửa bài
+    const r = await first(x.db, 'SELECT data FROM bl_img WHERE day = ? AND n = ?', p.day, im.n);
+    if (!r) throw new Error('Mất ảnh ' + im.n + ' của bài. Bấm ✏️ Sửa, xoá dòng ảnh đó rồi duyệt lại.');
+    pics[im.path.replace(/^\//, '')] = { b64: r.data };
+  }
   await ghCommit(x, async () => {
     const slugs = new Set(await postSlugs(x)); if (slugs.has(slug)) slug = p.slug + '-' + day.slice(5).replace('-', '');
-    const files = { [POSTS_DIR + '/' + slug + '.md']: md };
+    const files = Object.assign({ [POSTS_DIR + '/' + slug + '.md']: md }, pics);
     if (p.tkey) { // chủ đề ở /admin → "Đã đăng" + link
       const raw = await cfgRaw(x), t = (raw.topics || []).find(y => y.title === p.tkey);
       if (t) { t.status = 'Đã đăng'; t.link = SITE + '/goc-song-lanh/' + slug + '/'; files[CFG_PATH] = JSON.stringify(raw, null, 2) + '\n'; }
@@ -323,6 +407,7 @@ async function publish(x, p, hidden, force) {
   }, '🤖 Trợ lý viết bài: ' + p.title + (p.by_name ? ' (duyệt: ' + p.by_name + ')' : ''));
   const url = SITE + '/goc-song-lanh/' + slug + '/';
   await run(x.db, "UPDATE bl_posts SET status = 'published', slug = ?, url = ?, pub_at = ?, hidden = ?, err = '' WHERE day = ?", slug, url, Date.now(), hidden ? 1 : 0, p.day);
+  await run(x.db, 'DELETE FROM bl_img WHERE day = ?', p.day);
   await telegram(x.env, hidden
     ? '🖊 <b>Bài web đã vào /admin (đang ẩn)</b> để ' + esc(p.by_name) + ' tự sửa: ' + esc(p.title) + '\n👉 Sửa xong bật "Hiển thị trên web" rồi bấm Xuất bản: ' + SITE + '/admin/#/collections/posts/entries/' + slug
     : '✅ <b>Bài mới lên web</b> (chờ 1–2 phút): ' + esc(p.title) + '\n' + url + (p.by_name ? '\n👤 Duyệt: ' + esc(p.by_name) : ''));
@@ -344,7 +429,7 @@ export async function blogRoute(x, req, path, url) {
     note = await doAct(x, u, p, act, at, hint);
     p = await first(x.db, 'SELECT * FROM bl_posts WHERE day = ?', day);
   }
-  return page(p.title || 'Bài web', view(p, note));
+  return page(p.title || 'Bài web', view(p, note, await picMap(x, p)));
 }
 /** Việc của người duyệt (trang /bai và tab 📰 Bài web trong CRM): ok | rewrite | new | admin | skip. Trả lời nhắn (HTML ngắn). */
 async function doAct(x, u, p, act, at, hint) {
@@ -397,8 +482,8 @@ async function doAct(x, u, p, act, at, hint) {
 async function logIt(x, u, what, note) { try { await crmLog(x, u, 'Bài web', '-', '', what, String(note).slice(0, 300)); } catch (e) { } }
 function stName(p) { return { writing: 'Đang viết', wait: 'Chờ duyệt', rewrite: 'Đang viết lại', approved: 'Đã duyệt, chờ tới giờ đăng', published: p.hidden ? 'Đã vào /admin (đang ẩn)' : 'Đã đăng', dropped: 'Đã bỏ', moved: 'Đã dời bài sang ngày khác', error: 'Viết lỗi' }[p.status] || p.status; }
 
-function view(p, note) {
-  const m = meta(p), body = fixDisc(p.md).replace(/^---[\s\S]*?\n---\n/, '');
+function view(p, note, pics) {
+  pics = pics || {}; const m = meta(p), body = fixDisc(p.md).replace(/^---[\s\S]*?\n---\n/, '');
   const can = p.status === 'wait' || p.status === 'error' && p.md;
   const st = '<p class="rv-st">' + stName(p) + (p.by_name && p.status !== 'wait' ? ' · ' + esc(p.by_name) : '') + (p.url && p.status === 'published' && !p.hidden ? ' · <a href="' + esc(p.url) + '">Xem bài trên web</a>' : '') + '</p>';
   const form = can ? `<form method="post" class="acts"><input type="hidden" name="at" value="${p.at}">
@@ -415,7 +500,7 @@ function view(p, note) {
   const d8 = p.day.slice(8, 10) + '/' + p.day.slice(5, 7) + '/' + p.day.slice(0, 4);
   // 📖 11/12/2026: bài đọc như trên web thật (CSS + khung trang bài của thucduonglanh.vn), việc của người duyệt ở cuối bài
   const art = '<section class="section pt-2"><div class="container narrow"><article class="prose post"><div class="post-meta">' + (FUNNEL[p.funnel] ? FUNNEL[p.funnel].name + ' · ' : '') + d8 + '</div><h1>' + esc(p.title) + '</h1>' + (m.excerpt ? '<p class="rv-ex">' + esc(m.excerpt) + '</p>' : '') +
-    (m.cover ? '<img class="post-cover" src="' + esc(SITE + m.cover) + '" alt="">' : '') + mdHtml(body) + '</article></div></section>';
+    (m.cover ? '<img class="post-cover" src="' + esc(pics[m.cover] || SITE + m.cover) + '" alt="">' : '') + mdHtml(body, pics) + '</article></div></section>';
   return '<div class="rv">' + (note ? '<div class="note">' + note + '</div>' : '') + st.replace('</p>', (can ? ' · <a href="#acts">Duyệt / sửa ↓</a>' : '') + '</p>') + '</div>' + art +
     '<div class="rv" id="acts">' +
     '<div class="info"><b>' + (FUNNEL[p.funnel] ? FUNNEL[p.funnel].name : '') + '</b>' + (m.who ? ' · ' + esc(m.who) : '') + '<br>Chủ đề: ' + esc(p.topic) + '<br>📅 Ngày đăng: ' + dayTxt(p.day) + (m.fb ? '<br>Ý kiến lần trước: “' + esc(m.fb) + '”' : '') + '</div>' +
@@ -425,7 +510,8 @@ function view(p, note) {
 }
 
 /** Markdown → HTML gọn để xem trước (web thật build bằng build.py). */
-function mdHtml(s) {
+function mdHtml(s, pics) {
+  pics = pics || {};
   const href = u => /^https?:\/\//.test(u) ? u : u.startsWith('/') ? SITE + u : '#';
   const inl = t => esc(t).replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, a, u) => '<a href="' + href(u.replace(/&amp;/g, '&')).replace(/"/g, '') + '" target="_blank" rel="noopener">' + a + '</a>')
     .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/(^|[^*\w])\*([^*\n]+)\*/g, '$1<i>$2</i>');
@@ -434,6 +520,8 @@ function mdHtml(s) {
   for (const line of String(s).split('\n')) {
     const l = line.trim(), h = l.match(/^(#{2,4})\s+(.*)/), ul = l.match(/^[-*]\s+(.*)/), ol = l.match(/^\d+[.)]\s+(.*)/);
     if (!l) { flush(); continue; }
+    const im = l.match(/^!\[([^\]]*)\]\(([^)\s]+)\)$/); // 🖼 ảnh trong bài: ảnh chưa lên web lấy từ D1 (pics)
+    if (im) { flush(); const src = pics[im[2]] || (/^data:/.test(im[2]) ? '' : href(im[2])); if (src) out += '<figure><img src="' + esc(src) + '" alt="' + esc(im[1]) + '" loading="lazy">' + (im[1] ? '<figcaption>' + esc(im[1]) + '</figcaption>' : '') + '</figure>'; continue; }
     if (h) { flush(); out += '<h' + h[1].length + '>' + inl(h[2]) + '</h' + h[1].length + '>'; continue; }
     if (ul || ol) { if (para.length) { out += '<p>' + inl(para.join(' ')) + '</p>'; para = []; } const t = ul ? 'ul' : 'ol'; if (list !== t) { if (list) out += '</' + list + '>'; out += '<' + t + '>'; list = t; } out += '<li>' + inl((ul || ol)[1]) + '</li>'; continue; }
     if (l.startsWith('>')) { flush(); out += '<blockquote>' + inl(l.replace(/^>\s?/, '')) + '</blockquote>'; continue; }
@@ -482,7 +570,7 @@ export async function crmBlog(x, u, d) {
   if (a === 'bl_post') { // xem trước bài đầy đủ
     const p = await first(x.db, 'SELECT * FROM bl_posts WHERE day = ?', String(d.day || ''));
     if (!p || !p.md) return { ok: false, error: 'Chưa có nội dung bài cho ngày này.' };
-    return { ok: true, day: p.day, title: p.title, at: p.at, status: p.status, html: mdHtml(fixDisc(p.md).replace(/^---[\s\S]*?\n---\n/, '')), meta: meta(p) };
+    return { ok: true, day: p.day, title: p.title, at: p.at, status: p.status, html: mdHtml(fixDisc(p.md).replace(/^---[\s\S]*?\n---\n/, ''), await picMap(x, p)), meta: meta(p) };
   }
   if (a === 'bl_act') {
     const p = await first(x.db, 'SELECT * FROM bl_posts WHERE day = ?', String(d.day || ''));
@@ -540,6 +628,7 @@ export async function crmBlog(x, u, d) {
     }
     m.ph = hour;
     await run(x.db, 'UPDATE bl_posts SET day = ?, meta = ?, remind = 0 WHERE day = ?', to, JSON.stringify(m), p.day);
+    if (to !== p.day) await run(x.db, 'UPDATE bl_img SET day = ? WHERE day = ?', to, p.day); // 🖼 ảnh đi theo bài
     if (to !== p.day && p.day >= today) await run(x.db, "INSERT OR REPLACE INTO bl_posts (day, status, topic, by_name, at) VALUES (?, 'moved', ?, ?, ?)", p.day, 'Đã dời sang ' + dayTxt(to), u.name, now); // giữ chỗ để trợ lý không viết bài khác cho ngày cũ
     await logIt(x, u, 'Dời giờ đăng bài web', p.title + ' → ' + hour + 'h ' + dayTxt(to));
     return { ok: true, note: '⏰ Đã hẹn ' + hour + 'h ' + dayTxt(to) + (p.status === 'wait' ? '. Bài vẫn cần bấm ✅ Đăng mới lên web.' : '.') };
@@ -549,9 +638,25 @@ export async function crmBlog(x, u, d) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day < today || day > addDays(today, 30)) return { ok: false, error: 'Ngày không hợp lệ.' };
     const ex = await first(x.db, 'SELECT status, md FROM bl_posts WHERE day = ?', day);
     if (ex && !['moved', 'dropped'].includes(ex.status) && !(ex.status === 'error' && !ex.md)) return { ok: false, error: dayTxt(day) + ' đã có bài.' };
+    const pics = []; // 🖼 12/12/2026: ảnh gửi kèm chủ đề (CRM đã nén ≤ 1600px + tự cắt / xoay)
+    for (const v of (Array.isArray(d.imgs) ? d.imgs : []).slice(0, 3)) {
+      const mm = IMG_RE.exec(String(v || '')); if (!mm) return { ok: false, error: 'Có ảnh không đọc được. Bạn chọn lại ảnh JPG / PNG nhé.' };
+      if (mm[2].length > 1.5e6) return { ok: false, error: 'Ảnh quá lớn, bạn chọn ảnh khác nhé.' };
+      pics.push({ mt: mm[1], data: mm[2], about: cut(Array.isArray(d.abouts) ? d.abouts[pics.length] : '', 160) });
+    }
     await run(x.db, "INSERT OR REPLACE INTO bl_posts (day, status, hint, by_name, at, tries) VALUES (?, 'rewrite', '', ?, ?, 0)", day, u.name, now);
+    await run(x.db, 'DELETE FROM bl_img WHERE day = ?', day);
+    for (const [i, q] of pics.entries()) await run(x.db, 'INSERT INTO bl_img (day, n, mt, data, about) VALUES (?, ?, ?, ?, ?)', day, i + 1, q.mt, q.data, q.about);
     await logIt(x, u, 'Nhờ trợ lý viết sớm bài web', dayTxt(day));
     return { ok: true, note: '✍️ Đã nhờ. Trợ lý bắt đầu viết trong 10 phút tới (mỗi bài 2–5 phút), xong nhắn Telegram.' };
+  }
+  if (a === 'bl_crop') { // ✨ ảnh nhỏ (≤ 640px) → AI chọn xoay + khung cắt; CRM tự cắt ảnh lớn, máy chủ không giữ ảnh này
+    const mm = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(String(d.img || ''));
+    if (!mm || mm[1].length > 6e5) return { ok: false, error: 'Ảnh không đọc được.' };
+    if (!x.env.ANTHROPIC_API_KEY) return { ok: false, error: 'Chưa có khoá AI.' };
+    const client = new Anthropic({ apiKey: x.env.ANTHROPIC_API_KEY, maxRetries: 1, timeout: 60e3, fetch: aiFetch(x.env), defaultHeaders: { 'x-tdl-muc': 'web-bai' } });
+    const res = await client.messages.create({ model: 'claude-sonnet-5-5', max_tokens: 300, messages: [{ role: 'user', content: [{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: mm[1] } }, { type: 'text', text: CROP_ASK + (d.idea ? '\nChủ đề bài: ' + cut(d.idea, 400) : '') }] }] });
+    return Object.assign({ ok: true }, cropParse((res.content || []).map(b => b.text || '').join('')));
   }
   if (a === 'bl_stats') return Object.assign({ ok: true }, await blogStats(x, [7, 30, 90].includes(Number(d.days)) ? Number(d.days) : 30));
   return { ok: false, error: 'Không rõ thao tác.' };
@@ -621,4 +726,4 @@ async function blogStats(x, days) {
   const list = [...slugs].map(s => { const g = pages[s] || {}, o = ord[s] || {}, m = mine.find(p => p.slug === s); return { slug: s, title: title[s] || '', ai: ai.has(s), funnel: m ? m.funnel : '', day: m ? m.day : '', v: g.v || 0, u: g.u || 0, sec: rdSec(help[s]) || (g.u ? Math.round(g.sec / g.u) : 0), cart: g.cart || 0, cta: g.cta || 0, n: o.n || 0, rev: o.rev || 0, yes: (help[s] || {}).yes || 0, no: (help[s] || {}).no || 0, rn: (help[s] || {}).n || 0, rdone: rdDone(help[s]) }; });
   return { days, list, gaErr: ga && ga.err || '', gaAt: ga && ga.at || 0, published: mine.filter(p => (p.pub_at || 0) >= since).length, costVnd: Math.round(((cost && cost.usd) || 0) * rate) };
 }
-export const _test = { view, page }; // scripts/test-bai.mjs
+export const _test = { view, page, mdHtml }; // scripts/test-bai.mjs
