@@ -1,76 +1,27 @@
 # Dự án website thucduonglanh.vn (Thực Dưỡng Lành – VitaGreen Nutrition)
 
-Chủ dự án: anh Sơn (thaisoniph@gmail.com). Anh Sơn không chuyên kỹ thuật và thường làm việc từ app Claude trên điện thoại. Vì vậy:
-- Trả lời bằng tiếng Việt, ngắn gọn, dễ hiểu. Câu trả lời cần đọc được trên màn hình nhỏ: ít bảng rộng, ít khối code dài.
-- Việc gì làm được thì chủ động làm. Chỉ hỏi khi thật sự cần anh quyết định hoặc cung cấp thông tin.
-- Đọc `HUONG-DAN.md` (tài liệu kỹ thuật đầy đủ) trước khi sửa.
+Chủ: anh Sơn (thaisoniph@gmail.com), không chuyên kỹ thuật, hay làm từ điện thoại. Trả lời tiếng Việt, ngắn, dễ đọc trên màn hình nhỏ. Việc gì làm được thì chủ động làm, chỉ hỏi khi cần anh quyết định.
 
-## Luôn làm trên bản mới nhất
-- Anh sửa từ nhiều nơi (Claude trên Mac, Claude trên điện thoại, Gemini/Antigravity), nhân sự sửa qua /admin. Bản trên GitHub `main` là bản gốc.
-- Đầu phiên, hook SessionStart tự chạy `scripts/sync-latest.sh` và báo ✅/⚠️. Nếu báo ⚠️ hoặc không thấy thông báo thì chạy lại script đó trước khi sửa file. Có file sửa dở không rõ của ai thì hỏi anh, không tự xoá.
-- Sửa xong thì đẩy lên ngay (Mac: push `main`; điện thoại: PR + nhắc anh Merge). Không để phần sửa dở nằm lại trên máy.
+## Đọc gì trước khi sửa (file này cố ý để ngắn, vì nó bị đọc lại ở mọi tin nhắn)
+- **Sửa phần nào thì đọc đoạn đó trong `docs/HE-THONG.md` + mục liên quan trong `HUONG-DAN.md`** (dài, tìm mục bằng `grep -n '^#' HUONG-DAN.md`).
+- Thêm tính năng: ghi chi tiết vào `docs/HE-THONG.md` + HUONG-DAN.md; ở đây chỉ thêm tối đa 1 dòng.
 
-## Repo này là gì
-- GitHub `thaisoniph/thucduonglanh.vn`, **công khai**. Không bao giờ ghi token, mật khẩu, dữ liệu khách thật vào repo.
-- Site tĩnh, build bằng `build.py` (Python) ra `dist/` (website) và `dist-crm/` (CRM nhân sự).
-  - Nội dung: `content/products/*.json`, `content/combos/*.json`, `content/posts|pages/*.md`, `data/site.json` (hotline, ngân hàng, phí ship), `data/config.json` (GA4, Clarity, order_endpoint).
-  - JS/CSS: `assets/js/main.js` (giỏ hàng, checkout, nhận diện địa chỉ, tracking có consent), `assets/css/`.
-  - CMS: Sveltia tại `/admin` (`admin/config.yml`); trang tạo link UTM `/admin/utm`.
-  - CRM web: `crm/` → crm.thucduonglanh.vn.
-  - Hướng dẫn nhân sự: `guide/*.md` → crm.thucduonglanh.vn/huong-dan/. **Đổi tính năng CRM hoặc /admin thì sửa luôn `guide/`.**
-- `backend/google-apps-script.gs`: code Apps Script (đơn hàng + CRM, gắn với Google Sheet). Token Telegram nằm trong Script Properties (`TELEGRAM_TOKEN`), không có trong code.
-- `api/`: máy chủ Cloudflare Workers + D1 (api.thucduonglanh.vn) chạy chính thức từ 10/2026 (bản `2026-10-07d`). Nhận đơn web, phục vụ toàn bộ CRM API (hôm nay, khách hàng, đơn hàng, khách hỏi, hiệu quả, mức dùng CRM, góp ý...), nhận webhook Viettel Post, và đồng bộ 2 chiều với Google Sheet / file sale qua cron. Có cổng MCP `/mcp` (`api/src/mcp.js`, đăng nhập OAuth bằng mã email CRM) để ChatGPT / Gemini / Claude hỏi số liệu CRM. Apps Script (`backend/google-apps-script.gs`) làm cầu nối Google (gửi email, cấp quyền đọc Sheet, dọn trigger cũ).
+## Mục lục (chi tiết ở docs/HE-THONG.md)
+- **Repo**: GitHub `thaisoniph/thucduonglanh.vn`, CÔNG KHAI → không bao giờ ghi token, mật khẩu, dữ liệu khách thật.
+- **Website**: `build.py` → `dist/`; nội dung `content/`, `data/site.json`, `data/config.json`; JS `assets/js/main.js`; /admin Sveltia (`admin/config.yml`).
+- **CRM** crm.thucduonglanh.vn: `crm/` → `dist-crm/`; hướng dẫn nhân sự `guide/*.md` (đổi tính năng CRM / admin thì sửa luôn `guide/`).
+- **Máy chủ api** (Workers + D1): `api/src/` (đơn web, CRM API, cron đồng bộ Sheet, MCP `/mcp`).
+- **Apps Script**: `backend/google-apps-script.gs` (cách đăng ở docs/HE-THONG.md mục "Khi sửa Apps Script").
+- **Việc tuần**: `api/src/giaoviec.js`, tab `giao-viec`. **Insight & nội dung**: `api/src/insight.js`, `inskill.js`. **Học từ người sửa**: `edlearn.js`, `learn.js`.
+- **Phạm vi**: CRM chỉ cho Thực Dưỡng Lành / VitaGreen (ngoại lệ marketing đa dự án Pet Lành / Việt An, `vdmau.js`); trang cá nhân làm ở repo dinhminhthaison.com.
+- **Đo lường, tên miền, ảnh từ điện thoại**: docs/HE-THONG.md.
 
-- **CRM và trợ lý Fanpage chỉ dùng cho Thực Dưỡng Lành / VitaGreen** (anh Sơn 06/11/2026). **Ngoại lệ 10/12/2026:** Pet Lành và men vi sinh (công ty Việt An) cũng chung anh Sơn + anh Hiếu → phần marketing đa dự án (đầu tiên là 🎞 Kho mẫu video, `api/src/vdmau.js`) chạy trên CRM này và chia theo dự án; người của dự án khác là *thành viên dự án* (kv `vm_mem`, không thêm vào bảng `users`), chỉ dùng lệnh `vm_*`. Trang dự án cá nhân (Trà Đỉnh, các page sau này) và phần marketing của chúng làm ở hệ thống Solo của repo `thaisoniph/dinhminhthaison.com` (solo.dinhminhthaison.com), không thêm vào repo này.
-
-## Đăng lên (deploy)
-- Push lên nhánh `main` → GitHub Actions build → Cloudflare (website `thucduonglanh`, CRM `thucduonglanh-crm`, máy chủ api Worker + D1). Mỗi phần một workflow riêng (`deploy.yml`, `deploy-crm.yml`, `deploy-api.yml`), chỉ chạy khi phần đó đổi. Khoảng 1–2 phút sau là live.
-- Trước khi push: chạy `pip install -r requirements.txt` (nếu chưa cài) rồi `python3 build.py`. Build lỗi thì không push.
-- Nhân sự sửa nội dung qua /admin cũng commit thẳng vào `main`, nên luôn `git pull --rebase origin main` trước khi push.
-- Phiên Claude trên web/điện thoại push lên nhánh riêng (`claude/...`), không vào thẳng `main`. Khi anh Sơn nói "đăng lên", "cho live", "deploy": pull/rebase `main`, build thử, push nhánh, tạo Pull Request vào `main` rồi gửi anh link PR. Nhắc anh: mở link → **Merge pull request** → **Confirm merge** (làm được trong app GitHub hoặc trình duyệt điện thoại). Nếu phiên có quyền merge thì tự merge luôn.
-- Sau khi đăng, báo anh link trang cần xem và nhắc anh chờ 1–2 phút.
-- Trên máy Mac có thêm script `deploy-github.sh` (cần GH_TOKEN). Phiên Claude trên web/điện thoại không cần script này.
-- Anh dùng cả Antigravity trên Mac (đẩy thẳng `main`) lẫn app Claude trên điện thoại. Lưu ý + cách quay lại bản trước: HUONG-DAN.md mục 8a, 8b.
-- Anh nói "quay lại bản trước" / web hoặc CRM lỗi sau khi đăng: `git revert` commit (hoặc merge commit, `-m 1`) gây lỗi trên nhánh mới, build thử, tạo PR và tự merge nếu có quyền. Revert có đổi Apps Script thì workflow tự triển khai lại.
-
-## Khi sửa Apps Script (`backend/google-apps-script.gs`)
-Nếu đã cài **tự triển khai** (workflow `.github/workflows/apps-script.yml`, secrets `CLASPRC_JSON` + `APPS_SCRIPT_ID`, xem HUONG-DAN.md): merge vào `main` là GitHub tự Lưu + Triển khai phiên bản mới (~1–2 phút), báo anh xem tab Actions có ✅. Nếu chưa cài hoặc workflow báo bỏ qua/lỗi thì làm tay như dưới.
-Làm tay: sau khi sửa và push, hướng dẫn anh Sơn từng bước:
-1. Mở file trên GitHub, bấm biểu tượng Copy (sao chép toàn bộ nội dung). Nên làm trên máy tính, hoặc bật "Trang web cho máy tính" trên điện thoại.
-2. Vào script.google.com → dự án Apps Script của Sheet "Đơn hàng website Thực Dưỡng Lành" → chọn hết code cũ → dán đè → Lưu.
-3. Nếu có sửa `doPost` hoặc bất kỳ hàm `crm…` nào thì phải Triển khai → Quản lý các bản triển khai → ✏️ → Phiên bản mới → Triển khai. Nếu chỉ sửa hàm chạy theo lịch thì Lưu là đủ.
-4. Nếu đổi `CRM_VERSION` thì CRM web sẽ kiểm tra số phiên bản này.
-Mỗi lần sửa, nói rõ cho anh: lần này "chỉ cần Lưu" hay "phải Triển khai phiên bản mới".
-Nếu CRM web (`crm/`) cần Apps Script bản mới mới chạy được thì phải báo trước khi anh merge. Code CRM web cũng phải chạy được với Apps Script bản cũ, vì anh có thể chưa kịp dán code (thường dán khi về tới máy tính).
-
-## Đơn hàng & CRM
-- Sheet "Đơn hàng website Thực Dưỡng Lành": từ 12/10/2026 chỉ còn "📖 Hướng dẫn" + các tab "CRM · …" (bản sao từ D1, 6 tiếng/lần, sửa trên Sheet không có tác dụng). Dữ liệu thật nằm ở D1.
-- Báo đơn qua email và Telegram (bot @thucduonglanh_donhang_bot, nhóm "Đơn hàng Thực Dưỡng Lành"). Tin "CSKH hôm nay" gửi lúc 8h sáng. **Không bật webhook cho bot này** (nút Kết nối Telegram đọc tin bằng getUpdates).
-- ✅ Việc tuần (14–15/11/2026: 3 việc trọng tâm, nhịp T3 9h · T5 21h · CN 21h, minh chứng, báo cáo họp thứ Hai, Notion song song một chiều): bot Telegram RIÊNG, webhook `/gv/tg/<secret>`, code `api/src/giaoviec.js`, tab CRM `giao-viec`, áp dụng mọi nhân sự (HUONG-DAN.md mục 6, "Giao việc qua Telegram"). Thử: `node scripts/test-giaoviec.mjs`.
-- CRM: đăng nhập bằng mã email; quyền lấy từ bảng `users` trong D1, sửa ở CRM → Cài đặt (thaisoniph@gmail.com luôn là Quản trị).
-- Phí ship 30.000đ, miễn phí từ 300.000đ. Chuyển khoản qua QR VCB. Hotline/Zalo: 0966 326 522.
-
-## Đo lường
-- GA4 G-X40P3S7FZ8, Clarity yoto1kqbmx và Meta Pixel 2205980853628210 (BM Thucduonglanh1, thay mã cũ 28/10/2026) chỉ tải sau khi khách đồng ý cookie (Luật BVDLCN 91/2025, hiệu lực 01/01/2026). Không bỏ thông báo cookie (anh Sơn chọn 15/10/2026, xem HUONG-DAN.md mục 5).
-- Đếm tổng lượt truy cập không cần đồng ý: Cloudflare Web Analytics (không cookie).
-- Chưa có TikTok Pixel, chờ anh Sơn gửi mã.
-
-## Tên miền
-- DNS ở Cloudflare (zone thucduonglanh.vn). Đã dùng hết 10 redirect rule của gói miễn phí. `quatang` trỏ về LadiPage. Không đăng nhập Tenten bằng mật khẩu.
-
-## Nguyên tắc nội dung
-- Chỉ ghi công dụng đúng hồ sơ công bố. Không dùng các từ "chữa/điều trị/khỏi bệnh". Thực phẩm bổ sung phải có dòng "không phải là thuốc…".
-- Mọi nội dung (bài web, nhóm Zalo, Fanpage, kịch bản video, quảng cáo) theo quy trình **Insight → Tension → Phễu TOFU/MOFU/BOFU** (anh Sơn 10/11/2026, khoá content Tuấn Hà): mỗi bài nhắm 1 nhóm khách + 1 tension (điều họ mong ↔ điều đang cản họ), đúng 1 tầng phễu, có 1 lối ra. Ngân hàng insight ở CRM → 🎯 Insight & nội dung (kv `ins_bank`, code `api/src/insight.js`, HUONG-DAN.md mục 6c). Quy trình viết theo **4Is** (Issue → Insight → Idea → Implementation); tension gắn nhãn sản phẩm `[SP: dilvang]`, không nhãn = dùng chung. Skill của khoá (tìm insight, viết offer, kịch bản video) tải lên ở CRM → 🧩 Công cụ từ khoá học (`api/src/inskill.js`, kv `ins_skill_*`). Thêm trợ lý viết nội dung mới thì dùng `insPick` (truyền `{ prod }` nếu bài nói về 1 sản phẩm) + `insBlock` + `insParse` của insight.js.
-- **Trợ lý AI học từ người sửa + luôn đo lường, cải tiến** (anh Sơn 12/11/2026): mọi bài đăng / câu trả lời của trợ lý AI (nhóm Zalo, Fanpage, website, bài FB cá nhân của sale, chat An Lành) khi nhân sự sửa thì lưu cả bản AI viết lẫn bản người sửa, và đưa các cặp gần nhất vào lần viết sau để trợ lý chỉnh văn phong (`api/src/edlearn.js`; Zalo bài đăng: `edPairs` trong zbot.js). Mỗi tính năng nội dung phải có số đo (tương tác, đơn, lượt đọc) và vòng học bài tốt / bài kém (`learn.js`): cái hiệu quả thì phát huy, cái chưa hiệu quả thì rút kinh nghiệm. Làm trợ lý viết nội dung mới thì phải có cả 2 phần này.
-- **Chủ động đề xuất mang phần hay nhất qua lại** (anh Sơn 12/11/2026): tính năng làm tốt ở thucduonglanh.vn (ERP/CRM, trợ lý AI, content, đo lường) mà dùng được cho web cá nhân dinhminhthaison.com (Solo, `~/Documents/Website DMTS/`), hoặc ngược lại, thì cuối việc đề xuất 1–2 dòng để anh chọn. Chưa được đồng ý thì không tự sửa bên kia; port thì viết lại gọn theo kiến trúc bên đó, không trộn code.
-- Thông tin sản phẩm lấy từ skill vtg (trước tên là vitagreen-company-info), nếu phiên làm việc có skill này. Nếu không có thì dựa vào `content/products/*.json` và không tự bịa thông tin.
-
-## Ảnh từ điện thoại
-- Ảnh anh gửi trong cuộc trò chuyện được lưu ở `~/.claude/uploads/`. Ảnh chụp màn hình lỗi hay mẫu thiết kế thì chỉ cần xem. Ảnh cần đưa lên web thì nén WebP (rộng tối đa 1200px) rồi lưu vào `assets/uploads/`, đây cũng là thư mục ảnh của /admin.
-- Ảnh và PDF gốc của công ty nằm trên máy Mac, ngoài repo. Phiên trên cloud không thấy các file này.
-
-## Sửa CRM: không đặt trùng tên
-- `crm/app.js` và `crm/app.css` là file lớn dùng chung. Trước khi thêm hàm hoặc class CSS mới phải grep xem tên đã có chưa (`function tên(`, `.tên`). Trùng tên thì cái sau đè cái trước và làm hỏng tab khác (10/10/2026: `.cols` làm vỡ thẻ khách ở Hôm nay/Khách hỏi, `webSrc` làm tab Đơn hàng không mở được).
-- Đặt tên class mới theo tính năng (vd `dash-…`, `gift-…`), không dùng tên chung chung như `cols`, `row`, `box`, `sub`.
-- Dữ liệu gửi kèm lệnh `api(action, {...})` không được dùng tên `token`, `type`, `action`: các tên này ghi đè mã phiên / loại lệnh (10/10/2026: mã Facebook gửi tên `token` làm CRM đăng xuất).
-- `build.py` tự dừng nếu `app.js` có hàm trùng tên. CSS thì không có bước kiểm tra tự động, phải tự kiểm tra.
+## Luật dùng chung (bắt buộc)
+- **Làm trên bản mới nhất**: GitHub `main` là bản gốc. Đầu phiên hook chạy `scripts/sync-latest.sh`; báo ⚠️ hoặc không thấy thì chạy lại trước khi sửa. File sửa dở không rõ của ai thì hỏi anh, không tự xoá. Sửa xong đẩy lên ngay.
+- **Deploy**: `python3 build.py` (lỗi thì không push) → `git pull --rebase origin main` → push `main` → GitHub Actions đăng (web / CRM / api, ~1–2 phút). Phiên web/điện thoại: nhánh `claude/...` + PR, tự merge nếu có quyền, không thì nhắc anh Merge. Báo anh link cần xem. Quay lại bản trước: `git revert` (HUONG-DAN.md 8a, 8b).
+- **Apps Script**: mỗi lần sửa nói rõ "chỉ cần Lưu" hay "phải Triển khai phiên bản mới"; CRM web phải chạy được cả với Apps Script bản cũ.
+- **Đơn hàng & CRM**: dữ liệu thật ở D1 (tab "CRM · …" trên Sheet chỉ là bản sao). Báo đơn qua email + Telegram bot @thucduonglanh_donhang_bot, **không bật webhook cho bot này**. Đăng nhập mã email, quyền ở bảng `users` (thaisoniph@gmail.com luôn Quản trị). Ship 30.000đ, miễn phí từ 300.000đ, QR VCB, hotline/Zalo 0966 326 522.
+- **Cookie**: GA4, Clarity, Meta Pixel chỉ tải sau khi khách đồng ý (Luật 91/2025); không bỏ thông báo cookie.
+- **Nội dung thực phẩm**: chỉ ghi công dụng đúng hồ sơ công bố; không dùng "chữa/điều trị/khỏi bệnh"; thực phẩm bổ sung phải có dòng "không phải là thuốc…". Thông tin SP lấy từ skill vtg (không có thì `content/products/*.json`, không bịa). Bài viết theo Insight → Tension → Phễu; trợ lý AI mới phải có học từ người sửa + số đo.
+- **CRM không đặt trùng tên**: grep `function tên(` / `.tên` trong `crm/app.js`, `crm/app.css` trước khi thêm; class đặt theo tính năng (`dash-…`), không dùng `cols`, `row`, `box`, `sub`. Dữ liệu gửi `api(action, {...})` không dùng tên `token`, `type`, `action`.
+- **Hai dự án**: tính năng hay ở đây dùng được cho dinhminhthaison.com (hoặc ngược lại) thì cuối việc đề xuất 1–2 dòng; chưa đồng ý thì không sửa bên kia.
