@@ -4195,3 +4195,19 @@ table.dly-caps td:first-child { position: static; }
 .vmk-b p { margin: 0; }
 .vmk-tags { display: flex; flex-wrap: wrap; gap: 4px; }
 .vmk-tags span { background: var(--primary-soft); border-radius: 999px; padding: 1px 8px; }
+/* ✅ Việc tuần nhìn gọn (12/12/2026): mỗi việc 1 dòng + 1 nút chính, bấm dòng mở chi tiết; lịch tuần + mục tiêu gập; danh sách dài "Xem thêm" */
+.gv-rw.gv-c { display: flex; align-items: center; }
+.gv-rw.gv-c > .gv-row { flex: 1; min-width: 0; min-height: 0; padding: 11px 8px 11px 12px; gap: 6px; }
+.gv-rw.gv-c > .btn { flex: none; margin-right: 10px; white-space: nowrap; }
+.gv-rw.gv-c .gv-t small { margin-top: 3px; }
+.gv-xm > summary { list-style: none; cursor: pointer; text-align: center; padding: 11px; border-top: 1px solid var(--line); color: var(--primary); font-weight: 600; font-size: 14px; }
+.gv-xm > summary::-webkit-details-marker, .gv-fold > summary::-webkit-details-marker { display: none; }
+.gv-xm[open] > summary { display: none; }
+.gv-xm > .gv-rw { border-top: 1px solid var(--line); }
+details.gv-fold { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 11px 14px; margin: 0 0 12px; }
+details.gv-fold > summary { list-style: none; cursor: pointer; font-size: 14.5px; }
+details.gv-fold > summary::after { content: "›"; float: right; color: var(--muted); font-size: 18px; line-height: 1; transition: transform .15s; }
+details.gv-fold[open] > summary::after { transform: rotate(90deg); }
+details.gv-fold[open] > summary { margin-bottom: 10px; }
+details.gv-fold .gv-rh { margin: 0; }
+.gv-tip { font-size: 13px; color: var(--muted); margin: 4px 0 8px; }

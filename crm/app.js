@@ -19389,7 +19389,7 @@
     var cur = wd === 1 ? 0 : wd === 2 && m < 540 ? 1 : wd === 2 || wd === 3 || (wd === 4 && m < 1260) ? 2 : 3;
     if (wd === 1 && m >= 720) cur = 1;
     var S = [['Thứ Hai', 'Họp tuần, xem báo cáo'], ['Trước 9h thứ Ba', 'Chọn tối đa 3 việc trọng tâm'], ['Trước 21h thứ Năm', 'Báo tiến độ'], ['Trước 21h Chủ nhật', 'Báo xong: kết quả + link minh chứng']];
-    return '<h2 class="gv-h">🗓 Lịch mỗi tuần <small>ô xanh = mốc sắp tới</small></h2><ol class="gv-rh" aria-label="Nhịp tuần">' + S.map(function (s, i) { return '<li class="' + (i === cur ? 'on' : i < cur ? 'past' : '') + '"><b><em class="gv-sn">' + (i + 1) + '</em>' + s[0] + '</b><span>' + s[1] + '</span>' + (i === cur ? '<small class="gv-rh-now">👈 sắp tới</small>' : '') + '</li>'; }).join('') + '</ol>';
+    return '<details class="gv-fold"><summary>🗓 Mốc sắp tới: <b>' + S[cur][0] + '</b> · ' + S[cur][1] + '</summary><ol class="gv-rh" aria-label="Nhịp tuần">' + S.map(function (s, i) { return '<li class="' + (i === cur ? 'on' : i < cur ? 'past' : '') + '"><b><em class="gv-sn">' + (i + 1) + '</em>' + s[0] + '</b><span>' + s[1] + '</span>' + (i === cur ? '<small class="gv-rh-now">👈 sắp tới</small>' : '') + '</li>'; }).join('') + '</ol></details>';
   }
   function viewGv() {
     if (!GV.d && !GV.err) setTimeout(gvFetch, 0); else if (GV.d && !GV.busy && Date.now() - GV.at > 60e3) setTimeout(gvFetch, 0);
@@ -19397,29 +19397,33 @@
     var h = '<div class="gv-wrap"><div class="page-head"><h1>✅ Việc tuần</h1><div class="grow"></div><button class="btn ghost" data-gv="reload" title="Tải lại việc mới nhất">⟳ Tải lại</button><button class="btn ghost" data-gv="help" title="Cách dùng Việc tuần">❓ Hướng dẫn</button></div>';
     if (!D) return h + '<div class="box"><p class="muted">' + (GV.err ? '⚠️ ' + esc(GV.err) + ' <button class="btn sm" data-gv="reload">Thử lại</button>' : '⏳ Đang tải việc…') + '</p></div></div>';
     if (!gvLs('gv_seen')) setTimeout(function () { if (route().view === 'giao-viec' && !gvLs('gv_seen')) gvHelp(); }, 400); // ❓ tự mở lần đầu
-    h += '<p class="gv-intro2">Mỗi tuần, mỗi người chọn <b>tối đa 3 việc quan trọng nhất</b>. Làm xong thì báo kết quả kèm link chứng minh đã làm.</p>';
-    h += gvNow(D) + gvSetup(D) + gvRhythm() + gvMyWeek(D) + gvGoals(D);
-    h += '<div class="gv-new2"><button class="btn pri lg" data-gv="new|tt">⭐ Chọn việc trọng tâm</button><button class="btn lg" data-gv="new|ps">＋ Việc phát sinh / nhờ ai đó</button></div>' +
-      '<p class="gv-sdesc">⭐ <b>Việc trọng tâm</b>: tối đa 3 việc quan trọng nhất tuần này của bạn. ＋ <b>Việc phát sinh</b>: việc thêm trong tuần, hoặc nhờ người khác làm giúp.</p>';
+    /* 12/12/2026 anh Sơn "nhìn vào hiểu ngay, cần chi tiết mới mở ra": 👉 việc nên làm → nút thêm → danh sách 1 dòng / việc (bấm mở chi tiết);
+       lịch tuần + mục tiêu đếm được gập lại (mục tiêu tự mở khi mình có mục tiêu đang chạy), "Tuần của bạn" chỉ hiện ngoài tab Việc của tôi */
     var T = gvTabs(D); if (!GV.tab || !T.some(function (x) { return x[0] === GV.tab; })) GV.tab = 'mine';
+    var goalsH = gvGoals(D), goalsTop = /gv-goals" open/.test(goalsH);
+    h += gvNow(D) + gvSetup(D) + (GV.tab !== 'mine' ? gvMyWeek(D) : '') + (goalsTop ? goalsH : '');
+    h += '<div class="gv-new2"><button class="btn pri" data-gv="new|tt">⭐ Chọn việc trọng tâm</button><button class="btn" data-gv="new|ps">＋ Việc phát sinh / nhờ ai đó</button></div>';
+    var tail = gvRhythm() + (goalsTop ? '' : goalsH);
     var gi = {}, gic = { mine: '🙋', gave: '🤝', all: '👀', rep: '📋', done: '✅' }; T.forEach(function (x) { gi[x[0]] = [gic[x[0]] || '', x[1].replace(/^\S+\s(?=[A-ZĐÁÀẢÃẠ])/, '').replace(/^[^A-Za-zÀ-ỹĐđ]+/, ''), x[2] ? x[2].length + ' việc' : 'tuần này']; });
     h += grpPick([['✅ Việc', 'mỗi ngày', ['mine', 'gave', 'all']], ['📋 Cuối tuần', 'báo cáo, đã xong', ['rep', 'done']]], gi, GV.tab, function (k) { return 'data-gv="tab|' + k + '"'; }); // 19/11/2026: chip → thẻ nhóm
-    if (GV.tab === 'rep') return h + gvRepView() + gvAdmin(D) + '</div>';
+    if (GV.tab === 'rep') return h + gvRepView() + tail + gvAdmin(D) + '</div>';
     var list = T.filter(function (x) { return x[0] === GV.tab; })[0][2];
     if (GV.tab === 'all' || GV.tab === 'done') {
       if (GV.tab === 'all') h += gvTeamChart(D);
       if (GV.who) list = list.filter(function (t) { return t.who === GV.who; });
     }
-    var leg = '<p class="gv-leg2">Ý nghĩa màu: 🟢 đúng tiến độ · 🟡 hơi chậm hoặc chưa báo tiến độ · 🔴 chậm · ⏰ quá hạn · ⚪ chưa có hạn</p>', mt = GV.tab === 'mine';
+    var leg = tail, mt = GV.tab === 'mine';
     if (!list.length) return h + '<div class="box gv-empty">' + (GV.tab === 'mine' ? '🌿 Bạn không còn việc nào đang mở.' : GV.tab === 'gave' ? 'Bạn chưa nhờ ai việc nào đang mở. Bấm <b>＋ Việc phát sinh / nhờ ai đó</b>, hoặc nhắn bot Telegram.' : GV.tab === 'done' ? 'Chưa có việc nào xong trong 30 ngày.' : '🌿 Cả công ty không còn việc nào đang mở.') + '</div>' + gvAdmin(D) + '</div>';
-    if (GV.tab === 'done') return h + gvSec('', list.slice().sort(function (a, b) { return (b.done || b.upd) - (a.done || a.upd); })) + leg + gvAdmin(D) + '</div>';
+    if (GV.tab === 'done') return h + gvSec('', list.slice().sort(function (a, b) { return (b.done || b.upd) - (a.done || a.upd); }), '', 10) + leg + gvAdmin(D) + '</div>';
     var t0 = today(), tt = [], late = [], tod = [], next = [], none = [];
     list.forEach(function (t) { if (t.kind === 'tt' && t.thisWeek) tt.push(t); else if (t.late) late.push(t); else if (t.due && dayStart(t.due) === t0) tod.push(t); else if (t.due) next.push(t); else none.push(t); });
     var byDue = function (a, b) { return (GV_PO[a.prio] != null ? GV_PO[a.prio] : 1) - (GV_PO[b.prio] != null ? GV_PO[b.prio] : 1) || (a.due || 9e15) - (b.due || 9e15); };
-    h += gvSec('⭐ Việc trọng tâm tuần này', tt.sort(byDue), mt && 'Việc quan trọng nhất tuần này. Làm được phần nào thì bấm 📍 Báo tiến độ.') +
-      gvSec('⏰ Cần thêm thời gian', late.sort(byDue), mt && 'Đã qua hạn. Xong rồi thì bấm ✅ Xong rồi. Chưa kịp thì bấm 📍 Báo tiến độ, ghi bao giờ xong.') +
-      gvSec('📅 Hạn hôm nay', tod.sort(byDue), mt && 'Cần xong trong hôm nay.') + gvSec('🗓 Sắp tới', next.sort(byDue), mt && 'Còn thời gian, làm dần từng phần.') +
-      gvSec('⚪ Chưa có hạn', none, 'Bấm 📍 Báo tiến độ để đặt hạn. Có hạn thì máy mới đo được nhanh hay chậm.');
+    if (mt) h += '<p class="gv-tip">👆 Bấm tên việc để xem chi tiết, ghi chú, đổi hạn.</p>';
+    h += (mt && !tt.length ? '<div class="box gv-me"><p class="gv-p" style="margin:0">⭐ Tuần này bạn chưa chọn việc trọng tâm. Bấm <b>⭐ Chọn việc trọng tâm</b> ở trên, chọn 1–3 việc quan trọng nhất.</p></div>' : '') +
+      gvSec('⭐ Việc trọng tâm tuần này', tt.sort(byDue), mt && 'Quan trọng nhất tuần này.') +
+      gvSec('⏰ Đã qua hạn', late.sort(byDue), mt && 'Xong rồi thì bấm ✅. Chưa kịp thì mở ra báo tiến độ.', 3) +
+      gvSec('📅 Hạn hôm nay', tod.sort(byDue), '', 3) + gvSec('🗓 Sắp tới', next.sort(byDue), '', 3) +
+      gvSec('⚪ Chưa có hạn', none, mt && 'Mở ra để đặt hạn, máy mới đo được nhanh hay chậm.', 3);
     return h + leg + gvAdmin(D) + '</div>';
   }
   /* ---------------- 🎯 Mục tiêu đếm được (17/11/2026, Thủy góp ý): vd 100 video / tháng, mỗi lần xong 1 phần bấm ＋1 → % + đúng nhịp hay chậm */
@@ -19437,9 +19441,10 @@
     var G = (D.goals || []).slice(); if (GV.who) G = G.filter(function (g) { return g.who === GV.who; });
     G.sort(function (a, b) { var r = function (g) { return g.st !== 'open' ? 3 : g.whoE === D.me ? 0 : 1; }; return r(a) - r(b) || (a.due || 9e15) - (b.due || 9e15); });
     var open = G.filter(function (g) { return g.st === 'open'; }), end = G.filter(function (g) { return g.st !== 'open'; });
-    return '<section class="gv-goals"><div class="gv-goals-h"><h2 class="gv-h">🎯 Mục tiêu đếm được <small>' + open.length + '</small></h2><button class="btn sm" data-gv="gnew">＋ Mục tiêu mới</button></div>' +
+    var mineG = open.some(function (g) { return g.whoE === D.me; });
+    return '<details class="gv-fold gv-goals"' + (mineG ? ' open' : '') + '><summary>🎯 Mục tiêu đếm được <small>' + open.length + '</small></summary><div class="gv-goals-h"><span></span><button class="btn sm" data-gv="gnew">＋ Mục tiêu mới</button></div>' +
       (open.length ? '<div class="gv-gl">' + open.map(gvGoalCard).join('') + '</div>' : '<p class="gv-p muted">Việc cần đếm cả tháng (vd <b>100 video</b>, <b>30 bài Fanpage</b>): tạo 1 mục tiêu, mỗi lần xong 1 phần bấm <b>＋1</b>, máy tự tính % và đúng nhịp hay chậm.</p>') +
-      (end.length ? '<details class="gv-gl-end"><summary>Đã đạt / đã dừng (' + end.length + ')</summary><div class="gv-gl">' + end.map(gvGoalCard).join('') + '</div></details>' : '') + '</section>';
+      (end.length ? '<details class="gv-gl-end"><summary>Đã đạt / đã dừng (' + end.length + ')</summary><div class="gv-gl">' + end.map(gvGoalCard).join('') + '</div></details>' : '') + '</details>';
   }
   /** Hộp tạo / sửa mục tiêu. */
   function openGvGoalForm(g) {
@@ -19510,7 +19515,7 @@
     else txt = '🌿 Không có việc gì gấp. Cứ làm tiếp việc đang làm, xong phần nào báo phần đó.';
     var more = open.filter(function (x) { return x !== t && (!!gvNextStep(x) || x.late); }).length;
     return '<div class="box gv-now' + (btn ? '' : ' calm') + '"><h2 class="gv-h">👉 Việc nên làm bây giờ</h2><p class="gv-p">' + txt + '</p>' + (btn ? '<div class="gv-nbtn">' + btn + '</div>' : '') +
-      (more > 0 ? '<small class="muted">Làm xong việc này, còn ' + more + ' việc khác cần làm trong danh sách bên dưới (dòng có 👉).</small>' : '') + '</div>';
+      (more > 0 ? '<small class="muted">Làm xong việc này, còn ' + more + ' việc khác cần làm trong danh sách bên dưới.</small>' : '') + '</div>';
   }
   /** ❓ Hướng dẫn ngắn ngay trong trang (đủ để dùng, không cần hỏi ai). */
   function gvHelp() {
@@ -19526,16 +19531,21 @@
       '<p class="gv-p"><a href="/huong-dan/giao-viec/" target="_blank" rel="noopener">Đọc hướng dẫn đầy đủ, có ví dụ ↗</a></p></div>';
     modal('❓ Cách dùng Việc tuần', body, '<button class="btn pri" data-close>👍 Đã hiểu</button>');
   }
-  function gvSec(title, L, desc) {
+  /** Danh sách việc: mỗi việc 1 dòng (tên + đèn · hạn · người) + 1 nút chính; bấm dòng mở chi tiết. n = số dòng hiện sẵn, còn lại gập "Xem thêm". */
+  function gvSec(title, L, desc, n) {
     if (!L.length) return '';
     var me = GV.d.me;
-    return '<section class="gv-sec">' + (title ? '<h2 class="gv-h">' + title + ' <small>' + L.length + '</small></h2>' : '') + (desc ? '<p class="gv-sdesc">' + desc + '</p>' : '') + '<div class="gv-rows">' + L.map(function (t) {
-      var who = t.whoE === me ? 'Bạn' : t.who, by = t.byE === t.whoE ? 'tự đặt' : t.byE === me ? 'bạn nhờ' : t.by + ' nhờ';
-      var mineT = gvOpen(t) && (t.whoE === me || t.helpers.indexOf(me) >= 0), H = GV_H[gvH(t)];
-      return '<div class="gv-rw"><button class="gv-row' + (t.late ? ' gv-late' : '') + (t.st === 'Xong' ? ' gv-done' : '') + (t.kind === 'tt' ? ' gv-tt' : '') + '" data-gv="open|' + t.id + '"><span class="gv-ic" aria-hidden="true">' + (t.kind === 'tt' && gvOpen(t) ? '⭐' : GV_IC[t.st]) + '</span><span class="gv-t"><b>' + (t.prio && GV_PRIO[t.prio] && gvOpen(t) ? '<em class="gv-pr gv-pr-' + t.prio + '">' + GV_PRIO[t.prio] + '</em> ' : '') + esc(t.title) + '</b>' + gvTaskBar(t) +
-        (t.goal ? '<small class="gv-goal">🎯 ' + esc(t.goal) + '</small>' : '') + (t.goalId && gvGoalFind(t.goalId) ? '<small class="gv-goal">📈 Thuộc mục tiêu: ' + esc(gvGoalFind(t.goalId).title) + (t.qty ? ' (đã cộng ' + t.qty + ')' : '') + '</small>' : '') +
-        '<small>👤 ' + esc(who) + ' · 📅 ' + esc(gvDue(t)) + ' · ' + esc(by) + (t.src === 'hop' ? ' · 🎙 từ cuộc họp' : '') + '</small>' + (gvNextStep(t) ? '<small class="gv-next">' + gvNextStep(t) + '</small>' : '') + '<small class="gv-st">' + (H && t.st !== 'Huỷ' ? '<em class="gv-chip ' + H[1] + '">' + H[0] + '</em> ' : '') + esc(GV_TX[t.st]) + (t.st === 'Xong' && t.done ? ' ' + esc(when(t.done)) : '') + (t.pace && gvOpen(t) && !t.targetN ? ' · tự báo ' + GV_PACE[t.pace] : '') + (t.st === 'Xong' && t.kind === 'tt' && !t.proof ? ' · ⚠️ thiếu minh chứng' : '') + (t.qa ? ' · 🔎 ' + esc(t.qa) : '') + '</small></span><span class="mr-chev" aria-hidden="true">›</span></button>' + (mineT ? '<div class="gv-qk">' + (t.st === 'Mới' && t.whoE === me ? '<button class="btn sm" data-gv="qn|' + t.id + '">🙋 Nhận việc</button>' : '') + (t.targetN ? '<button class="btn sm pri" data-gv="qp|' + t.id + '">＋1 ' + esc(t.unit || '') + '</button>' : '') + '<button class="btn sm" data-gv="qu|' + t.id + '">📍 Báo tiến độ</button><button class="btn sm" data-gv="qx|' + t.id + '">✅ Xong rồi</button></div>' : '') + '</div>';
-    }).join('') + '</div></section>';
+    var one = function (t) {
+      var who = t.whoE === me ? '' : t.who, mineT = gvOpen(t) && (t.whoE === me || t.helpers.indexOf(me) >= 0), H = GV_H[gvH(t)], nx = gvNextStep(t);
+      var main = !mineT ? null : t.st === 'Mới' && t.whoE === me ? ['qn', '🙋 Nhận'] : t.targetN ? ['qp', '＋1 ' + esc(t.unit || '')] : /Báo tiến độ/.test(nx) && !/Xong rồi/.test(nx) ? ['qu', '📍 Báo tiến độ'] : ['qx', '✅ Xong rồi'];
+      var sub = gvOpen(t) ? [H ? '<em class="gv-chip ' + H[1] + '">' + H[0] + '</em>' : '', t.due ? '📅 ' + esc(gvDue(t)) : '', who ? '👤 ' + esc(who) : '', t.st === 'Mới' ? '🆕 chưa nhận' : '']
+        : ['✅ ' + esc(GV_TX[t.st]) + (t.st === 'Xong' && t.done ? ' ' + esc(when(t.done)) : ''), who ? '👤 ' + esc(who) : '', t.st === 'Xong' && t.kind === 'tt' && !t.proof ? '⚠️ thiếu minh chứng' : '', t.qa ? '🔎 ' + esc(t.qa) : ''];
+      return '<div class="gv-rw gv-c"><button class="gv-row' + (t.late ? ' gv-late' : '') + (t.st === 'Xong' ? ' gv-done' : '') + (t.kind === 'tt' ? ' gv-tt' : '') + '" data-gv="open|' + t.id + '"><span class="gv-t"><b>' + (t.prio && GV_PRIO[t.prio] && gvOpen(t) && t.prio !== 'bt' ? '<em class="gv-pr gv-pr-' + t.prio + '">' + GV_PRIO[t.prio] + '</em> ' : '') + esc(t.title) + '</b>' + gvTaskBar(t) +
+        '<small>' + sub.filter(Boolean).join(' · ') + '</small></span><span class="mr-chev" aria-hidden="true">›</span></button>' + (main ? '<button class="btn sm' + (main[0] === 'qn' || main[0] === 'qp' ? ' pri' : '') + '" data-gv="' + main[0] + '|' + t.id + '">' + main[1] + '</button>' : '') + '</div>';
+    };
+    n = n || L.length;
+    return '<section class="gv-sec">' + (title ? '<h2 class="gv-h">' + title + ' <small>' + L.length + '</small></h2>' : '') + (desc ? '<p class="gv-sdesc">' + desc + '</p>' : '') + '<div class="gv-rows">' + L.slice(0, n).map(one).join('') +
+      (L.length > n ? '<details class="gv-xm"><summary>Xem thêm ' + (L.length - n) + ' việc ▾</summary>' + L.slice(n).map(one).join('') + '</details>' : '') + '</div></section>';
   }
   /** 📋 Báo cáo tuần: dùng trong buổi họp thứ Hai. */
   function gvRepView() {

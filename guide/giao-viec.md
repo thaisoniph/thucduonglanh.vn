@@ -92,7 +92,7 @@ Ai xem được mục tiêu: giống việc (Quản trị xem hết, người th
 
 ## Biết ngay việc nào cần làm gì
 
-Trên mỗi việc của bạn có 1 dòng xanh **👉** nói bước tiếp theo: **Bấm để nhận việc**, **Cập nhật tiến độ** (thứ Năm), **Ghi kết quả + link minh chứng** (cuối tuần), hoặc **Quá hạn: báo xong, hoặc xin lùi hạn**. Bấm vào việc để làm bước đó.
+Mỗi việc là **1 dòng**: tên việc, đèn tiến độ, hạn. Bên phải có **1 nút** đúng bước tiếp theo: **🙋 Nhận**, **＋1**, **📍 Báo tiến độ** hoặc **✅ Xong rồi**. Muốn xem chi tiết (thế nào là xong, ai giao, ghi chú, đổi hạn) thì **bấm vào tên việc**. Nhóm nào nhiều việc thì bấm **Xem thêm** ở cuối nhóm.
 
 ## Nhịp tuần
 
