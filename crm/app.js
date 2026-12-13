@@ -878,6 +878,8 @@
   ];
   // Marketing: tab Marketing, Link & QR, Khách hỏi (24/10/2026: chỉ xem khách để lại số trên web), Cài đặt
   var BR_OFF = (window.CRM_BRAND && window.CRM_BRAND.off) || []; // 🏢 tab tắt theo công ty (brands/<key>.json, CRM Việt An 10/12/2026); bản Thực Dưỡng Lành không tắt gì
+  function brOn(id) { return BR_OFF.indexOf(id) < 0; }
+  function brStrip(h) { return BR_OFF.length ? h.replace(/<a class="btn" href="#([a-z-]+)"[^>]*>[^<]*<\/a>/g, function (m, id) { return brOn(id) ? m : ''; }) : h; } // bỏ nút mở tab đã tắt theo công ty
   function myViews() { return myViews0().filter(function (v) { return BR_OFF.indexOf(v.id) < 0 && (!v.vm || isVmMem()) && (!v.gv || !!(S.user && S.user.gv)); }); } // ✅ Việc tuần chỉ hiện với người được bật ở Cài đặt → Nhân sự (16/11/2026)
   function isVmMem() { return !!(S.user && S.user.role === 'Thành viên dự án'); }
   function myViews0() { if (isVmMem()) return VIEWS.filter(function (v) { return v.vm; }); if (isKt()) return VIEWS.filter(function (v) { return v.kt || v.gv || v.id === 'cai-dat'; }); if (isKho()) return VIEWS.filter(function (v) { return v.kho || v.gv || v.id === 'cai-dat'; }); if (isMkt()) return VIEWS.filter(function (v) { return v.mkt || v.gv || v.lq || (v.bw && S.user && S.user.web) || v.id === 'tiem-nang' || v.id === 'cai-dat'; }); return VIEWS.filter(function (v) { return (!v.min || lvl() >= v.min) && (!v.ask || !!(S.user && S.user.ask)) && (!v.lq || lvl() >= 2 || (v.id === 'tro-ly-zalo' && S.user && S.user.zb)) && (!v.bw || lvl() >= 2 || !!(S.user && S.user.web)) && (!v.san || (S.d && S.d.sanOk) || lvl() >= 3) && (!v.kho || khoCan()) && (!v.kt || lvl() >= 3) && (!v.mkt || lvl() >= 3 || mkvOnly()); }); }
@@ -969,8 +971,8 @@
       group('Khác',
         vrow(VIEWS.filter(function (v) { return v.id === 'cai-dat'; })[0]) +
         row('<a class="mr-row" href="/huong-dan/' + (isMkt() ? 'marketing' : isKho() ? 'kho' : isKt() ? 'ke-toan' : 'crm') + '/" target="_blank" rel="noopener">', I.help, '#30b0c7', 'Hướng dẫn sử dụng', 'Cách dùng từng màn hình, có hình', 0) + '</a>' +
-        (isKho() || isKt() || isVmMem() ? '' : row('<button type="button" class="mr-row" data-mr="qcq">', '⚡', '#c26a00', 'Nhập số quảng cáo', 'Dán tin nhắn khách → giao sale ngay', 0) + '</button>') +
-        (isVmMem() ? '' : row('<button type="button" class="mr-row" data-mr="duty">', '🗓', '#1f5fa8', 'Lịch trực số quảng cáo', 'Ai trực tối, Chủ nhật, ngày lễ', 0) + '</button>') +
+        (isKho() || isKt() || isVmMem() || !brOn('marketing') ? '' : row('<button type="button" class="mr-row" data-mr="qcq">', '⚡', '#c26a00', 'Nhập số quảng cáo', 'Dán tin nhắn khách → giao sale ngay', 0) + '</button>') +
+        (isVmMem() || !brOn('marketing') ? '' : row('<button type="button" class="mr-row" data-mr="duty">', '🗓', '#1f5fa8', 'Lịch trực số quảng cáo', 'Ai trực tối, Chủ nhật, ngày lễ', 0) + '</button>') +
         (htForms().pf ? row('<button type="button" class="mr-row" data-mr="pf">', '📝', '#3a7bd5', 'Thông tin của tôi', 'Cập nhật để công ty hỗ trợ, chăm sóc bạn', 0) + '</button>' : '') +
         (htForms().ht ? row('<button type="button" class="mr-row" data-mr="ht">', '🤝', '#2f7d5b', 'Hiểu & Thương của tôi', '9 câu để đội hiểu bạn, ghép Đệ nhị thân', 0) + '</button>' : '') +
         row('<button type="button" class="mr-row" data-mr="fb">', '💡', '#ffcc00', 'Góp ý', 'Báo lỗi, chỗ khó dùng, ý tưởng', lvl() >= 2 ? S.d.fbNew : 0) + '</button>' +
@@ -1009,8 +1011,8 @@
       group('④ Công cụ & trợ giúp',
         pick(['hoi-so-lieu']) +
         row('<a class="mr-row" href="/huong-dan/crm/" target="_blank" rel="noopener">', I.help, '#30b0c7', 'Hướng dẫn sử dụng', 'Từng bước làm, có hình minh hoạ', 0) + '</a>' +
-        (isKho() || isKt() || isVmMem() ? '' : row('<button type="button" class="mr-row" data-mr="qcq">', '⚡', '#c26a00', 'Nhập số quảng cáo', 'Dán tin nhắn khách → giao sale ngay', 0) + '</button>') +
-        (isVmMem() ? '' : row('<button type="button" class="mr-row" data-mr="duty">', '🗓', '#1f5fa8', 'Lịch trực số quảng cáo', 'Ai trực tối, Chủ nhật, ngày lễ', 0) + '</button>') +
+        (isKho() || isKt() || isVmMem() || !brOn('marketing') ? '' : row('<button type="button" class="mr-row" data-mr="qcq">', '⚡', '#c26a00', 'Nhập số quảng cáo', 'Dán tin nhắn khách → giao sale ngay', 0) + '</button>') +
+        (isVmMem() || !brOn('marketing') ? '' : row('<button type="button" class="mr-row" data-mr="duty">', '🗓', '#1f5fa8', 'Lịch trực số quảng cáo', 'Ai trực tối, Chủ nhật, ngày lễ', 0) + '</button>') +
         vrow(VIEWS.filter(function (v) { return v.id === 'cai-dat'; })[0]) +
         (fb ? '' : row('<button type="button" class="mr-row" data-mr="fb">', '💡', '#ffcc00', 'Góp ý', 'Báo lỗi, chỗ khó dùng, ý tưởng', 0) + '</button>') +
         '<details class="mr-fold"><summary>Công cụ ít dùng</summary>' + more + '</details>');
@@ -1990,7 +1992,7 @@
     // 16/11/2026 anh Sơn: không hiện "còn 81 việc" + danh sách dài nữa. Màn chính = khung giờ đang làm + lượt 5 khách (tdsHero/tdsBatch).
     var h = tdsHero(items, q, growOn, gn);
     var meU = (S.d.users || []).filter(function (u) { return u.name === S.user.name; })[0]; if (S.user.role === 'Sale & CSKH' && !(meU && meU.ctv) && !isMkt()) { h += todayMust(); S.tdmOn = 1; } else S.tdmOn = 0; // 🎯 hôm nay cần bán (19/11/2026)
-    h += dutyMine(); // 🌙 ca trực số của bạn
+    if (brOn('marketing')) h += dutyMine(); // 🌙 ca trực số của bạn
     h += '<section class="section tds-more">' + (S.tdmOn ? '' : todayGoalLine()) + '<div class="td-jump"><button type="button" data-gopen="tdgoal"' + raceHeroAttr() + '>' + raceHero() + '</button>' + (growOn ? '<button type="button" data-gopen="grow">🌱 Mở rộng khách ' + gn + '/5 ›</button>' : '') + '</div></section>';
     var TOP = h; h = ''; // 19/11/2026: chào + nút gọi + dòng thi đua giữ trên cùng, phần dưới chia thẻ (TD_SG)
     S.tdOpen = 1; // 23/11/2026 anh Sơn: bấm thẻ là thấy ngay việc, không phải mở thêm từng mục bên dưới
@@ -3328,7 +3330,7 @@
       '<div class="steps"><button class="btn" id="oTrackSave">Lưu vận đơn</button>' + (o.tracking ? '<button class="btn" id="oTrackGo">🔎 Tra cứu hành trình</button>' : '') + '</div>' +
       (o.tracking ? '' : '<p class="hint" style="margin:8px 0 0">Nhập mã vận đơn xong, đơn tự chuyển sang “Đang giao”.' + (carrierOf(o) === 'Viettel Post' ? ' Mã đơn ' + esc(o.id) + ' là mã của sale, không tra cứu được trên Viettel Post – cần mã vận đơn Viettel Post cấp (in trên phiếu gửi). Khi tạo đơn trên Viettel Post có ghi mã đơn này vào ô mã đơn hàng riêng / tham chiếu thì CRM tự điền mã vận đơn.' : '') + '</p>') + '</div>' +
       adjBox(o) +
-      (/^(Nhập tay|Tiềm năng)/.test(o.source || '') || isWebOrder(o) ? '<div class="box" id="oWb"><h3>📄 File lên đơn của sale</h3><p class="small muted" style="margin:0 0 8px">' + (isWebOrder(o) ? 'Đơn web có người bán tự ghi vào sheet lên đơn (VTG_lendon) của người bán' : 'Đơn tạo trên CRM tự ghi vào sheet lên đơn (VTG_lendon) của sale phụ trách') + ', khoảng 10 phút/lần (7h–22h).</p><button class="btn" id="oWbChk" type="button">🔎 Kiểm tra đã vào file chưa</button><div id="oWbRes"></div></div>' : '') +
+      (brOn('file-sale') && (/^(Nhập tay|Tiềm năng)/.test(o.source || '') || isWebOrder(o)) ? '<div class="box" id="oWb"><h3>📄 File lên đơn của sale</h3><p class="small muted" style="margin:0 0 8px">' + (isWebOrder(o) ? 'Đơn web có người bán tự ghi vào sheet lên đơn (VTG_lendon) của người bán' : 'Đơn tạo trên CRM tự ghi vào sheet lên đơn (VTG_lendon) của sale phụ trách') + ', khoảng 10 phút/lần (7h–22h).</p><button class="btn" id="oWbChk" type="button">🔎 Kiểm tra đã vào file chưa</button><div id="oWbRes"></div></div>' : '') +
       '<div class="box"><label class="f" style="margin:0"><span>Ghi chú đơn</span><textarea id="oNote" rows="2">' + esc(o.note) + '</textarea></label><button class="btn" id="oNoteSave" style="margin-top:8px">Lưu ghi chú</button></div>' +
       (logs.length ? '<div class="box"><h3>Lịch sử</h3><div class="timeline">' + logs.map(logItem).join('') + '</div></div>' : '') +
       (lvl() >= 3 ? '<div class="box"><h3>Xoá đơn (chỉ Quản trị)</h3><p class="small muted" style="margin:0 0 8px">Dùng cho đơn nhập thử / nhập nhầm. Xoá là mất hẳn đơn và lịch sử của đơn, không khôi phục được. Đơn khách huỷ thật thì chọn trạng thái “Huỷ”, đừng xoá.</p><button class="btn danger" id="oDel">🗑 Xoá đơn này</button></div>' : '');
@@ -6858,6 +6860,8 @@
     // ---- website: chi tiết ở Marketing (26/11/2026), ở đây 1 dòng + nút
     var WB = webBlk(R, P);
     X.web = dashMore('web', '🌐 Website', WB.line, '<p class="small muted">Lượt vào web, tỷ lệ ra đơn, khách mới / cũ đặt web nằm ở tab Marketing.</p><p><a class="btn" href="#marketing" data-gomk="ct" data-gomko="web">🌐 Xem website ở Marketing</a></p>');
+    if (!brOn('marketing')) { delete X.mkt; delete X.web; } // 🏢 công ty tắt Marketing / Sàn (brands/<key>.json): Tổng quan không nhắc
+    if (!brOn('san')) delete X.san;
     // 4 nhóm thu gọn: mở nhóm → thấy các mục kèm dòng số tóm tắt → bấm mục mới ra chi tiết
     var GR = [
       ['money', '💵', 'Tiền & lãi lỗ', 'Công ty đang lãi hay lỗ, tiền trong tài khoản còn bao nhiêu, chi phí nào lớn.', ['daily', 'fin', 'pnl', 'cost', 'rpm'], dashDaily.line && DL ? dashDaily.line : ''],
@@ -6870,8 +6874,8 @@
       var body = gp[4].map(function (k) { return X[k] || ''; }).join('');
       h += inTabi(gp[3] + (gp[5] ? ' <b>' + gp[5] + '.</b>' : ''), ['Đọc dòng số tóm tắt của từng mục', 'Muốn xem kỹ: bấm vào mục để mở']) + (body ? '<div class="dash-tabb">' + body + '</div>' : '<div class="box"><p class="muted">Kỳ này chưa có số.</p></div>');
     });
-    h += '<div class="dash-go dash-go-end"><span>Mở tab:</span><a class="btn" href="#bao-cao">📊 Bán hàng</a><a class="btn" href="#marketing">📣 Marketing</a><a class="btn" href="#san">🛒 Sàn</a><a class="btn" href="#kho">📦 Kho</a><a class="btn" href="#link-qr">📍 Link & QR</a><a class="btn" href="#tro-ly-zalo">🤖 Trợ lý Zalo</a><a class="btn" href="#fanpage">📘 Fanpage</a><a class="btn" href="#bai-web">📰 Trợ lý Website</a></div>';
-    h += '<p class="small muted">Doanh số, đơn, khách lấy từ CRM (đơn 13 tháng gần nhất) và file sàn. Lượt vào website đếm bằng Cloudflare (không cookie, đủ 100%); hành vi trên web lấy từ Google Analytics, chỉ đếm khách đã bấm “Đồng ý” cookie (Luật Bảo vệ dữ liệu cá nhân 91/2025) nên thấp hơn số thật.</p>' ;
+    h += brStrip('<div class="dash-go dash-go-end"><span>Mở tab:</span><a class="btn" href="#bao-cao">📊 Bán hàng</a><a class="btn" href="#marketing">📣 Marketing</a><a class="btn" href="#san">🛒 Sàn</a><a class="btn" href="#kho">📦 Kho</a><a class="btn" href="#link-qr">📍 Link & QR</a><a class="btn" href="#tro-ly-zalo">🤖 Trợ lý Zalo</a><a class="btn" href="#fanpage">📘 Fanpage</a><a class="btn" href="#bai-web">📰 Trợ lý Website</a></div>');
+    if (!brOn('marketing')) h += '<p class="small muted">Doanh số, đơn, khách lấy từ CRM (đơn 13 tháng gần nhất).</p>'; else h += '<p class="small muted">Doanh số, đơn, khách lấy từ CRM (đơn 13 tháng gần nhất) và file sàn. Lượt vào website đếm bằng Cloudflare (không cookie, đủ 100%); hành vi trên web lấy từ Google Analytics, chỉ đếm khách đã bấm “Đồng ý” cookie (Luật Bảo vệ dữ liệu cá nhân 91/2025) nên thấp hơn số thật.</p>' ;
     return h;
   }
   /* ---------- 🌱 Tổng quan → Khách giới thiệu & CTV (28/10/2026). Đơn "nhờ giới thiệu" = đơn có người giới thiệu (refPhone: bạn của khách cũ, đơn đầu)

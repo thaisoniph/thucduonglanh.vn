@@ -108,7 +108,19 @@ function fmtMock(d) { const t = new Date(new Date(d).getTime() + 7 * 3600e3), p 
 /* ---------- email (qua Apps Script, tài khoản Google gửi) */
 export async function sendMail(env, msg) {
   if (env.MOCK_GOOGLE) { console.log('MAIL', JSON.stringify(msg)); await kvSet(env.DB, 'mock_mail_' + Date.now(), JSON.stringify(msg), 3600e3); return; }
+  if (env.MAIL) return cfMail(env, msg); // 🏢 công ty không dùng Apps Script (CRM Việt An 13/12/2026): gửi bằng Cloudflare Email Sending (binding send_email MAIL, người gửi MAIL_FROM)
   await bridge(env, 'mail', { mail: msg });
+}
+const b64 = s => { const b = new TextEncoder().encode(s); let t = ''; for (let i = 0; i < b.length; i++) t += String.fromCharCode(b[i]); return btoa(t).replace(/.{76}/g, '$&\r\n'); };
+const hdr = s => '=?UTF-8?B?' + b64(s).replace(/\r\n/g, '') + '?=';
+async function cfMail(env, m) {
+  const { EmailMessage } = await import('cloudflare:email');
+  const from = env.MAIL_FROM, dom = from.split('@')[1], bd = 'b' + randHex(8);
+  const part = (type, t) => ['Content-Type: ' + type + '; charset=UTF-8', 'Content-Transfer-Encoding: base64', '', b64(t)].join('\r\n');
+  const head = ['From: ' + hdr(m.name || dom) + ' <' + from + '>', 'To: ' + m.to, 'Subject: ' + hdr(m.subject || ''), 'Message-ID: <' + crypto.randomUUID() + '@' + dom + '>', 'Date: ' + new Date().toUTCString(), 'MIME-Version: 1.0']
+    .concat(m.replyTo ? ['Reply-To: ' + m.replyTo] : []);
+  const body = m.htmlBody ? ['Content-Type: multipart/alternative; boundary="' + bd + '"', '', '--' + bd, part('text/plain', m.body || ''), '--' + bd, part('text/html', m.htmlBody), '--' + bd + '--'].join('\r\n') : part('text/plain', m.body || '');
+  await env.MAIL.send(new EmailMessage(from, m.to, head.join('\r\n') + '\r\n' + body));
 }
 
 /* ---------- Telegram */

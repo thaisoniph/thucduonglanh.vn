@@ -207,7 +207,7 @@ const ROLES = { 'Quản trị': 3, 'Quản lý': 2, 'Sale & CSKH': 1, 'Marketing
 // Marketing: chỉ thấy tab 📣 Marketing (MKT_ACTIONS), không thấy khách / đơn / doanh thu công ty
 const SALE = 'Sale & CSKH'; // 15/10/2026: đổi tên từ "Nhân viên" (tên cũ vẫn nhận, tự quy về tên mới)
 const roleOf = r => r === 'Nhân viên' ? SALE : Object.hasOwn(ROLES, r || '') ? r : SALE;
-const BOT_USERNAME = 'thucduonglanh_donhang_bot';
+const BOT_USERNAME = 'thucduonglanh_donhang_bot'; // công ty khác: biến TG_BOT trong wrangler (x.env.TG_BOT)
 const ASSIGN_MODES = { auto: 'Tự chia đều', manager: 'Quản lý giao tay', pool: 'Kho chung' };
 const SESSION_DAYS = 30;
 const TASK_LABEL = { callback: 'Gọi lại theo hẹn', d1: 'Hỏi nhận hàng', runout: 'Nhắc đặt lại', d7: 'Hỏi thăm sau 1 tuần', d14: 'Xin cảm nhận', d30: 'Giới thiệu sản phẩm', winback: 'Mời quay lại', old: 'Gọi khách cũ', other: 'Chăm sóc' };
@@ -1281,7 +1281,7 @@ async function crmPrefs(x, u, d) {
 /* ================================================================ Telegram riêng */
 async function crmTgLink(x, u) {
   const code = randHex(5); await kvSet(x.db, 'tg_' + code, u.email, 3600e3);
-  return { ok: true, code, url: 'https://t.me/' + BOT_USERNAME + '?start=' + code };
+  return { ok: true, code, url: 'https://t.me/' + (x.env.TG_BOT || BOT_USERNAME) + '?start=' + code };
 }
 async function crmTgCheck(x, u, d) {
   const code = String(d.code || '').replace(/[^a-f0-9]/g, '');
@@ -2806,6 +2806,10 @@ async function crmKhoFind(x, u, d) {
     Date.now() - 180 * DAY, like, like, like, dg.length >= 4 ? dg : '', '%' + dg);
   return { ok: true, list: rows.map(khoRetOut) };
 }
+// 🏢 lệnh của tính năng tắt theo công ty (biến OFF trong wrangler, cùng id với tab ở brands/<key>.json): chặn ở máy chủ, không chỉ ẩn tab (CRM Việt An 13/12/2026).
+// Giữ 'san' và 'mkt' (chỉ đọc số, bảng trống) vì Tổng quan / Kế toán tính lãi lỗ từ đó.
+const OFF_ACT = { 'tro-ly-zalo': /^zb_/, 'zalo-sale': /^zs_/, youtube: /^ytc_/, tiktok: /^(ttc|ttm|ttp|vp)_/, fanpage: /^fp_/, 'bai-web': /^bl_/, san: /^san_/, 'noi-dung': /^(ins|spf)_/, 'link-qr': /^link_/, 'doi-ai': /^aiteam$/, 'phong-ai': /^pm_/, 'tuyen-dung': /^hr$/, 'hoi-so-lieu': /^(ai_ask|mcp_)/, marketing: /^(mkt_|mk_|fl_|ads_|qc_|mktv$)/, 'mau-video': /^vm_/, 'file-sale': /^wb_/ };
+export const offAct = (env, a) => !!env.OFF && env.OFF.split(',').some(f => OFF_ACT[f] && OFF_ACT[f].test(a));
 const MKT_ACTIONS = { mk_today: 1, pm_done: 1, pm_post: 1, guide_ask: 1, link_list: 1, link_save: 1, link_active: 1, load: 1, mktv: 1, mkt_tg_test: 1, mkt_goal: 1, mkt_import: 1, mkt_add: 1, mkt_list: 1, mkt_kpi: 1, mkt_fb_edit: 1, mk_camp_col: 1, mk_sch_act: 1, quiz_cms: 1, web_prods: 1, cms_sso: 1, mkt_del: 1, prefs: 1, tg_link: 1, tg_check: 1, tg_off: 1, perf: 1, usage: 1, feedback: 1, fb_list: 1, fb_img: 1, offers: 1, offer_save: 1, offer_del: 1, wall_hide: 1, zb_view: 1, zb_cfg: 1, zb_post: 1, zb_regen: 1, zb_other: 1, zb_send: 1, zb_cancel: 1, zb_recall: 1, zb_img: 1, zb_hist: 1, zb_logmore: 1, zb_done: 1, zb_time: 1, zb_plan_make: 1, zb_plan_set: 1, zb_plan_redo: 1, fl_view: 1, fl_scan: 1, fp_view: 1, ytc_view: 1, ytc_cfg: 1, ytc_scan: 1, ytc_send: 1, ytc_skip: 1, ttc_view: 1, ttc_cfg: 1, ttc_scan: 1, ttc_send: 1, ttc_skip: 1, ttp_view: 1, ttp_save: 1, ttp_skip: 1, ttp_regen: 1, ttp_now: 1, ttm_view: 1, ttm_cfg: 1, ttm_send: 1, ttm_skip: 1, vp_view: 1, vp_add: 1, vp_save: 1, vp_now: 1, vp_skip: 1, vp_regen: 1, fp_page: 1, fp_resub: 1, fp_scan: 1, fp_post: 1, fp_now: 1, fp_regen: 1, fp_send: 1, fp_logmore: 1, fp_done: 1, fp_gdone: 1, fp_img: 1, fp_time: 1, fp_plan_make: 1, fp_plan_set: 1, fp_plan_redo: 1, bl_view: 1, bl_post: 1, bl_act: 1, bl_cfg: 1, bl_stats: 1, ins_view: 1, ins_save: 1, ins_st: 1, ins_stsave: 1, ins_stok: 1, ins_stdel: 1, ins_stcfg: 1, ins_video: 1, ins_vdel: 1, ins_merge: 1, ins_import: 1, ins_skill: 1, ins_skilldel: 1, ins_skillview: 1, ins_odel: 1, ins_find: 1, ins_big: 1, ins_kw: 1, ins_kwsave: 1, ins_trend: 1, ins_trendai: 1, ins_img: 1, spf_list: 1, spf_imgs: 1, spf_used: 1, spf_write: 1, spf_save: 1, spf_okall: 1, spf_fill: 1, spf_mix: 1, spf_del: 1, ins_offer: 1, ins_sview: 1, ins_score: 1, ins_stt: 1, ins_sres: 1, ins_sdel: 1, ins_vqlist: 1, ins_vqsave: 1, ins_vqdel: 1, ins_vqadd: 1, ins_vqrun: 1, ins_gate: 1, ins_yt: 1, ins_ytcfg: 1, ins_ytrun: 1, ins_khai: 1, ins_khsave: 1, ins_autodone: 1 };
 export async function crmApi(x, d, sync, mgr) {
   await ensureSchema(x.db);
@@ -2816,6 +2820,7 @@ export async function crmApi(x, d, sync, mgr) {
   if (!u) return { ok: false, auth: true, error: 'Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.' };
   x.user = u;
   if (a === 'logout') { await run(x.db, 'DELETE FROM sessions WHERE token = ?', d.token); return { ok: true }; }
+  if (offAct(x.env, a)) return { ok: false, error: 'Tính năng này chưa bật cho công ty mình.' };
   if (u.role === VM_MEM) { if (a === 'load') return vmLoad(x, u); if (!/^vm_/.test(a) && !{ logout: 1, prefs: 1, feedback: 1 }[a]) return { ok: false, error: 'Tài khoản thành viên dự án chỉ dùng được 🎞 Kho mẫu video.' }; }
   if (u.viewAs) { // 👁 Quản trị đang xem như nhân sự: chỉ đọc
     if (a === 'perf' || a === 'usage' || a === 'prefs' || a === 'vh_ack') return { ok: true, va: 1 }; // đo tốc độ / lượt dùng / ẩn gợi ý / đã đọc quy tắc: bỏ qua im lặng, không tính vào số liệu của nhân sự

@@ -1,0 +1,58 @@
+name: CRM Việt An – dựng và đăng
+
+# crm.vietanbio.vn (giao diện, Worker vietan-crm) + api.vietanbio.vn (máy chủ, Worker vietan-api, D1 vietan-crm).
+# Cùng code với CRM Thực Dưỡng Lành; chữ, màu, logo, tính năng tắt lấy từ brands/vietan.json (HUONG-DAN.md mục 6l). Lỗi ở đây không ảnh hưởng bản Thực Dưỡng Lành.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'api/**'
+      - 'crm/**'
+      - 'guide/**'
+      - 'brands/**'
+      - 'scripts/brand.py'
+      - 'build.py'
+      - 'data/**'
+      - 'assets/js/qrcode.js'
+      - 'requirements.txt'
+      - '.github/workflows/deploy-vietan.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-vietan
+  cancel-in-progress: false
+
+jobs:
+  vietan:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: CRM_BRAND=vietan python build.py
+      - run: python scripts/brand.py vietan api build-vietan/api
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Máy chủ api.vietanbio.vn
+        working-directory: build-vietan/api
+        run: |
+          set -o pipefail
+          npm install -g wrangler@4
+          ID=$(wrangler d1 list --json | python3 -c "import sys,json; print(next((x['uuid'] for x in json.load(sys.stdin) if x.get('name')=='vietan-crm'),''))")
+          [ -n "$ID" ] || { echo "::error::Chưa có D1 vietan-crm"; exit 1; }
+          sed -i "s/__D1_ID__/$ID/" wrangler.toml
+          npm ci --omit=dev
+          wrangler d1 execute vietan-crm --remote --file=schema.sql > /dev/null 2>&1 || echo "::warning::Lỗi d1 execute"
+          wrangler deploy
+      - name: Giao diện crm.vietanbio.vn
+        run: npx wrangler@4 deploy -c brands/vietan/crm.toml

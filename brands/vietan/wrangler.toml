@@ -1,0 +1,38 @@
+# Máy chủ CRM Việt An: https://api.vietanbio.vn (13/12/2026). Cùng code api/ với Thực Dưỡng Lành, dữ liệu riêng (D1 vietan-crm, không dùng chung secret).
+# scripts/brand.py vietan api build-vietan/api chép api đã thay chữ rồi đặt tệp này làm wrangler.toml (__OFF__ = danh sách "off" trong brands/vietan.json).
+name = "vietan-api"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+workers_dev = false
+routes = [{ pattern = "api.vietanbio.vn", custom_domain = true }]
+# Email mã đăng nhập: Cloudflare Email Sending (google.js cfMail), không qua Apps Script
+send_email = [{ name = "MAIL" }]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "vietan-crm"
+database_id = "__D1_ID__" # deploy-vietan.yml tự điền theo tên
+
+[ai]
+binding = "AI"
+
+[vars]
+OFF = "__OFF__"
+MAIL_FROM = "crm@vietanbio.vn"
+
+[triggers]
+crons = ["*/10 * * * *", "* * * * *"] # cron.js chỉ chạy khi kv "migrated" có giá trị; việc của tính năng tắt bỏ qua theo OFF
+
+[[durable_objects.bindings]]
+name = "AI_RELAY"
+class_name = "AiRelay"
+
+[[migrations]]
+tag = "v1-ai-relay"
+new_sqlite_classes = ["AiRelay"]
+
+[placement]
+mode = "smart"
+
+[observability]
+enabled = true

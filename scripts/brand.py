@@ -44,6 +44,9 @@ if __name__ == "__main__":
     b, src, out = load(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
     if out.exists():
         shutil.rmtree(out)
-    shutil.copytree(src, out, ignore=shutil.ignore_patterns("node_modules", ".wrangler"))
+    shutil.copytree(src, out, ignore=shutil.ignore_patterns("node_modules", ".wrangler", ".dev.vars"))
     apply_tree(out, b)
+    w = ROOT / "brands" / b["key"] / "wrangler.toml"  # máy chủ riêng của công ty (tên worker, D1, biến OFF)
+    if w.exists() and (out / "wrangler.toml").exists():
+        (out / "wrangler.toml").write_text(w.read_text("utf-8").replace("__OFF__", ",".join(b.get("off", []))), "utf-8")
     print("Đã chép", src, "→", out, "cho", b["name"])
