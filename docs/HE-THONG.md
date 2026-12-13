@@ -82,3 +82,60 @@ Nếu CRM web (`crm/`) cần Apps Script bản mới mới chạy được thì 
 - Đặt tên class mới theo tính năng (vd `dash-…`, `gift-…`), không dùng tên chung chung như `cols`, `row`, `box`, `sub`.
 - Dữ liệu gửi kèm lệnh `api(action, {...})` không được dùng tên `token`, `type`, `action`: các tên này ghi đè mã phiên / loại lệnh (10/10/2026: mã Facebook gửi tên `token` làm CRM đăng xuất).
 - `build.py` tự dừng nếu `app.js` có hàm trùng tên. CSS thì không có bước kiểm tra tự động, phải tự kiểm tra.
+
+
+---
+
+# Phần 2: CLAUDE.md ở thư mục ngoài `Website TDL/` (chuyển nguyên văn ngày 13/12/2026)
+
+# Dự án website thucduonglanh.vn (Thực Dưỡng Lành – VitaGreen Nutrition)
+
+Chủ dự án: anh Sơn (thaisoniph@gmail.com). Trả lời bằng tiếng Việt, ngắn gọn, dễ hiểu cho người không chuyên kỹ thuật. Việc gì làm được thì chủ động làm, chỉ hỏi khi thật sự cần anh quyết định hoặc cung cấp thông tin.
+
+## Cấu trúc
+- `website/` là git repo (GitHub `thaisoniph/thucduonglanh.vn`). Nó chứa site tĩnh, được build bằng `build.py` (Python), ra thư mục `dist/`.
+  - Nội dung: `content/products/*.json`, `content/posts|pages/*.md`, `data/site.json` (hotline, ngân hàng, phí ship), `data/config.json` (GA4, Clarity, order_endpoint).
+  - JS/CSS: `assets/js/main.js` (giỏ hàng, checkout, nhận diện địa chỉ, tracking có consent), `assets/css/`.
+  - CMS: Sveltia tại `/admin` (`admin/config.yml`), nhân sự đăng nhập bằng email như CRM (quyền: ô 🌐 Sửa website ở CRM → Cài đặt → Nhân sự; xem `api/src/cms.js`). Có trang tạo link UTM tại `/admin/utm`.
+- `website/backend/google-apps-script.gs` là code Apps Script (đơn hàng + CRM). File này chỉ để ở máy (gitignored vì chứa token Telegram). Khi sửa code, anh Sơn tự dán vào Apps Script: đổi doPost thì phải Deploy phiên bản mới; đổi hàm chạy theo lịch thì chỉ cần Lưu.
+- `website/HUONG-DAN.md` là tài liệu kỹ thuật đầy đủ. Đọc file này trước khi sửa.
+- Hướng dẫn cho nhân sự: `website/guide/*.md` → crm.thucduonglanh.vn/huong-dan/ (tab Bắt đầu / CRM / Website, sửa được trong /admin → Hướng dẫn nội bộ). Khi đổi tính năng CRM hoặc /admin thì sửa luôn file hướng dẫn.
+- Ảnh, PDF, tài liệu gốc: đọc thẳng từ Google Drive (đã cài trên Mac), không chép về máy:
+  `~/Library/CloudStorage/GoogleDrive-thaisoniph@gmail.com/Drive của tôi/03_CÔNG VIỆC/02_VITAGREEN/`
+  - Đọc file `00_MỤC LỤC` (Google Doc ID 1Zbwx4KrsRbFP0WmhgyYAfFIB8z_EoAZ6xx7-OuZfnTg, ở gốc thư mục) trước: mỗi thư mục chứa gì + link file hay dùng. Sắp xếp lại 14/10/2026, nhật ký ở `_nhat_ky_sap_xep_*.txt`.
+  - `01_Pháp lý & Hồ sơ công bố/02_Hồ sơ công bố sản phẩm/<01–09 tên SP>/`: tra trước khi viết công dụng
+  - `02_Sản phẩm/<01–09 tên SP>/` gồm `01_Ảnh sản phẩm`, `02_Mockup & thiết kế`, `03_Tài liệu bán hàng`, `04_Feedback khách hàng`
+  - `04_Nhà máy & Nhà cung cấp/` (chỉ giấy tờ nhà máy ISO/GMP, hoá đơn & COA nguyên liệu)
+  - `03_Marketing & Truyền thông/03_Logo & Thương hiệu/`, `.../04_Landing page & Website/` (có cẩm nang sống khoẻ bản có khoá), `.../06_Sự kiện & Khuyến mãi/`
+  - `00_Tổng quan công ty/Hồ sơ thương hiệu & Câu chuyện Thực Dưỡng Lành/01_Bản hiện hành/` (catalog, brochure, hồ sơ năng lực)
+  - `08_Website, CRM & Tự động hoá/` (Sheet Đơn hàng website, workflow n8n TDL)
+  - Quy ước tên file: `Năm-Tháng-Ngày_Nội dung` hoặc `<Sản phẩm> - <loại giấy tờ>`. File mới thì xếp đúng chỗ và đặt tên theo quy ước.
+  - Ảnh nào đưa lên web thì tối ưu rồi lưu vào `website/` (có trên GitHub). Claude Code bản web/điện thoại không đọc được Drive.
+
+## Luôn làm trên bản mới nhất
+- Bản gốc là `main` trên GitHub, vì anh sửa từ Mac, điện thoại và Gemini. Đầu phiên, hook SessionStart (`.claude/settings.json`) tự chạy `website/scripts/sync-latest.sh`. Nếu nó báo ⚠️ thì xử lý xong (gộp, hoặc hỏi anh về file sửa dở) rồi mới sửa. Sửa xong thì đẩy lên ngay.
+
+## Triển khai
+- Push lên GitHub, GitHub Actions build, rồi deploy lên Cloudflare Pages (project `thucduonglanh`). Sau khoảng 1–2 phút là site live.
+- Lệnh: `cd website && GH_TOKEN=... ./deploy-github.sh "mô tả"`. Script này pull các sửa đổi của nhân sự từ CMS trước khi push. Token do anh Sơn cung cấp khi cần; không lưu token vào file.
+- DNS ở Cloudflare (zone thucduonglanh.vn). Đã dùng hết 10 redirect rule của gói miễn phí. `quatang` trỏ về LadiPage.
+- Test local: `cd website && python3 build.py`, rồi serve `dist/` ở cổng 8765.
+
+## Đơn hàng & CRM
+- Sheet "Đơn hàng website Thực Dưỡng Lành" có các tab Đơn hàng, Khách hàng, Chu kỳ dùng, Mẫu tin nhắn CSKH, Liên hệ.
+- Báo đơn qua email và Telegram (bot @thucduonglanh_donhang_bot, nhóm "Đơn hàng Thực Dưỡng Lành"). Tin "CSKH hôm nay" gửi lúc 8h sáng.
+- CRM web cho nhân sự: `website/crm/` → crm.thucduonglanh.vn (Cloudflare Pages project `thucduonglanh-crm`). Cùng CRM đó còn có địa chỉ theo vai trò (10/11/2026): quantri. (Quản trị), mkt. (Marketing), kho. (Kho), ketoan. (Kế toán) – bảng `HOSTS` trong `crm/app.js`, workflow deploy-crm.yml tự gắn tên miền. Đăng nhập bằng mã email; quyền lấy từ tab "Nhân sự CRM" trong Sheet (thaisoniph@gmail.com luôn là Quản trị). Thao tác ghi vào tab "Nhật ký CSKH".
+- Phí ship 30.000đ, miễn phí từ 300.000đ. Chuyển khoản qua QR VCB. Hotline/Zalo: 0966 326 522.
+
+## Đo lường
+- GA4 G-X40P3S7FZ8, Clarity yoto1kqbmx và Meta Pixel 2205980853628210 (BM Thucduonglanh1, thay mã cũ 28/10/2026) chỉ tải sau khi khách đồng ý cookie (Luật BVDLCN 91/2025, hiệu lực 01/01/2026: im lặng không tính là đồng ý). Không bỏ thông báo cookie (anh Sơn chọn 15/10/2026). Đếm tổng lượt truy cập bằng Cloudflare Web Analytics (không cookie).
+- Chưa có TikTok Pixel, chờ anh Sơn gửi mã.
+
+## Nguyên tắc nội dung
+- Chỉ ghi công dụng đúng hồ sơ công bố. Không dùng các từ "chữa/điều trị/khỏi bệnh". Thực phẩm bổ sung phải có dòng "không phải là thuốc…". Thông tin sản phẩm lấy từ skill vtg (trước tên là vitagreen-company-info).
+- Không đăng nhập Tenten bằng mật khẩu.
+
+## Việc còn chờ
+- Ảnh cho 4 sản phẩm: Trà Mâm Xôi, Bột Đậu Xanh Rau Má, Gafo Fucoidan, Fucoidan Progomax.
+- Brochure PDF: trang 32 còn hotline cũ, trang 19 có câu về công dụng DILVANG cần xem lại.
+- Google Doc hướng dẫn cũ (1tlyHeqy6JQ59ZBG0n-q1vI3pvHeAZCeFRo6GB9e1hG4) đã thay bằng trang web; anh Sơn cần thay nội dung Doc bằng link trang mới.
