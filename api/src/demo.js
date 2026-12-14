@@ -170,10 +170,25 @@ async function demoKho(x, now) {
   await khoCheck(x, { notify: false });
 }
 
+/* ---- 💵 Lãi lỗ bịa (anh Sơn 14/12/2026: màn quản trị cho chủ thấy lãi lỗ từng ngày, biểu đồ, hiệu quả từng nhân sự).
+   Giá vốn = 40% giá bán công khai (con số bịa theo công thức, KHÔNG phải giá nhập thật: repo công khai); chi phí văn phòng 6 tháng, cỡ doanh số dữ liệu bịa (~45 tr / tháng). */
+async function demoFin(x, now) {
+  const items = [];
+  PRODUCTS.forEach(([n, vs]) => vs.forEach(([v, price]) => { if (/\d+\s*(g|ml)\b/i.test(v) && !/combo|mua|gói\s*\*/i.test(v)) items.push([n + ' ' + v, Math.round(price * 0.4 / 1000) * 1000]); }));
+  items.push(['Bữa Ăn Dinh Dưỡng VitaGreen gói 25g', 11000]); // gói lẻ trong gói trải nghiệm 5 gói
+  await kvSet(x.db, 'cost_cfg', JSON.stringify({ items, oh: 10, at: now, by: 'Thanh Hương' }));
+  const O = {}, base = [['Thuê kho, văn phòng nhỏ', 4000000], ['Lương cố định (phần ngoài hoa hồng)', 5000000], ['Điện, nước, mạng', 900000], ['Phí ship trả hãng vận chuyển', 1800000], ['Phần mềm, điện thoại', 500000]];
+  for (let k = 5; k >= 0; k--) {
+    const m = fmtDate(Date.parse(fmtDate(now, 'yyyy-MM') + '-15T00:00:00+07:00') - k * 30 * DAY, 'yyyy-MM');
+    O[m] = { items: base.map(([t, v], i) => [t, Math.round(v * (1 + ((k * 7 + i * 3) % 5 - 2) / 20) / 1000) * 1000]), at: now, by: 'Thanh Hương' };
+  }
+  await kvSet(x.db, 'opex_cfg', JSON.stringify(O));
+}
+
 const WIPE = ['orders', 'customers', 'leads', 'logs', 'contacts', 'targets', 'users', 'sessions', 'cycles', 'feedback', 'usage', 'perf', 'ad_spend', 'kho_items', 'kho_moves', 'kho_po', 'kho_out'];
 /** Tạo lại dữ liệu bịa khi sang ngày mới (giờ VN). Lượt đầu tiên trong ngày giữ chỗ bằng kv để 2 lượt cùng lúc không tạo trùng. */
 export async function demoDaily(x) {
-  const day = fmtDate(Date.now(), 'yyyy-MM-dd');
+  const day = fmtDate(Date.now(), 'yyyy-MM-dd') + '·2'; // ·2: đổi số khi thêm loại dữ liệu bịa → tạo lại ngay trong ngày
   const r = await run(x.db, "INSERT INTO kv (k, v, exp) VALUES ('demo_day', ?, NULL) ON CONFLICT(k) DO UPDATE SET v = excluded.v WHERE kv.v <> excluded.v", day);
   if (!r.meta.changes) return false;
   for (const t of WIPE) { try { await run(x.db, 'DELETE FROM ' + t); } catch (e) { } }
@@ -193,5 +208,6 @@ export async function demoDaily(x) {
   for (let i = 0; i < D.careUp.length; i += 100) await run(x.db, "UPDATE customers SET care_at = json_extract(j.value, '$.care_at'), care_result = json_extract(j.value, '$.care_result'), callback = json_extract(j.value, '$.callback') FROM json_each(?) j WHERE customers.phone = json_extract(j.value, '$.phone')", JSON.stringify(D.careUp.slice(i, i + 100)));
   try { await demoMkt(x, D, Date.now()); } catch (e) { console.error('demoMkt', e.stack || e.message); }
   try { await demoKho(x, Date.now()); } catch (e) { console.error('demoKho', e.stack || e.message); }
+  try { await demoFin(x, Date.now()); } catch (e) { console.error('demoFin', e.stack || e.message); }
   return true;
 }
