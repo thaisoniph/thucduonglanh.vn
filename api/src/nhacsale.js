@@ -24,15 +24,16 @@ export async function snMorning(x, now) {
   const offers = await offersLive(x, now, true).catch(() => []); // true: hôm trước Ngày Đôi có luôn ưu đãi của ngày mai
   if (sun && !(isDdDay(day) || isDdDay(tmr))) return '';
   if (!offers.length && !occ.length) return '';
-  const L = ['☀️ Chào cả nhà sale! Nhắc chương trình ' + WD[vn(now).getUTCDay()] + ' ' + dm(day) + ' 🌿'];
-  if (offers.length) L.push('', '🎁 ƯU ĐÃI ĐANG CHẠY (nói đúng như sau với khách):', ...offers.slice(0, 6).map(o => '• ' + cut(o.title, 80) + (o.text ? ': ' + cut(o.text, 320) : '') + (o.until ? ' (đến hết ' + o.until.split('-').reverse().slice(0, 2).join('/') + ')' : '')));
-  if (send.length) L.push('', '📲 HÔM NAY GỬI KHÁCH:', ...send.map(o => '• ' + o.n + (o.dd ? ' → nhắn khách cũ mời TỰ ĐẶT TRÊN WEB, gửi tới hết ' + (o.to === day ? 'hôm nay' : dm(o.to)) : o.k === 'qua' ? ' (gợi ý quà, khách đồng ý nhận ưu đãi)' : ' (lời chúc, không chào bán)')));
-  if (soon.length) L.push('', '📅 NGÀY MAI: ' + soon.map(o => o.n).join(' · ') + '. Chuẩn bị trước nha.');
-  L.push('', '👉 CÁCH GỬI KHÁCH (vài phút):',
-    '1. Mở CRM → tab Hôm nay → khung 🎉 Dịp chúc khách → ▶ Gửi lần lượt. CRM tự điền tên khách + LINK RIÊNG của mình (khách đặt qua link, đơn tính cho mình).',
-    '2. Ưu đãi khác: tab Khách đã mua → lọc khách → 📣 Gửi ưu đãi → chọn ưu đãi.',
-    '3. Bấm 📋 Copy tin & mở Zalo → dán, gửi → quay lại bấm ✅ Đã gửi.',
-    '', '📣 ĐĂNG BÀI: tab Hôm nay → 📣 Lấy bài hôm nay → Copy bài + Lưu ảnh → đăng Facebook / Zalo cá nhân, làm theo bước bình luận có link riêng.',
+  const until = o => o.until ? ' (tới ' + o.until.split('-').reverse().slice(0, 2).join('/') + ')' : '';
+  const L = ['☀️ ' + WD[vn(now).getUTCDay()][0].toUpperCase() + WD[vn(now).getUTCDay()].slice(1) + ' ' + dm(day) + ' – việc gửi khách hôm nay'];
+  if (offers.length) L.push('', '🎁 Ưu đãi:', ...offers.slice(0, 4).map(o => '• ' + cut(o.title, 60) + until(o) + (o.text ? '\n   ' + cut(o.text, 220) : '')));
+  if (send.length) L.push('', '📲 Gửi khách:', ...send.map(o => '• ' + o.n + (o.dd ? ' → mời khách cũ tự đặt trên web' : o.k === 'qua' ? ' → gợi ý quà' : ' → chỉ chúc, không bán')));
+  if (soon.length) L.push('', '📅 Mai: ' + soon.map(o => o.n).join(', '));
+  L.push('', '👉 Cách gửi:',
+    send.length ? '1. CRM → Hôm nay → 🎉 Dịp chúc khách → ▶ Gửi lần lượt' : '1. CRM → Khách đã mua → 📣 Gửi ưu đãi',
+    '2. Copy tin → dán Zalo → ✅ Đã gửi',
+    '(Tin có sẵn link riêng của bạn, khách đặt là đơn của bạn)',
+    '', '📣 Đăng bài: Hôm nay → 📣 Lấy bài hôm nay',
     '', CRM_URL);
   return L.join('\n');
 }
@@ -42,11 +43,12 @@ export async function snDdAfternoon(x, now) {
   const day = fmtDate(now, 'yyyyMMdd'); if (!isDdDay(day)) return '';
   const st = await ddStatus(x, now).catch(() => ({ on: false })); if (!st.on) return '';
   const r = (await ddStats(x, now))[0]; if (!r || r.day.split('/')[0] !== String(+day.slice(6, 8))) return '';
-  return ['🎉 Ngày Đôi ' + dm(day) + ': cập nhật lúc 16h',
-    '• Đơn khách tự đặt trên web hôm nay: ' + r.web.n + (r.web.sale ? ' (' + r.web.sale + ' đơn qua link sale)' : ''),
-    st.n ? '• Quà "' + st.n + ' đơn đầu tiên": còn ' + st.left + ' suất' : null,
-    '• Cả nhóm đã nhắn ' + r.sent + ' khách' + (r.sent ? ', ' + r.bought + ' khách đã đặt' : ''),
-    '', '⏰ Ưu đãi chỉ tới hết hôm nay. Ai chưa gửi thì tranh thủ trước 21h: CRM → Hôm nay → 🎉 Dịp chúc khách → ▶ Gửi lần lượt. Khách ngại thao tác thì hướng dẫn khách bấm link, chọn món, Đặt hàng (quà tự vào đơn).',
+  return ['🎉 Ngày Đôi ' + dm(day) + ' – 16h',
+    '• Đơn web: ' + r.web.n + (r.web.sale ? ' (' + r.web.sale + ' qua link sale)' : ''),
+    st.n ? '• Quà đơn đầu: còn ' + st.left + ' suất' : null,
+    '• Đã nhắn ' + r.sent + ' khách' + (r.sent ? ', ' + r.bought + ' đã đặt' : ''),
+    '', '⏰ Chưa gửi thì gửi trước 21h:',
+    'CRM → Hôm nay → 🎉 Dịp chúc khách → ▶ Gửi lần lượt',
     '', CRM_URL].filter(s => s !== null).join('\n');
 }
 
