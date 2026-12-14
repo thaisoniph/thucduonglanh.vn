@@ -29,6 +29,7 @@ import { botRef } from './partner.js';
 import { offersLive } from './salemkt.js';
 import { lunar } from './lunar.js';
 import { dayTheme, upcoming, addDay, weekday, isDdDay } from './zday.js';
+import { snTick, snMorning, snDdAfternoon, snQueue } from './nhacsale.js';
 import { insPick, insBlock, insParse, insLog, insBank, insRisk, insViet, insStyle, INS_HEAD, FUN, spName, insSplit } from './insight.js';
 
 const BOT = 'An Lành';
@@ -622,6 +623,12 @@ export async function zbotTick(x) {
     st.down = 1; await kvSet(x.db, 'zb_status', JSON.stringify(st));
     await telegram(x.env, '⚠️ <b>Trợ lý Zalo mất kết nối</b> từ ' + fmtDate(st.at, 'HH:mm dd/MM') + '.\n👉 Kiểm tra máy đang chạy trợ lý (bật máy, có mạng), xem zalo-bot/README.md.');
   }
+  if (!cfg.saleGroup && !cfg.salePick && st && st.groups) { // 📣 lần đầu: tự nhận nhóm sale (đúng 1 nhóm không phải nhóm khách, tên có "sale" / "kinh doanh" / "bán hàng") → báo Telegram, đổi ở CRM
+    const g = st.groups.filter(g => !cfg.groups.includes(g.id) && /sale|kinh doanh|bán hàng/i.test(g.name || ''));
+    if (g.length === 1) { cfg.saleGroup = g[0].id; cfg.salePick = 1; await kvSet(x.db, 'zb_cfg', JSON.stringify(Object.assign(await kvJson(x.db, 'zb_cfg', {}), { saleGroup: g[0].id, salePick: 1 })));
+      await telegram(x.env, '📣 <b>Trợ lý Zalo đã nhận nhóm sale</b>: ' + esc(g[0].name) + '\nTừ mai 8h (thứ 2–7) trợ lý nhắc chương trình + cách gửi khách, đăng bài trong nhóm này. Không chào, không trả lời ở nhóm sale.\n👉 Đổi / tắt: ' + CRM_URL + '/#tro-ly-zalo → ⚙️ Cài đặt → 📣 Nhóm sale'); }
+  }
+  try { await snTick(x, cfg, now); } catch (e) { console.error('snTick', e.message); } // 📣 nhắc chương trình trong nhóm sale (nhacsale.js, 14/12/2026)
   if (!cfg.on || !st || !x.env.ANTHROPIC_API_KEY) return; // chưa từng chạy chương trình Zalo → chưa soạn
   // soạn trước cfg.lead ngày (10/11/2026: 3 ngày, trước đây hôm nay + ngày mai) để nhân sự có 2–3 ngày duyệt
   const today = fmtDate(now, 'yyyyMMdd'), days = Array.from({ length: leadOf(cfg) + 1 }, (_, i) => addDay(today, i)), last = days[days.length - 1];
@@ -945,11 +952,23 @@ export async function crmZbot(x, u, d, crmLog) {
     return { ok: true, learnEd, edR: (await edCount(x, 'reply')).ids, manual, recallOk: !!(st && String(st.ver || '') >= RECALL_VER), cfg, status: st, posts, plan, prods, mix: Object.fromEntries(Object.entries(MIX).map(([k, v]) => [k, v.name])), log, open, lib, funnel, act, actDays, trial: TIME_TRIAL, trialRes, days: upcoming(fmtDate(now, 'yyyyMMdd'), 45, baseTheme), stats, users, err: await kvGet(x.db, 'zb_write_err'), planErr: await kvGet(x.db, 'zb_plan_err'), key: !!x.env.ZBOT_KEY, aiOn: !!x.env.ANTHROPIC_API_KEY, now,
       insG: (await insBank(x)).map(g => ({ id: g.id, name: g.name, on: g.on, tn: g.tensions.slice(0, 30) })) };
   }
+  if (a === 'zb_sale_preview' || a === 'zb_sale_send') { // 📣 xem trước / gửi ngay tin nhắc nhóm sale
+    const cfg = await zCfg(x), now = Date.now(), text = await snMorning(x, now) || await snDdAfternoon(x, now);
+    if (a === 'zb_sale_preview') return { ok: true, text, dd: await snDdAfternoon(x, now) };
+    if (!cfg.saleGroup) return { ok: false, error: 'Chưa chọn nhóm sale.' };
+    if (!text) return { ok: false, error: 'Hôm nay chưa có ưu đãi hay dịp nào để nhắc.' };
+    await snQueue(x, cfg.saleGroup, text, now); await crmLog(x, u, 'Gửi tin nhắc nhóm sale', '', '', '', text.slice(0, 200));
+    return { ok: true };
+  }
   if (a === 'zb_cfg') {
     const cfg = await zCfg(x), c = d.cfg || {};
     for (const k of ['on', 'welcome', 'answer', 'announce', 'approve', 'approveAll', 'spam', 'spamKick']) if (c[k] !== undefined) cfg[k] = !!c[k];
     if (c.mode === 'auto' || c.mode === 'approve') cfg.mode = c.mode;
     if (Array.isArray(c.groups)) cfg.groups = c.groups.map(String).slice(0, 10);
+    if (c.saleGroup !== undefined) { cfg.saleGroup = String(c.saleGroup || '').slice(0, 40); cfg.salePick = 1; } // salePick: đã chọn (kể cả chọn Không gửi) → không tự nhận lại // 📣 nhóm sale (nội bộ): chỉ đăng tin nhắc, không chăm sóc như nhóm khách
+    if (cfg.saleGroup) cfg.groups = cfg.groups.filter(g => g !== cfg.saleGroup);
+    if (c.saleRemind !== undefined) cfg.saleRemind = !!c.saleRemind;
+    if (c.saleAt !== undefined) { const t = okTime('sang', c.saleAt); if (!t) return { ok: false, error: 'Giờ nhắc nhóm sale cần trong khoảng 6:00–11:59.' }; cfg.saleAt = t; }
     if (c.maxHour !== undefined) cfg.maxHour = Math.max(1, Math.min(30, Number(c.maxHour) || 8));
     if (c.lead !== undefined) cfg.lead = Math.max(1, Math.min(3, Number(c.lead) || 3)); // soạn trước 1–3 ngày
     if (c.planAuto !== undefined) cfg.planAuto = !!c.planAuto;

@@ -342,6 +342,11 @@ Bấm **⚙️ Cài đặt trợ lý** để mở.
 
 **Bật trợ lý** (số 1): bỏ tích thì trợ lý im lặng hoàn toàn. Trợ lý nói sai, cần dừng gấp thì bỏ tích ô này, rồi bấm **Lưu cài đặt** ở cuối.
 
+**📣 Nhóm sale (nội bộ)**: chọn nhóm Zalo của sale (nhóm có chữ "sale", "kinh doanh" hoặc "bán hàng" trong tên thì trợ lý tự chọn). Trợ lý chỉ đăng tin nhắc vào nhóm này, không chào, không trả lời:
+- **8h sáng thứ 2–7**: ưu đãi đang chạy, hôm nay gửi khách dịp gì, ngày mai có gì, 3 bước gửi khách trong CRM và nhắc đăng bài. Hôm nào không có ưu đãi hay dịp thì không nhắn. Chủ nhật chỉ nhắn khi có Ngày Đôi.
+- **16h đúng Ngày Đôi**: đơn web tới giờ, còn mấy suất quà, nhắc gửi nốt khách trước 21h.
+- **👀 Xem trước tin hôm nay** để đọc trước, **📤 Gửi ngay vào nhóm sale** để gửi luôn. Muốn đổi giờ thì sửa ô **Nhắc hằng ngày lúc** (6:00–11:59), muốn tắt thì bỏ tích ô đó, rồi bấm **Lưu cài đặt**.
+
 **🚫 Tự ẩn tin rác** và **⛔ Chặn người gửi tin rác khỏi nhóm**: mặc định bật. Thấy trợ lý chặn nhầm nhiều thì bỏ tích ô ⛔ (trợ lý vẫn ẩn tin, Telegram báo để bạn tự quyết). Xem lại các lần chặn ở **Nhật ký → 🚫 Tin rác**.
 
 ## Chọn giờ nào tự đăng, giờ nào chờ duyệt

@@ -51,8 +51,8 @@ export async function ddOffer(x, at) {
 }
 
 /** Web gọi: còn bao nhiêu suất quà "N đơn đầu" hôm nay */
-export async function ddStatus(x) {
-  const day = ddDay(); if (!day) return { on: false };
+export async function ddStatus(x, at) { // at: mốc thời gian (mặc định bây giờ; nhacsale.js truyền giờ chạy)
+  const day = ddDay(at); if (!day) return { on: false };
   const c = await ddCfg(x); if (!c.enabled) return { on: false };
   const used = Number(await kvGet(x.db, 'dd_' + day.key)) || 0, n = num(c.first_n);
   return { on: true, label: day.label, n, left: Math.max(0, n - used) };

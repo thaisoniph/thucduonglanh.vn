@@ -11967,7 +11967,11 @@
     var ZPO = h; h = '';
     h += '<details class="box zb-set" id="zbSet" open><summary><b>⚙️ Cài đặt trợ lý</b></summary>' +
       ck('on', 'Bật trợ lý', 'Tắt thì trợ lý im lặng hoàn toàn (không chào, không trả lời, không đăng).') +
-      '<p class="zb-sub"><b>Nhóm trợ lý chăm sóc</b></p>' + (sg.length ? sg.map(function (x) { return '<label class="zb-ck"><input type="checkbox" data-zbg="' + esc(x.id) + '"' + (c.groups.indexOf(x.id) >= 0 ? ' checked' : '') + '><span><b>' + esc(x.name) + '</b><small>' + x.total + ' người' + (x.admin ? ' · trợ lý là phó nhóm' : ' · ⚠️ trợ lý chưa là phó nhóm') + '</small></span></label>'; }).join('') : '<p class="small muted">Trợ lý chưa chạy hoặc chưa ở nhóm nào. Thêm tài khoản “Trợ lý An Lành” vào nhóm và đặt làm phó nhóm.</p>') +
+      '<p class="zb-sub"><b>Nhóm trợ lý chăm sóc</b></p>' + (sg.length ? sg.filter(function (x) { return x.id !== c.saleGroup; }).map(function (x) { return '<label class="zb-ck"><input type="checkbox" data-zbg="' + esc(x.id) + '"' + (c.groups.indexOf(x.id) >= 0 ? ' checked' : '') + '><span><b>' + esc(x.name) + '</b><small>' + x.total + ' người' + (x.admin ? ' · trợ lý là phó nhóm' : ' · ⚠️ trợ lý chưa là phó nhóm') + '</small></span></label>'; }).join('') : '<p class="small muted">Trợ lý chưa chạy hoặc chưa ở nhóm nào. Thêm tài khoản “Trợ lý An Lành” vào nhóm và đặt làm phó nhóm.</p>') +
+      (sg.length ? '<p class="zb-sub"><b>📣 Nhóm sale (nội bộ)</b></p><p class="small muted" style="margin:0 0 6px">Trợ lý chỉ đăng <b>tin nhắc chương trình</b> vào nhóm này: 8h sáng thứ 2–7 (ưu đãi đang chạy, dịp cần gửi khách, cách gửi, nhắc đăng bài) và 16h đúng Ngày Đôi (đơn web tới giờ, nhắc gửi nốt). Không chào, không trả lời, không lọc tin ở nhóm sale. Hôm nào không có ưu đãi hay dịp thì không nhắn.</p>' +
+        '<label class="f"><span>Nhóm sale</span><select id="zbSaleG"><option value="">– Không gửi –</option>' + sg.filter(function (x) { return c.groups.indexOf(x.id) < 0; }).map(function (x) { return '<option value="' + esc(x.id) + '"' + (x.id === c.saleGroup ? ' selected' : '') + '>' + esc(x.name) + ' (' + x.total + ' người)</option>'; }).join('') + '</select></label>' +
+        '<label class="zb-ck"><input type="checkbox" id="zbSaleOn"' + (c.saleRemind !== false ? ' checked' : '') + '><span><b>Nhắc hằng ngày</b> lúc <input type="time" id="zbSaleAt" value="' + esc(c.saleAt || '08:00') + '" class="zb-time"></span></label>' +
+        '<div class="lq-btns"><button type="button" class="btn sm" data-zb="spv">👀 Xem trước tin hôm nay</button>' + (c.saleGroup ? '<button type="button" class="btn sm ghost" data-zb="ssend">📤 Gửi ngay vào nhóm sale</button>' : '') + '</div>' : '') +
       '<p class="zb-sub"><b>Việc trợ lý làm</b></p>' + ck('welcome', 'Chào người mới vào nhóm', 'Gọi tên @… , gộp người vào trong 1 phút thành 1 tin.') + ck('answer', 'Trả lời câu hỏi trong nhóm', 'Chờ 1,5 phút; đội ngũ (trưởng / phó nhóm) trả lời trước thì trợ lý thôi. Người gọi tên trợ lý thì trả lời ngay.') +
       ck('announce', 'Chúc mừng thành viên vừa nhận quà trên web', 'Chỉ tên Zalo + tên quà, không số điện thoại, không bệnh.') + ck('approve', 'Tự duyệt người xin vào nhóm đã để số trên web', 'Người lạ: báo Telegram để nhân sự duyệt tay. Cần bật “Duyệt thành viên” trong Zalo.') +
       ck('approveAll', 'Tự duyệt tất cả người xin vào (kể cả chưa để số)', '') +
@@ -12208,6 +12212,8 @@
         api('zb_regen', { id: id, day: p[0], slot: p[1], hint: hint, grp: grp }).then(after('AI đã viết lại ✓ Xem và sửa nếu cần.'), fail);
       });
     }
+    if (v[0] === 'spv') { t.disabled = true; return api('zb_sale_preview', {}).then(function (r) { t.disabled = false; modal('👀 Tin nhắc nhóm sale', '<div class="box"><p class="small muted" style="margin:0 0 8px">' + (r.text ? 'Tin trợ lý sẽ gửi lúc 8h hôm nay (số liệu tính tới lúc bấm):' : 'Hôm nay chưa có ưu đãi hay dịp nào nên trợ lý không nhắn.') + '</p>' + (r.text ? '<div style="white-space:pre-wrap">' + esc(r.text) + '</div>' : '') + '</div>' + (r.dd ? '<div class="box"><p class="small muted" style="margin:0 0 8px">Tin 16h Ngày Đôi:</p><div style="white-space:pre-wrap">' + esc(r.dd) + '</div></div>' : ''), '<button class="btn pri" data-close>Đóng</button>'); }, fail); }
+    if (v[0] === 'ssend') { if (!confirm('Gửi tin nhắc chương trình vào nhóm sale ngay bây giờ?')) return; t.disabled = true; return api('zb_sale_send', {}).then(after('Đã xếp tin ✓ Trợ lý gửi vào nhóm sale trong khoảng 1 phút.'), fail); }
     if (v[0] === 'cfg') {
       var box = t.closest('.zb-set'), cfg = { groups: [], slots: [] };
       $$('[data-zbc]', box).forEach(function (x) { cfg[x.getAttribute('data-zbc')] = x.checked; });
@@ -12216,6 +12222,7 @@
       cfg.maxHour = Number($('#zbMax', box).value) || 8;
       var ld = $('input[name="zbLead"]:checked', box); if (ld) cfg.lead = Number(ld.value);
       if (!$$('[data-zbg]', box).length) delete cfg.groups;
+      if ($('#zbSaleG', box)) { cfg.saleGroup = $('#zbSaleG', box).value; cfg.saleRemind = $('#zbSaleOn', box).checked; cfg.saleAt = $('#zbSaleAt', box).value; }
       t.disabled = true; return api('zb_cfg', { cfg: cfg }).then(after('Đã lưu cài đặt ✓ Trợ lý áp dụng trong khoảng 1 phút.'), fail);
     }
   });
