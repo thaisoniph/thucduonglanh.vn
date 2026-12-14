@@ -287,10 +287,11 @@ async function beCo(x, u, name) {
 
 /* ---------- Ưu đãi / thông điệp quảng cáo đang chạy: Marketing + Quản trị ghi, mọi người đọc (kv mkt_offers) */
 async function offersAll(x) { return (await kvJson(x.db, 'mkt_offers', [])) || []; }
-/** at = mốc thời gian (mặc định bây giờ): bài Zalo soạn trước 2–3 ngày lấy ưu đãi còn hạn tới ngày đăng */
-export async function offersLive(x, at) {
+/** at = mốc thời gian (mặc định bây giờ): bài Zalo soạn trước 2–3 ngày lấy ưu đãi còn hạn tới ngày đăng.
+ *  ahead = bài đăng (Zalo, Fanpage): hôm trước Ngày Đôi cũng có ưu đãi Ngày Đôi của ngày mai (bài báo trước, zday.js) */
+export async function offersLive(x, at, ahead) {
   const t0 = startOfDay(at || Date.now()), L = (await offersAll(x)).filter(o => !o.until || dayMs(o.until) >= t0);
-  try { const dd = await ddOffer(x, at); if (dd) L.unshift(dd); } catch (e) { console.error('ddOffer', e.message); } // 🎉 Ngày Đôi: tự có trong ưu đãi đang chạy đúng ngày (ngaydoi.js)
+  try { const dd = await ddOffer(x, at) || (ahead ? await ddOffer(x, (at || Date.now()) + 864e5) : null); if (dd) L.unshift(dd); } catch (e) { console.error('ddOffer', e.message); } // 🎉 Ngày Đôi: tự có trong ưu đãi đang chạy đúng ngày (ngaydoi.js)
   return L;
 }
 export async function crmOffers(x, u, d) {

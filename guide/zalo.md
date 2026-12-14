@@ -330,7 +330,7 @@ Trợ lý biết lịch âm và các ngày lễ lớn. Hôm đó bài đổi the
 - **Lễ âm lịch**: Tết (từ 30 Tết tới mùng 3), ông Công ông Táo, rằm tháng Giêng, Hàn thực, Giỗ Tổ, Phật đản, Đoan Ngọ, Vu Lan, Trung thu, rằm tháng 10.
 - **Lễ dương lịch**: 1/1, 27/2, 8/3, 30/4, 1/6, 28/6, 27/7, 2/9, 20/10, 20/11, đêm 24/12.
 
-Ngày lễ là bài 🔵 chúc mừng, **không bán hàng**. Vài ngày trước các dịp tặng quà (Tết, 8/3, Vu Lan, Trung thu, 20/10, 20/11) có thêm 1 bài 🟠 **gợi ý quà sức khỏe** (đăng **buổi tối**); Tết và Vu Lan có thêm 1 bài ⚪ kiến thức. Nếu ngày lễ rơi vào sáng Thứ 7 (bài bán), bài bán **dời sang sáng Chủ nhật**. Ngày đôi 11/11, 12/12 chỉ có bài bán khi Marketing đang chạy ưu đãi (CRM → Marketing → Ưu đãi).
+Ngày lễ là bài 🔵 chúc mừng, **không bán hàng**. Vài ngày trước các dịp tặng quà (Tết, 8/3, Vu Lan, Trung thu, 20/10, 20/11) có thêm 1 bài 🟠 **gợi ý quà sức khỏe** (đăng **buổi tối**); Tết và Vu Lan có thêm 1 bài ⚪ kiến thức. Nếu ngày lễ rơi vào sáng Thứ 7 (bài bán), bài bán **dời sang sáng Chủ nhật**. 🎉 **Ngày Đôi** (1/1, 2/2 … 12/12): trợ lý tự đăng 2 bài buổi tối, **tối hôm trước báo trước** và **tối đúng ngày nhắc lần cuối**, kéo khách vào web tự đặt để được miễn ship + quà (chỉ khi Ngày Đôi đang bật ở /admin → Cài đặt chung). Trùng dịp khác (Tết, tối 31/12…) thì nhường cho bài dịp đó.
 
 Xem trước các dịp trong 45 ngày tới: tab Zalo → **📅 Ngày lễ sắp tới**. Bài theo dịp có nhãn vàng **📅 tên dịp**. Những ngày này nên có **người thật** góp mặt: ví dụ ngày rằm chụp mâm cơm chay của đội ngũ đăng vào nhóm. Trợ lý cũng trả lời được khi khách hỏi hôm nay là ngày mấy âm lịch.
 

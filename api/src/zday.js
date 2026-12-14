@@ -4,7 +4,7 @@
  * thêm 1 bài 🟠 gợi ý quà (vài ngày trước, lúc khách cần mua thật) + với Tết, Vu Lan thêm 1 bài ⚪ kiến thức.
  * 11/11/2026 (khoá K133): bài bán (gợi ý quà, ngày đôi) đăng BUỔI TỐI, buổi sáng không bán. Dòng dưới là luật cũ, giờ không còn bài bán buổi sáng nên ít khi xảy ra.
  * Bài bán buổi sáng (sáng Thứ 7) bị ngày lễ chiếm chỗ → dời sang sáng hôm sau, nếu hôm sau là bài 🔵 thường và chưa có bài bán (bài bán buổi tối thì bỏ, tránh 2 bài bán liền nhau).
- * Ưu tiên: Tết > lễ có tên > mùng 1 / rằm > bài trước dịp quà > ngày đôi 11/11, 12/12 (chỉ khi Marketing có ưu đãi đang chạy).
+ * Ưu tiên: Tết > lễ có tên > mùng 1 / rằm > bài trước dịp quà > Ngày Đôi 1/1 … 12/12 (tối hôm trước + tối đúng ngày, chỉ khi Ngày Đôi đang bật).
  * Mỗi dịp: k = 'L d/m' (âm lịch, không tính tháng nhuận) · 'L d' (ngày âm d của mọi tháng, kể cả nhuận) · 'S d/m' (dương lịch).
  * Mỗi bài (parts): o = lệch bao nhiêu ngày so với ngày lễ (-1 = hôm trước), s = khung sang | toi, f = phễu, n = tên dịp, t = chủ đề gửi AI. */
 import { lunar, monthName } from './lunar.js';
@@ -15,6 +15,8 @@ const NO_SPIRIT = ' Không nói chuyện tâm linh, bói toán, ngày tốt xấ
 const GIFT = (what, who) => 'Gợi ý quà ' + what + ': 1–2 sản phẩm hợp làm quà sức khỏe cho ' + who + ' (vì sao hợp, cách dùng, quy cách, giá đúng tài liệu), ưu đãi đang chạy nếu có; nhắc đặt trên web được kiểm hàng trước khi nhận, freeship đơn từ 300k, nên đặt sớm vài ngày cho kịp (không hứa ngày giao cụ thể); để 1 link sản phẩm. Ấm áp, không thúc ép.';
 const WOMEN = day => 'Ngày ' + day + ': lời chúc các bà, các mẹ, các chị em trong nhóm; nhắc chị em dành chút thời gian chăm mình (ngủ đủ, ăn sáng đủ chất, vận động nhẹ); mời các anh gửi lời chúc tới người phụ nữ của mình.' + NO_SELL;
 const mon = c => monthName(c.l.m, c.l.leap);
+const DD_NAME = 'Ngày Đôi Sống Lành';
+const DD_HOW = 'Ưu đãi chỉ nói đúng như mục ƯU ĐÃI (dòng Ngày Đôi: điều kiện miễn ship, quà, số suất; KHÔNG tự thêm mức freeship 300k hay mã giảm giá). Chỉ áp dụng khi khách TỰ ĐẶT TRÊN WEB thucduonglanh.vn, không cần mã, quà tự vào đơn, được kiểm hàng trước khi nhận; đặt qua sale / gọi điện không áp dụng.';
 
 const EVENTS = [
   // ---------------------------------------------------------------- Tết Nguyên Đán (ngày lễ = mùng 1 tháng Giêng)
@@ -86,9 +88,12 @@ const EVENTS = [
     { o: 0, s: 'sang', f: 'TOFU', t: 'Ngày Nhà giáo Việt Nam 20/11: tri ân thầy cô; chúc các thầy cô trong nhóm; mời mọi người kể về 1 thầy cô mình nhớ mãi.' + NO_SELL }] },
   { id: 'noel', n: 'Đêm Giáng sinh', k: 'S 24/12', p: P.BIG, parts: [
     { o: 0, s: 'toi', f: 'TOFU', t: 'Đêm Giáng sinh: lời chúc an lành, ấm áp, sum vầy; gợi ý 1 thức uống ấm cho tối nay (trà gừng, sữa ấm…).' + NO_SELL }] },
-  // ---------------------------------------------------------------- ngày đôi mua sắm: chỉ đăng khi Marketing có ưu đãi đang chạy (CRM → Marketing → Ưu đãi)
-  ...['11/11', '12/12'].map(dm => ({ id: 'sale' + dm.slice(0, 2), n: 'Ngày đôi ' + dm, k: 'S ' + dm, p: P.SALE, offer: 1, parts: [
-    { o: 0, s: 'toi', f: 'BOFU', t: 'Ngày đôi ' + dm + ', nhiều nhà mua sắm: giới thiệu ưu đãi đang chạy (chỉ nói đúng như mục ƯU ĐÃI), sản phẩm hợp với ai; cách đặt trên web (được kiểm hàng trước khi nhận, freeship từ 300k); vui vẻ, không thúc ép; để 1 link sản phẩm.' }] }))
+  // ---------------------------------------------------------------- 🎉 Ngày Đôi 1/1 … 12/12 (14/12/2026, anh Sơn duyệt): web tự có ưu đãi (ngaydoi.js) → kéo khách về web đặt.
+  // Chỉ đăng khi Ngày Đôi đang bật (dd: 1 = cần ưu đãi id 'ngaydoi' trong danh sách ưu đãi; offersLive(x, at, true) có cả ưu đãi của ngày mai).
+  // 2 bài buổi tối: tối hôm trước báo trước (để khách kịp chuẩn bị) + tối đúng ngày nhắc lần cuối. Ưu tiên thấp nhất: trùng dịp khác (Tết, 31/12…) thì nhường.
+  ...Array.from({ length: 12 }, (_, i) => (i + 1) + '/' + (i + 1)).map(dm => ({ id: 'dd' + dm.split('/')[1], n: 'Ngày Đôi ' + dm, k: 'S ' + dm, p: P.SALE, offer: 1, dd: 1, parts: [
+    { o: -1, s: 'toi', f: 'BOFU', p: P.SALE, n: 'Báo trước Ngày Đôi ' + dm, t: 'Báo trước: NGÀY MAI ' + dm + ' là ' + DD_NAME + ', chỉ 1 ngày. ' + DD_HOW + ' Gợi ý nhà mình xem tủ đồ ăn còn gì sắp hết để mai đặt cho lợi; vui vẻ, không thúc ép; để 1 link sản phẩm (hoặc trang chủ web).' },
+    { o: 0, s: 'toi', f: 'BOFU', t: 'Hôm nay ' + dm + ' là ' + DD_NAME + ', chỉ còn tới hết hôm nay: nhắc lần cuối. ' + DD_HOW + ' Sản phẩm hợp với ai; vui vẻ, không thúc ép; để 1 link sản phẩm.' }] }))
 ];
 for (const e of EVENTS) { const [cal, dm] = e.k.split(' '), [d, m] = dm.split('/').map(Number); e.cal = cal; e.d = d; e.m = m || 0; }
 
@@ -132,11 +137,13 @@ function ctx(day) {
 const hit = (e, c) => e.cal === 'S' ? c.s.d === e.d && c.s.m === e.m : c.l.d === e.d && (!e.m || (c.l.m === e.m && !c.l.leap));
 const val = (v, c) => typeof v === 'function' ? v(c) : v;
 
+/** has = true/false hoặc danh sách ưu đãi đang chạy (offersLive). Dịp bán Ngày Đôi (dd) cần đúng ưu đãi 'ngaydoi'. */
+const offerOk = (e, has) => !e.offer || (Array.isArray(has) ? has.some(o => !e.dd || o.id === 'ngaydoi') : !!has);
 /** Bài theo dịp cho (ngày, khung): lấy dịp ưu tiên cao nhất, không có thì null */
 function pick(day, slot, hasOffer) {
   let best = null;
   for (const e of EVENTS) {
-    if (e.offer && !hasOffer) continue;
+    if (!offerOk(e, hasOffer)) continue;
     for (const p of e.parts) {
       if (p.s !== slot) continue;
       const c = ctx(addDay(day, -p.o)); if (!hit(e, c)) continue;

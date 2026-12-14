@@ -716,7 +716,7 @@ async function fpWrite(x, p, day, slot, hint, by, grp, fid) { // fid: viết l�
   const know = await kb(), prods = prodMap(know), wd = new Date(slotTime(day, '12:00') + TZ_MS).getUTCDay(), c = p.cfg;
   const si = Math.max(0, c.slots.indexOf(slot)), id = fid || p.id + '_' + day + '_' + slot.replace(':', '');
   // 📅 29/11/2026 (như nhóm Zalo): khung theo thứ + ngày lễ / rằm / mùng 1 (zday.js) · 📋 chủ đề trong kế hoạch (đã duyệt / nháp) · 🎁 ưu đãi đang chạy cho bài bán
-  const live = await fpOffers(x, p.id, slotTime(day, '12:00')), fr = fpFrame(day, slot, si, live.length > 0), pl = await fpPlanGet(x, id);
+  const live = await fpOffers(x, p.id, slotTime(day, '12:00')), fr = fpFrame(day, slot, si, live), pl = await fpPlanGet(x, id);
   const theme = pl && FUN[pl.f] ? Object.assign({}, fr, { f: pl.f }) : fr, lu = lunar(day), hh = Number(slot.slice(0, 2));
   const tod = hh < 9 ? 'sáng sớm' : hh < 11 ? 'buổi sáng' : hh < 13 ? 'buổi trưa' : hh < 18 ? 'buổi chiều' : 'buổi tối';
   // 📊 học từ số đo: bài cùng tầng của trang này nhiều / ít tương tác nhất trong 45 ngày (bình luận, chia sẻ nặng hơn thích)

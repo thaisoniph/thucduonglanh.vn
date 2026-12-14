@@ -36,7 +36,7 @@ export function fpFrame(day, slot, si, hasOffer) {
 }
 /** Ưu đãi đang chạy dùng được cho bài đăng trang (bỏ ưu đãi riêng của 1 quảng cáo, chỉ trang được chọn) */
 export async function fpOffers(x, pid, at) {
-  return (await offersLive(x, at)).filter(o => !(o.camps || []).length && (!(o.pages || []).length || o.pages.map(String).includes(String(pid))));
+  return (await offersLive(x, at, true)).filter(o => !(o.camps || []).length && (!(o.pages || []).length || o.pages.map(String).includes(String(pid))));
 }
 /** Chủ đề kế hoạch của 1 bài (đã duyệt hoặc nháp) */
 export async function fpPlanGet(x, id) {
@@ -50,7 +50,7 @@ export async function fpPlanMake(x, p, from, n, opt) {
   const fr = [];
   for (let i = 0; i < days; i++) {
     const day = addDay(from, i), live = await fpOffers(x, p.id, slotTime(day, '12:00'));
-    c.slots.forEach((sl, si) => fr.push({ id: p.id + '_' + day + '_' + sl.replace(':', ''), day, slot: sl, fr: fpFrame(day, sl, si, live.length > 0), live }));
+    c.slots.forEach((sl, si) => fr.push({ id: p.id + '_' + day + '_' + sl.replace(':', ''), day, slot: sl, fr: fpFrame(day, sl, si, live), live }));
   }
   const posts = {}; for (const r of await all(x.db, 'SELECT id, day, slot, topic, funnel, status, by_name FROM fp_posts WHERE page = ? AND day >= ? AND day <= ?', p.id, addDay(from, -10), addDay(to, 7))) posts[r.id] = r;
   const plans = {}; for (const r of await all(x.db, 'SELECT * FROM fp_plan WHERE page = ? AND day >= ? AND day <= ?', p.id, addDay(from, -7), addDay(to, 7))) plans[r.id] = r;

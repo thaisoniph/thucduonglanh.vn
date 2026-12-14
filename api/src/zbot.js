@@ -682,10 +682,10 @@ async function planTick(x, cfg, now) {
 async function frames(x, cfg, from, n) {
   const out = [];
   for (let i = 0; i < n; i++) {
-    const day = addDay(from, i), live = await offersLive(x, slotTime(day, '12:00'));
+    const day = addDay(from, i), live = await offersLive(x, slotTime(day, '12:00'), true);
     for (const sl of cfg.slots) {
       if (!sl.on) continue;
-      const fr = dayTheme(day, sl.id === 'toi' ? 'toi' : 'sang', baseTheme, live.length > 0);
+      const fr = dayTheme(day, sl.id === 'toi' ? 'toi' : 'sang', baseTheme, live);
       out.push({ id: day + '_' + sl.id, day, slot: sl.id, sl, fr, live, lock: !!(fr.ev || fr.quiz || fr.q) }); // 🔒 ngày lễ, đố vui tối Thứ 4 → đáp án sáng Thứ 5: giữ tầng
     }
   }
@@ -833,7 +833,7 @@ export async function zWrite(x, day, slot, hint, by, grp, other) { // other = �
   const recent = await all(x.db, "SELECT day, slot, topic, img FROM zb_posts WHERE topic != '' AND slot != 'chuc' ORDER BY day DESC LIMIT 20");
   const used = new Set(recent.flatMap(r => imgList(r.img))), lib = (await imgLib()).filter(i => !used.has(i.url)); // không lặp ảnh đã dùng gần đây
   // 📅 ngày lễ, rằm, mùng 1 (zday.js) thay chủ đề theo thứ; ngày đôi 11/11, 12/12 chỉ đăng khi có ưu đãi đang chạy. Ưu đãi tính tới ngày đăng (bài soạn trước 2–3 ngày)
-  const cfg = await zCfg(x), sang = slot !== 'toi', live = await offersLive(x, slotTime(day, '12:00')), fr = dayTheme(day, sang ? 'sang' : 'toi', baseTheme, live.length > 0), lu = lunar(day);
+  const cfg = await zCfg(x), sang = slot !== 'toi', live = await offersLive(x, slotTime(day, '12:00'), true), fr = dayTheme(day, sang ? 'sang' : 'toi', baseTheme, live), lu = lunar(day);
   // 📋 chủ đề trong kế hoạch (đã duyệt, hoặc nháp khi còn < 24 tiếng): giữ khung theo thứ / dịp, đổi tầng phễu thì bỏ các phần riêng của khung (đố vui, cảm nhận khách)
   const plRow = await first(x.db, "SELECT * FROM zb_plan WHERE id = ? AND status IN ('ok', 'draft') AND topic != ''", day + '_' + slot), pl = other ? null : plRow;
   const pf = pl && FUNNEL[pl.f] ? pl.f : fr.f, same = pf === fr.f;
@@ -841,7 +841,7 @@ export async function zWrite(x, day, slot, hint, by, grp, other) { // other = �
   // ưu đãi đang chạy (Marketing nhập ở CRM) cho bài bán hàng
   const offers = th.f === 'BOFU' ? live : [];
   // đố vui tối qua → sáng nay công bố đáp án
-  const quiz = th.quiz && !dayTheme(addDay(day, -1), 'toi', baseTheme, live.length > 0).ev ? await first(x.db, "SELECT text FROM zb_posts WHERE day = ? AND slot = 'toi'", addDay(day, -1)) : null; // tối qua là bài ngày lễ thì không có đố vui
+  const quiz = th.quiz && !dayTheme(addDay(day, -1), 'toi', baseTheme, live).ev ? await first(x.db, "SELECT text FROM zb_posts WHERE day = ? AND slot = 'toi'", addDay(day, -1)) : null; // tối qua là bài ngày lễ thì không có đố vui
   // ⏰ giờ đăng thật của bài (giờ riêng nhân sự đặt / giờ khung / giờ thử) → AI viết lời chào hợp buổi
   const sl0 = cfg.slots.find(z => z.id === slot) || { id: slot, at: sang ? '07:30' : '19:15' };
   // cảm nhận khách hàng thật (anh Sơn cho phép đăng trong nhóm 31/10/2026): lấy cái lâu chưa dùng nhất
