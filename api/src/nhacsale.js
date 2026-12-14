@@ -12,6 +12,7 @@ import { ddOcc, ddStats, ddStatus } from './ngaydoi.js';
 
 const WD = ['Chủ nhật', 'thứ 2', 'thứ 3', 'thứ 4', 'thứ 5', 'thứ 6', 'thứ 7'];
 const cut = (s, n) => { s = String(s || '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1).trim() + '…' : s; };
+const sent1 = t => { t = cut(t, 400); const i = t.search(/[.!?](\s|$)/); return i > 0 && i < 260 ? t.slice(0, i + 1) : cut(t, 220); }; // câu đầu = phần quan trọng của ưu đãi
 const dm = d => +d.slice(6, 8) + '/' + +d.slice(4, 6);
 const vn = t => new Date(t + TZ_MS);
 const hm = t => { const v = vn(t); return v.getUTCHours() * 60 + v.getUTCMinutes(); };
@@ -26,7 +27,7 @@ export async function snMorning(x, now) {
   if (!offers.length && !occ.length) return '';
   const until = o => o.until ? ' (tới ' + o.until.split('-').reverse().slice(0, 2).join('/') + ')' : '';
   const L = ['☀️ ' + WD[vn(now).getUTCDay()][0].toUpperCase() + WD[vn(now).getUTCDay()].slice(1) + ' ' + dm(day) + ' – việc gửi khách hôm nay'];
-  if (offers.length) L.push('', '🎁 Ưu đãi:', ...offers.slice(0, 4).map(o => '• ' + cut(o.title, 60) + until(o) + (o.text ? '\n   ' + cut(o.text, 220) : '')));
+  if (offers.length) L.push('', '🎁 Ưu đãi:', ...offers.slice(0, 4).map(o => '• ' + cut(o.title, 60) + until(o) + (o.text ? '\n   ' + sent1(o.text) : '')));
   if (send.length) L.push('', '📲 Gửi khách:', ...send.map(o => '• ' + o.n + (o.dd ? ' → mời khách cũ tự đặt trên web' : o.k === 'qua' ? ' → gợi ý quà' : ' → chỉ chúc, không bán')));
   if (soon.length) L.push('', '📅 Mai: ' + soon.map(o => o.n).join(', '));
   L.push('', '👉 Cách gửi:',
