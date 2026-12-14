@@ -98,6 +98,8 @@ Dùng cho TikTok, Reels, Shorts (video dọc), hoặc YouTube (chọn độ dài
 
 **Câu dễ nhớ:** thấy video hay thì lưu link, cần làm video thì lấy mẫu ra làm theo.
 
+Hướng dẫn đủ bước có hình: [Kho mẫu video](/huong-dan/kho-mau-video/).
+
 Mở **🎯 Insight & nội dung → thẻ 🎞 Kho mẫu video**. Đây là **1 kho chung** cho Thực Dưỡng Lành, Pet Lành và các dự án khác. Bấm tên dự án ở hàng nút trên cùng để chỉ xem mẫu của dự án đó (kèm mẫu Dùng chung).
 
 1. **Lưu mẫu:** bấm **➕ Thêm mẫu**, dán link video (Facebook, TikTok, YouTube, Instagram), chọn dự án hoặc để AI đoán, bấm **Lưu mẫu**. Khoảng 30 giây sau AI ghi sẵn: 3 giây đầu làm gì, các bước, vì sao hay, người thật quay hay AI làm được.

@@ -1315,3 +1315,118 @@ qcbm-crm:
         - ["btn", "🔄 Quét", ""]
       hi: 1
       text: "Xem số về <b>hôm nay / 7 ngày</b> và <b>% sale gọi được</b>. Dòng trạng thái 🟢 là đang nhận tốt, 🔴 thì báo Quản trị. Khách vừa điền mà chưa thấy thì bấm <b>🔄 Quét</b>."
+vm-vao:
+  title: Vào Kho mẫu video
+  steps:
+    - title: CRM Thực Dưỡng Lành
+      els:
+        - ["h", "Đăng nhập"]
+        - ["in", "Email của bạn", "ban@gmail.com"]
+        - ["btn", "Gửi mã đăng nhập", "g"]
+        - ["note", "Mã 6 số gửi về email, không cần mật khẩu"]
+      hi: 2
+      text: "Mở <b>crm.thucduonglanh.vn</b>. Gõ email rồi bấm <b>Gửi mã đăng nhập</b>. Mở email, gõ <b>mã 6 số</b> vào CRM."
+    - title: Insight & nội dung
+      els:
+        - ["h", "🎯 Insight & nội dung"]
+        - ["chips", ["📊 Xem kết quả", "✍️ Tự làm thêm", "🧠 Dạy trợ lý"], 1]
+        - ["card", "✍️ Tạo & chấm bài", "video, ảnh, offer, chấm", ""]
+        - ["card", "🎞 Kho mẫu video", "video hay của mọi dự án để học theo", "g"]
+      hi: 3
+      text: "Nhân sự Thực Dưỡng Lành: bấm <b>🎯 Insight</b> trên menu → nhóm <b>✍️ Tự làm thêm</b> → <b>🎞 Kho mẫu video</b>. Người của dự án khác vào thẳng kho, không cần bước này."
+    - title: Kho mẫu video
+      els:
+        - ["h", "🎞 Kho mẫu video"]
+        - ["chips", ["Tất cả", "Pet Lành", "Men vi sinh", "🌐 Chung"], 1]
+        - ["card", "Reels · Pet Lành", "3 giây đầu: chó bỏ ăn, chủ lo lắng", ""]
+        - ["card", "TikTok · 🌐 Dùng chung", "Bẽ mặt → lật ngược", ""]
+      hi: 1
+      text: "Bấm <b>tên dự án</b> ở hàng nút trên cùng để chỉ xem mẫu của dự án đó (kèm mẫu Dùng chung)."
+vm-luu:
+  title: Lưu 1 video hay vào kho
+  steps:
+    - title: Kho mẫu video
+      els:
+        - ["h", "🎞 Kho mẫu video"]
+        - ["btn", "➕ Thêm mẫu", "g"]
+        - ["note", "Thấy video hay: bấm ➕ Thêm mẫu, dán link"]
+        - ["card", "TikTok · 🌐 Dùng chung", "Bẽ mặt → lật ngược", ""]
+      hi: 1
+      text: "Bấm <b>➕ Thêm mẫu</b>."
+    - title: Thêm mẫu video
+      els:
+        - ["h", "➕ Thêm mẫu video"]
+        - ["in", "Link video (TikTok, Reels, YouTube, Facebook)", "https://tiktok.com/@…"]
+        - ["in", "Dự án", "Pet Lành"]
+        - ["in", "Vì sao thấy hay (không bắt buộc)", "mở đầu bằng câu hỏi"]
+        - ["btn", "➕ Lưu mẫu", "g"]
+      hi: 4
+      text: "Dán <b>link video</b>. Chọn <b>dự án</b> của bạn, hoặc <b>🌐 Dùng chung</b> nếu mọi dự án đều học được. Bấm <b>➕ Lưu mẫu</b>."
+    - title: Kho mẫu video
+      els:
+        - ["card", "TikTok · Pet Lành", "Vừa lưu · AI đang đọc…", "y"]
+        - ["note", "Khoảng 30 giây sau AI ghi sẵn:"]
+        - ["note", "3 giây đầu làm gì · các bước · vì sao hay"]
+        - ["note", "người thật quay hay AI làm được"]
+      hi: 0
+      text: "Khoảng <b>30 giây</b> sau, AI ghi sẵn cách làm của video: <b>3 giây đầu</b> làm gì, <b>các bước</b>, <b>vì sao hay</b>, cần người thật quay hay AI làm được."
+vm-lam-theo:
+  title: Nhờ AI viết kịch bản theo 1 mẫu
+  steps:
+    - title: Kho mẫu video
+      els:
+        - ["card", "TikTok · 🌐 Dùng chung", "Bẽ mặt → lật ngược · ✍️ đã làm theo 2", ""]
+        - ["btn2", "✍️ Làm theo mẫu", "✏️ Sửa", "g"]
+      hi: 1
+      text: "Chọn mẫu bạn thích, bấm <b>✍️ Làm theo mẫu</b>."
+    - title: Làm theo mẫu
+      els:
+        - ["h", "✍️ Làm theo mẫu"]
+        - ["in", "Dự án", "Pet Lành"]
+        - ["in", "Độ dài", "30 giây"]
+        - ["in", "Dự án này là gì (lần đầu)", "men vi sinh cho chó mèo…"]
+        - ["btn", "✍️ Viết kịch bản", "g"]
+      hi: 4
+      text: "Chọn <b>dự án</b> và <b>độ dài</b>. Bấm <b>✍️ Viết kịch bản</b>. Chờ khoảng 30–60 giây."
+    - title: Làm theo mẫu
+      els:
+        - ["card", "Kịch bản Pet Lành · 30 giây", "Cảnh 1 · Lời · Hình · Chữ trên màn hình", "g"]
+        - ["btn2", "📋 Copy kịch bản", "✍️ Viết lại", ""]
+        - ["note", "Kịch bản tự lưu vào mẫu (mục 📖)"]
+      hi: 1
+      text: "Đọc lại, sửa cho hợp. Bấm <b>📋 Copy kịch bản</b> để đem đi quay. Chưa ưng thì bấm <b>✍️ Viết lại</b>. Kịch bản tự lưu trong mẫu (mục <b>📖</b>)."
+vm-sao:
+  title: Đánh dấu ⭐ mẫu làm ra kết quả
+  steps:
+    - title: Kho mẫu video
+      els:
+        - ["card", "TikTok · 🌐 Dùng chung", "Bẽ mặt → lật ngược", ""]
+        - ["btn2", "⭐", "✍️ Làm theo mẫu", "g"]
+        - ["note", "Video làm theo ra nhiều view, ra đơn → bấm ⭐"]
+      hi: 1
+      text: "Video quay theo mẫu ra <b>nhiều view</b> hoặc <b>ra đơn</b> thì bấm <b>⭐</b> ở mẫu đó. Mẫu ⭐ lên đầu kho cho cả đội làm theo."
+    - title: Kho mẫu video
+      els:
+        - ["h", "🎞 Kho mẫu video"]
+        - ["card", "☑ ⭐ Chỉ mẫu đã làm theo hiệu quả", "Tích để chỉ xem mẫu đã ra kết quả", "g"]
+        - ["card", "⭐ TikTok · Dùng chung", "Bẽ mặt → lật ngược", ""]
+      hi: 1
+      text: "Muốn xem riêng mẫu đã ra kết quả: tích <b>⭐ Chỉ mẫu đã làm theo hiệu quả</b>."
+vm-du-an:
+  title: Thêm dự án và người của dự án
+  steps:
+    - title: Kho mẫu video
+      els:
+        - ["h", "🎞 Kho mẫu video"]
+        - ["btn2", "➕ Thêm mẫu", "✏️ Dự án & thành viên", ""]
+        - ["card", "TikTok · 🌐 Dùng chung", "Bẽ mặt → lật ngược", ""]
+      hi: 1
+      text: "Bấm <b>✏️ Dự án &amp; thành viên</b>."
+    - title: Dự án & thành viên
+      els:
+        - ["in", "Tên dự án", "Men vi sinh"]
+        - ["in", "Dự án này bán gì, cho ai", "men vi sinh cho người lớn…"]
+        - ["in", "Thành viên (mỗi dòng: email Tên)", "lan@gmail.com Chị Lan"]
+        - ["btn2", "➕ Thêm dự án", "Lưu", "g"]
+      hi: 3
+      text: "Dự án mới thì bấm <b>➕ Thêm dự án</b>. Ghi tên, vài dòng <b>bán gì, cho ai</b>, và email người của dự án (mỗi dòng: <b>email Tên</b>). Bấm <b>Lưu</b>. Người đó đăng nhập bằng email là vào được kho."
