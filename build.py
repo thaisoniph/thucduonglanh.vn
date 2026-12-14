@@ -1794,7 +1794,7 @@ def page_home():
 {home_origin()}
 <section class="parallax" style="background-image:url('/assets/img/brand/parallax-tea.webp')"><div class="container"><h2>{t("Dưỡng Thân – Tâm An<br>Bền Sức Khoẻ")}</h2></div></section>
 
-<section class="section"><div class="container">
+<section class="section" id="khach-noi"><div class="container">
   <h2 class="sec-title big">{fb_h}</h2>
   <div class="v-grid">{vid}</div>
   <div class="fb-strip">{fb}</div>
