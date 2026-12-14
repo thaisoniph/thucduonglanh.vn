@@ -55,6 +55,7 @@ import { mkToday } from './mktg.js';
 import { crmAsk, askAllowed } from './ask.js';
 import { crmMcp } from './mcp.js';
 import { saleDays } from './zday.js';
+import { ddOcc } from './ngaydoi.js';
 import { DEMO_EMAIL, DEMO_TOKEN } from './demo.js'; // 🧪 bản xem thử (env.DEMO)
 import { wbQueue, wbOrderQueue, wbStatusQueue, wbEditQueue, wbDeleteQueue, wbInfoQueue, wbOrderInfo, wbWebOrder, WB_SHORT } from './wb.js';
 
@@ -656,7 +657,7 @@ async function loadSmall(x, u, R, mode, adV) {
   const gonAll = await kvJson(x.db, 'gon_cfg', {}).catch(() => ({})) || {}; // 🌱 Mở dần tính năng (16/11/2026): Quản trị bật / tắt từng mục cho từng người
   return {
     ok: true, user: publicUser(u), gon: u.level >= 3 ? gonAll : { [u.email]: gonAll[u.email] || {} }, areas, sanOk, kho, khoSale, now: Date.now(), today: startOfDay(Date.now()), fbNew, users, prefs, tagColors, sources, ads, adV: ar.v, adRows: ar.rows, qrLinks,
-    occ: saleDays(fmtDate(Date.now() - 864e5, 'yyyyMMdd'), 5), // 🎉 dịp chúc khách hôm qua → 3 ngày tới (zday.js), CRM tự lọc theo ngày
+    occ: await ddOcc(x, saleDays(fmtDate(Date.now() - 864e5, 'yyyyMMdd'), 5)).catch(() => saleDays(fmtDate(Date.now() - 864e5, 'yyyyMMdd'), 5).filter(o => !o.dd)), // 🎉 dịp chúc khách hôm qua → 3 ngày tới (zday.js), CRM tự lọc theo ngày
     contacts: ct.reverse().map(contactOut), targets: tg.map(t => ({ month: t.month, name: t.name, amount: t.amount || 0, selfN: t.self_n || 0, by: t.by_name || '', at: t.at })),
     cycles: cy.filter(r => r.name).map(r => [r.name, r.variant || '', Number(r.days) || 0, r.basis || '']), templates: tp.filter(r => r.text).map(r => [r.when_txt || '', r.purpose || '', r.text]),
     rules: { backCost: Number(dash.backCost) || 0, ai: !!x.env.ANTHROPIC_API_KEY && u.role !== 'Marketing', vipOrders: R.vipOrders, vipSpent: R.vipSpent, atRisk: R.atRisk, coolDays: R.coolDays, shipDays: R.shipDays, shipFar: R.shipFar, famMin: R.famMin, poolDays: R.poolDays, poolNoCall: R.poolNoCall, poolIdle: R.poolIdle, poolMax: R.poolMax, selfOn: R.selfOn, poolOn: R.poolOn, otypes: OTYPES, commission, payplan, staffGuard, dash: u.level >= 3 || u.role === 'Marketing' || u.mkv || u.role === 'Kế toán' ? dash : null, ktCfg: await ktP, mktDoc, cost, opex, fin, ktLink: ktLink && ktLink.link ? ktLink : null, statuses: ORDER_STATUS, results: CARE_RESULTS, leadStatus: LEAD_STATUS, assignMode: mode, bot: BOT_USERNAME, ca, dl: await dlMap(x).catch(e => { console.error('dlMap', e.message); return {}; }), dla: u.level >= 2 ? await dlAppsNew(x).catch(() => 0) : 0, dlCaps: await dlCaps(x).catch(e => { console.error('dlCaps', e.message); return {}; }), lines: LINES.map(l => l[0]).concat(['Khác']) }

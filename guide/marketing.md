@@ -162,7 +162,7 @@ Sale cần biết quảng cáo đang hứa gì để nói đúng với khách.
 
 [[steps:mk-ud]]
 
-Ngày Đôi (1/1 … 12/12) tự có trong danh sách, kèm mẫu tin, không cần thêm tay. Offer AI viết ở trang Content cũng đưa vào đây bằng nút **➕ Đưa vào Ưu đãi**.
+Ngày Đôi (1/1 … 12/12) tự có trong danh sách, kèm mẫu tin, không cần thêm tay. Bên dưới có khung **📊 Kết quả Ngày Đôi gần đây** (3 lần gần nhất): số đơn khách tự đặt trên web (qua link sale, từ bài nhóm Zalo, Fanpage), so với cả ngày, và sale đã nhắn bao nhiêu khách, bao nhiêu khách đó đặt. Xem sau mỗi ngày đôi để biết cách nào ra đơn. Offer AI viết ở trang Content cũng đưa vào đây bằng nút **➕ Đưa vào Ưu đãi**.
 
 ## Việc 6: Tạo link và mã QR
 

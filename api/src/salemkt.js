@@ -2,7 +2,7 @@
 // mình chốt từng sản phẩm thế nào so với cả nhóm, gọi lại số mới nhanh hay chậm, và ưu đãi / thông điệp quảng cáo đang chạy (marketing ghi).
 // Nhân viên chỉ nhận số của chính mình + số tổng cả nhóm (không có tên người khác). Quản lý / Quản trị nhận đủ từng người.
 import { all, allIn, esc, kvGet, kvJson, kvSet, normPhone, nrm, isVoid, startOfDay, randHex, DAY } from './lib.js';
-import { ddOffer } from './ngaydoi.js';
+import { ddOffer, ddStats } from './ngaydoi.js';
 import { telegram } from './google.js';
 import { caCfg, caOf, crmUsers, SUPER_ADMIN } from './crm.js';
 
@@ -296,7 +296,7 @@ export async function offersLive(x, at, ahead) {
 }
 export async function crmOffers(x, u, d) {
   const a = d.action;
-  if (a === 'offers') { const L = await offersAll(x); try { const dd = await ddOffer(x); if (dd) L.unshift(dd); } catch (e) { } return { ok: true, list: L }; }
+  if (a === 'offers') { const L = await offersAll(x); try { const dd = await ddOffer(x); if (dd) L.unshift(dd); } catch (e) { } let st = null; if (u.level >= 2 || u.role === 'Marketing') try { st = await ddStats(x); } catch (e) { console.error('ddStats', e.message); } return { ok: true, list: L, dd: st }; }
   if (u.level < 2 && u.role !== 'Marketing') return { ok: false, error: 'Chỉ Marketing, Quản lý và Quản trị sửa được ưu đãi.' }; // 28/11/2026: + Quản lý (Thủy ghi chương trình QC cho trợ lý Fanpage)
   let L = await offersAll(x);
   if (a === 'offer_del') { L = L.filter(o => o.id !== d.id); await kvSet(x.db, 'mkt_offers', JSON.stringify(L)); return { ok: true, list: L }; }

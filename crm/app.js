@@ -1521,7 +1521,8 @@
    * Không tính là chăm sóc: không chiếm chỗ 30 khách / ngày, không đổi ngày chăm sóc. Quản lý đổi mẫu: Cài đặt → Mẫu tin, Thời điểm = tên dịp (vd "Chúc Tết", "Chúc rằm"). */
   var OCC_BDAY = 'Dạ [Tên] ơi, hôm nay là sinh nhật [Tên], em ở Thực Dưỡng Lành chúc [Tên] tuổi mới thật nhiều sức khỏe, bình an và niềm vui ạ 🎂';
   var OCC_TIP = { close: 'Lời chúc, không chào bán. Gửi <b>khách thân</b> (VIP, mua từ 2 lần). Không bắt buộc, gửi được bao nhiêu thì gửi.', all: 'Lời chúc, không chào bán. Gửi khách đã mua và <b>khách hỏi chưa mua</b> (90 ngày), khách VIP trước.',
-    qua: 'Tin <b>gợi ý quà</b> (có nhắc mua): chỉ khách <b>đồng ý nhận ưu đãi</b> và khách hỏi chưa mua. Gửi trước ngày lễ để khách kịp đặt.', sn: 'Khách có ngày sinh hôm nay. Muốn tặng kèm quà nhỏ / ưu đãi thì hỏi quản lý.' };
+    qua: 'Tin <b>gợi ý quà</b> (có nhắc mua): chỉ khách <b>đồng ý nhận ưu đãi</b> và khách hỏi chưa mua. Gửi trước ngày lễ để khách kịp đặt.',
+    dd: 'Ưu đãi chỉ có khi khách <b>tự đặt trên web</b>. Tin có <b>link riêng của bạn</b> (giỏ điền sẵn đơn gần nhất): khách đặt qua link thì <b>đơn tính cho bạn</b> như đơn thường. Khách <b>sắp hết hàng</b> xếp trước. Gửi từ hôm trước để khách kịp chuẩn bị.', sn: 'Khách có ngày sinh hôm nay. Muốn tặng kèm quà nhỏ / ưu đãi thì hỏi quản lý.' };
   function occDay(n) { var v = vnDate(Date.now() + (n || 0) * DAY); return v.y + pad(v.m) + pad(v.d); }
   function occDm(d) { return d.slice(6, 8) + '/' + d.slice(4, 6); }
   function occSent(camp) { var o = {}; S.d.log.forEach(function (l) { if (l.what === 'Gửi lời chúc' && l.result === camp) o[String(l.ref).replace(/^'/, '')] = 1; }); return o; }
@@ -1533,7 +1534,8 @@
       if (!mineOk(c) || coldOf(c) || isStopped(c) || sent[c.phone]) return;
       if (o.k === 'sn' ? bdaySoon(c) !== 0 : o.k === 'qua' ? !c.consent : o.who === 'close' && !(isVip(c) || c.orders >= 2)) return;
       if (opt.z && !c.zalo) return;
-      seen[c.phone] = 1; out.push({ phone: c.phone, name: c.name, products: c.products || [], c: c, r: isVip(c) ? 0 : 1, spent: c.spent || 0 });
+      var run = o.dd && c.runout && c.runout > (c.last || 0) && c.runout >= today() - 30 * DAY && c.runout < today() + 21 * DAY; // 🎉 Ngày Đôi: khách sắp hết hàng trước
+      seen[c.phone] = 1; out.push({ phone: c.phone, name: c.name, products: c.products || [], c: c, r: o.dd ? (run ? 0 : 1) : isVip(c) ? 0 : 1, spent: o.dd && run ? -c.runout : c.spent || 0 });
     });
     if (o.who === 'all' && o.k !== 'sn' && opt.ld !== false) (S.d.leads || []).forEach(function (l) {
       var ph = normPhone(l.phone); if (!isOpenLead(l) || !leadMine(l) || seen[ph] || cust(ph) || sent[ph] || today() - dayStart(l.time || 0) > 90 * DAY) return;
@@ -1552,14 +1554,14 @@
     var cards = now.map(function (o, i) {
       var n = occPool(o, { z: o.k !== 'sn' }).length, done = Object.keys(occSent(o.camp)).length; total += n; // cùng bộ lọc mặc định với cửa sổ gửi
       var when = o.k === 'sn' ? 'hôm nay' : o.k === 'qua' ? 'dịp ' + occDm(o.ev) + ' · gửi tới ' + (o.to === d0 ? 'hết hôm nay' : occDm(o.to)) : (o.ev === d0 ? 'hôm nay' : 'ngày lễ ' + occDm(o.ev)) + (o.to > d0 ? ' · gửi tới ' + occDm(o.to) : '') + ' · âm lịch: ' + esc(o.lu || '');
-      return '<div class="occ-card occ-' + o.k + '"><div class="occ-h"><b>' + (o.k === 'sn' ? '🎂' : o.k === 'qua' ? '🎁' : '🎉') + ' ' + esc(o.n) + '</b><span class="small muted">' + when + '</span></div>' +
-        '<p class="small occ-tip">' + OCC_TIP[o.k === 'chuc' ? o.who : o.k] + '</p>' +
+      return '<div class="occ-card occ-' + o.k + '"><div class="occ-h"><b>' + (o.k === 'sn' ? '🎂' : o.dd ? '🎉' : o.k === 'qua' ? '🎁' : '🎉') + ' ' + esc(o.n) + (o.dd ? ' · mời khách đặt trên web' : '') + '</b><span class="small muted">' + when + '</span></div>' +
+        '<p class="small occ-tip">' + OCC_TIP[o.dd ? 'dd' : o.k === 'chuc' ? o.who : o.k] + '</p>' +
         (n ? '<button class="btn pri sm" data-occ="' + i + '">▶ Gửi lần lượt (' + n + ' người)</button>' : '<span class="small">✅ Đã gửi hết' + (done ? '' : ' (không có người phù hợp)') + '</span>') + (done ? ' <span class="small muted">đã gửi ' + done + '</span>' : '') + '</div>';
     }).join('');
-    var heads = soon.map(function (o) { return '<li>📅 <b>' + (o.from === d1 ? 'Ngày mai' : occDm(o.from)) + '</b>: ' + esc(o.n) + (o.k === 'qua' ? ' (gợi ý quà cho dịp ' + occDm(o.ev) + ')' : '') + '</li>'; }).join('') +
+    var heads = soon.map(function (o) { return '<li>📅 <b>' + (o.from === d1 ? 'Ngày mai' : occDm(o.from)) + '</b>: ' + esc(o.n) + (o.dd ? ' (nhắn khách đặt trên web ngày ' + occDm(o.ev) + ')' : o.k === 'qua' ? ' (gợi ý quà cho dịp ' + occDm(o.ev) + ')' : '') + '</li>'; }).join('') +
       (bT.length ? '<li>🎂 <b>Ngày mai</b> sinh nhật: ' + bT.slice(0, 6).map(function (c) { return esc(c.name || c.phone); }).join(', ') + (bT.length > 6 ? '… (' + bT.length + ' khách)' : '') + '</li>' : '');
     var sum = now.length ? now.map(function (o) { return o.n; }).join(' · ') : 'sắp tới: ' + soon.map(function (o) { return o.n; }).concat(bT.length ? ['sinh nhật'] : []).join(' · ');
-    var op = S.tdOpen ? total > 0 : S.f.gopen && 'occ' in S.f.gopen ? S.f.gopen.occ : now.some(function (o) { return o.k !== 'qua'; }) && total > 0; // ngày lễ / sinh nhật hôm nay: mở sẵn
+    var op = S.tdOpen ? total > 0 : S.f.gopen && 'occ' in S.f.gopen ? S.f.gopen.occ : now.some(function (o) { return o.k !== 'qua' || o.dd; }) && total > 0; // ngày lễ / sinh nhật / Ngày Đôi hôm nay: mở sẵn
     return '<section class="section"><details class="grp occ-grp" data-grp="occ"' + (op ? ' open' : '') + '><summary><span class="g-t">🎉 Dịp chúc khách</span>' + (total ? '<span class="count">' + total + '</span>' : '') + '<span class="g-tip">' + esc(sum) + '</span></summary>' +
       '<div class="occ-body">' + cards + (heads ? '<ul class="occ-soon small">' + heads + '</ul>' : '') + '<p class="small muted occ-foot">Gửi qua Zalo của bạn, rải trong ngày. Lời chúc không tính vào 30 khách chăm sóc mỗi ngày.</p></div></details></section>';
   }
@@ -15249,6 +15251,16 @@
     h += '<p class="small muted">' + (d.spend != null ? 'Chi phí quảng cáo: tổng ' + moneyShort(d.spend) + ' cho ' + d.n + ' số khách hỏi cả công ty (mỗi số ~' + moneyShort(d.cpl) + '), ' : 'Chi phí quảng cáo tính cho các số giao cho bạn, ') + 'không tính quảng cáo trên sàn và KOL. Cập nhật khoảng 30 phút một lần.</p>';
     return h;
   }
+  /** 📊 Kết quả 3 Ngày Đôi gần nhất (máy chủ ngaydoi.js ddStats, 14/12/2026): đơn khách tự đặt trên web + sale đã nhắn bao nhiêu khách, bao nhiêu khách đó đặt */
+  function ddStatsHtml(L) {
+    if (!L || !L.length) return '';
+    var row = function (r) { var w = r.web, src = [w.sale ? w.sale + ' qua link sale' : '', w.zl ? w.zl + ' từ bài nhóm Zalo' : '', w.fp ? w.fp + ' từ bài Fanpage' : ''].filter(String).join(', ');
+      return '<tr><td><b>' + esc(r.day.replace(/\/\d{4}$/, '')) + '</b><br><span class="small muted">' + esc(r.day.slice(-4)) + '</span></td><td>🌐 <b>' + w.n + '</b> đơn web' + (w.n ? ' · ' + moneyShort(w.t) : '') + (w.dd ? ' · ' + w.dd + ' đơn nhận quà Ngày Đôi' : '') + (src ? '<br><span class="small">' + esc(src) + '</span>' : '') +
+        '<br><span class="small muted">Cả ngày ' + r.all.n + ' đơn · ' + moneyShort(r.all.t) + (r.all.n ? ' · web ' + pct(w.n, r.all.n) + '%' : '') + '</span>' +
+        '<br><span class="small">📣 Sale nhắn <b>' + r.sent + '</b> khách' + (r.sent ? ' → <b>' + r.bought + '</b> khách đặt trong ngày (' + pct(r.bought, r.sent) + '%)' : '') + '</span></td></tr>'; };
+    return '<div class="box"><h3>📊 Kết quả Ngày Đôi gần đây</h3><table class="tg-help">' + L.map(row).join('') + '</table>' +
+      '<p class="small muted" style="margin:8px 0 0">Đơn web = khách tự đặt trên thucduonglanh.vn trong ngày đôi (đã trừ đơn huỷ / hoàn). Sale nhắn = số khách sale bấm ✅ Đã gửi ở 🎉 Dịp chúc khách (tab Hôm nay) cho dịp này. Mục tiêu: mỗi lần đơn web tăng, nhất là đơn qua link sale.</p></div>';
+  }
   /* ---------- Ưu đãi đang chạy: Marketing / Quản trị ghi ở tab Marketing, sale xem ở Khách hỏi và Hiệu quả */
   function offerList(L, edit) {
     L = L || []; var t0 = isoDate(Date.now());
@@ -15265,7 +15277,7 @@
     var c = S.offers;
     if ((!c || Date.now() - c.at > 600e3) && !S.offersBusy) {
       S.offersBusy = true;
-      api('offers', {}).then(function (j) { S.offers = { at: Date.now(), list: j && j.ok ? j.list : null }; }, function () { S.offers = { at: Date.now(), list: null }; })
+      api('offers', {}).then(function (j) { S.offers = { at: Date.now(), list: j && j.ok ? j.list : null, dd: j && j.ok ? j.dd : null }; }, function () { S.offers = { at: Date.now(), list: null }; })
         .then(function () { S.offersBusy = false; var v = route().view; if ((v === 'tiem-nang' || v === 'marketing' || v === 'fanpage') && !$('.modal')) render(); });
     }
     return c ? c.list : undefined;
@@ -15281,7 +15293,7 @@
     if (!isMkt() && lvl() < 2) return '';
     var L = offersGet();
     return '<div class="box"><div class="offer-h"><h3 style="margin:0">🎁 Ưu đãi / thông điệp đang chạy <small class="muted">(sale xem ở tab Khách hỏi)</small></h3><button class="btn sm pri" data-offer="new">＋ Thêm</button></div>' +
-      (L === undefined ? '<p class="muted">⏳ Đang tải…</p>' : L === null ? '<p class="muted">⚠️ Chưa tải được (máy chủ chưa cập nhật?).</p>' : offerList(L, true)) + '</div>';
+      (L === undefined ? '<p class="muted">⏳ Đang tải…</p>' : L === null ? '<p class="muted">⚠️ Chưa tải được (máy chủ chưa cập nhật?).</p>' : offerList(L, true)) + '</div>' + ddStatsHtml(S.offers && S.offers.dd);
   }
   /** Sửa ưu đãi (tab Marketing / Khách hỏi). 28/11/2026 gọn lại: 3 ô chính, phần cho sale cất trong "Thêm cho sale". Gắn quảng cáo nào thì làm ở 📘 Fanpage → 📣 Chương trình QC. */
   function offerEdit(id) {

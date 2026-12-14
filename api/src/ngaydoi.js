@@ -95,3 +95,31 @@ export function qtetApply(data, now) {
   cu.note = (cu.note ? cu.note + ' · ' : '') + '🧧 Quà Tết đặt sớm (trước 16/12): tặng 1 hũ ruốc rong biển, nhớ đóng kèm';
   return '1 hũ Ruốc Rong Biển Vị Sườn Non';
 }
+
+/** 📣 Dịp sale nhắn khách (zday.js saleDays, id dd1…dd12): điền {UD} = điều kiện ưu đãi hiện tại; Ngày Đôi tắt thì bỏ (14/12/2026) */
+export async function ddOcc(x, L) {
+  if (!L.some(o => o.dd)) return L;
+  const c = await ddCfg(x);
+  return L.filter(o => !o.dd || c.enabled).map(o => o.dd ? Object.assign({}, o, { t: o.t.replace('{UD}', ddText(c)) }) : o);
+}
+
+/** 📊 Kết quả 3 Ngày Đôi gần nhất (CRM → Marketing → Ưu đãi): đơn web trong ngày (có quà Ngày Đôi, qua link sale, từ bài nhóm Zalo / Fanpage),
+ *  so với mọi đơn trong ngày; sale đã nhắn bao nhiêu khách (nhật ký "Gửi lời chúc" của dịp), bao nhiêu khách đó đặt đơn trong ngày. */
+export async function ddStats(x, at) {
+  const now = at || Date.now(), v = new Date(now + VN), out = [];
+  const ok = "status NOT LIKE '%uỷ%' AND status NOT LIKE '%ủy%' AND status NOT LIKE '%oàn%'";
+  for (let y = v.getUTCFullYear(), m = v.getUTCMonth() + 1; out.length < 3; m--) {
+    if (!m) { m = 12; y--; }
+    const t0 = Date.UTC(y, m - 1, m) - VN; if (t0 > now) continue; // ngày đôi tháng này chưa tới
+    const t1 = t0 + 864e5, mm = String(m).padStart(2, '0'), camp = 'Ngày Đôi ' + m + '/' + m + ' ' + mm + '/' + mm + '/' + String(y).slice(2); // tên dịp như zday.js saleDays
+    const [w, a, s] = await Promise.all([
+      first(x.db, `SELECT count(*) n, coalesce(sum(total), 0) t, sum(note LIKE '%🎉 Ngày Đôi%') dd, sum(note LIKE '%🔗 Đặt qua link%') sale,
+        sum(source LIKE 'zalo / nhom%' OR first_source LIKE 'zalo / nhom%') zl, sum(source LIKE 'facebook / fanpage%' OR first_source LIKE 'facebook / fanpage%') fp
+        FROM orders WHERE time >= ? AND time < ? AND id LIKE 'TDL%' AND ${ok}`, t0, t1),
+      first(x.db, `SELECT count(*) n, coalesce(sum(total), 0) t FROM orders WHERE time >= ? AND time < ? AND ${ok}`, t0, t1),
+      first(x.db, `SELECT count(DISTINCT replace(ref, '''', '')) n, (SELECT count(DISTINCT o.phone) FROM orders o WHERE o.time >= ? AND o.time < ? AND ${ok.replace(/status/g, 'o.status')}
+        AND o.phone IN (SELECT replace(ref, '''', '') FROM logs WHERE what = 'Gửi lời chúc' AND result = ?)) b FROM logs WHERE what = 'Gửi lời chúc' AND result = ?`, t0, t1, camp, camp)]);
+    out.push({ day: m + '/' + m + '/' + y, web: { n: w.n || 0, t: w.t || 0, dd: w.dd || 0, sale: w.sale || 0, zl: w.zl || 0, fp: w.fp || 0 }, all: { n: a.n || 0, t: a.t || 0 }, sent: s.n || 0, bought: s.b || 0 });
+  }
+  return out;
+}

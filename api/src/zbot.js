@@ -28,7 +28,7 @@ import { kb, safe, workNow, vocHint, TRUTH_RULES, REF_RULES, REF_TXT, PHONE_RE }
 import { botRef } from './partner.js';
 import { offersLive } from './salemkt.js';
 import { lunar } from './lunar.js';
-import { dayTheme, upcoming, addDay, weekday } from './zday.js';
+import { dayTheme, upcoming, addDay, weekday, isDdDay } from './zday.js';
 import { insPick, insBlock, insParse, insLog, insBank, insRisk, insViet, insStyle, INS_HEAD, FUN, spName, insSplit } from './insight.js';
 
 const BOT = 'An Lành';
@@ -52,7 +52,7 @@ Bữa ăn: người Việt thường ăn sáng nhanh, mỗi người 1 bát / 1 
 const SLOT_NAME = { sang: 'Bài sáng', toi: 'Bài tối' };
 /** 🧪 Thử giờ đăng bài sáng (anh Sơn duyệt 05/11/2026): mỗi khung 1 tuần, cùng chủ đề theo thứ → so người tương tác trung bình rồi chốt 1 giờ */
 export const TIME_TRIAL = [{ from: '20261110', to: '20261116', slot: 'sang', at: '06:15' }, { from: '20261117', to: '20261123', slot: 'sang', at: '09:00' }];
-const slotAt = (sl, day) => { const t = TIME_TRIAL.find(z => z.slot === sl.id && day >= z.from && day <= z.to); return t ? t.at : sl.at; };
+const slotAt = (sl, day) => { if (sl.id === 'sang' && isDdDay(day)) return '11:30'; const t = TIME_TRIAL.find(z => z.slot === sl.id && day >= z.from && day <= z.to); return t ? t.at : sl.at; }; // 🎉 Ngày Đôi: bài khung sáng đăng 11:30 (bài trưa, zday.js)
 /** ⏰ Giờ đăng hợp lệ (10/11/2026: nhân sự hẹn giờ riêng từng bài): bài sáng 06:00–11:59, bài tối 12:00–21:45 (21h45–6h trợ lý không đăng). Trả 'HH:mm' hoặc '' nếu sai */
 export function okTime(slot, at) {
   const m = String(at || '').trim().match(/^(\d{1,2})[:hH](\d{2})$/); if (!m) return '';

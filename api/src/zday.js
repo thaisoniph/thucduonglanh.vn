@@ -90,9 +90,11 @@ const EVENTS = [
     { o: 0, s: 'toi', f: 'TOFU', t: 'Đêm Giáng sinh: lời chúc an lành, ấm áp, sum vầy; gợi ý 1 thức uống ấm cho tối nay (trà gừng, sữa ấm…).' + NO_SELL }] },
   // ---------------------------------------------------------------- 🎉 Ngày Đôi 1/1 … 12/12 (14/12/2026, anh Sơn duyệt): web tự có ưu đãi (ngaydoi.js) → kéo khách về web đặt.
   // Chỉ đăng khi Ngày Đôi đang bật (dd: 1 = cần ưu đãi id 'ngaydoi' trong danh sách ưu đãi; offersLive(x, at, true) có cả ưu đãi của ngày mai).
-  // 2 bài buổi tối: tối hôm trước báo trước (để khách kịp chuẩn bị) + tối đúng ngày nhắc lần cuối. Ưu tiên thấp nhất: trùng dịp khác (Tết, 31/12…) thì nhường.
+  // 3 lần chạm (14/12/2026): tối hôm trước báo trước + TRƯA đúng ngày (khung sáng, zbot dời giờ đăng sang 11:30 – ngoại lệ duy nhất của luật "sáng không bán", vì ưu đãi chỉ 1 ngày)
+  // + tối đúng ngày nhắc lần cuối. Ưu tiên thấp nhất: trùng dịp khác (Tết, 31/12, rằm…) thì nhường.
   ...Array.from({ length: 12 }, (_, i) => (i + 1) + '/' + (i + 1)).map(dm => ({ id: 'dd' + dm.split('/')[1], n: 'Ngày Đôi ' + dm, k: 'S ' + dm, p: P.SALE, offer: 1, dd: 1, parts: [
     { o: -1, s: 'toi', f: 'BOFU', p: P.SALE, n: 'Báo trước Ngày Đôi ' + dm, t: 'Báo trước: NGÀY MAI ' + dm + ' là ' + DD_NAME + ', chỉ 1 ngày. ' + DD_HOW + ' Gợi ý nhà mình xem tủ đồ ăn còn gì sắp hết để mai đặt cho lợi; vui vẻ, không thúc ép; để 1 link sản phẩm (hoặc trang chủ web).' },
+    { o: 0, s: 'sang', f: 'BOFU', n: 'Trưa Ngày Đôi ' + dm, t: 'Bài ban ngày (nhóm Zalo đăng 11h30, giờ nghỉ trưa): bài NGẮN (60–100 chữ), hôm nay ' + dm + ' là ' + DD_NAME + ', tới hết 23h59 hôm nay. ' + DD_HOW + ' Có quà "N đơn đầu tiên" thì mời bấm link xem trên web còn bao nhiêu suất (web hiện số suất còn lại thật, bài KHÔNG tự ghi số suất còn). Tính sẵn cho khách khoản được lợi bằng tiền đồng nếu mục ƯU ĐÃI có đủ số. Có 3 bước đặt: bấm link → chọn món, Đặt hàng → điền tên, số điện thoại, địa chỉ (quà tự vào đơn). Ai ngại thao tác cứ nhắn riêng nhân viên để được hướng dẫn. Để 1 link sản phẩm.' },
     { o: 0, s: 'toi', f: 'BOFU', t: 'Hôm nay ' + dm + ' là ' + DD_NAME + ', chỉ còn tới hết hôm nay: nhắc lần cuối. ' + DD_HOW + ' Sản phẩm hợp với ai; vui vẻ, không thúc ép; để 1 link sản phẩm.' }] }))
 ];
 for (const e of EVENTS) { const [cal, dm] = e.k.split(' '), [d, m] = dm.split('/').map(Number); e.cal = cal; e.d = d; e.m = m || 0; }
@@ -124,6 +126,14 @@ const SALE = {
   ram: [{ k: 'chuc', o: 0, to: 0, who: 'close', n: c => 'Chúc rằm ' + mon(c), t: c => 'Dạ [Tên] ơi, hôm nay rằm ' + mon(c) + ', em chúc [Tên] và gia đình ngày rằm bình an, an lạc ạ 🌕' }]
 };
 
+// 🎉 Ngày Đôi (14/12/2026): sale nhắn Zalo riêng khách cũ (đồng ý nhận ưu đãi; who 'cu' = không gửi khách hỏi chưa mua vì tin nói "đang dùng") từ hôm trước tới hết ngày, link riêng của sale ([Link]: giỏ điền sẵn đơn gần nhất, đơn tính cho sale).
+// {UD} = điều kiện ưu đãi lúc gửi (crm.js → ngaydoi.js ddOcc điền; Ngày Đôi tắt thì bỏ dịp này).
+for (let m = 1; m <= 12; m++) SALE['dd' + m] = [{ k: 'qua', o: -1, to: 0, dd: 1, who: 'cu', n: 'Ngày Đôi ' + m + '/' + m,
+  t: 'Dạ [Tên] ơi, em báo để [Tên] khỏi lỡ ạ: ngày ' + m + '/' + m + ' bên em có ' + DD_NAME + ', chỉ 1 ngày thôi ạ: {UD}.\n[Tên] đang dùng [Sản phẩm], nếu nhà mình sắp hết thì hôm đó bấm link này đặt là quà tự vào đơn, không cần mã ạ: [Link]\nCần em hướng dẫn đặt thì [Tên] nhắn em nha 🌿' }];
+
+/** Ngày dương lịch d/d (1/1 … 12/12) */
+export const isDdDay = day => +day.slice(4, 6) === +day.slice(6, 8);
+
 /** 'yyyyMMdd' ± n ngày (lịch dương) */
 export const addDay = (day, n) => { const t = new Date(Date.UTC(+day.slice(0, 4), +day.slice(4, 6) - 1, +day.slice(6, 8) + n)); return t.getUTCFullYear() + String(t.getUTCMonth() + 1).padStart(2, '0') + String(t.getUTCDate()).padStart(2, '0'); };
 export const weekday = day => new Date(Date.UTC(+day.slice(0, 4), +day.slice(4, 6) - 1, +day.slice(6, 8))).getUTCDay(); // 0 = Chủ nhật
@@ -149,7 +159,7 @@ function pick(day, slot, hasOffer) {
       const c = ctx(addDay(day, -p.o)); if (!hit(e, c)) continue;
       const pri = p.p || (p.o === 0 ? e.p : P.PRE);
       if (best && best.pri <= pri) continue;
-      best = { pri, f: p.f, t: val(p.t, c), ev: val(p.n || e.n, c), offer: !!e.offer };
+      best = { pri, f: p.f, t: val(p.t, c), ev: val(p.n || e.n, c), offer: !!e.offer, dd: !!e.dd };
     }
   }
   return best;
@@ -158,7 +168,7 @@ function pick(day, slot, hasOffer) {
 /** Chủ đề bài cho (ngày, khung). base(day, slot) = chủ đề theo thứ trong tuần. Trả về { f, t, ev?, quiz?, moved?, offer? } */
 export function dayTheme(day, slot, base, hasOffer) {
   const b = base(day, slot), e = pick(day, slot, hasOffer);
-  if (e) return { f: e.f, t: e.t, ev: e.ev, quiz: b.quiz, offer: e.offer }; // giữ cờ đố vui: sáng Thứ 5 vẫn công bố đáp án tối qua
+  if (e) return { f: e.f, t: e.t, ev: e.ev, quiz: b.quiz, offer: e.offer, dd: e.dd }; // giữ cờ đố vui: sáng Thứ 5 vẫn công bố đáp án tối qua
   if (slot !== 'sang') return b;
   const prev = addDay(day, -1), pb = base(prev, slot), pe = pb.f === 'BOFU' ? pick(prev, slot, hasOffer) : null;
   if (pe && pe.f !== 'BOFU' && b.f === 'TOFU' && (pick(day, 'toi', hasOffer) || base(day, 'toi')).f !== 'BOFU') return Object.assign({}, pb, { ev: 'Bài bán dời từ hôm qua vì ' + pe.ev, moved: 1 });
@@ -185,11 +195,11 @@ export function saleDays(from, n) {
       const ev = addDay(d, -k), c = ctx(ev); if (!hit(e, c)) continue;
       const id = e.id + '_' + sl.k + '_' + ev; if (got[id]) continue;
       const nm = val(sl.n, c);
-      got[id] = { id, k: sl.k, n: nm, camp: nm + ' ' + ev.slice(6, 8) + '/' + ev.slice(4, 6) + '/' + ev.slice(2, 4), t: val(sl.t, c), who: sl.who || 'all', from: addDay(ev, sl.o), to: addDay(ev, sl.to), ev, lu: c.l.text, p: e.p };
+      got[id] = { id, k: sl.k, dd: sl.dd ? 1 : 0, n: nm, camp: nm + ' ' + ev.slice(6, 8) + '/' + ev.slice(4, 6) + '/' + ev.slice(2, 4), t: val(sl.t, c), who: sl.who || 'all', from: addDay(ev, sl.o), to: addDay(ev, sl.to), ev, lu: c.l.text, p: e.p };
     }
   }
   const L = Object.values(got).sort((a, b) => a.p - b.p);
-  const keep = L.filter((a, i) => !L.slice(0, i).some(b => b.k === a.k && b.p < a.p && b.from <= a.to && a.from <= b.to));
+  const keep = L.filter((a, i) => !L.slice(0, i).some(b => b.k === a.k && !b.dd === !a.dd && b.p < a.p && b.from <= a.to && a.from <= b.to));
   return keep.sort((a, b) => a.from < b.from ? -1 : a.from > b.from ? 1 : a.p - b.p).map(({ p, ...r }) => r);
 }
 

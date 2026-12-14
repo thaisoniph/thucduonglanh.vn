@@ -222,6 +222,7 @@ Ngày lễ hoặc ngày sinh nhật khách, tab **Hôm nay** → thẻ **📞 Vi
 - **Ngày lễ lớn** (Tết, 8/3, 20/10, Vu Lan, Trung thu, năm mới): chúc mọi khách đã mua và khách hỏi chưa mua trong 90 ngày.
 - **Mùng 1, rằm, nghỉ lễ 30/4, 2/9, Ngày Gia đình 28/6**: chúc **khách thân** (VIP hoặc mua từ 2 lần). Không bắt buộc, gửi được bao nhiêu thì gửi.
 - **🎁 Gợi ý quà** (vài ngày trước Tết, 8/3, 20/10, Vu Lan, Trung thu, 20/11): tin có nhắc mua, nên chỉ gửi khách **đồng ý nhận ưu đãi** và khách hỏi chưa mua.
+- **🎉 Ngày Đôi** (1/1, 2/2 … 12/12): từ **hôm trước** tới hết ngày đôi, nhắn khách đã mua (đồng ý nhận ưu đãi) mời **tự đặt trên web** để được miễn ship + quà. Tin có **link riêng của bạn**, giỏ hàng điền sẵn đơn gần nhất: khách đặt qua link thì **đơn tính cho bạn** như đơn thường. Khách **sắp hết hàng** xếp đầu danh sách, nên gửi họ trước. Đặt qua bạn / gọi điện thì khách không được ưu đãi Ngày Đôi.
 - **🎂 Sinh nhật**: khách có ngày sinh hôm nay. Dòng **Ngày mai sinh nhật** báo trước để bạn chuẩn bị.
 
 Cách gửi:
