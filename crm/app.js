@@ -368,7 +368,7 @@
     if (!CFG.endpoint) return Promise.reject(new Error('Chưa cấu hình máy chủ.'));
     tries = tries || 0; var t0 = Date.now();
     // chờ tối đa 30 giây (việc nặng của quản trị 90 giây) rồi báo, không để vòng quay mãi (16/10/2026)
-    var ac = typeof AbortController === 'function' ? new AbortController() : null, wait = action === 'ins_score' ? 240e3 : action === 'ai_ask' ? 180e3 : /^(san_ai_(shop|dt|scread)|spf_write|vm_(add|use|redo)|ins_(video|import|find|offer|big|img|kw|stt|ststory|ytrun|vqrun|trendai)|zb_(regen|plan_make|plan_redo)|fp_(plan_make|plan_redo))$/.test(action) ? 180e3 : API_HEAVY.test(action) ? 90e3 : 30e3, tm = ac && setTimeout(function () { ac.abort(); }, wait);
+    var ac = typeof AbortController === 'function' ? new AbortController() : null, wait = action === 'ins_score' || action === 'ai_eval' ? 240e3 : action === 'ai_ask' ? 180e3 : /^(san_ai_(shop|dt|scread)|spf_write|vm_(add|use|redo)|ins_(video|import|find|offer|big|img|kw|stt|ststory|ytrun|vqrun|trendai)|zb_(regen|plan_make|plan_redo)|fp_(plan_make|plan_redo))$/.test(action) ? 180e3 : API_HEAVY.test(action) ? 90e3 : 30e3, tm = ac && setTimeout(function () { ac.abort(); }, wait);
     return fetch(CFG.endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), signal: ac ? ac.signal : undefined })
       .then(function (r) { clearTimeout(tm); return r.text().then(function (t) { return { t: t, st: r.status }; }); }, function (er) { clearTimeout(tm); var slow = er && er.name === 'AbortError', e0 = new Error(slow ? 'Máy chủ trả lời chậm quá ' + (wait / 1000) + ' giây. Bạn kiểm tra mạng rồi bấm lại nhé.' : 'Mất kết nối mạng. Bạn thử lại nhé.'); e0.net = true; throw e0; })
       .then(function (x) {
@@ -17118,26 +17118,40 @@
       var modT = j.byModel.length ? '<p style="margin:0 0 4px"><b>Theo mô hình AI</b> <span class="muted small">(30 ngày)</span></p><table class="bcdt" style="margin:0 0 12px"><tr><th>Mô hình</th><th>Tiền</th><th>Lượt</th></tr>' + j.byModel.map(function (r) { return '<tr><td>' + esc(r.model) + '</td><td>' + both(r.usd) + '</td><td>' + Number(r.n).toLocaleString('vi-VN') + '</td></tr>'; }).join('') + '</table>' : '';
       var dayT = j.byDay.length ? '<p style="margin:0 0 4px"><b>Từng ngày</b> <span class="muted small">(14 ngày)</span></p><table class="bcdt" style="margin:0 0 8px"><tr><th>Ngày</th><th>Tiền</th><th>Lượt</th></tr>' + j.byDay.slice().reverse().map(function (r) { return '<tr><td>' + d8(r.day) + '</td><td>' + both(r.usd) + '</td><td>' + Number(r.n).toLocaleString('vi-VN') + '</td></tr>'; }).join('') + '</table>' : '';
       // 🎛 chọn mô hình theo việc (20/11/2026, api ai_pick): Mặc định / Haiku / Sonnet / Opus + ước tính 30 ngày mỗi mô hình
-      var MN = { haiku: 'Haiku', sonnet: 'Sonnet', opus: 'Opus', cf: 'Cloudflare', mix: 'tuỳ việc' }, pick = j.pick || {}, def = j.def || {}, est = j.est || {}, pby = j.pickBy || {};
+      var MN = { haiku: 'Haiku', sonnet: 'Sonnet', opus: 'Opus', cf: 'Miễn phí', mix: 'tuỳ việc' }, pick = j.pick || {}, def = j.def || {}, est = j.est || {}, pby = j.pickBy || {};
       var pkKeys = Object.keys(j.muc || {}).filter(function (k) { return k !== 'khac'; }).sort(function (a, b) { var ea = est[a], eb = est[b], va = ea ? ea[pick[a] || def[a]] || ea.sonnet : -1, vb = eb ? eb[pick[b] || def[b]] || eb.sonnet : -1; return vb - va || String(j.muc[a]).localeCompare(String(j.muc[b])); });
       var pkRow = function (k) {
         var cur = pick[k] || '', eff = cur || def[k], e = est[k], d = def[k] || 'mix';
         var sel = '<select data-aipk="' + esc(k) + '" style="min-width:150px"><option value=""' + (cur ? '' : ' selected') + '>Mặc định (' + MN[d] + ')</option>' +
-          ['cf', 'haiku', 'sonnet', 'opus'].map(function (m) { return '<option value="' + m + '"' + (cur === m ? ' selected' : '') + '>' + { cf: '☁️ Cloudflare – rẻ nhất, kém hơn', haiku: 'Haiku – rẻ', sonnet: 'Sonnet – vừa', opus: 'Opus – mạnh nhất' }[m] + '</option>'; }).join('') + '</select>';
+          ['cf', 'haiku', 'sonnet', 'opus'].map(function (m) { return '<option value="' + m + '"' + (cur === m ? ' selected' : '') + '>' + { cf: '🆓 Miễn phí – Groq, Cloudflare…, lỗi thì Claude', haiku: 'Haiku – rẻ', sonnet: 'Sonnet – vừa', opus: 'Opus – mạnh nhất' }[m] + '</option>'; }).join('') + '</select>';
         var cost = e ? ['cf', 'haiku', 'sonnet', 'opus'].map(function (m) { var t = MN[m] + ' ' + vnd(e[m]); return m === eff ? '<b>' + t + '</b>' : '<span class="muted">' + t + '</span>'; }).join(' · ') + ' <span class="muted">(' + Number(e.n).toLocaleString('vi-VN') + ' lượt)</span>' : '<span class="muted">30 ngày qua chưa dùng</span>';
         var by = pby[k] && cur ? '<br><span class="muted">' + esc(pby[k].n || '') + ' đổi ' + fDate(pby[k].at) + '</span>' : '';
-        return '<tr><td>' + esc(j.muc[k]) + by + '</td><td>' + sel + '</td><td class="small">' + cost + '</td></tr>';
+        return '<tr><td>' + esc(j.muc[k]) + by + '</td><td>' + sel + '<br><button class="btn" style="margin-top:4px;font-size:12px" data-aiev="' + esc(k) + '">🧪 So sánh</button></td><td class="small">' + cost + '</td></tr>';
       };
       var pkT = '<div class="box" style="margin:0 0 12px"><p style="margin:0 0 4px"><b>🎛 Chọn mô hình AI cho từng việc</b></p>' +
-        '<p class="small" style="margin:0 0 8px"><b>☁️ Cloudflare</b> rẻ nhất (AI mở chạy trên Cloudflare, tiền tính vào gói Cloudflare, không trừ tiền Claude): câu chữ kém hơn, không tìm được trên mạng; Cloudflare lỗi thì tự dùng Claude. <b>Haiku</b> rẻ: trả lời nhanh, việc đơn giản. <b>Sonnet</b> vừa (đắt gấp ~20 lần Haiku): viết bài hằng ngày, tra số thường. <b>Opus</b> mạnh nhất (gấp ~2 lần Sonnet): việc cần nghĩ sâu, tính toán khó. ' +
+        '<p class="small" style="margin:0 0 8px"><b>🆓 Miễn phí</b> (14/12/2026): thử lần lượt Groq → Cloudflare → Gemini → OpenRouter, tất cả lỗi mới dùng Claude. Câu chữ kém hơn, không tìm được trên mạng. Việc có tin nhắn / số điện thoại / đơn của khách chỉ dùng Groq + Cloudflare (Gemini, OpenRouter miễn phí có thể lấy dữ liệu để huấn luyện). Bấm <b>🧪 So sánh</b> để chạy lại lần gần nhất của việc đó qua mọi AI cùng lúc, đọc rồi mới đổi. <b>Haiku</b> rẻ: trả lời nhanh, việc đơn giản. <b>Sonnet</b> vừa (đắt gấp ~20 lần Haiku): viết bài hằng ngày, tra số thường. <b>Opus</b> mạnh nhất (gấp ~2 lần Sonnet): việc cần nghĩ sâu, tính toán khó. ' +
         'Đổi xong có hiệu lực sau khoảng 1 phút. Mô hình chọn không làm được việc đó thì CRM tự dùng lại mô hình cũ, không hỏng việc.</p>' +
         '<p class="small muted" style="margin:0 0 6px">Cột bên phải: 30 ngày qua nếu cả việc đó dùng mô hình này thì tốn khoảng bao nhiêu (chữ đậm = đang dùng).</p>' +
-        '<div style="overflow-x:auto"><table class="bcdt" style="margin:0"><tr><th>Việc</th><th>Mô hình</th><th>30 ngày tốn khoảng</th></tr>' + pkKeys.map(pkRow).join('') + '</table></div></div>';
+        '<div style="overflow-x:auto"><table class="bcdt" style="margin:0"><tr><th>Việc</th><th>Mô hình</th><th>30 ngày tốn khoảng</th></tr>' + pkKeys.map(pkRow).join('') + '</table></div><div id="aiEvBox"></div></div>';
       box.innerHTML = top + form + tot + pkT + mucT + modT + dayT + '<p class="hint" style="margin:0">Tính theo bảng giá Anthropic (Haiku 5.5: 0,10$ / 1 triệu chữ vào, 0,50$ ra; Opus 5.5: 4$ / 20$). Lệch vài % so với hoá đơn thật là bình thường.' + (j.since ? ' Đếm từ ' + d8(j.since) + '.' : '') + '</p>';
       Array.prototype.forEach.call(box.querySelectorAll('[data-aipk]'), function (el) {
         el.onchange = function () {
           var k = el.getAttribute('data-aipk'), m = el.value; el.disabled = true;
           api('ai_pick', { muc: k, model: m }).then(function () { toast('Đã đổi ' + (j.muc[k] || k) + ' sang ' + (m ? MN[m] : 'mặc định') + '. Áp dụng sau khoảng 1 phút.'); aiuShow(); }, function (e) { el.disabled = false; toast(e.message, true); });
+        };
+      });
+      // 🧪 so sánh (14/12/2026, api ai_eval): mỗi AI 1 khung chữ, ghi thời gian + tiền, đọc rồi chọn ở ô Mô hình
+      var aiEvShow = function (ev) {
+        var bx = $('#aiEvBox'); if (!bx) return;
+        bx.innerHTML = '<p style="margin:12px 0 4px"><b>🧪 So sánh: ' + esc(j.muc[ev.muc] || ev.muc) + '</b> <span class="muted small">(lần chạy thật gần nhất, so lúc ' + fDateTime(ev.at) + (ev.priv ? ' · có dữ liệu khách nên không gửi Gemini / OpenRouter' : '') + ')</span></p>' +
+          ev.rows.map(function (r) { return '<div class="box" style="margin:0 0 8px' + (r.ok ? '' : ';opacity:.7') + '"><p style="margin:0 0 4px"><b>' + esc(r.name) + '</b> <span class="muted small">' + esc(r.model || '') + ' · ' + (r.ms / 1000).toFixed(1).replace('.', ',') + ' giây · ' + (r.vnd ? money(r.vnd) : '0đ') + '</span></p>' +
+            (r.err ? '<p class="small" style="margin:0 0 4px;color:var(--red)">⚠️ ' + esc(r.err) + '</p>' : '') + (r.text ? '<div class="small" style="white-space:pre-wrap;max-height:320px;overflow:auto">' + esc(r.text) + '</div>' : '') + '</div>'; }).join('');
+        bx.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+      Array.prototype.forEach.call(box.querySelectorAll('[data-aiev]'), function (el) {
+        el.onclick = function () {
+          var k = el.getAttribute('data-aiev'); el.disabled = true; el.textContent = '⏳ Đang chạy (≤ 2 phút)…';
+          api('ai_eval', { muc: k }).then(function (r) { el.disabled = false; el.textContent = '🧪 So sánh'; aiEvShow(r.ev); }, function (e) { el.disabled = false; el.textContent = '🧪 So sánh'; toast(e.message, true); });
         };
       });
       $('#aiuSave').onclick = function () {

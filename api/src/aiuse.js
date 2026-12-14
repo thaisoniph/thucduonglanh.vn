@@ -18,7 +18,8 @@ const PRICE = [
   ['claude-opus-4', 5, 25, 0.50, 6.25],
   ['claude-fable-5-2', 8, 40, 0.20, 10],
   ['claude-fable', 10, 50, 0.25, 12.5],
-  ['@cf/', 0, 0, 0, 0], // 🛟 AI dự phòng Workers AI (airelay.js cfBackup): Cloudflare tính tiền riêng, không trừ vào tiền Anthropic đã nạp
+  ['@cf/', 0, 0, 0, 0],
+  ['groq:', 0, 0, 0, 0], ['gemini', 0, 0, 0, 0], ['openrouter:', 0, 0, 0, 0], // 🆓 lớp miễn phí (airelay.js FREE_API, 14/12/2026): gói miễn phí, không tính tiền // 🛟 AI dự phòng Workers AI (airelay.js cfBackup): Cloudflare tính tiền riêng, không trừ vào tiền Anthropic đã nạp
 ];
 const HAIKU_BIG = ['claude-haiku-5-5', 0.50, 2.50, 0.05, 0.625];
 /** Nhãn mục (header x-tdl-muc mỗi client AI gửi kèm). */
@@ -28,6 +29,10 @@ export const MUC = {
   loikhach: '🗣 Kho lời khách (phân loại câu)', youtube: '▶️ Báo cáo tuần YouTube', hoi: '📊 Hỏi số liệu CRM', giaoviec: '✅ Bot giao việc đọc tin Telegram', 'tg-so': '📊 Hỏi số quảng cáo qua Telegram', huongdan: '📖 Hỏi trợ lý ở trang hướng dẫn', tuyendung: '🧑‍💼 AI đọc CV ứng viên', san: '🛒 Trợ lý sàn Shopee (sức khoẻ shop, đối thủ)', ketoan: '🧾 AI đọc chứng từ nhà cung cấp',
   'insight-anh': '📸 Câu lệnh tạo ảnh', 'insight-big': '💡 Big idea', 'insight-kw': '🔑 Lập từ khoá bài web', 'fb-ca-nhan': '👤 Bài Facebook cá nhân cho sale', chuyenkhach: '📚 Soạn nháp chuyện khách gỡ lời từ chối', khac: 'Khác',
 };
+
+/** 🆓 Việc KHÔNG có tin nhắn / số điện thoại / đơn của khách → được dùng cả Gemini, OpenRouter (gói miễn phí có thể lấy dữ liệu để huấn luyện).
+ * Việc ngoài danh sách (chat, Zalo, Fanpage trả lời, hỏi số liệu, lời khách, CV, chứng từ…) chỉ Groq + Cloudflare. Thêm việc mới mặc định là riêng tư. */
+export const AI_PUB = new Set(['zalo-bai', 'zalo-kh', 'fb-bai', 'fb-kh', 'fb-ca-nhan', 'web-bai', 'video', 'tt-bai', 'tt-video', 'yt-video', 'insight', 'insight-anh', 'insight-big', 'insight-kw', 'offer', 'chamdiem', 'youtube', 'huongdan']);
 
 /* 🎛 Chọn mô hình theo việc (20/11/2026, anh Sơn: "setup để anh chủ động chọn mô hình với từng loại công việc").
  * kv ai_models = { m: { <mục>: 'haiku' | 'sonnet' | 'opus' }, by: { <mục>: { n: tên, at } } }. Mục không có trong m = giữ mô hình code đang chọn (DEF).

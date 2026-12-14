@@ -74,8 +74,48 @@ r = await cz.messages.create({ model: 'claude-sonnet-5-5', max_tokens: 100, mess
 const cfa = new Anthropic({ apiKey: 'x', maxRetries: 0, fetch: aiFetch(env2), defaultHeaders: { 'x-tdl-muc': 'fanpage' } }); // việc khác vẫn Claude
 env2.AI.run = async () => ({ choices: [{ message: { content: 'không được gọi' } }] });
 r = await cfa.messages.create({ model: 'claude-haiku-5-5', max_tokens: 100, messages: [{ role: 'user', content: 'Hỏi' }] }); assert.equal(r.content[0].text, 'Claude đây');
-const { insSplit } = await import('../api/src/insight.js'); // bài Zalo / Fanpage: AI quên "---" vẫn tách ghi chú khỏi bài
+// 🆓 AI miễn phí trước (14/12/2026): Groq → Cloudflare → Gemini → OpenRouter; việc có dữ liệu khách bỏ Gemini / OpenRouter
+const { cfBackup, aiEval } = await import('../api/src/airelay.js');
+let hits = [], api = {};
+globalThis.fetch = async (u, init) => { const req = u instanceof Request ? u : new Request(u, init), h = new URL(req.url).hostname, b = await req.json().catch(() => ({}));
+  hits.push({ h, b }); const f = api[h]; if (f) return f(b);
+  return new Response(JSON.stringify({ id: 'm', type: 'message', role: 'assistant', model: 'claude-sonnet-5-5', content: [{ type: 'text', text: 'Claude đây' }], stop_reason: 'end_turn', usage: { input_tokens: 1000, output_tokens: 1000 } }), { headers: { 'content-type': 'application/json' } }); };
+const oai = t => new Response(JSON.stringify({ choices: [{ message: { content: t }, finish_reason: 'stop' }], usage: { prompt_tokens: 1, completion_tokens: 1 } }), { headers: { 'content-type': 'application/json' } });
+const bodyOf = (extra) => JSON.stringify(Object.assign({ model: 'claude-sonnet-5-5', max_tokens: 16000, system: 'Bạn viết bài', messages: [{ role: 'user', content: 'Viết bài' }] }, extra));
+const cfDown = { run: async () => { throw new Error('3040 capacity'); } };
+const env3 = { AI: { run: async () => ({ choices: [{ message: { content: 'Cloudflare viết' } }], usage: {} }) }, GROQ_API_KEY: 'g', GEMINI_API_KEY: 'm', OPENROUTER_API_KEY: 'o' };
+api['api.groq.com'] = () => oai('Groq viết');
+let j = await (await cfBackup(env3, bodyOf(), 'fb-bai')).json();
+assert.equal(j.content[0].text, 'Groq viết'); assert.equal(j.model, 'groq:openai/gpt-oss-120b'); // Groq đứng đầu
+assert.equal(hits[0].b.model, 'openai/gpt-oss-120b'); assert.equal(hits[0].b.max_tokens, 6000); assert.equal(hits[0].b.reasoning_effort, 'low'); // gói miễn phí 8.000 token / phút
+assert.match(hits[0].b.messages[0].content, /100% tiếng Việt/);
+api['api.groq.com'] = () => new Response('Request too large: TPM 8000', { status: 413 }); hits = [];
+j = await (await cfBackup(env3, bodyOf(), 'fb-bai')).json(); assert.equal(j.content[0].text, 'Cloudflare viết'); // Groq 413 → Cloudflare
+api['api.groq.com'] = () => oai('Groq viết 最好'); j = await (await cfBackup(env3, bodyOf(), 'fb-bai')).json(); assert.equal(j.content[0].text, 'Cloudflare viết'); // lẫn chữ Hán → lớp sau
+api['api.groq.com'] = () => new Response('busy', { status: 429 }); env3.AI = cfDown; let g = 0;
+api['generativelanguage.googleapis.com'] = () => ++g === 1 ? new Response('high demand', { status: 503 }) : oai('Gemini viết');
+hits = []; j = await (await cfBackup(env3, bodyOf(), 'fb-bai')).json();
+assert.equal(j.content[0].text, 'Gemini viết'); assert.equal(g, 2); assert.equal(j.model, 'gemini-2.5-flash'); // Gemini 503 → thử lại 1 lần sau 4 giây
+hits = []; assert.equal(await cfBackup(env3, bodyOf(), 'fanpage'), null); // tin nhắn khách: hết Groq + Cloudflare thì thôi, KHÔNG gửi Gemini / OpenRouter
+assert.deepEqual(hits.map(x => x.h), ['api.groq.com']);
+api['generativelanguage.googleapis.com'] = () => new Response('x', { status: 500 }); api['openrouter.ai'] = () => oai('OpenRouter viết');
+j = await (await cfBackup(env3, bodyOf(), 'zalo-kh')).json(); assert.equal(j.content[0].text, 'OpenRouter viết');
+// 🧪 so sánh: lời gọi thật gần nhất của việc → mọi lớp song song + Claude
+const kv3 = {}; const DB3 = { prepare: sql => ({ bind: (...a) => ({ first: async () => /FROM kv/.test(sql) && kv3[a[0]] ? { v: kv3[a[0]], exp: null } : null, run: async () => { if (/INSERT INTO kv/.test(sql)) kv3[a[0]] = a[1]; return {}; }, all: async () => ({ results: [] }) }) }), exec: async () => {}, batch: async () => [] };
+const env4 = Object.assign({}, env3, { DB: DB3, AI: { run: async () => ({ choices: [{ message: { content: 'Cloudflare viết' } }], usage: {} }) } });
+api['api.groq.com'] = () => oai('Groq viết');
+const cfb = new Anthropic({ apiKey: 'x', maxRetries: 0, fetch: aiFetch(env4), defaultHeaders: { 'x-tdl-muc': 'fb-bai' } });
+r = await cfb.messages.create({ model: 'claude-sonnet-5-5', max_tokens: 100, messages: [{ role: 'user', content: 'Viết bài Fanpage' }] }); assert.equal(r.content[0].text, 'Claude đây'); // chưa chọn Miễn phí → Claude
+assert.ok(kv3.ai_last_fb_bai === undefined && /Viết bài Fanpage/.test(kv3['ai_last_fb-bai'])); // giữ lời gọi gần nhất
+const ev = await aiEval(env4, 'fb-bai', 26500);
+assert.deepEqual(ev.rows.map(r => r.name), ['⚡ Groq', '☁️ Cloudflare', '☁️ Cloudflare', '✨ Gemini', '🔀 OpenRouter', '🟣 Claude']);
+assert.equal(ev.rows[0].text, 'Groq viết'); assert.equal(ev.rows[3].ok, false); assert.equal(ev.rows[5].text, 'Claude đây'); assert.ok(ev.rows[5].vnd > 0);
+assert.ok(JSON.parse(kv3['ai_eval_fb-bai']).rows.length === 6);
+assert.equal(await aiEval(env4, 'zalo', 26500), null); // việc chưa chạy lần nào → không có gì để so
+await cfb.messages.create({ model: 'claude-haiku-5-5', max_tokens: 100, messages: [{ role: 'user', content: 'Khách hỏi giá' }] }, { headers: { 'x-tdl-muc': 'fanpage' } });
+assert.deepEqual((await aiEval(env4, 'fanpage', 26500)).rows.map(r => r.name), ['⚡ Groq', '☁️ Cloudflare', '☁️ Cloudflare', '🟣 Claude']); // dữ liệu khách: không Gemini / OpenRouter
+await import('../api/src/index.js'); const { insSplit } = await import('../api/src/insight.js'); // nạp theo thứ tự như máy chủ thật (nạp thẳng insight.js vướng vòng fb.js ↔ insight.js) // bài Zalo / Fanpage: AI quên "---" vẫn tách ghi chú khỏi bài
 assert.deepEqual(insSplit('CHỦ ĐỀ: x\nẢNH: 2\n\nBài').map(v => v.trim()), ['CHỦ ĐỀ: x\nẢNH: 2', 'Bài']);
 assert.deepEqual(insSplit('CHỦ ĐỀ: x\n---\nBài'), ['CHỦ ĐỀ: x', 'Bài']); assert.deepEqual(insSplit('Chỉ bài'), ['', 'Chỉ bài']);
 assert.ok(!errs.some(e => /aiWatch|is not defined/.test(e)), errs.join('\n')); // báo Telegram không được hỏng
-console.log('✅ AI dự phòng: chữ, công cụ, ảnh, PDF có chữ + PDF scan, bài web (bỏ tìm kiếm), JSON, 2 lớp Cloudflare, ☁️ chọn Cloudflare trước cho từng việc; Claude chạy → không thay');
+console.log('✅ 🆓 Groq → Cloudflare → Gemini → OpenRouter (riêng tư bỏ Gemini/OpenRouter, 413/429/503, chữ Hán), 🧪 so sánh · AI dự phòng: chữ, công cụ, ảnh, PDF có chữ + PDF scan, bài web (bỏ tìm kiếm), JSON, 2 lớp Cloudflare, ☁️ chọn Cloudflare trước cho từng việc; Claude chạy → không thay');

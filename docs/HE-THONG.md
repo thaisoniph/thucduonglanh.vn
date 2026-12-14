@@ -136,6 +136,7 @@ Chủ dự án: anh Sơn (thaisoniph@gmail.com). Trả lời bằng tiếng Vi�
 - Không đăng nhập Tenten bằng mật khẩu.
 
 ## Việc còn chờ
+- 🆓 AI miễn phí (14/12/2026, HUONG-DAN.md mục 🆓): chờ anh dán khoá GROQ_API_KEY / GEMINI_API_KEY / OPENROUTER_API_KEY cho worker api (chưa có thì chỉ chạy lớp Cloudflare); chờ anh chấm 🧪 so sánh Soạn bài Fanpage.
 - Ảnh cho 4 sản phẩm: Trà Mâm Xôi, Bột Đậu Xanh Rau Má, Gafo Fucoidan, Fucoidan Progomax.
 - Brochure PDF: trang 32 còn hotline cũ, trang 19 có câu về công dụng DILVANG cần xem lại.
 - Google Doc hướng dẫn cũ (1tlyHeqy6JQ59ZBG0n-q1vI3pvHeAZCeFRo6GB9e1hG4) đã thay bằng trang web; anh Sơn cần thay nội dung Doc bằng link trang mới.

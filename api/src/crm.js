@@ -48,7 +48,8 @@ import { crmTb } from './thongbao.js';
 import { crmCamp } from './camp.js';
 import { crmGv } from './giaoviec.js';
 import { crmBt } from './bangtin.js';
-import { aiUsage, aiFund, aiPickSet } from './aiuse.js';
+import { aiUsage, aiFund, aiPickSet, MUC as AI_MUC } from './aiuse.js';
+import { aiEval } from './airelay.js';
 import { aiTeam } from './aiteam.js';
 import { crmPm } from './phongai.js';
 import { mkToday } from './mktg.js';
@@ -2859,6 +2860,12 @@ export async function crmApi(x, d, sync, mgr) {
   if (/^pm_(view|add|review|cancel|done|post)$/.test(a)) return crmPm(x, u, a, d); // 📣 Phòng Marketing AI: giao việc cho Lành trên Mac, duyệt kết quả (phongai.js, 16/11/2026)
   if (a === 'mk_today') return mkToday(x, u); // 👉 Việc hôm nay tab Marketing: Phát báo + kết quả Phòng AI chờ đăng (mktg.js, 27/11/2026)
   if (a === 'aiteam') return aiTeam(x, u); // 🤖 Đội nhân sự AI: mỗi trợ lý 1 thẻ (Quản lý + Quản trị, 14/11/2026, aiteam.js)
+  if (a === 'ai_eval') { // 🧪 so sánh AI miễn phí với Claude trên lời gọi thật gần nhất của 1 việc (14/12/2026, airelay.js aiEval); view = xem lại lần trước
+    if (u.level < 3) return { ok: false, error: 'Chỉ Quản trị so sánh được.' };
+    const m = String(d.muc || ''); if (!AI_MUC[m] || m === 'khac') return { ok: false, error: 'Không có việc này.' };
+    const ev = d.view ? await kvJson(x.db, 'ai_eval_' + m, null) : await aiEval(x.env, m, Number(await kvGet(x.db, 'ai_rate')) || 26500);
+    return ev ? { ok: true, ev } : { ok: false, error: d.view ? 'Chưa so sánh việc này lần nào.' : 'Việc này chưa chạy lần nào trong 14 ngày qua (từ 14/12/2026 mới bắt đầu giữ lời gọi để so sánh).' };
+  }
   if (a === 'ai_usage') return aiUsage(x, u, d); // 🤖 mức dùng & chi phí AI theo mục (Quản trị, 10/11/2026, aiuse.js)
   if (a === 'ai_pick') return aiPickSet(x, u, d); // 🎛 Quản trị chọn mô hình AI cho từng việc (20/11/2026)
   if (a === 'ai_fund') return aiFund(x, u, d); // ghi số tiền đã nạp Anthropic → tính tiền còn lại, nhắc sắp hết

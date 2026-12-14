@@ -6,15 +6,45 @@
  * (09/11 tài khoản hết tiền cả ngày: bài Zalo tối 09/11 + sáng 10/11 không được soạn, chỉ CRM ghi lỗi nhỏ, không ai biết.) */
 import { kvGet, kvSet, kvDel } from './lib.js';
 import { telegram } from './google.js';
-import { aiLog, aiPick } from './aiuse.js';
+import { aiLog, aiPick, AI_PUB, usdOf } from './aiuse.js';
 
 export class AiRelay {
   constructor(state, env) { }
   async fetch(req) {
     const url = new URL(req.url);
-    if (url.hostname !== 'api.anthropic.com') return new Response('forbidden', { status: 403 }); // chỉ chuyển tiếp tới Anthropic
+    if (!RELAY_HOSTS.includes(url.hostname)) return new Response('forbidden', { status: 403 }); // chỉ chuyển tiếp tới Anthropic + 3 nhà AI miễn phí
     return fetch(req);
   }
+}
+
+/* 🆓 AI miễn phí trước, Claude sau cùng (14/12/2026, như dinhminhthaison.com worker/aibackup.js). Lớp: ⚡ Groq gpt-oss-120b → ☁️ Cloudflare gpt-oss-120b
+ * → ☁️ Cloudflare Llama 4 Scout → ✨ Gemini 2.5 Flash → 🔀 OpenRouter gemma → Claude. Thiếu khoá (npx wrangler secret put GROQ_API_KEY / GEMINI_API_KEY /
+ * OPENROUTER_API_KEY) thì bỏ lớp đó. Gemini, OpenRouter gói miễn phí có thể lấy dữ liệu để huấn luyện (train) → chỉ dùng cho việc trong AI_PUB (aiuse.js),
+ * việc có tin nhắn / số / đơn của khách chỉ Groq + Cloudflare. Bài học bên cá nhân: Groq miễn phí 8.000 token / phút (bài dài lỗi 413 → rơi xuống lớp sau),
+ * Gemini hay 503 (thử lại 1 lần sau 4 giây), OpenRouter hay 429. Gọi qua AiRelay (Bắc Mỹ) vì máy chủ ở Hồng Kông bị Gemini chặn theo vùng.
+ * shortcut: tên mô hình viết cứng, nhà cung cấp đổi / bỏ mô hình miễn phí thì sửa FREE_API (lỗi chỉ làm rơi xuống lớp sau). */
+export const FREE_API = [
+  { key: 'GROQ_API_KEY', first: true, name: '⚡ Groq', url: 'https://api.groq.com/openai/v1/chat/completions', model: 'openai/gpt-oss-120b', id: 'groq:openai/gpt-oss-120b', cap: 6000 },
+  { train: true, key: 'GEMINI_API_KEY', name: '✨ Gemini', url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', model: 'gemini-2.5-flash', id: 'gemini-2.5-flash' },
+  { train: true, key: 'OPENROUTER_API_KEY', name: '🔀 OpenRouter', url: 'https://openrouter.ai/api/v1/chat/completions', model: 'google/gemma-4-31b-it:free', id: 'openrouter:google/gemma-4-31b-it:free' },
+];
+const RELAY_HOSTS = ['api.anthropic.com'].concat(FREE_API.map(p => new URL(p.url).hostname));
+export const ODD = /[⺀-鿿가-힯豈-﫿＀-￯Ѐ-ӿ฀-๿]/; // chữ Hán / Hàn / Nga / Thái, dấu câu toàn khổ: khách không đọc được → bỏ, thử lớp sau
+const relayOf = env => env.AI_RELAY ? env.AI_RELAY.get(env.AI_RELAY.idFromName('anthropic'), { locationHint: 'wnam' }) : null;
+/** Các lớp miễn phí theo thứ tự, mỗi lớp { name, model, run(inp, effort) → kết quả kiểu OpenAI }. Có ảnh → chỉ Llama 4 Scout (mô hình đọc ảnh). */
+function freeLayers(env, vision, priv) {
+  const cf = m => ({ name: '☁️ Cloudflare', model: m, run: (inp, re) => env.AI.run(m, m === CF_MODEL ? Object.assign({ reasoning_effort: re }, inp) : inp) });
+  if (vision) return env.AI ? [cf(CF_VISION)] : [];
+  const relay = relayOf(env), api = FREE_API.filter(p => env[p.key] && !(priv && p.train)).map(p => ({ name: p.name, model: p.id, first: p.first, run: async (inp, re) => {
+    const req = () => new Request(p.url, { method: 'POST', headers: { authorization: 'Bearer ' + env[p.key], 'content-type': 'application/json' },
+      body: JSON.stringify(Object.assign({}, inp, { model: p.model }, p.cap ? { max_tokens: Math.min(inp.max_tokens, p.cap) } : {}, p.model.includes('gpt-oss') ? { reasoning_effort: re } : {})) });
+    const go = () => relay ? relay.fetch(req()) : fetch(req());
+    let res = await go();
+    if (res.status === 503) { await new Promise(r => setTimeout(r, 4e3)); res = await go(); } // Gemini hay báo 503 "high demand" vài giây → thử lại 1 lần
+    if (!res.ok) throw new Error(res.status + ' ' + (await res.text()).slice(0, 200));
+    return res.json();
+  } })), cfs = env.AI ? [cf(CF_MODEL), cf(CF_VISION)] : [];
+  return api.filter(l => l.first).concat(cfs, api.filter(l => !l.first));
 }
 
 const ALERT_KEY = 'ai_alert', ALERT_TTL = 6 * 3600e3;
@@ -68,8 +98,8 @@ async function describe(env, imgs) {
  * để mọi trợ lý chạy tiếp không cần sửa. Làm được: chữ, công cụ (✨ Hỏi số liệu: tools / tool_use / tool_result ↔ function calling), ảnh (mô hình đọc ảnh),
  * PDF có chữ (đổi sang chữ trước), PDF scan (tách ảnh JPEG từng trang → mô hình đọc ảnh), công cụ tìm kiếm của Anthropic (bỏ đi + dặn không bịa số / link).
  * Không làm được: stream, PDF scan nén ảnh kiểu khác (Flate / JPX) → null (giữ lỗi cũ). */
-export async function cfBackup(env, body) {
-  if (!env.AI || typeof body !== 'string') return null;
+export async function cfBackup(env, body, muc, each) { // muc: việc (x-tdl-muc) → ngoài AI_PUB thì bỏ Gemini / OpenRouter; each: 🧪 so sánh, chạy song song mọi lớp
+  if (typeof body !== 'string' || !env.AI && !FREE_API.some(p => env[p.key])) return null;
   let j; try { j = JSON.parse(body); } catch (e) { return null; }
   if (j.stream || !(j.messages || []).length) return null;
   const blocks = c => typeof c === 'string' ? [{ type: 'text', text: c }] : Array.isArray(c) ? c : [];
@@ -115,16 +145,19 @@ export async function cfBackup(env, body) {
   const fmt = j.output_config && j.output_config.format, ct = (j.tools || []).filter(t => t.input_schema), st = (j.tools || []).filter(t => !t.input_schema);
   const sys = txt(sysB)
     + (st.length ? '\n\n(Lần này KHÔNG có công cụ tìm trên mạng. Không viết số liệu, nghiên cứu, trích dẫn hay đường link nào em không chắc chắn có thật; thiếu thì bỏ phần đó.)' : '')
+    + '\n\nViết 100% tiếng Việt có dấu. Không dùng chữ Hán / chữ Trung Quốc, không chêm tiếng Anh.' // 04/12 bên cá nhân: gpt-oss có lúc chêm chữ Trung
     + (fmt && fmt.schema ? '\n\nChỉ trả về đúng 1 khối JSON theo lược đồ sau, không thêm chữ nào khác:\n' + JSON.stringify(fmt.schema) : '');
-  const models = vision ? [CF_VISION] : [CF_MODEL, CF_VISION]; // 2 lớp: gpt-oss lỗi / trả rỗng → thử Llama 4 Scout (cũng làm được chữ + công cụ)
+  const layers = freeLayers(env, vision, !AI_PUB.has(muc)); // gpt-oss lỗi / trả rỗng → thử Llama 4 Scout (cũng làm được chữ + công cụ) → …
+  if (!layers.length) return null;
   const inp = { messages: (sys ? [{ role: 'system', content: sys }] : []).concat(out), max_tokens: Math.min(Math.max(Number(j.max_tokens) || 0, 4000), 16000) }; // gpt-oss nghĩ trước khi viết, phần nghĩ cũng tính vào max_tokens
   if (ct.length) {
     inp.tools = ct.map(t => ({ type: 'function', function: { name: t.name, description: t.description || '', parameters: t.input_schema } }));
     if (j.tool_choice && j.tool_choice.type === 'none') inp.tool_choice = 'none';
   }
   const eff = String(j.output_config && j.output_config.effort || 'medium'); // thử 30/11: gpt-oss nghĩ mức mặc định → bài Zalo sáng hết chỗ, chỉ ra chữ "CHỦ"; mức low vẫn đủ cho viết bài / trả lời
-  for (const model of models) try {
-    const r = await env.AI.run(model, model === CF_MODEL ? Object.assign({ reasoning_effort: /high|max/.test(eff) ? 'medium' : 'low' }, inp) : inp);
+  const re = /high|max/.test(eff) ? 'medium' : 'low';
+  const one = async l => { const t0 = Date.now(), model = l.model; try {
+    const r = await l.run(inp, re);
     const c = r && r.choices && r.choices[0], msg = c && c.message || {};
     let t = String(msg.content || r && r.response || '').replace(/[ \t]+$/gm, '').trim(); // gpt-oss hay để 2 dấu cách cuối dòng (xuống dòng kiểu markdown) → "---  " làm trợ lý không tách được phần ghi chú với bài
     if (t && fmt && fmt.schema) { const s2 = t.replace(/^```(?:json)?\s*|\s*```$/g, ''), a = s2.search(/[{[]/), z = Math.max(s2.lastIndexOf('}'), s2.lastIndexOf(']')); if (a > -1 && z > a) t = s2.slice(a, z + 1);
@@ -134,12 +167,15 @@ export async function cfBackup(env, body) {
       const f = k.function || k, raw = f.arguments; let a = {}; try { a = typeof raw === 'string' ? JSON.parse(raw || '{}') : raw || {}; } catch (e) { }
       return { type: 'tool_use', id: 'toolu_cf' + Date.now().toString(36) + n, name: f.name, input: a };
     }));
-    if (!content.length) continue;
+    if (!content.length) return { l, ms: Date.now() - t0, err: 'trả về rỗng' };
+    if (ODD.test(t)) return { l, ms: Date.now() - t0, err: 'lẫn chữ lạ', text: t };
     const u = r.usage || {}, tool = content.some(b => b.type === 'tool_use');
-    return new Response(JSON.stringify({ id: 'msg_cf_' + Date.now(), type: 'message', role: 'assistant', model, content,
+    return { l, ms: Date.now() - t0, text: t, res: new Response(JSON.stringify({ id: 'msg_cf_' + Date.now(), type: 'message', role: 'assistant', model, content,
       stop_reason: tool ? 'tool_use' : c && c.finish_reason === 'length' ? 'max_tokens' : 'end_turn', stop_sequence: null, usage: { input_tokens: u.prompt_tokens || 0, output_tokens: u.completion_tokens || 0 } }),
-      { status: 200, headers: { 'content-type': 'application/json' } });
-  } catch (e) { console.error('cfBackup', model, e && e.message); }
+      { status: 200, headers: { 'content-type': 'application/json' } }) };
+  } catch (e) { return { l, ms: Date.now() - t0, err: String(e && e.message || e).slice(0, 200) }; } };
+  if (each) return (await Promise.all(layers.map(one))).map(r => ({ name: r.l.name, model: r.l.model, ms: r.ms, ok: !!r.res, err: r.err || '', text: r.text || '' }));
+  for (const l of layers) { const r = await one(l); if (r.res) return r.res; console.error('cfBackup', l.name, l.model, r.err); }
   return null;
 }
 
@@ -185,16 +221,17 @@ async function count(env, url, res, muc) {
 export function aiFetch(env) {
   return async (url, init) => {
     // 29/11/2026: tạo đường nối mới cho từng lời gọi. Trước giữ 1 stub trong thư viện AI dùng chung: stub hỏng / thuộc lượt khác → mọi lần sau "Connection error."
-    const stub = env.AI_RELAY ? env.AI_RELAY.get(env.AI_RELAY.idFromName('anthropic'), { locationHint: 'wnam' }) : null;
+    const stub = relayOf(env);
     const i = init || {}, h = new Headers(i.headers || {}), muc = h.get('x-tdl-muc') || 'khac'; h.delete('x-tdl-muc');
     const send = body => stub ? stub.fetch(new Request(String(url), { method: i.method || 'GET', headers: h, body })) : fetch(url, Object.assign({}, i, { headers: h, body }));
     // 🎛 Quản trị chọn mô hình cho mục này (CRM → Cài đặt → 🤖 Chi phí AI) → đổi trường model; lỗi 400 thì gửi lại bằng mô hình gốc
     const isMsg = /\/v1\/messages(\?|$)/.test(String(url));
-    const backup = async why => { const b = isMsg ? await cfBackup(env, i.body) : null; if (b) { console.log('🛟 AI dự phòng', muc, why); await count(env, url, b, muc); } return b; };
+    const backup = async why => { const b = isMsg ? await cfBackup(env, i.body, muc) : null; if (b) { console.log('🛟 AI dự phòng', muc, why); await count(env, url, b, muc); } return b; };
     let body = i.body, swapped = false;
+    if (isMsg && muc !== 'khac' && env.DB && typeof body === 'string' && body.length < 9e5) await kvSet(env.DB, 'ai_last_' + muc, body, 14 * 864e5).catch(() => {}); // 🧪 giữ lời gọi gần nhất của việc này để so sánh (aiEval)
     if (typeof body === 'string' && isMsg && body.indexOf('"model"') > -1) {
       const pick = await aiPick(env.DB, muc);
-      if (pick.startsWith('@cf/')) { const b = await backup('chọn Cloudflare'); if (b) return b; } // ☁️ Quản trị chọn Cloudflare cho việc này (rẻ hơn ~10 lần) → Cloudflare trước, lỗi thì Claude mô hình gốc
+      if (pick.startsWith('@cf/')) { const b = await backup('chọn miễn phí'); if (b) return b; } // 🆓 Quản trị chọn Miễn phí cho việc này → Groq / Cloudflare / … trước, lỗi hết thì Claude mô hình gốc
       else if (pick) { try { const j = JSON.parse(body); if (j.model && j.model !== pick) { j.model = pick; body = JSON.stringify(j); swapped = true; } } catch (e) { } }
     }
     let res;
@@ -205,4 +242,26 @@ export function aiFetch(env) {
     await count(env, url, res, muc);
     return res;
   };
+}
+
+/** 🧪 So sánh (14/12/2026, lệnh CRM ai_eval, Quản trị): lời gọi THẬT gần nhất của 1 việc (giữ 14 ngày) chạy song song qua mọi lớp miễn phí được phép
+ * + Claude (mô hình việc đó đang dùng). Trả { at, muc, rows: [{ name, model, ms, ok, err, text, vnd }] } và lưu kv ai_eval_<việc> để xem lại. Không đăng gì. */
+export async function aiEval(env, muc, rate) {
+  const body = await kvGet(env.DB, 'ai_last_' + muc);
+  if (!body) return null;
+  const j = JSON.parse(body), pick = await aiPick(env.DB, muc);
+  if (pick && !pick.startsWith('@cf/')) j.model = pick;
+  delete j.fallbacks; delete j.stream; // fallbacks cần header beta (thư viện tự gửi) → bỏ khi gọi tay
+  const claude = (async () => { const t0 = Date.now(); try {
+    const res = await aiFetch(env)('https://api.anthropic.com/v1/messages', { method: 'POST', body: JSON.stringify(j),
+      headers: { 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json', 'x-tdl-muc': 'khac' } });
+    const r = await res.json(), text = (r.content || []).filter(b => b.type === 'text').map(b => b.text).join('\n').trim();
+    if (res.ok && !/^claude/.test(r.model || '')) throw new Error('Claude lỗi, đã rơi xuống AI dự phòng');
+    if (!res.ok) throw new Error(res.status + ' ' + JSON.stringify(r.error || r).slice(0, 200));
+    return { name: '🟣 Claude', model: r.model, ms: Date.now() - t0, ok: !!text, err: text ? '' : 'trả về rỗng', text, vnd: Math.round(usdOf(r.model, r.usage || {}) * rate) };
+  } catch (e) { return { name: '🟣 Claude', model: j.model, ms: Date.now() - t0, ok: false, err: String(e && e.message || e).slice(0, 200), text: '' }; } })();
+  const [free, c] = await Promise.all([cfBackup(env, body, muc, true), claude]);
+  const out = { at: Date.now(), muc, priv: !AI_PUB.has(muc), rows: (free || []).map(r => Object.assign(r, { vnd: 0 })).concat(c) };
+  await kvSet(env.DB, 'ai_eval_' + muc, JSON.stringify(out), 30 * 864e5).catch(() => {});
+  return out;
 }
