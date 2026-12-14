@@ -4321,7 +4321,9 @@ def dd_api():
     return {"enabled": True, "name": c.get("name") or "Ngày Đôi Sống Lành", "free_ship": c.get("free_ship", True) is not False,
             "free_ship_min": int(num(c.get("free_ship_min")) or 0), "gift_min": int(num(c.get("gift_min")) or 0), "gift": dd_item(c.get("gift_slug") or "", c.get("gift_label") or ""),
             "gift2_min": int(num(c.get("gift2_min")) or 0), "gift2": dd_item(c.get("gift2_slug") or "", c.get("gift2_label") or ""),
-            "first_n": int(num(c.get("first_n")) or 0), "first_min": int(num(c.get("first_min")) or 0), "first": dd_item(c.get("first_slug") or "", c.get("first_label") or "")}
+            "first_n": int(num(c.get("first_n")) or 0), "first_min": int(num(c.get("first_min")) or 0), "first": dd_item(c.get("first_slug") or "", c.get("first_label") or ""),
+            "gift_skip": [x for x in re.split(r"[,\s]+", c.get("gift_skip") or "") if any(p["slug"] == x for p in PRODUCTS)],
+            "gift_skip_names": [p.get("short_vi") or p.get("short") or p.get("name_vi") or p["name"] for x in re.split(r"[,\s]+", c.get("gift_skip") or "") for p in PRODUCTS if p["slug"] == x]}  # tiền SP lãi mỏng không tính vào mức quà
 
 
 def dd_web():
@@ -4331,7 +4333,7 @@ def dd_web():
         return None
     c = SITE.get("double_day") or {}
     return {"name": a["name"], "free_ship": a["free_ship"], "free_ship_min": a["free_ship_min"], "gift_min": a["gift_min"] if a["gift"] else 0, "gift": (a["gift"] or {}).get("label", ""), "gift2_min": a["gift2_min"] if a["gift2"] else 0, "gift2": (a["gift2"] or {}).get("label", ""),
-            "first_n": a["first_n"] if a["first"] else 0, "first_min": a["first_min"], "first": (a["first"] or {}).get("label", ""), "teaser": c.get("teaser", True) is not False}
+            "first_n": a["first_n"] if a["first"] else 0, "first_min": a["first_min"], "first": (a["first"] or {}).get("label", ""), "teaser": c.get("teaser", True) is not False, "gift_skip": a["gift_skip"], "gift_skip_names": a["gift_skip_names"]}
 
 
 def bot_proofs():

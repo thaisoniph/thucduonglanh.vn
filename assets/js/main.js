@@ -653,14 +653,18 @@
     }
     return out;
   }
+  /** tạm tính để xét quà: trừ tiền SP lãi mỏng (gift_skip, 14/12/2026: Xì dầu), vẫn tính vào mức miễn ship */
+  function ddGsub(sub, items) { var sk = CFG.dd.gift_skip || []; if (!sk.length) return sub; (items || cart).forEach(function (i) { if (i && !i.gift && sk.indexOf(i.slug) >= 0) sub -= (+i.subtotal || (+i.price || unitPrice(i) || 0) * (+i.qty || 1)); }); return Math.max(0, sub); }
   function ddBoxHTML(sub, cls, items) {
     var on = ddOn(), c = CFG.dd; if (!on || LANG !== 'vi') return '';
+    var gs = ddGsub(sub, items);
     var th = fsTh(), fs = !!c.free_ship && (!th || sub >= th || hasFS(items)), noGift = ddVcOff(items);
-    var lines = noGift ? ['🎟 Đơn đang dùng mã giảm giá nên không kèm quà Ngày Đôi (vẫn được miễn ship). Muốn nhận quà thì bấm “Bỏ mã”.'] : ddLines(sub);
-    var gn = [c.gift && c.gift_min, c.gift2 && c.gift2_min].filter(function (v) { return v && sub < v; })[0] || 0; // bậc quà kế tiếp
-    var tgt = c.free_ship && !fs ? th : (!noGift ? gn : 0), pct = tgt ? Math.min(100, Math.max(4, Math.round(sub / tgt * 100))) : 100;
+    var lines = noGift ? ['🎟 Đơn đang dùng mã giảm giá nên không kèm quà Ngày Đôi (vẫn được miễn ship). Muốn nhận quà thì bấm “Bỏ mã”.'] : ddLines(gs);
+    if (!noGift && gs < sub) lines.push('<small>(' + esc((c.gift_skip_names || []).join(', ')) + ' không tính vào mức quà)</small>');
+    var gn = [c.gift && c.gift_min, c.gift2 && c.gift2_min].filter(function (v) { return v && gs < v; })[0] || 0; // bậc quà kế tiếp
+    var tgt = c.free_ship && !fs ? th : (!noGift ? gn : 0), cur = tgt === th && c.free_ship && !fs ? sub : gs, pct = tgt ? Math.min(100, Math.max(4, Math.round(cur / tgt * 100))) : 100;
     return '<div class="' + cls + (fs ? ' ok' : '') + ' dd-box"><p class="sp-msg">🎉 <b>' + esc(c.name || 'Ngày Đôi') + ' ' + on.label + '</b>: ' + (!c.free_ship ? 'đặt trên web có quà' : fs ? 'đơn được <b>miễn phí vận chuyển</b>' : 'thêm <b>' + money(th - sub) + '</b> để được <b>miễn phí vận chuyển</b> (từ ' + ddK(th) + ')') + '</p>' +
-      lines.map(function (l) { return '<p class="dd-l">' + l + '</p>'; }).join('') + (tgt && sub < tgt ? '<div class="sp-track"><i style="width:' + pct + '%"></i></div>' : '') + '</div>';
+      lines.map(function (l) { return '<p class="dd-l">' + l + '</p>'; }).join('') + (tgt && cur < tgt ? '<div class="sp-track"><i style="width:' + pct + '%"></i></div>' : '') + '</div>';
   }
   function ddPad(n) { return (n < 10 ? '0' : '') + n; }
   function ddLoad(cb) {

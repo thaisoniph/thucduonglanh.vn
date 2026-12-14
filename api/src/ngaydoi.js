@@ -10,7 +10,8 @@ import { first, kvGet, kvSet, fmt } from './lib.js';
 const DEF = { enabled: true, name: 'Ngày Đôi Sống Lành', free_ship: true, free_ship_min: 150000, // 11/11/2026 (bản đơn giản kiểu Hormozi): miễn ship từ 150k · từ 300k tặng Ruốc · 11 đơn đầu từ 500k tặng thêm Trà
   gift_min: 300000, gift: { name: 'Ruốc Rong Biển Vị Sườn Non Thuần Chay', variant: 'Hũ 165g', label: '1 hũ Ruốc Rong Biển 165g' },
   gift2_min: 0, gift2: null, // bậc 2 (quà thay quà 1 khi đơn đủ mức): đang tắt từ 11/11/2026 trưa cho chương trình đơn giản // gift2: quà bậc 2, đủ mức thì nhận THAY quà 1
-  first_n: 11, first_min: 500000, first: { name: 'Trà Hòa Tan DILVANG – Đinh Lăng Chè Vằng', variant: 'Hộp lẻ 75g (15 gói x 5g)', label: '1 hộp Trà DILVANG' } };
+  first_n: 11, first_min: 500000, first: { name: 'Trà Hòa Tan DILVANG – Đinh Lăng Chè Vằng', variant: 'Hộp lẻ 75g (15 gói x 5g)', label: '1 hộp Trà DILVANG' },
+  gift_skip: ['xi-dau-2s-do-den-nguu-bang'], gift_skip_names: ['Xì dầu'] }; // 14/12/2026: tiền Xì dầu (giá vốn ~65–70%) không tính vào mức quà
 const VN = 7 * 3600e3;
 let mem = null;
 
@@ -32,18 +33,19 @@ export async function ddCfg(x) {
 }
 const num = v => Math.max(0, Math.round(Number(v) || 0));
 const k = v => Math.round(num(v) / 1000) + 'K';
+const skipT = c => (c.gift_skip_names || []).length ? 'tiền ' + c.gift_skip_names.join(', ') + ' không tính vào mức quà' : '';
 
 /** Câu mô tả ưu đãi (CRM → Ưu đãi đang chạy, bài trợ lý Zalo) */
 export function ddText(c, label) {
   const g = [c.gift && num(c.gift_min) ? 'đơn từ ' + k(c.gift_min) + ' tặng ' + c.gift.label : '', c.gift2 && num(c.gift2_min) ? 'đơn từ ' + k(c.gift2_min) + ' tặng ' + c.gift2.label + (c.gift && num(c.gift_min) ? ' (thay cho quà trên)' : '') : '', c.first && num(c.first_n) ? num(c.first_n) + ' đơn đầu tiên' + (num(c.first_min) ? ' từ ' + k(c.first_min) : '') + ' tặng thêm ' + c.first.label : ''].filter(Boolean);
-  return [c.free_ship ? 'miễn phí ship ' + (num(c.free_ship_min) ? 'đơn từ ' + k(c.free_ship_min) : 'mọi đơn') : '', ...g].filter(Boolean).join('; ') + (g.length ? ' (quà không áp dụng cùng mã giảm giá)' : '');
+  return [c.free_ship ? 'miễn phí ship ' + (num(c.free_ship_min) ? 'đơn từ ' + k(c.free_ship_min) : 'mọi đơn') : '', ...g].filter(Boolean).join('; ') + (g.length ? ' (quà không áp dụng cùng mã giảm giá' + (skipT(c) ? '; ' + skipT(c) : '') + ')' : '');
 }
 /** Ưu đãi ảo cho danh sách "Ưu đãi đang chạy" vào đúng ngày đôi (at = mốc thời gian, mặc định bây giờ) */
 export async function ddOffer(x, at) {
   const day = ddDay(at); if (!day) return null;
   const c = await ddCfg(x); if (!c.enabled) return null;
   const L = [c.free_ship ? '✅ ' + (num(c.free_ship_min) ? 'Đơn từ ' + k(c.free_ship_min) + ' miễn ship' : 'Miễn ship mọi đơn') : '', c.gift && num(c.gift_min) ? '🎁 Đơn từ ' + k(c.gift_min) + ' tặng ' + c.gift.label : '',
-    c.gift2 && num(c.gift2_min) ? '🎁 Đơn từ ' + k(c.gift2_min) + ' tặng ' + c.gift2.label + (c.gift && num(c.gift_min) ? ' (thay quà trên)' : '') : '', c.first && num(c.first_n) ? '⚡ ' + num(c.first_n) + ' đơn đầu tiên' + (num(c.first_min) ? ' từ ' + k(c.first_min) : '') + ' tặng thêm ' + c.first.label : ''].filter(Boolean);
+    c.gift2 && num(c.gift2_min) ? '🎁 Đơn từ ' + k(c.gift2_min) + ' tặng ' + c.gift2.label + (c.gift && num(c.gift_min) ? ' (thay quà trên)' : '') : '', c.first && num(c.first_n) ? '⚡ ' + num(c.first_n) + ' đơn đầu tiên' + (num(c.first_min) ? ' từ ' + k(c.first_min) : '') + ' tặng thêm ' + c.first.label : '', (c.gift && num(c.gift_min)) || (c.first && num(c.first_n)) ? (skipT(c) ? '(' + skipT(c)[0].toUpperCase() + skipT(c).slice(1) + ')' : '') : ''].filter(Boolean);
   const msg = 'Dạ em chào [Tên] ạ 🌿 Hôm nay ' + day.label + ' nhà Thực Dưỡng Lành có ' + (c.name || 'Ngày Đôi') + ', chỉ trong hôm nay thôi ạ:\n' + L.join('\n') +
     '\nNếu nhà mình sắp dùng hết [Sản phẩm] thì đặt hôm nay là lợi nhất ạ. [Tên] bấm link này đặt trên web là quà tự vào đơn: [Link]\nNếu [Tên] ngại thao tác, cứ nhắn em tên, số điện thoại, địa chỉ, em đặt giúp luôn ạ.';
   return { id: 'ngaydoi', auto: 1, msg, title: '🎉 ' + (c.name || 'Ngày Đôi') + ' ' + day.label + ' (chỉ khi đặt trên web)', prod: '',
@@ -63,20 +65,23 @@ export async function ddApply(x, data) {
   const day = ddDay(); if (!day) return null;
   const c = await ddCfg(x); if (!c.enabled) return null;
   const sub = num(data.subtotal), cu = data.customer || (data.customer = {}), items = Array.isArray(data.items) ? data.items : (data.items = []);
+  const sk = Array.isArray(c.gift_skip) ? c.gift_skip : [], skv = items.filter(i => i && !i.gift && sk.includes(String(i.slug || ''))).reduce((a, i) => a + (Number(i.subtotal) || (Number(i.price) || 0) * (Number(i.qty) || 1)), 0);
+  const gsub = Math.max(0, sub - skv); // 14/12/2026 anh Sơn: tiền SP lãi mỏng (Xì dầu) không tính vào mức quà, vẫn tính vào mức miễn ship
   const out = { label: day.label, ship: false, gifts: [] }, why = [], n = num(c.first_n);
   if (c.free_ship && sub >= num(c.free_ship_min)) { const sh = num(data.shipping); if (sh) { data.total = Math.max(0, (Number(data.total) || 0) - sh); data.shipping = 0; } out.ship = true; why.push('miễn ship'); }
   const low = Math.min(c.gift && c.gift.name && num(c.gift_min) ? num(c.gift_min) : Infinity, c.gift2 && c.gift2.name && num(c.gift2_min) ? num(c.gift2_min) : Infinity, c.first && c.first.name && n ? num(c.first_min) : Infinity);
-  if (num(data.discount) > 0 && sub >= low) { out.noGift = true; why.push('không kèm quà vì đơn đã dùng mã giảm ' + fmt(data.discount)); } // không cộng dồn quà với mã giảm giá
+  if (num(data.discount) > 0 && gsub >= low) { out.noGift = true; why.push('không kèm quà vì đơn đã dùng mã giảm ' + fmt(data.discount)); } // không cộng dồn quà với mã giảm giá
   else {
   const give = (g, txt) => { items.push({ name: g.name, variant: g.variant || '', qty: 1, price: 0, subtotal: 0, gift: true }); out.gifts.push(g.label); why.push('🎁 ' + g.label + ' (' + txt + ')'); };
-  if (c.gift2 && c.gift2.name && num(c.gift2_min) && sub >= num(c.gift2_min)) give(c.gift2, 'đơn từ ' + fmt(c.gift2_min)); // bậc 2 thay bậc 1
-  else if (c.gift && c.gift.name && num(c.gift_min) && sub >= num(c.gift_min)) give(c.gift, 'đơn từ ' + fmt(c.gift_min));
-  if (c.first && c.first.name && n && sub >= num(c.first_min)) {
+  if (c.gift2 && c.gift2.name && num(c.gift2_min) && gsub >= num(c.gift2_min)) give(c.gift2, 'đơn từ ' + fmt(c.gift2_min)); // bậc 2 thay bậc 1
+  else if (c.gift && c.gift.name && num(c.gift_min) && gsub >= num(c.gift_min)) give(c.gift, 'đơn từ ' + fmt(c.gift_min));
+  if (c.first && c.first.name && n && gsub >= num(c.first_min)) {
     const r = await first(x.db, "INSERT INTO kv (k, v, exp) VALUES (?, '1', ?) ON CONFLICT(k) DO UPDATE SET v = CAST(v AS INTEGER) + 1 RETURNING v", 'dd_' + day.key, Date.now() + 40 * 864e5);
     const i = Number(r && r.v) || 0;
     if (i && i <= n) { out.rank = i; out.n = n; give(c.first, 'đơn thứ ' + i + '/' + n + ' hôm nay'); }
   }
   }
+  if (skv && sub >= low && gsub < low && !out.noGift) why.push((c.gift_skip_names || []).join(', ') + ' không tính vào mức quà');
   if (!why.length) return null; // đơn nhỏ hơn mức miễn ship, không có quà: đơn bình thường
   cu.note = (cu.note ? cu.note + ' · ' : '') + '🎉 Ngày Đôi ' + day.label + ': ' + why.join(', ');
   return out;

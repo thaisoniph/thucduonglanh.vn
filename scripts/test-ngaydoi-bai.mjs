@@ -47,4 +47,21 @@ assert.deepEqual(S[0].all, { n: 3, t: 1550000 });
 assert.equal(S[0].sent, 3); assert.equal(S[0].bought, 1);
 // ngày đôi tháng này chưa tới thì lấy tháng trước
 assert.equal((await ddStats(x, Date.UTC(2026, 11, 5)))[0].day, '11/11/2026');
+
+// 4) 14/12/2026: tiền Xì dầu không tính vào mức quà, vẫn tính vào mức miễn ship (ddApply)
+{
+  const { ddApply } = await import('../api/src/ngaydoi.js');
+  cfg = { enabled: true, free_ship: true, free_ship_min: 150000, gift_min: 300000, gift: { name: 'Ruốc', label: '1 hũ Ruốc' }, first_n: 11, first_min: 500000, first: { name: 'Trà', label: '1 hộp Trà' }, gift_skip: ['xi-dau-2s-do-den-nguu-bang'], gift_skip_names: ['Xì Dầu 2S'] };
+  const now0 = Date.now; Date.now = () => Date.UTC(2027, 0, 1, 3); // 1/1 giờ VN, quá 10 phút đệm ddCfg
+  const XD = (q, st) => ({ slug: 'xi-dau-2s-do-den-nguu-bang', name: 'Xì dầu', qty: q, price: st / q, subtotal: st }), TRA = { slug: 'tra-hoa-tan-dilvang-dinh-lang-che-vang', qty: 1, price: 155000, subtotal: 155000 };
+  const o = (items, ship = 30000) => { const sub = items.reduce((a, i) => a + i.subtotal, 0); return { subtotal: sub, shipping: ship, total: sub + ship, items: items.slice(), customer: {} }; };
+  let d = o([XD(2, 349000)]); let r = await ddApply(x, d);
+  assert.equal(d.shipping, 0, 'Xì dầu vẫn miễn ship'); assert.equal(r.gifts.length, 0, 'combo 2 Xì dầu không có quà'); assert.match(d.customer.note, /Xì Dầu 2S không tính vào mức quà/);
+  d = o([XD(3, 499000), TRA]); r = await ddApply(x, d); assert.equal(r.gifts.length, 0, '654k nhưng phần không phải Xì dầu chỉ 155k');
+  d = o([XD(1, 189000), TRA, { slug: 'ruoc-rong-bien-vi-suon-non', qty: 1, price: 199000, subtotal: 199000 }]); r = await ddApply(x, d);
+  assert.deepEqual(r.gifts, ['1 hũ Ruốc'], '354k không tính Xì dầu → được Ruốc, chưa đủ 500k cho Trà');
+  d = o([{ slug: 'bua-an-dinh-duong-vitagreen', qty: 1, price: 450000, subtotal: 450000 }, XD(1, 189000)]); r = await ddApply(x, d);
+  assert.deepEqual(r.gifts, ['1 hũ Ruốc'], '639k: Bữa Ăn 450k đủ Ruốc, chưa đủ 500k cho Trà');
+  Date.now = now0;
+}
 console.log('test-ngaydoi-bai ok ·', JSON.stringify(S[0]));

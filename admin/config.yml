@@ -857,6 +857,7 @@ collections:
               - { label: "Miễn ship", name: free_ship, widget: boolean, default: true }
               - { label: "Miễn ship cho đơn từ (đồng)", name: free_ship_min, widget: number, value_type: int, default: 150000, hint: "Tính theo tạm tính. 0 = miễn ship mọi đơn. Ngày thường vẫn là 300.000đ." }
               - { label: "Quà 1: đơn từ (đồng)", name: gift_min, widget: number, value_type: int, default: 500000, hint: "Tính theo tạm tính (giá web, trước mã ưu đãi). 0 = không tặng quà 1." }
+              - { label: "Không tính vào mức quà", name: gift_skip, widget: string, required: false, default: "xi-dau-2s-do-den-nguu-bang", hint: "Mã sản phẩm lãi mỏng (cách nhau dấu phẩy): tiền các sản phẩm này không cộng vào mức tặng quà (vẫn được miễn ship). 14/12/2026: Xì dầu giá vốn ~65–70% giá bán, cộng quà Ruốc thì đơn hoà vốn / lỗ." }
               - { label: "Quà 1: mã sản phẩm", name: gift_slug, widget: string, default: "ruoc-rong-bien-vi-suon-non", hint: "Tên file sản phẩm (vd ruoc-rong-bien-vi-suon-non, tra-hoa-tan-dilvang-dinh-lang-che-vang). Kho gói quy cách đầu tiên của sản phẩm." }
               - { label: "Quà 1: chữ hiện cho khách", name: gift_label, widget: string, default: "1 hũ Ruốc Rong Biển 165g" }
               - { label: "Quà bậc 2: đơn từ (đồng)", name: gift2_min, widget: number, value_type: int, default: 0, required: false, hint: "Đơn đủ mức này nhận quà bậc 2 THAY quà 1 (không nhận cả hai). 0 = không có bậc 2." }
