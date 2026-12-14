@@ -741,9 +741,9 @@ export async function zPlanMake(x, from, n, opt) {
     '- 🔵 TOFU: giá trị nằm ở nội dung, tên sản phẩm KHÔNG có trong chủ đề. ⚪ MOFU: bằng chứng / kiến thức có thật trong TÀI LIỆU. 🟠 BOFU: đúng 1 sản phẩm (ghi mã ở "sp") gỡ đúng tension.',
     '- Mỗi bài 1 nhóm khách (id trong ngân hàng) + 1 tension của nhóm đó (được diễn đạt lại nhưng đủ 2 cực). Rải đều các nhóm trong kỳ, không 1 nhóm quá 2 bài liền; bài theo dịp lễ chọn nhóm rộng nhất.',
     '- Xen kẽ sản phẩm ở các bài MOFU / BOFU; không lặp món / nguyên liệu / sản phẩm trong 7 ngày.',
-    '- Bài cảm nhận khách hàng: chủ đề chỉ ghi hướng kể (vd "Cảm nhận thật của khách về bữa sáng"), KHÔNG tự đặt nội dung cảm nhận; trợ lý dùng cảm nhận thật khi viết. Bài đố vui: chủ đề nêu rõ câu đố về điều gì; bài đáp án sáng hôm sau ghi "Đáp án đố vui + …".',
+    '- Bài cảm nhận khách hàng: chủ đề chỉ ghi hướng kể dạng "Cảm nhận thật của khách về <điều cần kể>", KHÔNG tự đặt nội dung cảm nhận; trợ lý dùng cảm nhận thật khi viết. Bài đố vui: chủ đề nêu rõ câu đố về điều gì; bài đáp án sáng hôm sau ghi "Đáp án đố vui + …".',
     '- Chỉ dùng thông tin có trong TÀI LIỆU; không bịa ưu đãi, cảm nhận khách, số liệu; không dùng "chữa / điều trị / khỏi bệnh"; tránh cụm dễ phạm luật quảng cáo.',
-    '- Người đọc là chính các bậc cha mẹ, cô chú, mẹ bỉm: chủ đề phải nói VỚI họ, không phải nói về "bố mẹ" như người thứ ba hay khuyên con cái làm gì cho bố mẹ. Mỗi "idea" mở đầu bằng "Nói với <ai>:" (vd "Nói với các mẹ có con nhỏ:").',
+    '- Người đọc là chính các bậc cha mẹ, cô chú, mẹ bỉm: chủ đề phải nói VỚI họ, không phải nói về "bố mẹ" như người thứ ba hay khuyên con cái làm gì cho bố mẹ. Mỗi "idea" mở đầu bằng "Nói với <đúng nhóm khách của bài>:".', // 14/12/2026: bỏ ví dụ cụ thể, AI miễn phí (🆓) hay chép ví dụ thành nội dung thật
     '', 'Trả về DUY NHẤT 1 mảng JSON (không giải thích), mỗi bài 1 phần tử đúng thứ tự trên:',
     '[{"id": "<id>", "f": "TOFU|MOFU|BOFU", "topic": "<chủ đề cụ thể, tối đa 18 chữ>", "idea": "<góc viết / câu mở gợi ý, 1 câu>", "cta": "<lối ra của bài, tối đa 10 chữ>", "g": "<id nhóm khách>", "tn": "<điều họ mong> ↔ <điều đang cản họ>", "sp": "<mã sản phẩm hoặc rỗng>"}]'
   ].filter(s => s !== '').join('\n');
