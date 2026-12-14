@@ -49,7 +49,88 @@
     ]
   ],
   "cfg": {
-    "products": [],
+    "products": [
+      {
+        "name": "Bacillus subtilis",
+        "slug": "bacillus-subtilis",
+        "price": 330000,
+        "unit": "kg",
+        "variants": [
+          {
+            "name": "1 kg (chia lẻ)",
+            "price": 330000
+          },
+          {
+            "name": "Thùng (20 kg)",
+            "price": 6600000
+          }
+        ]
+      },
+      {
+        "name": "Bacillus licheniformis",
+        "slug": "bacillus-licheniformis",
+        "price": 330000,
+        "unit": "kg",
+        "variants": [
+          {
+            "name": "1 kg (chia lẻ)",
+            "price": 330000
+          },
+          {
+            "name": "Thùng (20 kg)",
+            "price": 6600000
+          }
+        ]
+      },
+      {
+        "name": "Bacillus amyloliquefaciens",
+        "slug": "bacillus-amyloliquefaciens",
+        "price": 330000,
+        "unit": "kg",
+        "variants": [
+          {
+            "name": "1 kg (chia lẻ)",
+            "price": 330000
+          },
+          {
+            "name": "Bao (25 kg)",
+            "price": 8250000
+          }
+        ]
+      },
+      {
+        "name": "Saccharomyces cerevisiae (nấm men sống)",
+        "slug": "saccharomyces-cerevisiae",
+        "price": 330000,
+        "unit": "kg",
+        "variants": [
+          {
+            "name": "1 kg (chia lẻ)",
+            "price": 330000
+          },
+          {
+            "name": "Túi (10 kg)",
+            "price": 3300000
+          }
+        ]
+      },
+      {
+        "name": "Beta-glucan 20%",
+        "slug": "beta-glucan-20",
+        "price": 140000,
+        "unit": "kg",
+        "variants": [
+          {
+            "name": "1 kg (chia lẻ)",
+            "price": 140000
+          },
+          {
+            "name": "Bao (25 kg)",
+            "price": 3500000
+          }
+        ]
+      }
+    ],
     "gifts": [],
     "web_gift": "",
     "zalo_group": "",
