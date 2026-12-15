@@ -2,6 +2,7 @@
 import { crmMkAud } from './nhaclai.js';
 import { normPhone, nrm, addrJoin, esc, fmt, startOfDay, monthStartVN, TZ_MS, fmtDate, dateOrBlank, slugName, codePre, replaceRows, isVoid, randHex, all, first, run, insertMany, allIn, kvGet, kvSet, kvDel, kvIncr, kvJson, DAY, CRM_URL, ROLE_URL, refCode, crmSeen, adjOut, adjTot } from './lib.js';
 import { crmSnh } from './sinhnhat.js'; // 🎂 15/11/2026
+import { xcCheck, xcHas, xcPeer, xcGo, xcIn } from './xcrm.js'; // ⇄ chuyển qua lại CRM Thực Dưỡng Lành ⇄ Việt An (16/12/2026)
 import { crmPartner, partnerSchema, partnerCfg, orderAttrib, refClaim, staffOf, staffHit } from './partner.js';
 import { crmDaily, dlMap, dlCaps, dlOrderCheck, dlOrderSave, dlAppsNew, DL_SELLER } from './daily.js'; // 🏪 kênh đại lý (23/11/2026)
 import { chatSchema } from './chat.js';
@@ -1328,10 +1329,14 @@ export async function crmVerify(x, d) {
   await kvDel(x.db, 'otpn_' + email);
   await kvDel(x.db, key);
   const u = await crmLoginUser(x, email); if (!u) return { ok: false, error: 'Tài khoản đã bị khoá.' };
+  const token = await newSession(x, email);
+  return { ok: true, token, user: publicUser(u) };
+}
+async function newSession(x, email) {
   await run(x.db, 'DELETE FROM sessions WHERE exp < ?', Date.now());
   const token = randHex(32);
   await run(x.db, 'INSERT INTO sessions (token, email, exp, seen, at, ua) VALUES (?, ?, ?, ?, ?, ?)', token, email, Date.now() + SESSION_DAYS * DAY, Date.now(), Date.now(), uaName(x.ua));
-  return { ok: true, token, user: publicUser(u) };
+  return token;
 }
 /** Trang kiểm tra kỹ thuật (GET /api/status…) chỉ cho Quản trị: ?token=<phiên đăng nhập CRM>. */
 /** Phiên đăng nhập CRM bất kỳ (🧪 tải video Drive để chấm bài, score.js) */
@@ -2818,6 +2823,9 @@ export async function crmApi(x, d, sync, mgr) {
   const a = d.action;
   if (a === 'login') return crmLogin(x, d);
   if (a === 'verify') return crmVerify(x, d);
+  if (a === 'xc_check') return xcCheck(x, d); // ⇄ máy chủ CRM bên kia hỏi vé (không cần đăng nhập)
+  if (a === 'xc_has') return xcHas(x, d, crmUser);
+  if (a === 'xc_in') return xcIn(x, d, crmUser, newSession, publicUser);
   const u = await crmSession(x, d.token);
   if (!u) return { ok: false, auth: true, error: 'Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.' };
   x.user = u;
@@ -2836,6 +2844,8 @@ export async function crmApi(x, d, sync, mgr) {
   if (a === 'ht') return crmHt(x, u, d); // 🤝 Hiểu & Thương (hrstaff.js, 15/11/2026): mọi vai trò, chỉ phần của mình
   if (/^tb_/.test(a)) return crmTb(x, u, d); // 📢 Thông báo nội bộ (thongbao.js): mọi vai trò đều đọc được
   if (/^bt_/.test(a)) return crmBt(x, u, d); // 📣 Bảng tin vui đồng đội (bangtin.js, 14/11/2026): mọi vai trò
+  if (a === 'xc_peer') return xcPeer(x, u); // ⇄ có hiện nút sang CRM bên kia không
+  if (a === 'xc_go') return xcGo(x, u);
   if (a === 'guide_me') return { ok: true, me: publicUser(u) }; // 📖 trang hướng dẫn (guide.js) hỏi vai trò để chỉ hiện phần của vai trò đó; mọi vai trò đều gọi được
   if (u.role === 'Marketing' && !MKT_ACTIONS[a] && !/^vm_/.test(a)) return { ok: false, error: 'Tài khoản Marketing chỉ xem được phần quảng cáo.' };
   if (u.role === 'Kho' && !KHO_ROLE_OK[a] && !/^kho_/.test(a)) return { ok: false, error: 'Tài khoản Kho chỉ dùng được tab 📦 Kho.' };

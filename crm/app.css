@@ -4211,3 +4211,9 @@ details.gv-fold[open] > summary::after { transform: rotate(90deg); }
 details.gv-fold[open] > summary { margin-bottom: 10px; }
 details.gv-fold .gv-rh { margin: 0; }
 .gv-tip { font-size: 13px; color: var(--muted); margin: 4px 0 8px; }
+/* ⇄ nút sang CRM bên kia (Thực Dưỡng Lành ⇄ Việt An, 16/12/2026) */
+.xc-btn { display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 10px; margin: 0 4px; border: 1px solid var(--primary); border-radius: 16px; background: #fff; color: var(--primary); font-size: 15px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.xc-btn .xc-lbl { font-size: 13px; font-weight: 600; }
+.xc-btn:hover { background: var(--primary-soft, #f1f8f3); }
+.xc-btn.busy { opacity: .6; cursor: wait; }
+@media (max-width: 859px) { .xc-btn { height: 30px; padding: 0 8px; } .xc-btn .xc-lbl { font-size: 12px; } }

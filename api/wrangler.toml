@@ -17,6 +17,10 @@ binding = "AI" # Workers AI: Whisper nghe lời thoại video khi 🧪 chấm b�
 [vars]
 # Apps Script (cầu nối Google: gửi email, mã truy cập Google Sheets). Cùng link với order_endpoint cũ.
 BRIDGE_URL = "https://script.google.com/macros/s/AKfycbylMjHmg2kXJZHcMSEzDWeI8YC_He35HcCrTTDgslYz8ftI9jMJ6fSFUx5qnPpTAnW-/exec"
+# ⇄ nút chuyển sang CRM Việt An (api/src/xcrm.js, 16/12/2026). Xoá 3 dòng này = tắt nút.
+PARTNER_API = "https://api.vietanbio.vn/api"
+PARTNER_URL = "https://crm.vietanbio.vn"
+PARTNER_NAME = "CRM Việt An"
 
 [triggers]
 crons = ["*/10 * * * *", "* * * * *"] # "* * * * *" = ⚡ đọc file số quảng cáo mỗi phút 7h–22h VN (cron.js adsFast, 19/11/2026). giờ UTC, 10 phút / lần cả ngày đêm. Ban đêm (22h–7h giờ VN) chỉ chạy 🕛 áp thay đổi quảng cáo lúc 0h (mksch.js), mọi việc khác vẫn nghỉ (cron.js tự dừng)

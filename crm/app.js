@@ -10,6 +10,8 @@
   /* 👁 Xem như (16/11/2026): Quản trị bấm 👁 Xem như → tab mới mở địa chỉ vai trò với #as=<phiên xem thử>. Phiên này chỉ sống trong tab đó (sessionStorage),
    * không đụng phiên đăng nhập / dữ liệu lưu trên máy của anh (localStorage, IndexedDB). Máy chủ chặn mọi thao tác lưu (crmApi → vaOk). Đóng tab là xong. */
   var VA_TK = (function () { try { var m = location.hash.match(/[#&]as=([a-f0-9]{64})/); if (m) { sessionStorage.setItem('crm_as', m[1]); history.replaceState(null, '', location.pathname + location.search); } return sessionStorage.getItem('crm_as') || ''; } catch (e) { return ''; } })();
+  /* ⇄ Chuyển từ CRM bên kia (Thực Dưỡng Lành ⇄ Việt An, 16/12/2026): link …/#xc=<vé 1 lần, 2 phút>. Lấy vé rồi xoá khỏi thanh địa chỉ ngay; máy chủ đổi vé lấy phiên (api/src/xcrm.js). */
+  var XC_T = (function () { try { var m = location.hash.match(/[#&]xc=([a-f0-9]{64})/); if (m) { history.replaceState(null, '', location.pathname + location.search); return m[1]; } } catch (e) { } return ''; })();
   var S = { token: VA_TK || store('crm_token') || (DEMO ? new Array(65).join('d') : null), user: null, d: null, loading: false, loadedAt: 0, who: store('crm_who') || '', f: {}, units: null };
 
   var TASKS = {
@@ -1036,7 +1038,7 @@
       '<a class="brand" href="#' + homeView() + '"><img src="/icon-180.png" alt="">' + (HOST ? HOST.short : 'CRM') + '</a>' +
       '<nav class="nav' + (navViews().length > 6 || lvl() >= 2 ? ' nav-many' : '') + (navViews().length < myViews().length ? ' nav-hasmore' : '') + '" data-sig="' + navSig() + '">' + navOrd().map(function (v) { return '<a href="#' + v.id + '" data-v="' + v.id + '"' + (v.id === 'cai-dat' ? ' class="nav-set"' : main.indexOf(v.id) < 0 ? ' class="nav-x"' : '') + '>' + I[v.icon] + '<span' + (v.short ? ' data-short="' + v.short + '"' : '') + '>' + v.label + '</span></a>'; }).join('') +
       '<a href="#them" data-v="them" class="nav-more">' + I.more + '<span>Thêm</span></a></nav>' +
-      '<div class="grow"></div><div class="me">' + meHTML() + '</div>' +
+      '<div class="grow"></div>' + xcHTML() + '<div class="me">' + meHTML() + '</div>' +
       '<button class="icon-btn fb-btn" id="fbBtn" title="Góp ý: báo lỗi, chỗ khó dùng, ý tưởng" aria-label="Góp ý">💡<span class="fb-lbl">Góp ý</span></button>' +
       (isMkt() || isKho() || isKt() ? '' : '<button class="icon-btn" id="gsBtn" title="Tìm ở mọi tab: khách đã mua, đơn hàng, khách hỏi" aria-label="Tìm ở mọi tab">' + I.search + '</button>') +
       '<a class="icon-btn top-help" href="/huong-dan/' + (isMkt() ? 'marketing' : isKho() ? 'kho' : isKt() ? 'ke-toan' : 'crm') + '/" target="_blank" rel="noopener" title="Hướng dẫn sử dụng: cần trợ giúp thì bấm đây" aria-label="Hướng dẫn sử dụng">' + I.help + '</a>' +
@@ -1054,7 +1056,39 @@
     if ($('#vaBtn')) $('#vaBtn').onclick = function () { openViewAs(); };
     if ($('#vaOut')) $('#vaOut').onclick = function () { logout(); };
     bindUm();
-    navBadges(); pendingBadge(); gvBadge();
+    navBadges(); pendingBadge(); gvBadge(); xcBind();
+  }
+  /* ---------- ⇄ nút sang CRM bên kia (Thực Dưỡng Lành ⇄ Việt An, 16/12/2026, anh Sơn): chỉ hiện với người có tài khoản ở cả 2 bên (máy chủ hỏi bên kia, nhớ 12 tiếng).
+   * Bấm → sang bên kia đã đăng nhập sẵn (vé 1 lần), không phải nhập mã email. Người đang 👁 Xem như / bản xem thử không có nút. */
+  function xcKey() { return 'crm_xc_' + String(S.token || '').slice(-8); }
+  function xcHTML() {
+    var p = S.xc; if (!p || !p.name || VA_TK || DEMO) return '';
+    return '<button type="button" class="xc-btn" id="xcBtn" title="Sang ' + esc(p.name) + ' (không phải đăng nhập lại)" aria-label="Sang ' + esc(p.name) + '">⇄<span class="xc-lbl">' + esc(p.name.replace(/^CRM\s+/, '')) + '</span></button>';
+  }
+  function xcBind() {
+    var b = $('#xcBtn');
+    if (b) b.onclick = function () {
+      b.disabled = true; b.classList.add('busy');
+      api('xc_go').then(function (j) { location.href = j.url; }, function (e) { b.disabled = false; b.classList.remove('busy'); toast(e.message, true); });
+    };
+    if (S.xc !== undefined || VA_TK || DEMO || !S.token || S.xcAsk) return;
+    try { var c = JSON.parse(sessionStorage.getItem(xcKey()) || 'null'); if (c && Date.now() - c.at < (c.p ? 3600e3 : 600e3)) { S.xc = c.p; if (c.p && c.p.name && S.d) { shell(); render(); } return; } } catch (e) { }
+    S.xcAsk = true;
+    api('xc_peer').then(function (j) {
+      var p = j && j.name ? { name: j.name } : null; S.xc = p;
+      try { sessionStorage.setItem(xcKey(), JSON.stringify({ p: p, at: Date.now() })); } catch (e) { }
+      if (p && S.d) { shell(); render(); }
+    }, function () { S.xc = null; }); // máy chủ cũ / bên kia không trả lời: không hiện nút
+  }
+  /** Vừa bấm nút ở CRM bên kia: đổi vé lấy phiên. Đang đăng nhập sẵn đúng người ở đây thì giữ phiên cũ (keep). */
+  function xcEnter() {
+    $('#app').innerHTML = '<div class="login"><div class="login-box"><h1>⇄ Đang chuyển CRM…</h1><p class="sub">Đợi vài giây, không cần nhập mã.</p></div></div>';
+    var keep = S.token;
+    api('xc_in', { t: XC_T, keep: keep || '' }).then(function (j) {
+      if (j.token !== keep) { if (keep) idb('del', 'data'); S.d = null; }
+      S.token = j.token; S.user = j.user; store('crm_token', j.token); if (j.user && j.user.email) store('crm_email', j.user.email);
+      start();
+    }, function (e) { if (keep) { start(); setTimeout(function () { toast(e.message, true); }, 300); return; } renderLogin('email', '', e.message); }); // lỗi mà đang có phiên ở đây thì vẫn vào như cũ
   }
   /** Nút tài khoản (Quản trị, 17/11/2026): chữ cái đầu tên + ▾ → Cài đặt, Xem như, Hướng dẫn, Góp ý, Tải lại. Thanh trên chỉ còn 🔍 ✅ và nút này. */
   function umHTML() {
@@ -21447,5 +21481,5 @@
     if (document.hidden) perfFlush(); if (!document.hidden && S.d && !$('.modal') && Date.now() - S.loadedAt > 10 * 60e3) load(true); });
 
   /* ================================================================ chạy */
-  if (S.token) start(); else renderLogin('email');
+  if (XC_T && !VA_TK && !DEMO) xcEnter(); else if (S.token) start(); else renderLogin('email');
 })();
