@@ -1,11 +1,12 @@
 # Giao diện CRM Việt An (13/12/2026): Worker chỉ có tệp tĩnh (bản Pages mới của Cloudflare), thư mục dist-crm-vietan (CRM_BRAND=vietan python3 build.py).
-# Đăng: npx wrangler deploy -c brands/vietan/crm.toml. Mỗi địa chỉ vai trò là cùng 1 CRM (bảng HOSTS trong crm/app.js); mkt. / hr. không gắn vì Marketing, Tuyển dụng đang tắt.
+# Đăng: npx wrangler deploy -c brands/vietan/crm.toml. Mỗi địa chỉ vai trò là cùng 1 CRM (bảng HOSTS trong crm/app.js); hr. không gắn vì Tuyển dụng đang tắt. mkt. bật 16/12/2026.
 name = "vietan-crm"
 compatibility_date = "2025-09-01"
 workers_dev = false
 routes = [
   { pattern = "crm.vietanbio.vn", custom_domain = true },
   { pattern = "quantri.vietanbio.vn", custom_domain = true },
+  { pattern = "mkt.vietanbio.vn", custom_domain = true }, # 📣 Marketing (16/12/2026, anh Sơn: Phương marketing vào đây)
   { pattern = "kinhdoanh.vietanbio.vn", custom_domain = true },
   { pattern = "kho.vietanbio.vn", custom_domain = true },
   { pattern = "ketoan.vietanbio.vn", custom_domain = true },
