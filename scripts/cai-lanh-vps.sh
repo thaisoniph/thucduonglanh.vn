@@ -17,7 +17,7 @@ if [ "$MODE" != "bat" ]; then
 echo "🖥  Chuẩn bị VPS (người dùng lanh, rclone)…"
 $SSH 'bash -s' <<'EOS'
 set -e
-command -v rclone >/dev/null || DEBIAN_FRONTEND=noninteractive apt-get install -y rclone >/dev/null
+command -v rclone >/dev/null || DEBIAN_FRONTEND=noninteractive apt-get install -y rclone >/dev/null 2>&1
 id lanh >/dev/null 2>&1 || useradd -r -m -d /opt/lanh -s /usr/sbin/nologin lanh
 mkdir -p /opt/lanh/vitagreen /opt/lanh/ketqua /opt/lanh/.cache /opt/lanh/.config/rclone /opt/lanh/.claude/skills
 chmod 700 /opt/lanh
@@ -27,7 +27,7 @@ EOS
 echo "📤 Chép chương trình + skill…"
 T="/tmp/lanh-$$"; $SSH "mkdir -p $T && chmod 700 $T"
 scp -q "$SRC/lanh-nhan-viec.py" "$SRC"/lanh-vps/*.sh "$H:$T/"
-tar -C "$HOME/.claude/skills" -czf - he-thong-content-ai | $SSH "cat > $T/skills.tgz"
+COPYFILE_DISABLE=1 tar --no-xattrs -C "$HOME/.claude/skills" -czf - he-thong-content-ai | $SSH "cat > $T/skills.tgz"
 $SSH "T=$T bash -s" <<'EOS'
 set -e
 install -o lanh -g lanh -m 755 "$T"/lanh-nhan-viec.py "$T"/chay.sh "$T"/dong-bo.sh /opt/lanh/
@@ -75,7 +75,7 @@ systemctl daemon-reload
 EOS
 echo
 $SSH 'grep -q "^CLAUDE_CODE_OAUTH_TOKEN=" /opt/lanh/lanh.env && echo "✅ Claude đã đăng nhập" || echo "⏳ Claude chưa đăng nhập:  ssh -t tdl-vps sudo /opt/lanh/dang-nhap-claude.sh"
-      [ -s /opt/lanh/.config/rclone/rclone.conf ] && echo "✅ Drive đã nối" || echo "⏳ Drive chưa nối:  ssh -t -L 53682:127.0.0.1:53682 tdl-vps sudo /opt/lanh/dang-nhap-drive.sh"
+      sudo -u lanh env HOME=/opt/lanh rclone lsd tdl-drive: 2>/dev/null | grep -q 09_ && echo "✅ Drive đã nối" || echo "⏳ Drive chưa nối:  ssh -t -L 53682:127.0.0.1:53682 tdl-vps sudo /opt/lanh/dang-nhap-drive.sh"
       echo "Lịch 5 phút: $(systemctl is-enabled lanh-nhan-viec.timer 2>/dev/null || true) (bật bằng: bash scripts/cai-lanh-vps.sh tdl-vps bat)"'
 exit 0
 fi
@@ -84,7 +84,7 @@ echo "🔎 Kiểm tra trước khi bật…"
 $SSH 'bash -s' <<'EOS'
 set -e
 grep -q "^CLAUDE_CODE_OAUTH_TOKEN=" /opt/lanh/lanh.env || { echo "❌ Claude chưa đăng nhập: ssh -t tdl-vps sudo /opt/lanh/dang-nhap-claude.sh"; exit 1; }
-[ -s /opt/lanh/.config/rclone/rclone.conf ] || { echo "❌ Drive chưa nối: ssh -t -L 53682:127.0.0.1:53682 tdl-vps sudo /opt/lanh/dang-nhap-drive.sh"; exit 1; }
+sudo -u lanh env HOME=/opt/lanh rclone lsd tdl-drive: 2>/dev/null | grep -q 09_ || { echo "❌ Drive chưa nối: ssh -t -L 53682:127.0.0.1:53682 tdl-vps sudo /opt/lanh/dang-nhap-drive.sh"; exit 1; }
 echo "📥 Kéo Drive về (lần đầu có thể vài phút)…"
 sudo -u lanh env HOME=/opt/lanh /opt/lanh/dong-bo.sh keo
 ls -d /opt/lanh/vitagreen/09_*/ >/dev/null || { echo "❌ Kéo xong mà không thấy thư mục 09_ phòng"; exit 1; }

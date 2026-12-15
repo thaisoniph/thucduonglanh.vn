@@ -6,6 +6,7 @@ set -e
 [ "$(id -u)" = 0 ] || { echo "Chạy bằng: sudo $0"; exit 1; }
 cd /opt/lanh
 echo "① Bấm (hoặc chép) link http://127.0.0.1:53682/auth… hiện ra dưới đây vào trình duyệt trên Mac, đăng nhập vitagreennutrition@gmail.com, bấm Cho phép."
+sudo -u lanh env HOME=/opt/lanh rclone config delete tdl-drive 2>/dev/null || true  # lần trước bị ngắt giữa chừng thì làm lại từ đầu
 sudo -u lanh env HOME=/opt/lanh rclone config create tdl-drive drive scope=drive root_folder_id=1YdFUq4WbSrJNMNdXCGoElnOqM9d6SMkJ >/dev/null
 chmod 600 /opt/lanh/.config/rclone/rclone.conf
 echo "② Thử đọc Drive…"
