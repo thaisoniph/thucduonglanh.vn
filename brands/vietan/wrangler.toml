@@ -19,6 +19,10 @@ binding = "AI"
 [vars]
 OFF = "__OFF__"
 MAIL_FROM = "crm@vietanbio.vn"
+# ⇄ nút chuyển sang CRM Thực Dưỡng Lành (api/src/xcrm.js, 16/12/2026). Xoá 3 dòng này = tắt nút.
+PARTNER_API = "https://api.thucduonglanh.vn/api"
+PARTNER_URL = "https://crm.thucduonglanh.vn"
+PARTNER_NAME = "CRM Thực Dưỡng Lành"
 
 [triggers]
 crons = ["*/10 * * * *", "* * * * *"] # cron.js chỉ chạy khi kv "migrated" có giá trị; việc của tính năng tắt bỏ qua theo OFF
