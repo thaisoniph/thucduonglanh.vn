@@ -3,6 +3,7 @@
  * Người làm thật là phiên Claude "Lành" chạy trên máy Mac của anh Sơn (thư mục Drive 09_Phòng Marketing AI):
  *   chương trình nhỏ website/scripts/lanh-nhan-viec.sh chạy 5 phút 1 lần (launchd) → POST /pm/agent {op:'pull'} lấy việc mới / việc bị trả sửa
  *   → báo 'dang' → chạy `claude -p` trong thư mục phòng (đủ skill + Drive) → gửi kết quả {op:'update', status:'duyet', result, file, score}.
+ * 16/12/2026: chuyển lên VPS chạy 24/7 (scripts/cai-lanh-vps.sh, host 'VPS'), Mac giữ làm dự phòng; 'dang' nhận nguyên tử nên 2 máy không làm trùng.
  * Khoá cổng: env.PM_AGENT_KEY (wrangler secret), trên Mac lưu ở Keychain "tdl-pm-agent". Máy chủ KHÔNG gọi AI (0đ), chỉ lưu và báo Telegram.
  * Lệnh CRM: pm_view, pm_add, pm_review, pm_cancel (chỉ Quản trị = anh Sơn, anh Hiếu, 16/11/2026). Giao diện: viewAit (tab doi-ai) phần đầu, crm/app.js (PM, pm*). */
 import { all, first, run, kvGet, kvSet, esc, DAY, CRM_URL } from './lib.js';
@@ -111,7 +112,7 @@ async function pmCancel(x, u, d) {
   return { ok: true };
 }
 
-/* ---------------------------------------------------------------- cổng cho Lành trên Mac: POST /pm/agent, header x-pm-key */
+/* ---------------------------------------------------------------- cổng cho Lành (VPS / Mac): POST /pm/agent, header x-pm-key */
 function sameKey(a, b) { if (!a || !b || a.length !== b.length) return false; let r = 0; for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i); return r === 0; }
 export async function pmRoute(x, req, path) {
   if (path !== '/pm/agent' || req.method !== 'POST') return null;
@@ -135,9 +136,10 @@ export async function pmRoute(x, req, path) {
     const t = await first(x.db, 'SELECT * FROM pm_tasks WHERE id = ?', Number(d.id)); if (!t) return j({ ok: false, error: 'Không thấy việc' }, 404);
     if (t.status === 'huy' || t.status === 'xong') return j({ ok: true, skip: 1 });
     const step = clean(d.step, 200), now = nowMs();
-    if (d.status === 'dang') {
-      await run(x.db, `UPDATE pm_tasks SET status = 'dang', step = ?, start_at = ?, upd = ?, hist = ? WHERE id = ?`, step || 'Lành đang làm', now, now, histAdd(t, 'Lành nhận việc' + (t.status === 'sua' ? ' (sửa lần ' + (t.rounds || 1) + ')' : '')), t.id);
-      return j({ ok: true });
+    if (d.status === 'dang') { // nhận việc nguyên tử: Mac + VPS cùng chạy thì máy nào nhận trước làm, máy kia bỏ qua (taken)
+      const r = await run(x.db, `UPDATE pm_tasks SET status = 'dang', step = ?, start_at = ?, upd = ?, hist = ? WHERE id = ? AND (status IN ('moi', 'sua') OR (status = 'dang' AND coalesce(start_at, 0) < ?))`,
+        step || 'Lành đang làm', now, now, histAdd(t, 'Lành nhận việc' + (t.status === 'sua' ? ' (sửa lần ' + (t.rounds || 1) + ')' : '') + (d.host ? ' · ' + clean(d.host, 40) : '')), t.id, now - 3 * 3600e3);
+      return j(r && r.meta && r.meta.changes ? { ok: true } : { ok: true, taken: 1 });
     }
     if (d.status === 'buoc') { await run(x.db, 'UPDATE pm_tasks SET step = ?, upd = ? WHERE id = ?', step, now, t.id); return j({ ok: true }); }
     if (d.status === 'duyet') {
@@ -171,5 +173,5 @@ export async function pmTick(x) {
   if (await kvGet(x.db, DOWN_K)) return;
   await kvSet(x.db, DOWN_K, String(nowMs()));
   await tellBoss(x, '💤 <b>Phòng Marketing AI</b>: có ' + w.n + ' việc đang chờ mà máy Mac của Lành ' + (alive ? 'tắt từ ' + new Date(alive.at + 7 * 3600e3).toISOString().slice(11, 16) + ' ' + new Date(alive.at + 7 * 3600e3).toISOString().slice(8, 10) + '/' + new Date(alive.at + 7 * 3600e3).toISOString().slice(5, 7) : 'chưa kết nối lần nào') +
-    '.\n👉 Anh mở máy Mac (không cho ngủ) là Lành tự làm tiếp.');
+    '.\n👉 Anh kiểm tra VPS (ssh tdl-vps systemctl status lanh-nhan-viec.timer) hoặc mở máy Mac là Lành tự làm tiếp.');
 }

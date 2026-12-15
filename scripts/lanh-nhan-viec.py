@@ -11,6 +11,8 @@ Chạy 5 phút / lần trên máy Mac (launchd, cài bằng scripts/cai-lanh-nha
 Không đăng bài, không gửi tin, không sửa web / CRM / quảng cáo: claude chỉ được đọc / viết file trong thư mục phòng, tra web.
 Khoá cổng ở Keychain: dịch vụ "tdl-pm-agent" (cùng giá trị với PM_AGENT_KEY của thucduonglanh-api).
 Nhật ký: ~/Library/Logs/lanh-nhan-viec.log
+16/12/2026: chạy được cả trên VPS (scripts/cai-lanh-vps.sh): khoá ở biến TDL_PM_KEY, tên máy TDL_PM_HOST,
+đồng bộ Drive bằng TDL_PM_BEFORE / TDL_PM_AFTER (lệnh chạy trước / sau mỗi việc). Mac + VPS cùng chạy: máy nào nhận trước làm, máy kia bỏ qua.
 """
 import fcntl, json, os, re, socket, subprocess, sys, threading, time, unicodedata, urllib.request
 
@@ -22,6 +24,7 @@ CACHE = os.environ.get('TDL_PM_CACHE') or os.path.expanduser('~/Library/Caches/l
 TIMEOUT = 45 * 60  # 1 việc tối đa 45 phút
 MAX_PER_RUN = 3
 TOOLS = 'Read Write Edit Glob Grep Agent Task Skill WebSearch WebFetch TodoWrite Bash(cp:*)'
+HOST = os.environ.get('TDL_PM_HOST') or socket.gethostname()
 NAMES = {'lanh': 'Lanh', 'tham': 'Tham', 'van': 'Van', 'chuan': 'Chuan', 'phat': 'Phat'}
 
 
@@ -80,10 +83,20 @@ def prompt_for(t, team, rel, out):
     return '\n'.join(p)
 
 
+def hook(name):  # đồng bộ Drive trên VPS; lỗi chỉ ghi nhật ký, không chặn việc
+    c = os.environ.get(name)
+    if not c: return
+    try:
+        r = subprocess.run(c, shell=True, capture_output=True, text=True, timeout=30 * 60)
+        if r.returncode: log(name, 'lỗi', (r.stderr or r.stdout)[-300:])
+    except Exception as e:
+        log(name, repr(e))
+
+
 def ticker(k, tid, stop, t0):
     while not stop.wait(120):  # 2 phút báo CRM 1 lần: còn đang làm
         try:
-            post(k, {'op': 'update', 'id': tid, 'status': 'buoc', 'step': 'Lành đang làm (%d phút)' % ((time.time() - t0) // 60), 'host': socket.gethostname()})
+            post(k, {'op': 'update', 'id': tid, 'status': 'buoc', 'step': 'Lành đang làm (%d phút)' % ((time.time() - t0) // 60), 'host': HOST})
         except Exception as e:
             log('ticker', e)
 
@@ -95,7 +108,9 @@ def do_task(k, t, team):
     out_f = os.path.join(CACHE, t['code'] + '.md')
     os.makedirs(CACHE, exist_ok=True)
     if os.path.exists(out_f): os.remove(out_f)
-    post(k, {'op': 'update', 'id': t['id'], 'status': 'dang', 'step': 'Lành đã nhận, đang chia việc' if t['status'] != 'sua' else 'Lành đang sửa theo lời anh'})
+    if post(k, {'op': 'update', 'id': t['id'], 'status': 'dang', 'host': HOST, 'step': 'Lành đã nhận, đang chia việc' if t['status'] != 'sua' else 'Lành đang sửa theo lời anh'}).get('taken'):
+        log('bo qua', t['code'], 'máy khác đã nhận'); return
+    hook('TDL_PM_BEFORE')
     stop, t0 = threading.Event(), time.time()
     th = threading.Thread(target=ticker, args=(k, t['id'], stop, t0), daemon=True); th.start()
     out, err = '', ''
@@ -112,6 +127,7 @@ def do_task(k, t, team):
         err = 'Quá %d phút chưa xong, Lành dừng lại' % (TIMEOUT // 60)
     finally:
         stop.set()
+    hook('TDL_PM_AFTER')
     mins = int((time.time() - t0) // 60)
     last = out.strip().splitlines()[-1].strip() if out.strip() else ''
     m_no = re.match(r'`?KHONG_LAM_DUOC:\s*(.+?)`?$', last)
@@ -138,14 +154,14 @@ def main():
     try:
         fcntl.flock(lf, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except OSError:
-        try: post(k, {'op': 'ping', 'host': socket.gethostname()})  # lượt trước còn đang làm việc dài → vẫn báo còn trực
+        try: post(k, {'op': 'ping', 'host': HOST})  # lượt trước còn đang làm việc dài → vẫn báo còn trực
         except Exception: pass
         return
     if not os.path.isdir(ROOM):
         log('Không thấy thư mục phòng trên Drive (Google Drive chưa mở?)', ROOM); return
     for _ in range(MAX_PER_RUN):
         try:
-            j = post(k, {'op': 'pull', 'host': socket.gethostname(), 'busy': 0})
+            j = post(k, {'op': 'pull', 'host': HOST, 'busy': 0})
         except Exception as e:
             log('pull', e); return
         tasks = j.get('tasks') or []
@@ -161,5 +177,5 @@ def main():
 
 if __name__ == '__main__':
     if len(sys.argv) > 1 and sys.argv[1] == '--test':  # thử kết nối: python3 lanh-nhan-viec.py --test
-        print(post(key(), {'op': 'ping', 'host': socket.gethostname()})); sys.exit(0)
+        print(post(key(), {'op': 'ping', 'host': HOST})); sys.exit(0)
     main()

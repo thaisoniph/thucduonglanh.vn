@@ -18868,12 +18868,12 @@
   }
   function pmaMem(id) { return (PMA.d && PMA.d.team || []).filter(function (m) { return m.id === id; })[0] || { id: id, name: id, ic: '🤖', role: '' }; }
   function pmaMac() {
-    var a = PMA.d && PMA.d.alive, D = PMA.d;
-    if (!a) return ['off', '⚪️', 'Lành chưa kết nối', 'Máy Mac chưa cài chương trình nhận việc. Việc giao vẫn được lưu, Lành sẽ làm khi kết nối.'];
+    var a = PMA.d && PMA.d.alive, D = PMA.d, may = a && /vps/i.test(a.host || '') ? 'Máy chủ VPS' : 'Máy Mac';
+    if (!a) return ['off', '⚪️', 'Lành chưa kết nối', 'Chưa máy nào cài chương trình nhận việc. Việc giao vẫn được lưu, Lành sẽ làm khi kết nối.'];
     var ago = D.now - a.at;
-    if (ago > D.offMs) return ['down', '🔴', 'Máy Mac đang tắt', 'Lần cuối Lành trực: ' + when(a.at) + '. Việc anh giao vẫn được lưu, mở máy Mac là Lành tự làm.'];
-    if (a.busy) return ['busy', '🟢', 'Lành đang làm việc', 'Máy Mac đang bật, Lành đang làm ' + esc('CRM-' + a.busy) + '.'];
-    return ['ok', '🟢', 'Lành đang trực', 'Máy Mac đang bật, 5 phút Lành xem việc mới 1 lần.'];
+    if (ago > D.offMs) return ['down', '🔴', may + ' của Lành đang tắt', 'Lần cuối Lành trực: ' + when(a.at) + '. Việc anh giao vẫn được lưu, máy bật lại là Lành tự làm.'];
+    if (a.busy) return ['busy', '🟢', 'Lành đang làm việc', may + ' đang bật, Lành đang làm ' + esc('CRM-' + a.busy) + '.'];
+    return ['ok', '🟢', 'Lành đang trực', may + ' đang bật, 5 phút Lành xem việc mới 1 lần.'];
   }
   function pmaCard(t) {
     var m = pmaMem(t.who), late = t.due && t.due < Date.now() && ['moi', 'dang', 'sua'].indexOf(t.status) >= 0;
@@ -18945,7 +18945,7 @@
       if (!title) { e.textContent = 'Anh gõ việc cần làm trước nhé.'; e.hidden = false; $('#pmaTitle').focus(); return; }
       add.disabled = true; add.textContent = 'Đang giao…';
       api('pm_add', { who: $('#pmaWho').value || 'lanh', title: title, body: $('#pmaBody').value.trim(), due: pmaDueMs($('#pmaDue').value) }).then(function (j) {
-        toast('Đã giao ' + j.code + ' ✓ ' + (pmaMac()[0] === 'down' || pmaMac()[0] === 'off' ? 'Lành sẽ làm khi máy Mac bật' : 'Lành nhận trong ~5 phút'));
+        toast('Đã giao ' + j.code + ' ✓ ' + (pmaMac()[0] === 'down' || pmaMac()[0] === 'off' ? 'Lành sẽ làm khi máy của Lành bật lại' : 'Lành nhận trong ~5 phút'));
         $('#pmaTitle').value = ''; $('#pmaBody').value = ''; PMA.at = 0; pmaFetch();
       }, function (er) { add.disabled = false; add.textContent = '📨 Giao việc'; e.textContent = er.message; e.hidden = false; });
     };

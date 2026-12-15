@@ -1,0 +1,97 @@
+#!/bin/bash
+# 📣 Chuyển Lành (Phòng Marketing AI, nhận việc từ CRM) lên VPS chạy 24/7. Chạy trên Mac anh Sơn:
+#   bash scripts/cai-lanh-vps.sh tdl-vps        → cài / cập nhật: người dùng lanh, rclone, chương trình, skill, khoá cổng CRM, lịch 5 phút (CHƯA bật)
+#   (anh đăng nhập 1 lần)  ssh -t tdl-vps sudo /opt/lanh/dang-nhap-claude.sh
+#                          ssh -t -L 53682:127.0.0.1:53682 tdl-vps sudo /opt/lanh/dang-nhap-drive.sh
+#   bash scripts/cai-lanh-vps.sh tdl-vps bat    → kéo Drive về lần đầu, thử kết nối CRM + Claude, bật lịch 5 phút
+# Bản trên Mac vẫn chạy làm dự phòng: CRM chia việc nguyên tử nên 2 máy không làm trùng. Không đụng chương trình khác trên VPS.
+# Nhật ký: ssh tdl-vps journalctl -u lanh-nhan-viec -n 50   ·   Tắt: ssh tdl-vps systemctl disable --now lanh-nhan-viec.timer
+set -e
+H="$1"; MODE="$2"
+[ -z "$H" ] && { echo "Cách dùng: bash scripts/cai-lanh-vps.sh tdl-vps [bat]"; exit 1; }
+SRC="$(cd "$(dirname "$0")" && pwd)"
+SSH="ssh -o ConnectTimeout=15 $H"
+$SSH true || { echo "❌ Không vào được VPS $H."; exit 1; }
+
+if [ "$MODE" != "bat" ]; then
+echo "🖥  Chuẩn bị VPS (người dùng lanh, rclone)…"
+$SSH 'bash -s' <<'EOS'
+set -e
+command -v rclone >/dev/null || DEBIAN_FRONTEND=noninteractive apt-get install -y rclone >/dev/null
+id lanh >/dev/null 2>&1 || useradd -r -m -d /opt/lanh -s /usr/sbin/nologin lanh
+mkdir -p /opt/lanh/vitagreen /opt/lanh/ketqua /opt/lanh/.cache /opt/lanh/.config/rclone /opt/lanh/.claude/skills
+chmod 700 /opt/lanh
+echo "rclone $(rclone version | head -1 | cut -d' ' -f2) · claude $(claude --version | cut -d' ' -f1)"
+EOS
+
+echo "📤 Chép chương trình + skill…"
+T="/tmp/lanh-$$"; $SSH "mkdir -p $T && chmod 700 $T"
+scp -q "$SRC/lanh-nhan-viec.py" "$SRC"/lanh-vps/*.sh "$H:$T/"
+tar -C "$HOME/.claude/skills" -czf - he-thong-content-ai | $SSH "cat > $T/skills.tgz"
+$SSH "T=$T bash -s" <<'EOS'
+set -e
+install -o lanh -g lanh -m 755 "$T"/lanh-nhan-viec.py "$T"/chay.sh "$T"/dong-bo.sh /opt/lanh/
+install -o root -g root -m 755 "$T"/dang-nhap-claude.sh "$T"/dang-nhap-drive.sh /opt/lanh/   # anh chạy bằng sudo, lanh không sửa được
+tar -C /opt/lanh/.claude/skills -xzf "$T/skills.tgz"
+rm -rf "$T"
+EOS
+
+if ! $SSH "grep -q '^TDL_PM_KEY=' /opt/lanh/lanh.env 2>/dev/null"; then
+  echo "🔑 Chép khoá cổng CRM từ Keychain (Mac có thể hỏi: anh bấm Cho phép)…"
+  K="$(security find-generic-password -s tdl-pm-agent -w)"; [ -n "$K" ] || { echo "❌ Không thấy khoá tdl-pm-agent trong Keychain"; exit 1; }
+  printf 'TDL_PM_KEY=%s\n' "$K" | $SSH 'umask 077; cat >> /opt/lanh/lanh.env'; K=""
+fi
+
+echo "⚙️  Lịch chạy 5 phút (chưa bật)…"
+$SSH 'bash -s' <<'EOS'
+set -e
+chown -R lanh:lanh /opt/lanh/vitagreen /opt/lanh/ketqua /opt/lanh/.cache /opt/lanh/.config /opt/lanh/.claude /opt/lanh/lanh.env; chmod 600 /opt/lanh/lanh.env
+cat > /etc/systemd/system/lanh-nhan-viec.service <<'UNIT'
+[Unit]
+Description=Lanh - Phong Marketing AI nhan viec tu CRM (Thuc Duong Lanh)
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=oneshot
+User=lanh
+WorkingDirectory=/opt/lanh
+EnvironmentFile=/opt/lanh/lanh.env
+Environment=HOME=/opt/lanh TZ=Asia/Ho_Chi_Minh LANG=C.UTF-8 TDL_PM_HOST=VPS TDL_PM_CLAUDE=/usr/bin/claude TDL_PM_LOCK=/opt/lanh/.cache/lanh.lock TDL_PM_CACHE=/opt/lanh/ketqua
+ExecStart=/opt/lanh/chay.sh
+TimeoutStartSec=4h
+MemoryMax=2G
+Nice=5
+UNIT
+cat > /etc/systemd/system/lanh-nhan-viec.timer <<'UNIT'
+[Unit]
+Description=Lanh nhan viec 5 phut / lan
+[Timer]
+OnBootSec=2min
+OnCalendar=*:0/5
+[Install]
+WantedBy=timers.target
+UNIT
+systemctl daemon-reload
+EOS
+echo
+$SSH 'grep -q "^CLAUDE_CODE_OAUTH_TOKEN=" /opt/lanh/lanh.env && echo "✅ Claude đã đăng nhập" || echo "⏳ Claude chưa đăng nhập:  ssh -t tdl-vps sudo /opt/lanh/dang-nhap-claude.sh"
+      [ -s /opt/lanh/.config/rclone/rclone.conf ] && echo "✅ Drive đã nối" || echo "⏳ Drive chưa nối:  ssh -t -L 53682:127.0.0.1:53682 tdl-vps sudo /opt/lanh/dang-nhap-drive.sh"
+      echo "Lịch 5 phút: $(systemctl is-enabled lanh-nhan-viec.timer 2>/dev/null || true) (bật bằng: bash scripts/cai-lanh-vps.sh tdl-vps bat)"'
+exit 0
+fi
+
+echo "🔎 Kiểm tra trước khi bật…"
+$SSH 'bash -s' <<'EOS'
+set -e
+grep -q "^CLAUDE_CODE_OAUTH_TOKEN=" /opt/lanh/lanh.env || { echo "❌ Claude chưa đăng nhập: ssh -t tdl-vps sudo /opt/lanh/dang-nhap-claude.sh"; exit 1; }
+[ -s /opt/lanh/.config/rclone/rclone.conf ] || { echo "❌ Drive chưa nối: ssh -t -L 53682:127.0.0.1:53682 tdl-vps sudo /opt/lanh/dang-nhap-drive.sh"; exit 1; }
+echo "📥 Kéo Drive về (lần đầu có thể vài phút)…"
+sudo -u lanh env HOME=/opt/lanh /opt/lanh/dong-bo.sh keo
+ls -d /opt/lanh/vitagreen/09_*/ >/dev/null || { echo "❌ Kéo xong mà không thấy thư mục 09_ phòng"; exit 1; }
+du -sh /opt/lanh/vitagreen
+echo "📡 Thử kết nối CRM…"
+sudo -u lanh bash -c 'set -a; . /opt/lanh/lanh.env; HOME=/opt/lanh TDL_PM_HOST=VPS /opt/lanh/chay.sh --test'
+systemctl enable --now lanh-nhan-viec.timer >/dev/null 2>&1
+systemctl list-timers lanh-nhan-viec.timer --no-pager | head -2
+EOS
+echo "✅ Lành đã chạy trên VPS 5 phút / lần. Bản trên Mac vẫn chạy làm dự phòng."

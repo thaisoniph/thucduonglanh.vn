@@ -476,7 +476,7 @@ Mã giảm giá gửi riêng cho **khách cũ, đối tác**. Trên web không q
 
 **Sơ đồ phòng** (trong mục 👥, bấm để mở): Anh Sơn, anh Hiếu (giao việc, duyệt kết quả) → **Lành** (trưởng phòng, chia việc) → **Thám** (hiểu khách, làm offer) · **Văn** (viết nội dung) · **Chuẩn** (kiểm duyệt) · **Phát** (quảng cáo, đo lường). Bấm vào một người để xem người đó làm gì và chỉ xem việc của người đó. Dưới mỗi người có chữ: Rảnh / Có việc / Đang làm / Chờ anh duyệt.
 
-Góc trên bên phải cho biết Lành có đang trực không: 🟢 máy Mac đang bật · 🔴 máy Mac đang tắt (việc vẫn được lưu, mở máy là Lành làm tiếp).
+Góc trên bên phải cho biết Lành có đang trực không: 🟢 đang bật · 🔴 đang tắt (việc vẫn được lưu, máy bật lại là Lành làm tiếp). Lành chạy trên máy chủ VPS 24/7, máy Mac của anh Sơn làm dự phòng.
 
 **Việc 1 – Giao việc**
 1. Gõ **Việc cần làm** thật cụ thể: cho ai, tầng phễu nào, bao nhiêu bài. Không biết gõ gì thì **bấm 1 câu ví dụ** ngay dưới ô, câu đó tự điền và tự chọn đúng người.
@@ -495,7 +495,7 @@ Góc trên bên phải cho biết Lành có đang trực không: 🟢 máy Mac �
 Lưu ý:
 - Phòng **chỉ soạn**: không tự đăng bài, không gửi tin cho khách, không sửa quảng cáo, website hay CRM.
 - Thiếu thông tin thì Lành ghi **THIẾU: …** trong kết quả. Không làm được thì việc về nhóm Chờ anh duyệt kèm chữ ⚠️ và lý do: anh bấm Sửa lại, ghi thêm thông tin.
-- Máy Mac tắt hơn 1 tiếng mà còn việc chờ thì Telegram báo 1 lần. Muốn Lành làm cả đêm thì để máy Mac cắm sạc, không cho máy ngủ.
+- Máy của Lành tắt hơn 1 tiếng mà còn việc chờ thì Telegram báo 1 lần.
 
 ## 🤖 Đội nhân sự AI (14/11/2026)
 
