@@ -74,7 +74,7 @@ UNIT
 systemctl daemon-reload
 EOS
 echo
-$SSH 'grep -q "^CLAUDE_CODE_OAUTH_TOKEN=" /opt/lanh/lanh.env && echo "✅ Claude đã đăng nhập" || echo "⏳ Claude chưa đăng nhập:  ssh -t tdl-vps sudo /opt/lanh/dang-nhap-claude.sh"
+$SSH 'sudo -u lanh bash -c "set -a; . /opt/lanh/lanh.env; cd /opt/lanh; HOME=/opt/lanh timeout 90 claude -p \"Trả lời đúng 1 chữ: OK\"" 2>/dev/null | grep -q OK && echo "✅ Claude đã đăng nhập" || echo "⏳ Claude chưa đăng nhập:  ssh -t tdl-vps sudo /opt/lanh/dang-nhap-claude.sh"
       sudo -u lanh env HOME=/opt/lanh rclone lsd tdl-drive: 2>/dev/null | grep -q 09_ && echo "✅ Drive đã nối" || echo "⏳ Drive chưa nối:  ssh -t -L 53682:127.0.0.1:53682 tdl-vps sudo /opt/lanh/dang-nhap-drive.sh"
       echo "Lịch 5 phút: $(systemctl is-enabled lanh-nhan-viec.timer 2>/dev/null || true) (bật bằng: bash scripts/cai-lanh-vps.sh tdl-vps bat)"'
 exit 0
@@ -83,7 +83,7 @@ fi
 echo "🔎 Kiểm tra trước khi bật…"
 $SSH 'bash -s' <<'EOS'
 set -e
-grep -q "^CLAUDE_CODE_OAUTH_TOKEN=" /opt/lanh/lanh.env || { echo "❌ Claude chưa đăng nhập: ssh -t tdl-vps sudo /opt/lanh/dang-nhap-claude.sh"; exit 1; }
+sudo -u lanh bash -c "set -a; . /opt/lanh/lanh.env; cd /opt/lanh; HOME=/opt/lanh timeout 90 claude -p \"Trả lời đúng 1 chữ: OK\"" 2>/dev/null | grep -q OK || { echo "❌ Claude chưa đăng nhập: ssh -t tdl-vps sudo /opt/lanh/dang-nhap-claude.sh"; exit 1; }
 sudo -u lanh env HOME=/opt/lanh rclone lsd tdl-drive: 2>/dev/null | grep -q 09_ || { echo "❌ Drive chưa nối: ssh -t -L 53682:127.0.0.1:53682 tdl-vps sudo /opt/lanh/dang-nhap-drive.sh"; exit 1; }
 echo "📥 Kéo Drive về (lần đầu có thể vài phút)…"
 sudo -u lanh env HOME=/opt/lanh /opt/lanh/dong-bo.sh keo
