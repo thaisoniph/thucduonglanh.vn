@@ -7,7 +7,9 @@ cd /opt/lanh
 echo "① Mở link hiện ra dưới đây, đăng nhập vitagreennutrition@gmail.com, chép mã trên trang dán lại vào đây."
 sudo -u lanh env HOME=/opt/lanh claude setup-token
 echo
-read -rsp "② Dán MÃ DÀI vừa hiện ở trên (bắt đầu bằng sk-ant-oat) rồi Enter — chữ không hiện ra là bình thường: " T; echo
+read -rsp "② Dán MÃ DÀI vừa hiện ở trên (bắt đầu bằng sk-ant-oat) rồi Enter — chữ không hiện ra là bình thường: " T
+while read -rs -t 1 L; do T="$T$L"; done; echo   # mã hiện trên 2 dòng → dán ra 2 dòng: gom hết phần dán tiếp theo
+T="${T//[[:space:]]/}"
 case "$T" in sk-ant-oat*) ;; *) echo "❌ Mã không đúng dạng sk-ant-oat…, anh chạy lại lệnh."; exit 1 ;; esac
 umask 077; F=/opt/lanh/lanh.env
 { grep -v '^CLAUDE_CODE_OAUTH_TOKEN=' "$F" 2>/dev/null || true; echo "CLAUDE_CODE_OAUTH_TOKEN=$T"; } > "$F.n"; mv "$F.n" "$F"; chown lanh:lanh "$F"
