@@ -27,7 +27,16 @@ EOS
 echo "📤 Chép chương trình + skill…"
 T="/tmp/lanh-$$"; $SSH "mkdir -p $T && chmod 700 $T"
 scp -q "$SRC/lanh-nhan-viec.py" "$SRC"/lanh-vps/*.sh "$H:$T/"
-COPYFILE_DISABLE=1 tar --no-xattrs -C "$HOME/.claude/skills" -czf - he-thong-content-ai | $SSH "cat > $T/skills.tgz"
+# Skill cả phòng cần (theo .claude/agents của phòng: Lành, Thám, Văn, Chuẩn, Phát). Lấy từ SKILL_SRC (mặc định ~/.claude/skills).
+# Skill nằm ngoài repo vì repo công khai (vtg có thông tin nội bộ). Thiếu cái nào thì báo tên, các cái khác vẫn cài.
+SKILL_SRC="${SKILL_SRC:-$HOME/.claude/skills}"
+SKILLS="he-thong-content-ai plan-marketing-basic nghien-cuu-thi-truong viet-offer-hormozi tim-insights-ta-3c scan-tiktok-facebook vinalink-3c-content viet-bai-ban-hang vtg xay-crm-cham-soc-khach"
+CO=""; THIEU=""
+for s in $SKILLS; do if [ -f "$SKILL_SRC/$s/SKILL.md" ]; then CO="$CO $s"; else THIEU="$THIEU $s"; fi; done
+[ -z "$CO" ] && { echo "❌ Không thấy skill nào trong $SKILL_SRC. Chạy lại với SKILL_SRC=<thư mục đã giải nén bộ skill>."; exit 1; }
+[ -n "$THIEU" ] && echo "⚠️  Thiếu skill (chưa cài):$THIEU"
+COPYFILE_DISABLE=1 tar --no-xattrs -C "$SKILL_SRC" -czf - $CO | $SSH "cat > $T/skills.tgz"
+echo "   skill:$CO"
 $SSH "T=$T bash -s" <<'EOS'
 set -e
 install -o lanh -g lanh -m 755 "$T"/lanh-nhan-viec.py "$T"/chay.sh "$T"/dong-bo.sh /opt/lanh/
