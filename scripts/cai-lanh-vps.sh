@@ -74,7 +74,7 @@ UNIT
 systemctl daemon-reload
 EOS
 echo
-$SSH 'sudo -u lanh bash -c "set -a; . /opt/lanh/lanh.env; cd /opt/lanh; HOME=/opt/lanh timeout 90 claude -p \"Trả lời đúng 1 chữ: OK\"" 2>/dev/null | grep -q OK && echo "✅ Claude đã đăng nhập" || echo "⏳ Claude chưa đăng nhập:  ssh -t tdl-vps sudo /opt/lanh/dang-nhap-claude.sh"
+$SSH 'sudo -u lanh bash -c "set -a; . /opt/lanh/lanh.env; cd /opt/lanh; HOME=/opt/lanh timeout 90 claude -p \"Trả lời đúng 1 chữ: OK\" </dev/null" 2>/dev/null | grep -q OK && echo "✅ Claude đã đăng nhập" || echo "⏳ Claude chưa đăng nhập:  ssh -t tdl-vps sudo /opt/lanh/dang-nhap-claude.sh"
       sudo -u lanh env HOME=/opt/lanh rclone lsd tdl-drive: 2>/dev/null | grep -q 09_ && echo "✅ Drive đã nối" || echo "⏳ Drive chưa nối:  ssh -t -L 53682:127.0.0.1:53682 tdl-vps sudo /opt/lanh/dang-nhap-drive.sh"
       echo "Lịch 5 phút: $(systemctl is-enabled lanh-nhan-viec.timer 2>/dev/null || true) (bật bằng: bash scripts/cai-lanh-vps.sh tdl-vps bat)"'
 exit 0
@@ -83,15 +83,17 @@ fi
 echo "🔎 Kiểm tra trước khi bật…"
 $SSH 'bash -s' <<'EOS'
 set -e
-sudo -u lanh bash -c "set -a; . /opt/lanh/lanh.env; cd /opt/lanh; HOME=/opt/lanh timeout 90 claude -p \"Trả lời đúng 1 chữ: OK\"" 2>/dev/null | grep -q OK || { echo "❌ Claude chưa đăng nhập: ssh -t tdl-vps sudo /opt/lanh/dang-nhap-claude.sh"; exit 1; }
-sudo -u lanh env HOME=/opt/lanh rclone lsd tdl-drive: 2>/dev/null | grep -q 09_ || { echo "❌ Drive chưa nối: ssh -t -L 53682:127.0.0.1:53682 tdl-vps sudo /opt/lanh/dang-nhap-drive.sh"; exit 1; }
+sudo -u lanh bash -c "set -a; . /opt/lanh/lanh.env; cd /opt/lanh; HOME=/opt/lanh timeout 90 claude -p \"Trả lời đúng 1 chữ: OK\" </dev/null" 2>/dev/null | grep -q OK || { echo "❌ Claude chưa đăng nhập: ssh -t tdl-vps sudo /opt/lanh/dang-nhap-claude.sh"; exit 1; }
+sudo -u lanh env HOME=/opt/lanh rclone lsd tdl-drive: </dev/null 2>/dev/null | grep -q 09_ || { echo "❌ Drive chưa nối: ssh -t -L 53682:127.0.0.1:53682 tdl-vps sudo /opt/lanh/dang-nhap-drive.sh"; exit 1; }
 echo "📥 Kéo Drive về (lần đầu có thể vài phút)…"
-sudo -u lanh env HOME=/opt/lanh /opt/lanh/dong-bo.sh keo
+sudo -u lanh env HOME=/opt/lanh /opt/lanh/dong-bo.sh keo </dev/null
 ls -d /opt/lanh/vitagreen/09_*/ >/dev/null || { echo "❌ Kéo xong mà không thấy thư mục 09_ phòng"; exit 1; }
 du -sh /opt/lanh/vitagreen
 echo "📡 Thử kết nối CRM…"
-sudo -u lanh bash -c 'set -a; . /opt/lanh/lanh.env; HOME=/opt/lanh TDL_PM_HOST=VPS /opt/lanh/chay.sh --test'
+sudo -u lanh bash -c 'set -a; . /opt/lanh/lanh.env; HOME=/opt/lanh TDL_PM_HOST=VPS /opt/lanh/chay.sh --test' </dev/null
 systemctl enable --now lanh-nhan-viec.timer >/dev/null 2>&1
+systemctl is-active -q lanh-nhan-viec.timer || { echo "❌ Chưa bật được lịch"; exit 1; }
 systemctl list-timers lanh-nhan-viec.timer --no-pager | head -2
 EOS
+[ $? = 0 ] || exit 1   # bước trên VPS hỏng thì không báo ✅
 echo "✅ Lành đã chạy trên VPS 5 phút / lần. Bản trên Mac vẫn chạy làm dự phòng."
