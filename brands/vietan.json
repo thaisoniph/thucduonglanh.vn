@@ -53,64 +53,208 @@
       {
         "name": "Bacillus subtilis",
         "slug": "bacillus-subtilis",
-        "price": 330000,
+        "price": 230000,
         "unit": "kg",
         "variants": [
           {
             "name": "1 kg (chia lẻ)",
-            "price": 330000
+            "price": 230000
           },
           {
             "name": "Thùng (20 kg)",
-            "price": 6600000
+            "price": 4600000
           }
         ]
       },
       {
         "name": "Bacillus licheniformis",
         "slug": "bacillus-licheniformis",
-        "price": 330000,
+        "price": 230000,
         "unit": "kg",
         "variants": [
           {
             "name": "1 kg (chia lẻ)",
-            "price": 330000
+            "price": 230000
           },
           {
             "name": "Thùng (20 kg)",
-            "price": 6600000
+            "price": 4600000
           }
         ]
       },
       {
         "name": "Bacillus amyloliquefaciens",
         "slug": "bacillus-amyloliquefaciens",
-        "price": 330000,
+        "price": 230000,
         "unit": "kg",
         "variants": [
           {
             "name": "1 kg (chia lẻ)",
-            "price": 330000
+            "price": 230000
           },
           {
             "name": "Bao (25 kg)",
-            "price": 8250000
+            "price": 5750000
           }
         ]
       },
       {
         "name": "Saccharomyces cerevisiae (nấm men sống)",
         "slug": "saccharomyces-cerevisiae",
-        "price": 330000,
+        "price": 230000,
         "unit": "kg",
         "variants": [
           {
             "name": "1 kg (chia lẻ)",
-            "price": 330000
+            "price": 230000
           },
           {
             "name": "Túi (10 kg)",
-            "price": 3300000
+            "price": 2300000
+          }
+        ]
+      },
+      {
+        "name": "Lactobacillus acidophilus",
+        "slug": "lactobacillus-acidophilus",
+        "price": 185000,
+        "unit": "kg",
+        "variants": [
+          {
+            "name": "1 kg (chia lẻ)",
+            "price": 185000
+          }
+        ]
+      },
+      {
+        "name": "Lactobacillus plantarum",
+        "slug": "lactobacillus-plantarum",
+        "price": 185000,
+        "unit": "kg",
+        "variants": [
+          {
+            "name": "1 kg (chia lẻ)",
+            "price": 185000
+          }
+        ]
+      },
+      {
+        "name": "Streptomyces",
+        "slug": "streptomyces",
+        "price": 185000,
+        "unit": "kg",
+        "variants": [
+          {
+            "name": "1 kg (chia lẻ)",
+            "price": 185000
+          }
+        ]
+      },
+      {
+        "name": "Trichoderma",
+        "slug": "trichoderma",
+        "price": 250000,
+        "unit": "kg",
+        "variants": [
+          {
+            "name": "1 kg (chia lẻ)",
+            "price": 250000
+          }
+        ]
+      },
+      {
+        "name": "Yeast Cell Wall (vách tế bào nấm men)",
+        "slug": "yeast-cell-wall",
+        "price": 100000,
+        "unit": "kg",
+        "variants": [
+          {
+            "name": "1 kg (chia lẻ)",
+            "price": 100000
+          }
+        ]
+      },
+      {
+        "name": "Enzyme Cellulase",
+        "slug": "enzyme-cellulase",
+        "price": 300000,
+        "unit": "kg",
+        "variants": [
+          {
+            "name": "1 kg (chia lẻ)",
+            "price": 300000
+          }
+        ]
+      },
+      {
+        "name": "Enzyme Protease",
+        "slug": "enzyme-protease",
+        "price": 300000,
+        "unit": "kg",
+        "variants": [
+          {
+            "name": "1 kg (chia lẻ)",
+            "price": 300000
+          }
+        ]
+      },
+      {
+        "name": "Enzyme Phytase",
+        "slug": "enzyme-phytase",
+        "price": 300000,
+        "unit": "kg",
+        "variants": [
+          {
+            "name": "1 kg (chia lẻ)",
+            "price": 300000
+          }
+        ]
+      },
+      {
+        "name": "Enzyme Amylase",
+        "slug": "enzyme-amylase",
+        "price": 300000,
+        "unit": "kg",
+        "variants": [
+          {
+            "name": "1 kg (chia lẻ)",
+            "price": 300000
+          }
+        ]
+      },
+      {
+        "name": "Enzyme Lipase",
+        "slug": "enzyme-lipase",
+        "price": 300000,
+        "unit": "kg",
+        "variants": [
+          {
+            "name": "1 kg (chia lẻ)",
+            "price": 300000
+          }
+        ]
+      },
+      {
+        "name": "Rhodo dạng bột",
+        "slug": "rhodo-dang-bot",
+        "price": 230000,
+        "unit": "kg",
+        "variants": [
+          {
+            "name": "1 kg (chia lẻ)",
+            "price": 230000
+          }
+        ]
+      },
+      {
+        "name": "Rhodo dạng nước",
+        "slug": "rhodo-dang-nuoc",
+        "price": 185000,
+        "unit": "lít",
+        "variants": [
+          {
+            "name": "1 lít",
+            "price": 185000
           }
         ]
       },
@@ -133,7 +277,40 @@
     ],
     "qty_discount": {
       "note": "Chiết khấu theo tổng số kg một đơn, theo tài liệu 00_TỔNG HỢP men vi sinh (Drive 04_VIỆT AN, 16/12/2026). [từ kg, % giảm]",
-      "tiers": [[5, 10], [10, 30], [25, 32], [50, 35], [100, 40], [200, 43], [300, 47], [500, 50]]
+      "tiers": [
+        [
+          5,
+          10
+        ],
+        [
+          10,
+          30
+        ],
+        [
+          25,
+          32
+        ],
+        [
+          50,
+          35
+        ],
+        [
+          100,
+          40
+        ],
+        [
+          200,
+          43
+        ],
+        [
+          300,
+          47
+        ],
+        [
+          500,
+          50
+        ]
+      ]
     },
     "gifts": [],
     "web_gift": "",
