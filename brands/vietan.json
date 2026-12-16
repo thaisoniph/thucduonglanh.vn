@@ -3,7 +3,7 @@
   "name": "Việt An",
   "short": "Việt An",
   "domain": "vietanbio.vn",
-  "note": "CRM Việt An (Pet Lành + men vi sinh), GĐ1 10/12/2026. tên miền vietanbio.vn (anh Sơn mua 13/12/2026). Logo tạm = logo PET LÀNH bản xanh (bộ nhận diện PetLanh247 2026, Drive thư mục LOGO PET LÀNH RGB), màu theo logo (#92C4D2, đậm hơn cho nút). Có logo Việt An / men vi sinh thì thay 4 tệp trong brands/vietan/.",
+  "note": "CRM Việt An (Pet Lành + men vi sinh), GĐ1 10/12/2026. tên miền vietanbio.vn (anh Sơn mua 13/12/2026). Logo = logo VIỆT AN LIVESTOCK & PET bản ngang màu (Drive thư mục VIỆT AN/RGB, thay 16/12/2026); biểu tượng = vòng tròn VA cắt từ logo. Màu nút vẫn theo logo Pet Lành cũ (#2e7488).",
   "theme": "#2e7488",
   "css": ":root{--primary:#2e7488;--primary-2:#3a8ba1;--primary-light:#e4f1f5;--primary-soft:#f1f8fa}",
   "replace": [
