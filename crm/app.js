@@ -4043,6 +4043,13 @@
       var st = $('input[name=status]:checked', form), ship = +F.shipping.value || 0;
       $('#noOptSum', m).textContent = 'Tuỳ chọn khác: ' + [F.source ? F.source.value : '', st ? (st.value === 'Mới' ? 'Chưa xác nhận' : 'Đã chốt') : '', ship ? 'ship ' + money(ship) : ''].filter(Boolean).join(' · ') + ' – bấm để sửa';
     }
+    /** 📦 Việt An: tổng số kg của đơn (số kg đọc trong tên quy cách, vd "Thùng (20 kg)") → % chiết khấu theo bậc CFG.qty_discount.tiers [[từ kg, %],…]. Không có cấu hình thì trả null. */
+    function qdOf(ls) {
+      var t = CFG.qty_discount && CFG.qty_discount.tiers; if (!t || !t.length) return null;
+      var kg = ls.reduce(function (s, i) { var x = /(\d+(?:[.,]\d+)?)\s*kg/i.exec(i.variant || i.name || ''); return s + i.qty * (x ? parseFloat(x[1].replace(',', '.')) : 0); }, 0), pct = 0, next = null;
+      t.forEach(function (r) { if (kg >= r[0]) pct = r[1]; else if (!next) next = [r[0], r[1], Math.round((r[0] - kg) * 10) / 10]; });
+      return { kg: Math.round(kg * 10) / 10, pct: pct, next: next };
+    }
     function sumSync() {
       var pay = $('input[name=payment]:checked', form), car = $('input[name=carrier]:checked', form), ship = +F.shipping.value || 0;
       $('#noSumT', m).innerHTML = [pay && pay.value === 'bank' ? '💳 Chuyển khoản' : '💵 COD', car ? '🚚 ' + esc(car.value) : '', ship ? 'Ship ' + money(ship) : 'Miễn phí ship', F.code.value.trim() ? 'Mã <b>' + esc(F.code.value.trim()) + '</b>' : ''].filter(Boolean).join(' · ');
@@ -4055,10 +4062,13 @@
       var dly = eo ? null : dlyUp(dlyOf(F.phone.value), base), dlyWant = dly && base ? Math.round(ls.reduce(function (s, i) { return s + i.qty * i.price * (1 - dlyItemPct(dly, i) / 100); }, 0)) : 0; // 🏪 đại lý: tự trừ chiết khấu theo bậc, sản phẩm giá vốn cao trừ ít hơn
       dlyLow = dly ? ls.filter(function (i) { return i.price && dlyItemPct(dly, i) < dly.pct; }).map(function (i) { return shortLabel(i.name + (i.variant ? ' – ' + i.variant : '')) + ' −' + dlyItemPct(dly, i) + '%'; }) : [];
       dlyCr = dly && dly.cr ? Math.min(dly.cr, dlyWant) : 0; dlyWant -= dlyCr; // 🎁 thưởng quý trước tự trừ (máy chủ daily.js dlOrderCheck tính lại)
-      if (!totalEdited && base) F.total.value = (dly ? dlyWant : base) + ship;
+      var qd = dly ? null : qdOf(ls), qdWant = qd && qd.pct ? Math.round(base * (1 - qd.pct / 100)) : base; // 📦 Việt An (16/12/2026): chiết khấu theo tổng số kg (CFG.qty_discount), bản khác không có cấu hình này nên không đổi
+      if (!totalEdited && base) F.total.value = (dly ? dlyWant : qdWant) + ship;
       var tot = moneyIn(F.total.value);
       dlySync(dly, base, dlyWant, tot - ship);
       if (dly) $('#noTotalHint', m).innerHTML = (tot ? '= <b>' + money(tot) + '</b>' : '') + (base ? ' · giá đại lý ' + money(dlyWant) + (tot && tot - ship !== dlyWant ? ' (bạn đang thu ' + (tot - ship > dlyWant ? 'cao' : 'thấp') + ' hơn ' + money(Math.abs(tot - ship - dlyWant)) + ')' : '') : '');
+      else if (qd && base) $('#noTotalHint', m).innerHTML = (tot ? '= <b>' + money(tot) + '</b>' : '') + ' · giá niêm yết ' + money(base) + (qd.pct ? ' − chiết khấu ' + qd.pct + '% (' + qd.kg + ' kg) = <b>' + money(qdWant) + '</b>' : ' (' + qd.kg + ' kg, chưa đủ mức chiết khấu)') +
+        (tot && tot - ship !== qdWant ? ' (bạn đang thu ' + (tot - ship > qdWant ? 'cao' : 'thấp') + ' hơn ' + money(Math.abs(tot - ship - qdWant)) + ')' : '') + (qd.next ? '<br><span class="muted">Lấy thêm ' + qd.next[2] + ' kg được giảm ' + qd.next[1] + '%</span>' : '');
       else $('#noTotalHint', m).innerHTML = (tot ? '= <b>' + money(tot) + '</b>' : F.total.value.trim() ? '= <b>0đ</b> (gửi bù / tặng quà)' : '') + (base ? ' · giá niêm yết ' + money(base) + (tot && tot - ship !== base ? ' (bạn đang bán ' + (tot - ship > base ? 'cao' : 'thấp') + ' hơn ' + money(Math.abs(tot - ship - base)) + ')' : '') : '');
       $('#noShip', m).textContent = shipLine(ls, gs) || 'chưa có sản phẩm';
       var kh = $('#noKho', m), kt = khoSaleHint(ls.concat(gs)); if (kh) { kh.innerHTML = kt; kh.hidden = !kt; } // 📦 nhắc hết / sắp hết hàng (16/11/2026)
