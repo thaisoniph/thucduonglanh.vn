@@ -91,6 +91,11 @@ Ngay dưới là **4 thẻ** (27/11/2026 gộp từ 7 thẻ). Mỗi lần xem 1 
   1. **Khách cũ mua lại** (việc của sale) = tiền khách cũ tháng trước.
   2. **Khách mới** = mục tiêu − phần khách cũ. Lấy phần đến từ số quảng cáo (theo tỷ lệ thật 3 tháng trước) → chia đơn đầu trung bình ra **số khách mới** → chia tỷ lệ chốt ra **số điện thoại cần** và **ngân sách** (số cần × giá tốt 1 số).
   Sale đổi mục tiêu thì số này tự đổi. Khách cũ mua lại nhiều hơn thì Marketing cần ít số hơn.
+- **③ Ngân sách marketing tối đa** = tiền khách mới cần × **% chi phí marketing tối đa** (Quản trị đặt, ví dụ 20% hay 30%; bấm ✏️ Đổi %). Marketing chỉ chạy trong số tiền này.
+- **④ Giá trần 1 số** = đơn đầu trung bình × tỷ lệ chốt của sale × cùng % đó. Giá tốt = 80% giá trần. Ví dụ đơn đầu 1,4 triệu, chốt 48%, 30% → trần khoảng 200.000đ / số, tốt khoảng 160.000đ.
+  - 🔴 Giá 1 số trên trần → **nên giảm tiền** chiến dịch đắt. 🟢 Dưới giá tốt mà còn thiếu số, ngân sách còn → **nên tăng tiền**. 🟠 Ở giữa → giữ. Thay đổi hẹn áp lúc 0h.
+  - Chưa đủ số liệu (chưa có mục tiêu sale, dưới 5 khách mới hay dưới 20 số) thì CRM nói thiếu gì và dùng số đặt tay trong Cài đặt / Ngân sách.
+  - Báo 8h (Phát báo) và Telegram cảnh báo khi giá 1 số vượt trần hoặc tiền đã chi / dự báo cả tháng vượt ngân sách.
 
 **Thẻ 📊 Kết quả:** chọn kỳ (Hôm nay, Tuần này, Tháng này…) rồi đọc **6 ô số**:
 

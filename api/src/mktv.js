@@ -4,6 +4,7 @@
 import { accOf } from './mkt.js';
 import { pledgeStats, quizStats } from './journey.js';
 import { adWon, mkCampCalc } from './mkcamp.js';
+import { mkCapCalc, mkCapBudget } from './mkcap.js';
 import { all, allIn, first, kvGet, kvSet, kvJson, normPhone, nrm, esc, isVoid, startOfDay, fmtDate, DAY, MKT_URL } from './lib.js';
 
 const DAY_RE = /^\d{4}-\d\d-\d\d$/;
@@ -294,12 +295,27 @@ async function budgetOf(x) {
   const people = (await all(x.db, "SELECT name FROM users WHERE role = 'Marketing' AND active = 1 ORDER BY ord, rowid")).map(r => r.name);
   const G = await kvJson(x.db, 'mkt_goals', {}), m2 = fmtDate(Date.UTC(y, mo, 1, 12), 'yyyy-MM');
   const fs = {}; for (const k of [m, m2]) { try { fs[k] = await saleToMkt(x, k); } catch (e) { console.error('saleToMkt', e.message); } } // 🧮 mục tiêu marketing tính ngược từ mục tiêu sale (14/11/2026)
-  return { fromSale: fs, budget: { m, amt: Number(all0[m]) || 0, spent: (r && r.s) || 0, day, dim }, people, goals: { [m]: G[m] || null, [m2]: G[m2] || null, prev: G[fmtDate(Date.UTC(y, mo - 2, 1, 12), 'yyyy-MM')] || null } };
+  // 🧮 16/12/2026: ngân sách tối đa + giá trần 1 data máy tự tính (mkcap.js); tính được thì ngân sách = số máy, số gõ tay chỉ là dự phòng
+  const pct = await capPct(x, all0), cap = {}; for (const k of [m, m2]) cap[k] = mkCapCalc(fs[k], pct);
+  const B = mkCapBudget(cap[m], all0[m]);
+  return { fromSale: fs, cap, budget: { m, amt: B.amt, auto: B.auto, man: B.man, pct, spent: (r && r.s) || 0, day, dim }, people, goals: { [m]: G[m] || null, [m2]: G[m2] || null, prev: G[fmtDate(Date.UTC(y, mo - 2, 1, 12), 'yyyy-MM')] || null } };
 }
-/** mkt_budget (Quản trị): { month: yyyy-MM, amount } → đặt ngân sách quảng cáo tháng (0 = bỏ). */
+/** % chi phí marketing tối đa / tiền khách mới (kv mkt_budget._pct, Quản trị đặt ở 💰 Ngân sách); chưa đặt = mức đèn xanh quảng cáo (dash_cfg.adsGood, mặc định 30). */
+async function capPct(x, all0) {
+  const p = Number(all0 && all0._pct); if (p > 0) return p;
+  const D = await kvJson(x.db, 'dash_cfg', {}) || {}; return Number(D.adsGood) || 30;
+}
+/** Dùng cho bảng số /so + Phát báo 8h (mktg.js): giá trần / giá tốt 1 data + ngân sách tháng này. */
+export async function capNow(x) {
+  const now = Date.now(), m = fmtDate(now, 'yyyy-MM'), all0 = await kvJson(x.db, 'mkt_budget', {}) || {};
+  const cap = mkCapCalc(await saleToMkt(x, m).catch(e => { console.error('capNow', e.message); return null; }), await capPct(x, all0));
+  return Object.assign(cap, { m, use: mkCapBudget(cap, all0[m]) });
+}
+/** mkt_budget (Quản trị): { month: yyyy-MM, amount, pct } → đặt ngân sách quảng cáo tháng gõ tay (0 = bỏ; dự phòng khi máy chưa tính được) + % chi phí marketing tối đa (dùng cho mọi tháng). */
 export async function mktBudgetSet(x, d) {
   if (!/^\d{4}-\d\d$/.test(String(d.month || ''))) return { ok: false, error: 'Tháng chưa đúng.' };
   const b = await kvJson(x.db, 'mkt_budget', {}), v = Math.max(0, Math.round(Number(d.amount) || 0));
+  if (d.pct !== undefined && d.pct !== null && d.pct !== '') { const p = Number(String(d.pct).replace(',', '.')); if (!(p > 0 && p <= 100)) return { ok: false, error: '% chi phí marketing phải từ 1 đến 100.' }; b._pct = Math.round(p * 10) / 10; }
   if (v) b[d.month] = v; else delete b[d.month];
   await kvSet(x.db, 'mkt_budget', JSON.stringify(b));
   return Object.assign({ ok: true }, await budgetOf(x));

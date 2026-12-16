@@ -9363,7 +9363,10 @@
       .then(function () { KP.busy = 0; if (route().view === 'marketing') softRender(true); });
   }
   /** Mức tốt Quản trị đặt. Chưa đặt lần nào → mức bạn marketing (Tùng) đề xuất 23/10/2026: 1 tin nhắn dưới 100k, 1 SĐT dưới 300k (200–300k là đẹp). */
-  function kpGoal() { var d = S.d && S.d.rules && S.d.rules.dash, c = (d && d.kpi) || { msg: 100000, sdt: 175000, sdtMax: 270000 }; return { yx: Number(c.yx) || 30, sdtMax: Number(c.sdtMax) || 0, cpm: Number(c.cpm) || 0, ctr: Number(c.ctr) || 0, cpc: Number(c.cpc) || 0, msg: Number(c.msg) || 0, sdt: Number(c.sdt) || 0 }; }
+  function kpGoal(raw) { var d = S.d && S.d.rules && S.d.rules.dash, c = (d && d.kpi) || { msg: 100000, sdt: 175000, sdtMax: 270000 }, A = raw ? null : mkCapNow(); // raw: số gõ tay (form Cài đặt) // 🧮 16/12/2026: giá tốt / trần 1 SĐT máy tự tính từ mục tiêu (api/src/mkcap.js); chưa tính được thì dùng số Cài đặt
+    return { yx: Number(c.yx) || 30, sdtMax: A && A.sdtMax ? A.sdtMax : Number(c.sdtMax) || 0, cpm: Number(c.cpm) || 0, ctr: Number(c.ctr) || 0, cpc: Number(c.cpc) || 0, msg: Number(c.msg) || 0, sdt: A && A.sdt ? A.sdt : Number(c.sdt) || 0, auto: !!(A && A.sdtMax) }; }
+  /** 🧮 Số máy tự tính tháng này (mktv → budgetOf → cap[tháng]), lấy từ bất kỳ kỳ nào đã tải ở tab Marketing. null = chưa tải / chưa có. */
+  function mkCapNow() { var m = monthOf(Date.now()), r = null; Object.keys((typeof MV !== 'undefined' && MV.cache) || {}).some(function (k) { var c = MV.cache[k] && MV.cache[k].cap; if (c && c[m]) { r = c[m]; return true; } return false; }); return r; }
   function kpCalc(t) { return { cpm: t.i ? t.s * 1000 / t.i : null, ctr: t.i ? t.c * 100 / t.i : null, cpc: t.c ? t.s / t.c : null, msg: t.m ? t.s / t.m : null, sdt: t.d ? t.s / t.d : null }; }
   /** Đèn 1 chỉ số (hi = cao là tốt, như CTR). Có mức tốt: đạt = xanh, kém hơn tới 20% = cam. Chưa có: so trung bình 7 ngày, kém hơn tới 10% = xanh, tới 30% = cam. */
   function kpLv(v, goal, avg, hi) {
@@ -13075,20 +13078,24 @@
     var own = lvl() >= 3, C = mkBudgetCalc(b), btn = own ? '<button class="link" data-mkv="budget">✏️ ' + (b.amt ? 'Sửa' : 'Đặt ngân sách') + '</button>' : '';
     if (!C) return own ? '<div class="mk-bud none"><span>💰 Ngân sách ' + monthLabel(b.m) + ': chưa đặt · đã chi ' + moneyShort(b.spent) + '</span>' + btn + '</div>' : '';
     var p = b.spent / b.amt, tp = b.day / b.dim;
-    return '<div class="mk-bud ' + C.lv + '"><div class="mk-bud-h"><span>💰 Ngân sách ' + monthLabel(b.m) + ': <b>' + moneyShort(b.spent) + '</b> / ' + moneyShort(b.amt) + ' (' + Math.round(p * 100) + '%)</span>' + btn + '</div>' +
+    if (b.auto && own) btn = '<button class="link" data-mkv="budget">✏️ Đổi %</button>';
+    return '<div class="mk-bud ' + C.lv + '"><div class="mk-bud-h"><span>💰 Ngân sách ' + (b.auto ? 'tối đa ' : '') + monthLabel(b.m) + ': <b>' + moneyShort(b.spent) + '</b> / ' + moneyShort(b.amt) + ' (' + Math.round(p * 100) + '%)' + (b.auto ? ' <small class="muted">🧮 máy tính = ' + String(b.pct).replace('.', ',') + '% tiền khách mới cần</small>' : '') + '</span>' + btn + '</div>' +
       '<div class="bar"><i style="width:' + Math.min(100, p * 100).toFixed(1) + '%"></i><u style="left:' + (tp * 100).toFixed(1) + '%" title="Hôm nay"></u></div>' +
       '<p class="small">' + DASH_LV[C.lv] + ' ' + C.txt + ' <span class="muted">(vạch dọc = hôm nay, ' + b.day + '/' + b.dim + ' ngày)</span></p></div>';
   }
   function openBudget(b) {
+    var A = mkCapNow(), man = b.man !== undefined ? b.man : b.amt; // 🧮 16/12/2026: máy tự tính ngân sách tối đa = tiền khách mới cần × %; số gõ tay chỉ dùng khi máy chưa tính được
     var body = '<div class="box"><p style="margin:0 0 10px">Ngân sách quảng cáo <b>' + monthLabel(b.m) + '</b> (mọi kênh). Đã chi đến hôm nay: <b>' + money(b.spent) + '</b>.</p>' +
-      '<label class="f"><span>Số tiền (gõ số, ví dụ 150000000 hoặc 150tr; để trống = bỏ)</span><input type="text" id="bgAmt" inputmode="decimal" value="' + (b.amt || '') + '" autocomplete="off"></label><p class="hint" id="bgShow"></p><p class="err" id="bgErr"></p></div>';
+      '<label class="f"><span>🧮 Chi phí marketing tối đa (% tiền khách mới)</span><input type="text" id="bgPct" inputmode="decimal" value="' + (b.pct || '') + '" placeholder="vd 30" autocomplete="off"></label>' +
+      '<p class="hint" id="bgCap">' + (A && A.budget ? 'Máy đang tính: tiền khách mới cần ' + moneyShort(A.newRev) + ' × ' + String(A.pct).replace('.', ',') + '% = <b>' + moneyShort(A.budget) + '</b>' + (A.sdtMax ? ' · giá trần 1 số ' + moneyShort(A.sdtMax) : '') + '. Đổi % rồi Lưu là máy tính lại.' : 'Máy chưa tính được' + (A && A.miss && A.miss.length ? ': ' + esc(A.miss.join('; ')) : '') + '. Dùng số gõ tay bên dưới.') + '</p>' +
+      '<label class="f"><span>Số tiền gõ tay (dự phòng khi máy chưa tính được; ví dụ 150tr; để trống = bỏ)</span><input type="text" id="bgAmt" inputmode="decimal" value="' + (man || '') + '" autocomplete="off"></label><p class="hint" id="bgShow"></p><p class="err" id="bgErr"></p></div>';
     var m = modal('💰 Ngân sách quảng cáo', body, '<button class="btn" data-close>Huỷ</button><button class="btn pri" id="bgSave">Lưu</button>');
     var inp = $('#bgAmt', m), show = $('#bgShow', m), upd = function () { var v = moneyIn(inp.value); show.innerHTML = v ? '= <b>' + money(v) + '</b>' : ''; };
     inp.addEventListener('input', upd); upd(); setTimeout(function () { inp.focus(); inp.select(); }, 60);
     $('#bgSave', m).onclick = function () {
       var btn = this; btn.disabled = true; btn.textContent = 'Đang lưu…';
-      api('mkt_budget', { month: b.m, amount: moneyIn(inp.value) || 0 }).then(function (j) {
-        Object.keys(MV.cache).forEach(function (k) { MV.cache[k].budget = j.budget; }); closeModal(); toast('💰 Đã lưu ngân sách'); render();
+      api('mkt_budget', { month: b.m, amount: moneyIn(inp.value) || 0, pct: $('#bgPct', m).value.trim() }).then(function (j) {
+        Object.keys(MV.cache).forEach(function (k) { MV.cache[k].budget = j.budget; if (j.cap) MV.cache[k].cap = j.cap; }); closeModal(); toast('💰 Đã lưu ngân sách'); render();
       }, function (e) { btn.disabled = false; btn.textContent = 'Lưu'; $('#bgErr', m).textContent = /Không rõ thao tác/.test(e.message) ? 'Máy chủ đang cập nhật bản mới, thử lại sau 2 phút.' : e.message; });
     };
   }
@@ -13333,9 +13340,14 @@
       if (f.needNew) h += '<p>Khách mới từ quảng cáo mua đơn đầu trung bình ' + moneyShort(f.aov) + ' → cần khoảng <b>' + nf(f.needNew) + ' khách mới</b> · đã có ' + nf(f.have.adN) + '.</p>';
       if (f.needData) h += '<p>Cứ 100 số mới (chưa từng mua) sale chốt được <b>' + String(f.cr).replace('.', ',') + '</b> → cần khoảng <b>' + nf(f.needData) + ' số điện thoại</b> (mỗi ngày ~' + f.perDay + ' số) · đã về <b>' + nf(f.have.data) + '</b>.</p>';
       else if (f.needNew) h += '<p class="muted">Chưa đủ 20 số quảng cáo trong 3 tháng trước để tính tỷ lệ chốt.</p>';
-      if (f.needData && G.sdt) h += '<p>💰 Với giá tốt ' + moneyShort(G.sdt) + ' / số → ngân sách quảng cáo cả tháng khoảng <b>' + moneyShort(f.needData * G.sdt) + '</b>.</p>';
     }
     h += '</div>';
+    // 🧮 16/12/2026 (anh Sơn): ③ ngân sách tối đa = tiền khách mới × % chi phí marketing tối đa · ④ giá trần 1 số = đơn đầu TB × tỷ lệ chốt × % (api/src/mkcap.js)
+    var A = live && live.cap ? live.cap[month] : null;
+    if (A && A.budget) {
+      h += '<div class="mk-fs-br"><b>③ Ngân sách marketing tối đa: ' + moneyShort(A.budget) + '</b><p>= tiền khách mới ' + moneyShort(A.newRev) + ' × <b>' + String(A.pct).replace('.', ',') + '%</b> chi phí marketing tối đa' + (lvl() >= 3 ? ' <button class="link" data-mkv="budget">✏️ Đổi %</button>' : '') + '. Marketing chỉ chạy trong số này.</p></div>';
+      h += '<div class="mk-fs-br"><b>④ Giá trần 1 số điện thoại: ' + (A.sdtMax ? moneyShort(A.sdtMax) : 'chưa tính được') + '</b>' + (A.sdtMax ? '<p>= đơn đầu ' + moneyShort(A.aov) + ' × chốt ' + String(A.cr).replace('.', ',') + '% × ' + String(A.pct).replace('.', ',') + '%. Rẻ hơn <b>' + moneyShort(A.sdt) + '</b> 🟢 tăng tiền được · tới ' + moneyShort(A.sdtMax) + ' 🟠 giữ · quá trần 🔴 giảm tiền.</p>' : '<p class="muted">Thiếu: ' + esc(A.miss.join('; ')) + '. Tạm dùng mức đặt tay ở Cài đặt.</p>') + '</div>';
+    } else if (A && A.miss && A.miss.length) h += '<p class="small muted">🧮 Chưa tự tính được ngân sách tối đa: ' + esc(A.miss.join('; ')) + '. Tạm dùng số đặt tay.</p>';
     var C = f.needData ? goalCalc(f.have.data, f.needData, month) : null;
     return h + (C ? '<div class="bar"><i style="width:' + Math.min(100, C.p * 100).toFixed(1) + '%"></i>' + (C.isCur ? '<u style="left:' + (C.tp * 100).toFixed(1) + '%"></u>' : '') + '</div><p class="bar-legend">Thanh xanh = số điện thoại đã về · vạch đen = hôm nay' + (C.isCur && C.p < 1 ? ' · còn thiếu <b>' + (f.needData - f.have.data) + ' số</b> trong ' + C.left + ' ngày' : '') + '</p>' : '') +
       '<p class="small muted">Máy tự tính lại khi sale đổi mục tiêu. Khách cũ mua lại nhiều hơn thì Marketing cần ít số hơn. Bấm <b>🎯 Đặt mục tiêu</b> → ô Facebook có nút <b>Dùng số gợi ý</b> để lấy ' + moneyShort(f.needAdRev || f.needRev) + ' làm mục tiêu tiền khách mới (chạy nhiều kênh thì chia ra).</p></div>';
@@ -13393,7 +13405,7 @@
     var idle = ad ? ad.idle || 0 : 0, pT = spT && dT ? moneyShort(Math.round(spT / dT)) + ' / số' : '';
     var cells = cell('', '📅 Hôm nay đã về', dT === null ? '…' : nf(dT) + ' số', perDay ? 'cần ' + nf(perDay) + ' số / ngày' + (pT ? ' · ' + pT : '') : pT || 'số khách để lại hôm nay') +
       cell(lvN, '🗓 Tháng này đã về', need ? nf(have) + ' / ' + nf(need) + ' số' : nf(have) + ' số', need ? pct(have, need) + '% · tháng đã qua ' + Math.round(C.tp * 100) + '%' : 'chưa có số cần đạt') +
-      cell(lvP, '⭐ Giá 1 số điện thoại', cps ? moneyShort(cps) : '–', (G.sdt ? 'tốt: dưới ' + moneyShort(G.sdt) + (G.sdtMax ? ' · trần ' + moneyShort(G.sdtMax) : '') : 'tiền quảng cáo ÷ số về') + ' · tính cả tháng') +
+      cell(lvP, '⭐ Giá 1 số điện thoại', cps ? moneyShort(cps) : '–', (G.sdt ? 'tốt: dưới ' + moneyShort(G.sdt) + (G.sdtMax ? ' · trần ' + moneyShort(G.sdtMax) : '') + (G.auto ? ' 🧮' : '') : 'tiền quảng cáo ÷ số về') + ' · tính cả tháng') +
       (ad ? cell(idle >= 3 ? (have && idle / have > 0.2 ? 'bad' : 'mid') : 'ok', '⏳ Số sale chưa gọi xong', nf(idle) + ' số', idle ? 'về từ hôm qua trở về trước, chưa ghi kết quả gọi' : 'sale đã gọi hết số cũ') : '');
     var bar = C ? '<div class="bar"><i style="width:' + Math.min(100, C.p * 100).toFixed(1) + '%"></i>' + (C.isCur ? '<u style="left:' + (C.tp * 100).toFixed(1) + '%" title="Hôm nay"></u>' : '') + '</div><p class="bar-legend">Thanh xanh = số đã về · vạch đen = hôm nay' + (lack ? ' · còn thiếu <b>' + nf(lack) + ' số</b> trong ' + C.left + ' ngày' : '') + '</p>' : '';
     var m = '';
@@ -13403,10 +13415,15 @@
         : cost <= left ? '💰 Ngân sách còn <b>' + moneyShort(left) + '</b>: đủ để mang về ' + nf(lack) + ' số còn thiếu ở giá hiện tại (cần khoảng ' + moneyShort(cost) + ').'
         : '💰 Ngân sách còn <b>' + moneyShort(left) + '</b>: ở giá hiện tại chỉ đủ khoảng <b>' + nf(Math.floor(left / cps)) + ' số</b> trong ' + nf(lack) + ' số còn thiếu. Có 2 cách: kéo giá 1 số xuống còn khoảng <b>' + moneyShort(Math.round(left / lack / 1000) * 1000) + '</b>, hoặc thêm khoảng <b>' + moneyShort(cost - left) + '</b> ngân sách.';
     }
+    // 🧮 16/12/2026 (anh Sơn): so giá 1 số với giá tốt / giá trần máy tính từ mục tiêu → nên tăng hay giảm tiền (đổi quảng cáo đang chạy thì hẹn lệnh 0h)
+    var adv = !cps || !G.sdtMax ? '' : lvP === 'bad' ? '🔴 <b>Nên giảm tiền</b>: giá 1 số ' + moneyShort(cps) + ' đang vượt trần ' + moneyShort(G.sdtMax) + '. Giảm / tắt chiến dịch đắt, hẹn lệnh lúc 0h.'
+      : lvP === 'ok' ? (lack && !(b && b.amt && b.spent >= b.amt) ? '🟢 <b>Nên tăng tiền</b>: giá 1 số ' + moneyShort(cps) + ' rẻ hơn mức tốt ' + moneyShort(G.sdt) + ', còn thiếu ' + nf(lack) + ' số. Tăng tiền chiến dịch 🟢, hẹn lệnh lúc 0h, giữ trong ngân sách.' : '🟢 Giá 1 số ' + moneyShort(cps) + ' đang tốt.')
+      : '🟠 <b>Giữ tiền</b>: giá 1 số ' + moneyShort(cps) + ' chưa vượt trần ' + moneyShort(G.sdtMax) + ' nhưng cao hơn mức tốt ' + moneyShort(G.sdt) + '. Rà lại chiến dịch đắt trước khi tăng.';
+    if (adv && G.auto) adv += ' <span class="muted">(mức tốt / trần máy tính từ mục tiêu tháng)</span>';
     var nx = lack && lvN !== 'ok' ? '👉 Muốn thêm số: làm lần lượt các bước ở khung <b>👉 Việc hôm nay</b> phía trên (tắt chiến dịch đắt, tăng tiền chiến dịch rẻ, nhắc sale gọi số cũ).' : '';
     return '<section class="box mk-need ' + (lack ? lvN : '') + '" id="mk-need"><h2>📇 Số điện thoại về cho sale: đủ chưa, giá bao nhiêu? <small>· luôn tính hôm nay và ' + monthLabel(month) + '</small></h2>' +
-      '<p class="mk-need-v">' + v + '</p><div class="mk-need-g">' + cells + '</div>' + bar + (m ? '<p class="mk-need-m">' + m + '</p>' : '') + (nx ? '<p class="mk-need-m">' + nx + '</p>' : '') +
-      (f && f.saleT ? lvMore('fs', '🧮 Máy tính ra số cần thế nào?', 'từ mục tiêu ' + moneyShort(f.saleT) + ': khách cũ ' + moneyShort((f.old || {}).need) + ' + khách mới ' + moneyShort(f.needRev), mkFsBox(src, month, true)) : '') + '</section>';
+      '<p class="mk-need-v">' + v + '</p><div class="mk-need-g">' + cells + '</div>' + bar + (adv ? '<p class="mk-need-m">' + adv + '</p>' : '') + (m ? '<p class="mk-need-m">' + m + '</p>' : '') + (nx ? '<p class="mk-need-m">' + nx + '</p>' : '') +
+      (f && f.saleT ? lvMore('fs', '🧮 Máy tính ra số cần, ngân sách, giá trần thế nào?', 'từ mục tiêu ' + moneyShort(f.saleT) + ': khách cũ ' + moneyShort((f.old || {}).need) + ' + khách mới ' + moneyShort(f.needRev) + (src.cap && src.cap[month] && src.cap[month].budget ? ' → ngân sách tối đa ' + moneyShort(src.cap[month].budget) + (src.cap[month].sdtMax ? ' · trần ' + moneyShort(src.cap[month].sdtMax) + ' / số' : '') : ''), mkFsBox(src, month, true)) : '') + '</section>';
   }
   function mkGoalBlock(gm, live) {
     var own = lvl() >= 3 || isMkt(), month = live && live.budget ? live.budget.m : monthOf(Date.now()), G = live && live.goals ? live.goals[month] : null;
@@ -16994,10 +17011,10 @@
         '<label class="f"><span>🔴 Đỏ khi trên (%)</span><input type="text" inputmode="decimal" id="daBad" value="' + DA[1] + '"></label></div>' +
         '<p class="hint" id="daHint"></p><label class="f"><span>📦 Phí ship mất cho 1 đơn hoàn (đi + về, đồng)</span><input type="text" inputmode="numeric" id="daBack" value="' + backCost() + '"></label>' +
         '<p class="hint">Đơn hoàn đã đối soát (Đơn hàng → 📦 Đối soát vận chuyển) tính đúng phí trên file của hãng. Mức này chỉ dùng cho đơn hoàn <b>chưa đối soát</b>. Mặc định 60.000đ.</p><button class="btn pri" id="daSave">Lưu mức đèn</button></div>';
-      var KG = kpGoal(), kf = function (id, l, v, ph) { return '<label class="f"><span>' + l + '</span><input type="text" inputmode="decimal" id="' + id + '" value="' + (v || '') + '" placeholder="' + ph + '"></label>'; };
+      var KG = kpGoal(1), KA = kpGoal(), kf = function (id, l, v, ph) { return '<label class="f"><span>' + l + '</span><input type="text" inputmode="decimal" id="' + id + '" value="' + (v || '') + '" placeholder="' + ph + '"></label>'; };
       G.kpi = '<div class="box"><h3>📊 Mức tốt chỉ số quảng cáo</h3><p class="hint" style="margin:0 0 10px">Tab <b>📣 Marketing → 📊 Chỉ số chiến dịch hôm nay</b> tô đèn theo các mức này: 🟢 đạt · 🟠 kém hơn tới 20% · 🔴 kém hơn nhiều. Để trống ô nào thì ô đó so với trung bình 7 ngày trước của chiến dịch.</p><div class="row2c">' +
         kf('kpCpm', 'CPM tốt khi dưới (đ / 1.000 lượt thấy)', KG.cpm, 'vd 40000') + kf('kpCtr', 'CTR tốt khi từ (%)', KG.ctr, 'vd 1,5') + '</div><div class="row2c">' +
-        kf('kpCpc', 'CPC tốt khi dưới (đ / 1 lượt bấm)', KG.cpc, 'vd 3000') + kf('kpMsg', 'Giá 1 tin nhắn tốt khi dưới (đ)', KG.msg, 'vd 100000') + '</div><div class="row2c">' + kf('kpSdt', '⭐ Giá 1 SĐT tốt khi dưới (đ)', KG.sdt, 'vd 175000') + kf('kpSdtMax', '🔴 Giá 1 SĐT trần (trên mức này là lỗ đơn đầu)', KG.sdtMax, 'vd 270000') + '</div><div class="row2c">' + kf('kpYx', '🎯 Tỷ lệ SĐT thật / số Meta báo: dưới mức này thì cảnh báo (%)', KG.yx, 'vd 30') + '<p class="hint">Ví dụ 30: Meta báo 100 tin nhắn mà chỉ ra dưới 30 SĐT thật → chiến dịch gắn ⚠️ "Meta báo nhiều, SĐT thật ít" ở tab Marketing. Chưa đặt thì dùng 30%.</p></div>' +
+        kf('kpCpc', 'CPC tốt khi dưới (đ / 1 lượt bấm)', KG.cpc, 'vd 3000') + kf('kpMsg', 'Giá 1 tin nhắn tốt khi dưới (đ)', KG.msg, 'vd 100000') + '</div><div class="row2c">' + kf('kpSdt', '⭐ Giá 1 SĐT tốt khi dưới (đ)', KG.sdt, 'vd 175000') + kf('kpSdtMax', '🔴 Giá 1 SĐT trần (trên mức này là lỗ đơn đầu)', KG.sdtMax, 'vd 270000') + (KA.auto ? '<p class="hint">🧮 Tháng này máy đang tự tính từ mục tiêu: tốt dưới <b>' + moneyShort(KA.sdt) + '</b>, trần <b>' + moneyShort(KA.sdtMax) + '</b> (tab Marketing → 🧮 Máy tính ra số cần). 2 ô trên chỉ dùng khi máy chưa đủ số để tính.</p>' : '') + '</div><div class="row2c">' + kf('kpYx', '🎯 Tỷ lệ SĐT thật / số Meta báo: dưới mức này thì cảnh báo (%)', KG.yx, 'vd 30') + '<p class="hint">Ví dụ 30: Meta báo 100 tin nhắn mà chỉ ra dưới 30 SĐT thật → chiến dịch gắn ⚠️ "Meta báo nhiều, SĐT thật ít" ở tab Marketing. Chưa đặt thì dùng 30%.</p></div>' +
         '<button class="btn pri" id="kpSave">Lưu mức tốt</button></div>' +
         '<div class="box"><h3>🕛 Hẹn giờ thay đổi quảng cáo Facebook</h3><p class="hint" style="margin:0 0 10px">Chiến dịch đang chạy: bật / tắt / đổi ngân sách trong CRM chỉ có hiệu lực lúc 0h (giờ tài khoản quảng cáo). Tăng ngân sách tối đa 20% / lần, 1 lần / ngày / chiến dịch; không sửa chiến dịch chạy dưới 3 ngày; tắt cả chiến dịch cần Quản trị duyệt.</p>' +
         '<label class="f"><span><input type="checkbox" id="schOn"' + (((S.d.rules.dash || {}).sch || {}).off ? '' : ' checked') + '> Cho phép sửa quảng cáo Facebook từ CRM</span></label><p class="hint">Bỏ tích = công tắc tổng TẮT: CRM không sửa quảng cáo nữa, mọi lệnh đang chờ 0h bị bỏ. Bước tiếp theo sau khi đổi: bấm Lưu.</p><button class="btn pri" id="schSave">Lưu công tắc</button></div>'; }

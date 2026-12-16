@@ -125,6 +125,7 @@ Chủ dự án: anh Sơn (thaisoniph@gmail.com). Trả lời bằng tiếng Vi�
 - Sheet "Đơn hàng website Thực Dưỡng Lành" có các tab Đơn hàng, Khách hàng, Chu kỳ dùng, Mẫu tin nhắn CSKH, Liên hệ.
 - Báo đơn qua email và Telegram (bot @thucduonglanh_donhang_bot, nhóm "Đơn hàng Thực Dưỡng Lành"). Tin "CSKH hôm nay" gửi lúc 8h sáng.
 - CRM web cho nhân sự: `website/crm/` → crm.thucduonglanh.vn (Cloudflare Pages project `thucduonglanh-crm`). Cùng CRM đó còn có địa chỉ theo vai trò (10/11/2026): quantri. (Quản trị), mkt. (Marketing), kho. (Kho), ketoan. (Kế toán) – bảng `HOSTS` trong `crm/app.js`, workflow deploy-crm.yml tự gắn tên miền. Đăng nhập bằng mã email; quyền lấy từ tab "Nhân sự CRM" trong Sheet (thaisoniph@gmail.com luôn là Quản trị). Thao tác ghi vào tab "Nhật ký CSKH".
+- CRM tab Marketing tự tính ngân sách quảng cáo tối đa (tiền khách mới cần × % chi phí marketing tối đa) và giá trần 1 số điện thoại (đơn đầu × tỷ lệ chốt × %), cảnh báo khi vượt (16/12/2026, `api/src/mkcap.js`).
 - Phí ship 30.000đ, miễn phí từ 300.000đ. Chuyển khoản qua QR VCB. Hotline/Zalo: 0966 326 522.
 
 ## Đo lường

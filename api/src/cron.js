@@ -10,7 +10,7 @@ import { mktTick, mktFbEdit, mktAdText } from './mkt.js';
 import { scoreAuto } from './score.js';
 import { mkSchTick } from './mksch.js';
 import { mkSnapBuild, mkPhatAlert, mkSoOk } from './mktg.js';
-import { mktDailyMsgs } from './mktv.js';
+import { mktDailyMsgs, capNow } from './mktv.js';
 import { wbTick } from './wb.js';
 import { backfillCustomerExtras } from './migrate.js';
 import { zbotTick } from './zbot.js';
@@ -166,7 +166,7 @@ export async function scheduled(x, cron) {
   if (on('marketing')) try { await mkSchTick(x, { mktFbEdit, crmLog, crmUsers, telegramUser }); } catch (e) { console.error('mkSchTick', e.message); } // 🕛 áp thay đổi quảng cáo lúc 0h theo múi giờ tài khoản (mksch.js), chạy cả đêm
   if (vn.getUTCHours() === 3 && vn.getUTCMinutes() < 10) x.later(x.db.prepare("DELETE FROM kv WHERE exp IS NOT NULL AND exp < ? AND (k LIKE 'rl\\_%' ESCAPE '\\' OR k LIKE 'otpn\\_%' ESCAPE '\\' OR k LIKE 'cotpn\\_%' ESCAPE '\\' OR k LIKE 'reff\\_%' ESCAPE '\\' OR k LIKE 'chat\\_ip\\_%' ESCAPE '\\')").bind(now).run().catch(e => console.error('kv clean', e.message))); // 🧹 3h sáng: xoá bộ đếm giới hạn đã hết hạn (kvIncr, 25/11/2026)
   if (vn.getUTCHours() < 7 || vn.getUTCHours() >= 22) return; // ban đêm
-  if (vn.getUTCMinutes() >= 20 && vn.getUTCMinutes() < 30) on('marketing') && x.later(mkSnapBuild(x).catch(e => console.error('mkSnap', e.message))); // 📊 bảng số cho lệnh /so Telegram (mktg.js), 1 tiếng / lần (22h–7h) không ai làm việc → nghỉ, đỡ tốn lượt đọc
+  if (vn.getUTCMinutes() >= 20 && vn.getUTCMinutes() < 30) on('marketing') && x.later(mkSnapBuild(x, capNow).catch(e => console.error('mkSnap', e.message))); // 📊 bảng số cho lệnh /so Telegram (mktg.js), 1 tiếng / lần (22h–7h) không ai làm việc → nghỉ, đỡ tốn lượt đọc
   if (vn.getUTCDay() === 1 && vn.getUTCHours() >= 9) x.later(nccDriveTick(x).catch(e => console.error('nccDrive', e.message))); // ☁️ thứ Hai: chép chứng từ nhà cung cấp lên Google Drive (ncc.js)
   if (vn.getUTCHours() === 7 && vn.getUTCMinutes() >= 30 && vn.getUTCMinutes() < 50) { // 💼 7h30: tự đọc link Google Sheet kế toán (lượt riêng, lỗi không ảnh hưởng tin 8h)
     const fk = 'finsync_' + fmtDate(now, 'yyyyMMdd');

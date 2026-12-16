@@ -18,7 +18,7 @@ const vnd = n => Math.round(Number(n) || 0).toLocaleString('vi-VN') + 'đ';
 export const mkSoOk = u => !!u && (u.level >= 2 || u.role === 'Marketing');
 
 /** Dựng bảng số (cron, 1 tiếng / lần ban ngày). Chỉ con số tổng, tên chiến dịch; không tên / SĐT khách. kv mk_snap. */
-export async function mkSnapBuild(x) {
+export async function mkSnapBuild(x, capNow) { // capNow: hàm ở mktv.js (cron.js truyền vào, để mktg.js không import mktv.js)
   const now = Date.now(), d0 = Math.floor((now + 7 * 3600e3) / DAY) * DAY - 7 * 3600e3, from = iso(d0 - 13 * DAY), to = iso(d0);
   const [sp, rows, dash] = await Promise.all([
     all(x.db, 'SELECT day, channel, SUM(spend) AS s, SUM(msgs) AS m, SUM(leads) AS l FROM ad_spend WHERE day BETWEEN ? AND ? GROUP BY day, channel', from, to),
@@ -31,10 +31,15 @@ export async function mkSnapBuild(x) {
   const camps = ((cr && cr.rows) || []).map(r => ({ chien_dich: r[0], chi: r[2], meta_bao: r[3], sdt_that: r[4], ty_le_sdt_that_phan_tram: r[3] ? Math.round(r[4] * 100 / r[3]) : null, ra_don: r[5], doanh_thu_tu_sdt_nay: r[6],
     gia_1_sdt_that: r[4] ? Math.round(r[2] / r[4]) : null, gia_1_don_that: r[5] ? Math.round(r[2] / r[5]) : null }));
   const sch = await mkSchList(x).catch(() => null), K = (dash && dash.kpi) || {};
+  const cap = !capNow ? null : await capNow(x).catch(e => { console.error('mkSnap cap', e.message); return null; }); // 🧮 16/12/2026: giá trần / giá tốt 1 data + ngân sách máy tự tính từ mục tiêu (mkcap.js); chưa tính được thì dùng số Cài đặt
+  const mSp = await all(x.db, 'SELECT SUM(spend) AS s FROM ad_spend WHERE day BETWEEN ? AND ?', to.slice(0, 7) + '-01', to.slice(0, 7) + '-31').catch(() => []);
   const snap = { lap_luc: fmtDate(now, 'HH:mm dd/MM/yyyy'), at: now, hom_nay: to, theo_ngay_14_ngay: Object.values(D),
     chien_dich_7_ngay: { tu: iso(d0 - 6 * DAY), den: to, rows: camps, chua_ro_chien_dich: cr ? { sdt_that: cr.none[0], ra_don: cr.none[1] } : null, tong_sdt: cr ? cr.n : 0 },
     lenh_cho_0h: sch ? sch.rows.filter(r => r[11] === 'wait' || r[11] === 'approve').map(r => ({ chien_dich: r[1], viec: r[4] === 'budget' ? 'ngân sách ' + vnd(r[5]) + ' → ' + vnd(r[6]) : r[4] === 'pause' ? 'tắt' : 'bật lại', trang_thai: SCH_ST[r[11]], ap_luc: fmtDate(r[10], 'HH:mm dd/MM') })) : [],
-    muc_tot: { gia_1_tin_nhan_duoi: K.msg || 100000, gia_1_sdt_duoi: K.sdt || 175000, gia_1_sdt_tran: K.sdtMax || 270000, ty_le_sdt_that_toi_thieu_phan_tram: K.yx || 30 } };
+    muc_tot: { gia_1_tin_nhan_duoi: K.msg || 100000, gia_1_sdt_duoi: (cap && cap.sdt) || K.sdt || 175000, gia_1_sdt_tran: (cap && cap.sdtMax) || K.sdtMax || 270000, ty_le_sdt_that_toi_thieu_phan_tram: K.yx || 30,
+      may_tu_tinh: !!(cap && cap.sdtMax), cach_tinh: cap && cap.sdtMax ? 'đơn đầu TB ' + vnd(cap.aov) + ' × tỷ lệ chốt ' + cap.cr + '% × chi phí tối đa ' + cap.pct + '%' : 'số đặt tay ở Cài đặt' },
+    ngan_sach_thang: cap && cap.use && cap.use.amt ? { thang: cap.m, toi_da: cap.use.amt, may_tu_tinh: !!cap.use.auto, da_chi: Math.round((mSp[0] && mSp[0].s) || 0), ngay: Number(to.slice(8, 10)), so_ngay: new Date(Date.UTC(+to.slice(0, 4), +to.slice(5, 7), 0)).getUTCDate(),
+      cach_tinh: cap.use.auto ? 'tiền khách mới cần ' + vnd(cap.newRev) + ' × ' + cap.pct + '%' : 'Quản trị đặt tay' } : null };
   await kvSet(x.db, 'mk_snap', JSON.stringify(snap));
   return snap;
 }
@@ -63,7 +68,10 @@ export function mkPhatCalc(S, now = Date.now(), maxAge = 3 * 3600e3) {
   const NOSDT = /shopee|tuong tac|luot bam/, nm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
   const R = (S.chien_dich_7_ngay.rows || []).filter(r => !NOSDT.test(nm(r.chien_dich))), mapped = R.some(r => r.sdt_that > 0);
   const bad = mapped ? R.filter(r => over(r.chi || 0, r.sdt_that)).sort((a, b) => b.chi - a.chi) : []; // chưa gắn được SĐT nào theo chiến dịch → không liệt kê (tránh báo nhầm mọi chiến dịch 0 số)
-  return { T, y, yOver: over(y.chi_facebook || 0, y.sdt_that), R, mapped, bad };
+  // 💰 16/12/2026: ngân sách tháng (máy tính từ mục tiêu, hoặc đặt tay): đã vượt, hoặc cứ đà này cuối tháng vượt quá 10%
+  const B = S.ngan_sach_thang, fc = B && B.ngay ? Math.round(B.da_chi / B.ngay * B.so_ngay) : 0;
+  const bud = B && B.toi_da && (B.da_chi > B.toi_da || fc > B.toi_da * 1.1) ? Object.assign({}, B, { fc, het: B.da_chi > B.toi_da }) : null;
+  return { T, y, yOver: over(y.chi_facebook || 0, y.sdt_that), R, mapped, bad, bud };
 }
 export function mkPhatAlert(S, now = Date.now()) {
   const C = mkPhatCalc(S, now); if (!C) return null;
@@ -71,8 +79,12 @@ export function mkPhatAlert(S, now = Date.now()) {
   if (C.yOver) out.push('<b>Hôm qua ' + y.ngay.slice(8, 10) + '/' + y.ngay.slice(5, 7) + '</b>: chi ' + vnd(y.chi_facebook) + ' → ' + y.sdt_that + ' SĐT thật' + (y.sdt_that ? ' = <b>' + vnd(y.gia_1_sdt_that) + ' / 1 SĐT</b>' : ''));
   if (out.length && !mapped && R.length) out.push('<i>Chưa biết chiến dịch nào đắt: SĐT thật chưa gắn được theo chiến dịch (CRM tab Marketing → 🎯 Số thật theo chiến dịch).</i>');
   if (bad.length) out.push('<b>Chiến dịch 7 ngày vượt trần</b>:\n' + bad.slice(0, 5).map(r => '• ' + esc(r.chien_dich) + ': chi ' + vnd(r.chi) + ', ' + (r.sdt_that ? r.sdt_that + ' SĐT = ' + vnd(r.gia_1_sdt_that) + ' / số' : 'chưa có SĐT thật')).join('\n') + (bad.length > 5 ? '\n• … và ' + (bad.length - 5) + ' chiến dịch khác' : ''));
-  if (!out.length) return null;
-  return '🚨 <b>Phát báo: giá 1 SĐT vượt trần ' + vnd(T) + '</b>\n\n' + out.join('\n\n') +
+  const B = C.bud, bt = B ? '💰 <b>Ngân sách tháng ' + Number(B.thang.slice(5)) + '</b> (' + (B.may_tu_tinh ? 'máy tính từ mục tiêu: ' : '') + esc(B.cach_tinh) + ' = ' + vnd(B.toi_da) + '): ' +
+    (B.het ? 'đã chi ' + vnd(B.da_chi) + ', <b>vượt ' + vnd(B.da_chi - B.toi_da) + '</b>. Dừng tăng tiền, chỉ giữ chiến dịch rẻ nhất.' : 'đã chi ' + vnd(B.da_chi) + ' sau ' + B.ngay + ' ngày, cứ đà này cuối tháng hết <b>' + vnd(B.fc) + '</b>. Mỗi ngày còn lại nên chi khoảng ' + vnd(Math.max(0, B.toi_da - B.da_chi) / Math.max(1, B.so_ngay - B.ngay + 1)) + '.') : '';
+  if (!out.length && !bt) return null;
+  if (!out.length) return '🚨 <b>Phát báo: chi quảng cáo vượt ngân sách</b>\n\n' + bt + '\n\n<i>Số tính lúc ' + S.lap_luc + '. Hỏi thêm: /so</i>';
+  if (bt) out.push(bt);
+  return '🚨 <b>Phát báo: giá 1 SĐT vượt trần ' + vnd(T) + '</b>' + (S.muc_tot.may_tu_tinh ? ' <i>(máy tính: ' + esc(S.muc_tot.cach_tinh) + ')</i>' : '') + '\n\n' + out.join('\n\n') +
     '\n\n👉 Nên giảm tiền hoặc tắt các chiến dịch trên: vào CRM tab Marketing, hẹn lệnh lúc 0h để Facebook không phải học lại giữa ngày.\n<i>Số tính lúc ' + S.lap_luc + '. Hỏi thêm: /so</i>';
 }
 
