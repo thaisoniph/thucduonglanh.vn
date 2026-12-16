@@ -354,3 +354,15 @@ export async function finMorning(x) {
   L.push('', '<i>Ước tính: giá vốn ' + Math.round(C.rate * 100) + '% (kế toán ' + (C.rm ? 'T' + +C.rm.slice(5) : 'mặc định') + '), chi phí cố định ' + tr(C.fix) + '/ngày' + (C.fm ? ' (T' + +C.fm.slice(5) + ')' : '') + (P.last ? ', Sổ chi vượt trung bình thì cộng thêm' : '') + ', đã bỏ VAT 8%, quảng cáo +5% thuế, chưa gồm sàn.</i>', CRM_URL);
   return L.filter((s, i) => s !== '' || L[i - 1] !== '').join('\n');
 }
+
+/** 📊 Lãi tạm tính từ đầu tháng tới hết hôm qua, đúng cách tính dòng "Từ đầu tháng" của tin Tài chính 8h (plRange) — cho cổng /dmts-so, Bàn làm việc anh Sơn (16/12/2026).
+ * Chỉ trả khi đã có số kế toán thật (tỷ lệ giá vốn + chi phí cố định từ file kế toán); chưa có → null, không đoán. Ngày 1 chưa trọn ngày nào → null. Chưa gồm sàn. */
+export async function plMtd(x, now = Date.now()) {
+  const C = baseCfg((await kvJson(x.db, 'opex_cfg', {})) || {});
+  if (!C.rm || !C.fm) return null;
+  const t0 = startOfDay(now), m0 = startOfDay(new Date(fmtDate(t0, 'yyyy-MM') + '-01T00:00:00+07:00').getTime());
+  if (t0 <= m0) return null;
+  const F = await finFull(x, await kvJson(x.db, 'fin_cfg', null)).catch(() => null);
+  const M = await plRange(x, m0, t0, C.rate, C.fix, C, fxPlan(F));
+  return { profit: Math.round(M.net), rev: M.rev, to: fmtDate(t0 - 1, 'yyyy-MM-dd') };
+}

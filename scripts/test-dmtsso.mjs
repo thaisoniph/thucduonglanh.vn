@@ -23,9 +23,12 @@ ord(Date.UTC(2026, 10, 30, 10), 999000, 'Đã giao'); // tháng 11 → không t�
 raw.exec(`CREATE TABLE san_orders (shop TEXT, id TEXT, day TEXT, status TEXT, state TEXT DEFAULT 'ok', gmv INTEGER DEFAULT 0, refund INTEGER DEFAULT 0, PRIMARY KEY (shop, id))`);
 const san = (id, day, gmv, refund, state = 'ok') => raw.prepare('INSERT INTO san_orders (shop, id, day, gmv, refund, state) VALUES (?, ?, ?, ?, ?, ?)').run('shopee', id, day, gmv, refund, state);
 san('s1', '2026-12-11', 400000, 50000); san('s2', '2026-12-11', 100000, 0, 'cancel'); san('s3', '2026-11-30', 800000, 0);
+// cùng kỳ tháng trước (1–13/11): đơn 05/11 tính, 20/11 không; sàn chỉ tới 11/11 vì sàn tháng này mới có số tới 11/12
+ord(Date.UTC(2026, 10, 5, 3), 500000, 'Đã giao'); ord(Date.UTC(2026, 10, 20, 3), 600000, 'Đã giao');
+san('s4', '2026-11-10', 200000, 0); san('s5', '2026-11-12', 300000, 0);
 
 const x = { env: { DMTS_SO_KEY: 'khoa-thu-123' }, db: DB };
-const call = async (auth, env = x.env) => { const r = await dmtsSo({ env, db: DB }, new Request('https://api.test/dmts-so', { headers: auth ? { authorization: auth } : {} }), NOW); return [r.status, await r.json()]; };
+const call = async (auth, env = x.env, now = NOW) => { const r = await dmtsSo({ env, db: DB }, new Request('https://api.test/dmts-so', { headers: auth ? { authorization: auth } : {} }), now); return [r.status, await r.json()]; };
 
 assert.equal((await call(''))[0], 401, 'không có mã');
 assert.equal((await call('Bearer khoa-sai-1234'))[0], 401, 'mã sai');
@@ -36,4 +39,14 @@ assert.deepEqual(j.today, { ds: 800000, n: 2, vp: 800000, san: 0 }, 'hôm nay: 2
 assert.deepEqual(j.month, { ds: 1350000, n: 4, vp: 1000000, san: 350000 }, 'tháng: văn phòng + sàn (gmv - refund, bỏ đơn sàn huỷ, bỏ tháng trước)');
 assert.equal(j.sanLast, '2026-12-11', 'ngày có số sàn mới nhất');
 assert.ok(!JSON.stringify(j).match(/phone|name|0\d{9}/), 'không có thông tin khách');
-console.log('✅ test-dmtsso: 9 kiểm tra đạt');
+assert.deepEqual(j.prev, { ds: 700000, n: 2, vp: 500000, san: 200000, to: '2026-11-13' }, 'cùng kỳ tháng trước: 1–13/11, sàn so tới đúng ngày có số sàn');
+assert.equal(j.pl, null, 'chưa có số kế toán thì không gửi lãi (không đoán)');
+const [, j31] = await call('Bearer khoa-thu-123', x.env, Date.UTC(2026, 11, 31, 5));
+assert.equal(j31.prev.to, '2026-11-30', 'tháng trước ngắn hơn thì so tới hết tháng');
+// có số kế toán: giá vốn 30%, chi phí cố định T11 3 triệu / 30 ngày = 100k / ngày → 1–12/12: bán 200k → lãi = 200k / 1,08 × 0,7 − 12 × 100k
+raw.prepare('INSERT INTO kv (k, v) VALUES (?, ?)').run('opex_cfg', JSON.stringify({ '2026-11': { kt: { cogs: 300, dt: 1000 }, items: [['Lương nhân viên', 3000000]] } }));
+const [, j2] = await call('Bearer khoa-thu-123');
+assert.deepEqual(j2.pl, { profit: Math.round(200000 / 1.08 * 0.7 - 1200000), open: true, to: '2026-12-12', note: 'đến 12/12, chưa tính sàn' }, 'lãi tạm tính đúng cách tin Tài chính 8h');
+const [, j1] = await call('Bearer khoa-thu-123', x.env, Date.UTC(2026, 11, 1, 5));
+assert.equal(j1.pl, null, 'ngày 1 chưa trọn ngày nào thì chưa có lãi');
+console.log('✅ test-dmtsso: 15 kiểm tra đạt');
