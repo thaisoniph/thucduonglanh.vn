@@ -1,0 +1,238 @@
+{
+  "_note": "Thông tin thêm cho từng sản phẩm (tên, giá, quy cách lấy từ brands/vietan.json theo slug). Nguồn: Drive 04_VIỆT AN / 00_TỔNG HỢP men vi sinh (đọc trước) — tài liệu Hano 11/2026 và phiếu kiểm nghiệm lô 05/2026. Không ghi công dụng phòng / trị bệnh. Liều là liều tham khảo của nhà sản xuất; kỹ thuật Việt An xác nhận theo trại / ao trước khi dùng. Sản phẩm nào chưa có tài liệu thì để trống, web ghi 'liên hệ kỹ thuật'. Giá trên web (web_price) = giá bán lẻ trong tài liệu nhà cung cấp, anh Sơn chốt 19/12/2026 (330.000đ/kg các chủng Bacillus và Saccharomyces, 140.000đ/kg Beta-glucan). Sản phẩm không có web_price thì web ghi 'Liên hệ báo giá'. Giá CRM (brands/vietan.json) không đổi.",
+  "groups": [
+    {
+      "key": "bacillus",
+      "name": "Vi khuẩn Bacillus"
+    },
+    {
+      "key": "lactic",
+      "name": "Vi khuẩn lactic"
+    },
+    {
+      "key": "yeast",
+      "name": "Nấm men và vách tế bào nấm men"
+    },
+    {
+      "key": "enzyme",
+      "name": "Enzyme"
+    },
+    {
+      "key": "other",
+      "name": "Vi sinh chuyên dùng"
+    }
+  ],
+  "items": {
+    "bacillus-subtilis": {
+      "group": "bacillus",
+      "seg": [
+        "chan-nuoi",
+        "thuy-san",
+        "trong-trot"
+      ],
+      "top": 1,
+      "spec": "≥ 1×10¹¹ CFU/g",
+      "coa": "Phiếu kiểm nghiệm lô 05/2026: 108 tỷ CFU/g (hạn 05/2028)",
+      "short": "Chủng Bacillus dùng rộng nhất: hỗ trợ tiêu hoá cho vật nuôi, ổn định màu nước ao.",
+      "uses": [
+        "Chăn nuôi: trộn thức ăn, hỗ trợ tiêu hoá",
+        "Thủy sản: ổn định màu nước, gây màu trà",
+        "Trồng trọt: phối trong hỗn hợp tưới gốc, xử lý đất"
+      ],
+      "dose": [
+        "Chăn nuôi: 20–40 g / tấn thức ăn",
+        "Thủy sản, trộn thức ăn: 100 g / tấn",
+        "Thủy sản, tạt ao: 1 kg Bacillus cho 8.000–10.000 m³ nước, khoảng 7 ngày một lần"
+      ],
+      "pack": "Thùng 20 kg (10 túi × 2 kg), chia lẻ 1 kg",
+      "web_price": 330000
+    },
+    "bacillus-licheniformis": {
+      "group": "bacillus",
+      "seg": [
+        "thuy-san",
+        "chan-nuoi",
+        "trong-trot"
+      ],
+      "top": 2,
+      "spec": "≥ 1×10¹¹ CFU/g",
+      "coa": "Phiếu kiểm nghiệm lô 05/2026: 109 tỷ CFU/g (hạn 05/2028)",
+      "short": "Sinh enzyme, phân giải chất hữu cơ: dùng nhiều để dọn đáy ao và ủ phân, ủ phụ phẩm.",
+      "uses": [
+        "Thủy sản: phân giải chất hữu cơ, dọn đáy ao",
+        "Chăn nuôi: ủ phân chuồng giảm mùi, ủ phụ phẩm",
+        "Trồng trọt: thành phần hỗn hợp 1:1:2 pha tưới"
+      ],
+      "dose": [
+        "Thủy sản, tạt ao: 1 kg Bacillus cho 8.000–10.000 m³ nước, khoảng 7 ngày một lần",
+        "Chăn nuôi: 20–40 g / tấn thức ăn"
+      ],
+      "pack": "Thùng 20 kg (10 túi × 2 kg), chia lẻ 1 kg",
+      "web_price": 330000
+    },
+    "bacillus-amyloliquefaciens": {
+      "group": "bacillus",
+      "seg": [
+        "thuy-san",
+        "trong-trot"
+      ],
+      "spec": "≥ 1×10¹¹ CFU/g",
+      "coa": "",
+      "short": "Chủng cạnh tranh mạnh, giúp vi sinh có lợi chiếm ưu thế trong ao nuôi.",
+      "uses": [
+        "Thủy sản: cạnh tranh, lấn át vi khuẩn có hại trong ao",
+        "Trồng trọt: phối trong hỗn hợp vi sinh đất"
+      ],
+      "dose": [
+        "Hỗn hợp 4 chủng xử lý nước ao tôm (mỗi chủng 25%): 0,1–0,3 g/m³ khi đang nuôi, 3–7 ngày một lần"
+      ],
+      "pack": "Bao 25 kg, chia lẻ 1 kg",
+      "web_price": 330000
+    },
+    "saccharomyces-cerevisiae": {
+      "group": "yeast",
+      "seg": [
+        "chan-nuoi",
+        "thuy-san",
+        "trong-trot"
+      ],
+      "top": 3,
+      "spec": "≥ 2×10¹⁰ CFU/g",
+      "coa": "Phiếu kiểm nghiệm lô 05/2026: 21 tỷ CFU/g (hạn 05/2028)",
+      "short": "Nấm men sống cho đường ruột vật nuôi và lên men dạ cỏ ở trâu bò.",
+      "uses": [
+        "Chăn nuôi: đường ruột vật nuôi, lên men dạ cỏ",
+        "Trồng trọt: thành phần hỗn hợp 1:1:2 pha tưới"
+      ],
+      "dose": [
+        "Gà thịt 200–250 g / tấn thức ăn",
+        "Gà đẻ 100–200 g / tấn",
+        "Heo con 1.000 g / tấn",
+        "Heo thịt 500 g / tấn",
+        "Heo nái 750 g / tấn"
+      ],
+      "pack": "Túi 10 kg (2 × 5 kg hút chân không), chia lẻ 1 kg",
+      "web_price": 330000
+    },
+    "lactobacillus-acidophilus": {
+      "group": "lactic",
+      "seg": [
+        "chan-nuoi"
+      ],
+      "short": "Vi khuẩn lactic dùng trong thức ăn chăn nuôi và lên men thức ăn."
+    },
+    "lactobacillus-plantarum": {
+      "group": "lactic",
+      "seg": [
+        "chan-nuoi",
+        "trong-trot"
+      ],
+      "short": "Vi khuẩn lactic dùng lên men thức ăn, ủ chua thức ăn thô xanh."
+    },
+    "streptomyces": {
+      "group": "other",
+      "seg": [
+        "trong-trot"
+      ],
+      "short": "Xạ khuẩn dùng trong chế phẩm vi sinh cho đất và cây trồng."
+    },
+    "trichoderma": {
+      "group": "other",
+      "seg": [
+        "trong-trot"
+      ],
+      "short": "Nấm có lợi dùng ủ phân hữu cơ và cải tạo vùng rễ."
+    },
+    "yeast-cell-wall": {
+      "group": "yeast",
+      "seg": [
+        "chan-nuoi",
+        "thuy-san"
+      ],
+      "spec": "β-glucan ≥ 20%, MOS ≥ 20%",
+      "coa": "Phiếu kiểm nghiệm lô 05/2026: β-glucan 23,9%, MOS 22,6%",
+      "short": "Vách tế bào nấm men giàu β-glucan và MOS, dùng trộn thức ăn để hấp phụ độc tố nấm mốc.",
+      "uses": [
+        "Chăn nuôi, thủy sản: trộn thức ăn, hấp phụ độc tố nấm mốc"
+      ],
+      "dose": [
+        "1.000–2.000 g / tấn thức ăn"
+      ],
+      "pack": "Bao 25 kg"
+    },
+    "enzyme-cellulase": {
+      "group": "enzyme",
+      "seg": [
+        "chan-nuoi",
+        "trong-trot"
+      ],
+      "short": "Enzyme phân giải xơ (cellulose) trong thức ăn và phụ phẩm."
+    },
+    "enzyme-protease": {
+      "group": "enzyme",
+      "seg": [
+        "chan-nuoi",
+        "thuy-san"
+      ],
+      "short": "Enzyme phân giải đạm trong thức ăn."
+    },
+    "enzyme-phytase": {
+      "group": "enzyme",
+      "seg": [
+        "chan-nuoi"
+      ],
+      "short": "Enzyme giải phóng phốt pho từ phytate trong cám ngũ cốc."
+    },
+    "enzyme-amylase": {
+      "group": "enzyme",
+      "seg": [
+        "chan-nuoi",
+        "thuy-san"
+      ],
+      "short": "Enzyme phân giải tinh bột trong thức ăn."
+    },
+    "enzyme-lipase": {
+      "group": "enzyme",
+      "seg": [
+        "chan-nuoi",
+        "thuy-san"
+      ],
+      "short": "Enzyme phân giải chất béo trong thức ăn."
+    },
+    "rhodo-dang-bot": {
+      "group": "other",
+      "seg": [
+        "thuy-san"
+      ],
+      "short": "Vi khuẩn quang hợp (Rhodo) dạng bột, dùng trong quản lý nước ao nuôi."
+    },
+    "rhodo-dang-nuoc": {
+      "group": "other",
+      "seg": [
+        "thuy-san"
+      ],
+      "short": "Vi khuẩn quang hợp (Rhodo) dạng nước, dùng trong quản lý nước ao nuôi."
+    },
+    "beta-glucan-20": {
+      "group": "yeast",
+      "seg": [
+        "chan-nuoi",
+        "thuy-san"
+      ],
+      "spec": "β-glucan ≥ 20%",
+      "coa": "",
+      "short": "β-glucan 20% trộn thức ăn, hỗ trợ sức đề kháng cho vật nuôi.",
+      "uses": [
+        "Chăn nuôi, thủy sản: trộn thức ăn theo đợt"
+      ],
+      "dose": [
+        "Gà thịt 1.000 g / tấn thức ăn",
+        "Gà đẻ 500 g / tấn",
+        "Heo con 1.000–2.000 g / tấn",
+        "Tôm cá: 1–2 kg / tấn thức ăn theo đợt"
+      ],
+      "pack": "Bao 25 kg, chia lẻ 1 kg",
+      "web_price": 140000
+    }
+  }
+}

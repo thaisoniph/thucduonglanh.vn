@@ -1,0 +1,18 @@
+{
+  "_note": "Thông tin chung web vietanbio.vn. Ô nào để trống thì web tự ẩn phần đó (vd chưa có hotline thì không hiện nút Gọi). Giá và bậc chiết khấu lấy từ brands/vietan.json (cùng bảng giá CRM Việt An). Công ty, mã số doanh nghiệp, địa chỉ, điện thoại, email lấy từ Giấy chứng nhận đăng ký doanh nghiệp (Drive 04_VIỆT AN / dkkd viet an.pdf, 19/12/2026).",
+  "brand": "Việt An",
+  "company": "CÔNG TY CỔ PHẦN VIỆT AN LIVESTOCK & PET",
+  "tax_id": "0111440359",
+  "address": "Số 56, ngõ 230 Hoàng Long, xã Thuận An, Thành phố Hà Nội",
+  "hotline": "0977 575 804",
+  "zalo": "",
+  "email": "vietanlivestockpet@gmail.com",
+  "facebook": "",
+  "tiktok": "https://www.tiktok.com/@biocleannongnghiepxanh",
+  "domain": "vietanbio.vn",
+  "api": "https://api.vietanbio.vn/api",
+  "show_prices": true,
+  "tagline": "Men vi sinh và enzyme cho chăn nuôi, thủy sản, trồng trọt",
+  "hero_title": "Vi sinh có lợi, đúng chủng, đúng liều",
+  "hero_sub": "Nguyên liệu vi sinh và enzyme có phiếu kiểm nghiệm từng lô. Chia lẻ từ 1 kg cho hộ nuôi, giá sỉ theo bậc cho trang trại, đại lý và nhà máy thức ăn."
+}

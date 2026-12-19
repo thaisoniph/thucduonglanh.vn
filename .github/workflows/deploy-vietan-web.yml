@@ -1,0 +1,45 @@
+name: Website Việt An (vietanbio.vn) – dựng và đăng
+
+# vietan-web/ → Worker tĩnh. main → vietanbio.vn thật; nhánh claude/vietan-web* → bản xem thử *.workers.dev.
+# Giá và bậc chiết khấu đọc từ brands/vietan.json (cùng CRM Việt An). Không đụng tới web / CRM Thực Dưỡng Lành.
+on:
+  push:
+    branches: [main, 'claude/vietan-web**']
+    paths:
+      - 'vietan-web/**'
+      - 'brands/vietan.json'
+      - '.github/workflows/deploy-vietan-web.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-vietan-web-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 vietan-web/build.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Đăng vietanbio.vn (main)
+        if: github.ref == 'refs/heads/main'
+        run: |
+          set -o pipefail
+          npx wrangler@4 deploy -c vietan-web/wrangler.toml
+      - name: Đăng bản xem thử (*.workers.dev)
+        if: github.ref != 'refs/heads/main'
+        run: |
+          set -o pipefail
+          npx wrangler@4 deploy -c vietan-web/wrangler-xemthu.toml

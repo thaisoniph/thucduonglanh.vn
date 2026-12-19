@@ -15,6 +15,7 @@ Chủ: anh Sơn (thaisoniph@gmail.com), không chuyên kỹ thuật, hay làm t�
 - **Việc tuần**: `api/src/giaoviec.js`, tab `giao-viec`. **Insight & nội dung**: `api/src/insight.js`, `inskill.js`. **Học từ người sửa**: `edlearn.js`, `learn.js`.
 - **Phạm vi**: CRM chỉ cho Thực Dưỡng Lành / VitaGreen (ngoại lệ marketing đa dự án Pet Lành / Việt An, `vdmau.js`); trang cá nhân làm ở repo dinhminhthaison.com.
 - **Đo lường, tên miền, ảnh từ điện thoại**: docs/HE-THONG.md.
+- **Web Việt An vietanbio.vn**: thư mục `vietan-web/` riêng, giá đọc từ `brands/vietan.json` (docs/HE-THONG.md mục cuối).
 
 ## Luật dùng chung (bắt buộc)
 - **Làm trên bản mới nhất**: GitHub `main` là bản gốc. Đầu phiên hook chạy `scripts/sync-latest.sh`; báo ⚠️ hoặc không thấy thì chạy lại trước khi sửa. File sửa dở không rõ của ai thì hỏi anh, không tự xoá. Sửa xong đẩy lên ngay.

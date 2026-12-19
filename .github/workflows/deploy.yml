@@ -21,6 +21,8 @@ on:
       - '.github/workflows/deploy-crm.yml'
       - '.github/workflows/deploy-api.yml'
       - '.github/workflows/apps-script.yml'
+      - 'vietan-web/**'
+      - '.github/workflows/deploy-vietan-web.yml'
   workflow_dispatch:
 
 permissions:
