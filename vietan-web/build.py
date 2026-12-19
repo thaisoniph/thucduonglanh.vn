@@ -89,7 +89,7 @@ def form_block(kind="Nhận báo giá", title="Nhận báo giá và tư vấn li
 
 
 def footer():
-    info = [x for x in [SITE.get("company"), ("MST: " + SITE["tax_id"]) if SITE.get("tax_id") else "", SITE.get("address"), ("Hotline / Zalo: " + SITE["hotline"]) if SITE.get("hotline") else "", SITE.get("email")] if x]
+    info = [x for x in [SITE.get("company"), ("Mã số doanh nghiệp: " + SITE["tax_id"]) if SITE.get("tax_id") else "", SITE.get("address"), ("Điện thoại: " + SITE["hotline"]) if SITE.get("hotline") else "", SITE.get("email")] if x]
     soc = "".join(f'<li><a href="{e(u)}" rel="noopener">{n}</a></li>' for n, u in [("Facebook", SITE.get("facebook")), ("TikTok", SITE.get("tiktok"))] if u)
     mbar = contact_links("btn o") + '<a class="btn" href="#bao-gia">Báo giá</a>'
     return f"""</main><footer class="ft"><div class="wrap"><div class="cols"><div><img src="/assets/logo.webp" alt="Việt An" width="102" height="40" style="background:#fff;border-radius:8px;padding:4px 8px;margin-bottom:12px"><p>{e(SITE['tagline'])}.</p>{''.join(f'<div>{e(x)}</div>' for x in info)}</div>
