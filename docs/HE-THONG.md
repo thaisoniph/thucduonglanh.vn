@@ -141,3 +141,10 @@ Chủ dự án: anh Sơn (thaisoniph@gmail.com). Trả lời bằng tiếng Vi�
 - Ảnh cho 4 sản phẩm: Trà Mâm Xôi, Bột Đậu Xanh Rau Má, Gafo Fucoidan, Fucoidan Progomax.
 - Brochure PDF: trang 32 còn hotline cũ, trang 19 có câu về công dụng DILVANG cần xem lại.
 - Google Doc hướng dẫn cũ (1tlyHeqy6JQ59ZBG0n-q1vI3pvHeAZCeFRo6GB9e1hG4) đã thay bằng trang web; anh Sơn cần thay nội dung Doc bằng link trang mới.
+
+## Website Việt An vietanbio.vn (19/12/2026)
+- Thư mục riêng `vietan-web/` (không dùng build.py của Thực Dưỡng Lành): `python3 vietan-web/build.py` → `vietan-web/dist/`, không cần thư viện ngoài.
+- Giá, quy cách, bậc chiết khấu đọc từ `brands/vietan.json` (cùng bảng giá CRM Việt An). Thông tin thêm từng sản phẩm `vietan-web/data/products.json`, 4 nhóm khách (chăn nuôi, thủy sản, trồng trọt, doanh nghiệp & đại lý) `vietan-web/data/segments.json`, hotline / Zalo / công ty `vietan-web/data/site.json` (ô trống thì web tự ẩn).
+- Form "Nhận báo giá" gửi `type: 'contact'` tới api.vietanbio.vn → khách tiềm năng trong CRM Việt An (chỉ chạy trên vietanbio.vn vì máy chủ chỉ nhận tên miền này).
+- Đăng: `.github/workflows/deploy-vietan-web.yml`. main → Worker `vietan-web` (vietanbio.vn + www); nhánh `claude/vietan-web*` → bản xem thử Worker `vietan-web-xemthu` (*.workers.dev). `deploy.yml` của web Thực Dưỡng Lành bỏ qua `vietan-web/**`.
+- Nội dung: không ghi phòng / trị bệnh; liều là liều tham khảo nhà sản xuất (Hano 11/2026), số kiểm nghiệm từ COA lô 05/2026 (Drive 00_TỔNG HỢP men vi sinh).

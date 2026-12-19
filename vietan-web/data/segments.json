@@ -1,0 +1,75 @@
+{
+  "_note": "4 lối vào theo nhóm khách (học từ Novonesis, dsm-firmenich, Vemedim). Liều lấy từ tài liệu Hano 11/2026 (Drive 00_TỔNG HỢP men vi sinh). Không ghi phòng / trị bệnh.",
+  "list": [
+    {
+      "key": "chan-nuoi", "name": "Chăn nuôi", "icon": "pig", "who": "Heo, gà, bò, trang trại và hộ nuôi",
+      "title": "Men vi sinh cho chăn nuôi heo, gà, bò",
+      "lead": "Trộn đúng liều vào thức ăn để hỗ trợ tiêu hoá, ủ phân chuồng giảm mùi, ủ phụ phẩm làm thức ăn.",
+      "needs": [
+        ["Hỗ trợ tiêu hoá, tận dụng thức ăn", "Bacillus subtilis, Saccharomyces, enzyme"],
+        ["Chuồng trại bớt mùi", "Ủ phân chuồng với Bacillus licheniformis"],
+        ["Hấp phụ độc tố nấm mốc trong cám", "Yeast cell wall (β-glucan, MOS)"],
+        ["Hỗ trợ sức đề kháng theo đợt", "Beta-glucan 20%"]
+      ],
+      "dose_title": "Liều tham khảo trộn thức ăn (g / tấn thức ăn)",
+      "dose": [
+        ["Bacillus (subtilis, licheniformis)", "20–40", "20–40", "20–40"],
+        ["Saccharomyces", "200–250", "1.000 (heo con) · 500 (heo thịt) · 750 (nái)", "nhai lại: hỏi kỹ thuật"],
+        ["Beta-glucan 20%", "1.000 (gà thịt) · 500 (gà đẻ)", "1.000–2.000 (heo con)", "hỏi kỹ thuật"],
+        ["Yeast cell wall", "1.000–2.000", "1.000–2.000", "1.000–2.000"]
+      ],
+      "dose_head": ["Sản phẩm", "Gà", "Heo", "Bò, trâu"],
+      "tips": ["Trộn 2 bậc: trộn men với một ít cám thành premix trước, rồi trộn premix vào toàn bộ thức ăn để đều.", "Mỗi lô hàng phải có phiếu kiểm nghiệm (COA) trước khi nhập kho."]
+    },
+    {
+      "key": "thuy-san", "name": "Thủy sản", "icon": "shrimp", "who": "Ao tôm, ao cá, trại giống",
+      "title": "Men vi sinh xử lý nước, đáy ao tôm cá",
+      "lead": "Ổn định màu nước, phân giải chất hữu cơ đáy ao, trộn thức ăn cho tôm cá.",
+      "needs": [
+        ["Nước ao ổn định màu", "Bacillus subtilis"],
+        ["Đáy ao nhiều chất hữu cơ, bùn đen", "Bacillus licheniformis, hỗn hợp 4 chủng"],
+        ["Vi sinh có lợi chiếm ưu thế", "Bacillus amyloliquefaciens"],
+        ["Trộn thức ăn cho tôm cá", "Bacillus, Beta-glucan, Yeast cell wall"]
+      ],
+      "dose_title": "Liều tham khảo cho ao nuôi",
+      "dose": [
+        ["Tạt ao: Bacillus", "1 kg cho 8.000–10.000 m³ nước", "khoảng 7 ngày một lần"],
+        ["Tạt ao: hỗn hợp 4 chủng (mỗi chủng 25%)", "0,1–0,3 g / m³ khi đang nuôi", "3–7 ngày một lần"],
+        ["Trộn thức ăn: Bacillus", "100 g / tấn thức ăn", "theo cữ ăn"],
+        ["Trộn thức ăn: Beta-glucan", "1–2 kg / tấn thức ăn", "theo đợt"]
+      ],
+      "dose_head": ["Cách dùng", "Liều", "Nhịp dùng"],
+      "tips": ["Lượng cần = diện tích ao (m²) × độ sâu nước (m) × liều. Ví dụ ao 2.000 m², sâu 1,2 m = 2.400 m³ nước.", "Đánh men buổi sáng, bật quạt nước. Không dùng cùng lúc với hoá chất diệt khuẩn (iodine, BKC); hỏi kỹ thuật cần cách bao nhiêu ngày.", "Liều thủy sản là liều tham khảo của nhà sản xuất; kỹ thuật Việt An tính lại theo ao của anh chị trước khi dùng."]
+    },
+    {
+      "key": "trong-trot", "name": "Trồng trọt", "icon": "leaf", "who": "Rau, cây ăn quả, sầu riêng",
+      "title": "Vi sinh cho đất và cây trồng",
+      "lead": "Pha trực tiếp để tưới gốc, phun lá, xử lý đất trước khi trồng.",
+      "needs": [
+        ["Xử lý đất trước khi trồng", "Hỗn hợp Bacillus + Saccharomyces"],
+        ["Ủ phân hữu cơ, phụ phẩm", "Trichoderma, Bacillus licheniformis"],
+        ["Bổ sung vi sinh vùng rễ", "Bacillus subtilis, Streptomyces"]
+      ],
+      "dose_title": "Cách pha và liều tham khảo",
+      "dose": [
+        ["Pha dung dịch", "100 g hỗn hợp (licheniformis : subtilis : Saccharomyces = 1 : 1 : 2) vào 200 lít nước sạch không clo", "dùng hết trong 24 giờ"],
+        ["Tưới gốc", "0,5–2 lít / gốc", "7–15 ngày một lần"],
+        ["Phun lá", "200–400 lít / ha", "7–15 ngày một lần"],
+        ["Xử lý đất", "300–500 lít / ha", "trước khi trồng 3–7 ngày"]
+      ],
+      "dose_head": ["Việc", "Liều", "Nhịp dùng"],
+      "tips": ["Chỉ pha trực tiếp rồi dùng ngay. Không ủ với mật rỉ đường 24 giờ vì dịch ủ không vô trùng, dễ nhiễm khuẩn; tuyệt đối không phun dịch ủ lên rau ăn sống.", "Vi sinh dùng để phòng và cải tạo đất, không thay thuốc đặc trị khi cây đang bệnh."]
+    },
+    {
+      "key": "doanh-nghiep", "name": "Doanh nghiệp & đại lý", "icon": "factory", "who": "Nhà máy thức ăn, premix, đại lý, trại lớn",
+      "title": "Nguyên liệu vi sinh cho nhà máy, đại lý và trang trại lớn",
+      "lead": "Giá sỉ theo tổng số kg mỗi đơn, phiếu kiểm nghiệm từng lô, gửi mẫu để thử trên dây chuyền của anh chị.",
+      "needs": [
+        ["Nhà máy thức ăn chăn nuôi, premix", "Bacillus, Saccharomyces, enzyme, yeast cell wall"],
+        ["Nhà máy chế phẩm sinh học", "Nguyên liệu chủng đơn để tự phối"],
+        ["Đại lý thú y, thủy sản, vật tư nông nghiệp", "Đủ dòng, chiết khấu theo bậc"],
+        ["Trang trại vừa và lớn", "Đặt theo thùng, bao"]
+      ]
+    }
+  ]
+}
