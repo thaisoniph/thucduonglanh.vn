@@ -21,7 +21,7 @@
   function pctOf(kg) { var p = 0; (D.tiers || []).forEach(function (t) { if (kg >= t[0]) p = t[1]; }); return p; }
   $$('.calc').forEach(function (c) {
     var sel = $('select', c), inp = $('input', c), out = $('.out', c);
-    function upd() {
+    function upd(ev) {
       var price = Number(sel ? sel.value : c.getAttribute('data-price')) || 0, kg = Math.max(0, Number(String(inp.value).replace(',', '.')) || 0);
       if (!price || !kg) { out.innerHTML = 'Nhập số kg để xem giá ước tính.'; return; }
       var p = pctOf(kg), per = price * (1 - p / 100), nx = null;
@@ -29,9 +29,9 @@
       out.innerHTML = 'Giá ước tính: <b>' + vnd(per * kg) + '</b> cho ' + kg.toLocaleString('vi-VN') + ' kg' + (p ? ' (đã giảm ' + p + '%, còn ' + vnd(per) + '/kg)' : '') +
         (nx ? '<br><span class="mut sm">Mua từ ' + nx[0] + ' kg được giảm ' + nx[1] + '%.</span>' : '') +
         '<br><span class="mut sm">Giá chưa gồm phí vận chuyển. Nhân viên Việt An báo giá chính xác khi xác nhận đơn.</span>';
-      var f = $('#bao-gia form'); if (f) { var q = $('[name=qty]', f); if (q) q.value = kg + ' kg'; var pr = $('[name=product]', f); if (pr && sel) pr.value = sel.options[sel.selectedIndex].text.split(' — ')[0]; }
+      var f = ev && $('#bao-gia form'); if (f) { var q = $('[name=qty]', f); if (q) q.value = kg + ' kg'; var pr = $('[name=product]', f); if (pr && sel) pr.value = sel.options[sel.selectedIndex].text.split(' — ')[0]; }
     }
-    if (sel) sel.addEventListener('change', upd); inp.addEventListener('input', upd); upd();
+    if (sel) sel.addEventListener('change', upd); inp.addEventListener('input', upd); upd(null);
   });
 
   // nút "Nhận báo giá" trên thẻ sản phẩm: điền sẵn tên sản phẩm
