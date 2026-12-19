@@ -2,7 +2,7 @@
 """Website vietanbio.vn (Việt An – men vi sinh, enzyme cho chăn nuôi, thủy sản, trồng trọt). 19/12/2026.
 
 Site tĩnh, không thư viện ngoài: python3 vietan-web/build.py → vietan-web/dist/.
-Giá, quy cách, bậc chiết khấu đọc từ brands/vietan.json (cùng bảng giá CRM Việt An) để web và CRM luôn khớp.
+Quy cách, bậc chiết khấu đọc từ brands/vietan.json (CRM Việt An). Giá niêm yết trên web = giá bán lẻ (products.json web_price, anh Sơn chốt 19/12/2026); không có thì "Liên hệ báo giá".
 Thông tin thêm từng sản phẩm: data/products.json. Nhóm khách: data/segments.json. Hotline, Zalo, công ty: data/site.json.
 Form báo giá gửi về api.vietanbio.vn (type 'contact') → khách tiềm năng trong CRM Việt An.
 Học từ 10 web mẫu (Pivot Bio, Indigo Ag, Novonesis, dsm-firmenich, Purina, ARBICO, INVE, Vemedim, Dobio, Fugreen).
@@ -43,8 +43,8 @@ ICON = {
 
 
 def price_from(p):
-    vs = p.get("variants") or []
-    return min([v["price"] for v in vs] or [p.get("price", 0)])
+    """Giá niêm yết trên web = giá bán lẻ anh Sơn chốt (products.json web_price). Không có thì 0 = 'Liên hệ báo giá'."""
+    return p.get("web_price") or 0 if SITE.get("show_prices") else 0
 
 
 def head(title, desc, path, extra=""):
@@ -101,7 +101,7 @@ def footer():
 
 
 def card(p):
-    price = f'<div class="price">{vnd(price_from(p))}<small>/{e(p.get("unit", "kg"))}</small></div>' if SITE.get("show_prices") else ""
+    price = f'<div class="price">{vnd(price_from(p))}<small>/{e(p.get("unit", "kg"))}</small></div>' if price_from(p) else '<div class="price" style="font-size:15px">Liên hệ báo giá</div>'
     spec = f'<span class="spec">{e(p["spec"])}</span>' if p.get("spec") else ""
     return f"""<article class="card" data-seg="{' '.join(p['seg'])}"><span class="tag">{e(GROUPS.get(p['group'], ''))}</span><h3><a href="/san-pham/{p['slug']}/">{e(p['name'])}</a></h3>{spec}<p>{e(p.get('short', ''))}</p>
 <div class="row2">{price}<a class="btn o" style="padding:9px 14px;font-size:14px" href="/san-pham/{p['slug']}/">Xem chi tiết</a></div></article>"""
@@ -118,7 +118,7 @@ def tiers_block():
     mx = max(t[1] for t in TIERS) or 1
     bars = '<div class="tier"><div class="bar" style="height:4%"></div><b>0%</b><span>1–' + str(TIERS[0][0] - 1) + " kg</span></div>"
     bars += "".join(f'<div class="tier"><div class="bar" style="height:{max(6, t[1] / mx * 100):.0f}%"></div><b>{t[1]}%</b><span>từ {t[0]} kg</span></div>' for t in TIERS)
-    opts = "".join(f'<option value="{price_from(p)}">{e(p["name"])} — {vnd(price_from(p))}/{e(p.get("unit", "kg"))}</option>' for p in PRODUCTS if p.get("unit", "kg") == "kg")
+    opts = "".join(f'<option value="{price_from(p)}">{e(p["name"])} — {vnd(price_from(p))}/{e(p.get("unit", "kg"))}</option>' for p in PRODUCTS if p.get("unit", "kg") == "kg" and price_from(p))
     calc = f'<div class="calc"><label for="c-p">Tính nhanh giá đơn hàng</label><div class="in"><select id="c-p">{opts}</select><input id="c-kg" type="number" inputmode="decimal" min="1" placeholder="Số kg" value="25"></div><div class="out"></div></div>' if SITE.get("show_prices") else ""
     return f"""<section class="sec alt" id="chiet-khau"><div class="wrap two"><div><h2>Mua càng nhiều, giá càng tốt</h2><p class="lead">Giảm giá tính theo <b>tổng số kg trong 1 đơn</b>, cộng gộp mọi sản phẩm. Hộ nuôi nhỏ mua lẻ 1 kg; trang trại, đại lý, nhà máy được giá sỉ ngay trên web.</p>
 <div class="tiers" role="img" aria-label="Bậc giảm giá theo số kg">{bars}</div><p class="mut sm">Nguồn: bảng chiết khấu đang áp dụng của Việt An.</p></div><div>{calc}</div></div></section>"""
@@ -182,18 +182,18 @@ def page_products():
 
 def page_product(p):
     pf = price_from(p)
-    desc = f"{p['name']}: {p.get('short', '')} " + (f"Giá từ {vnd(pf)}/{p.get('unit', 'kg')}." if SITE.get("show_prices") else "")
+    desc = f"{p['name']}: {p.get('short', '')} " + (f"Giá {vnd(pf)}/{p.get('unit', 'kg')}, giảm theo số kg." if pf else "")
     ld = {"@context": "https://schema.org", "@type": "Product", "name": p["name"], "description": p.get("short", ""), "brand": {"@type": "Brand", "name": SITE["brand"]}, "url": DOMAIN + f"/san-pham/{p['slug']}/"}
-    if SITE.get("show_prices"): ld["offers"] = {"@type": "AggregateOffer", "priceCurrency": "VND", "lowPrice": pf, "highPrice": max(v["price"] for v in p.get("variants") or [{"price": pf}]), "availability": "https://schema.org/InStock"}
+    if pf: ld["offers"] = {"@type": "Offer", "priceCurrency": "VND", "price": pf, "availability": "https://schema.org/InStock"}
     s = head(f"{p['name']} – Việt An", desc, f"/san-pham/{p['slug']}/", f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>') + header("/san-pham/")
     segl = " · ".join(f'<a href="/{k}/">{e(SEGN[k])}</a>' for k in p["seg"] if k in SEGN)
     uses = "".join(f"<li>{e(u)}</li>" for u in p.get("uses", [])) or f"<li>{e(p.get('short', ''))}</li>"
     dose = "".join(f"<li>{e(d)}</li>" for d in p.get("dose", []))
     dose_box = f'<div class="box"><h2>Liều tham khảo</h2><ul>{dose}</ul><p class="mut sm" style="margin:10px 0 0">Liều của nhà sản xuất (11/2026). Kỹ thuật Việt An tính lại theo ao, trại của anh chị trước khi dùng.</p></div>' if dose else '<div class="box"><h2>Liều dùng</h2><p class="mut" style="margin:0">Kỹ thuật Việt An gửi hướng dẫn và liều dùng kèm báo giá, theo đúng việc anh chị cần.</p></div>'
     spec = "".join(f"<tr><th>{k}</th><td>{e(v)}</td></tr>" for k, v in [("Nhóm", GROUPS.get(p["group"], "")), ("Mật độ / hàm lượng", p.get("spec")), ("Kiểm nghiệm", p.get("coa")), ("Quy cách", p.get("pack"))] if v)
-    vars_ = "".join(f'<li><span>{e(v["name"])}</span><b>{vnd(v["price"])}</b></li>' for v in p.get("variants", [])) if SITE.get("show_prices") else ""
-    buy = f"""<div class="buy"><div class="mut sm">Giá từ</div><div class="price">{vnd(pf)}<small>/{e(p.get('unit', 'kg'))}</small></div><ul class="vars">{vars_}</ul>
-<div class="calc" data-price="{pf}" style="box-shadow:none;padding:14px;margin:10px 0"><label for="kg-{p['slug']}">Anh chị cần bao nhiêu {e(p.get('unit', 'kg'))}?</label><div class="in"><input id="kg-{p['slug']}" type="number" inputmode="decimal" min="1" value="10"></div><div class="out sm"></div></div>""" if SITE.get("show_prices") else '<div class="buy">'
+    vars_ = "".join(f'<li><span>{e(v["name"])}</span></li>' for v in p.get("variants", []))
+    buy = f"""<div class="buy"><div class="mut sm">Giá bán lẻ</div><div class="price">{vnd(pf)}<small>/{e(p.get('unit', 'kg'))}</small></div><ul class="vars">{vars_}</ul>
+<div class="calc" data-price="{pf}" style="box-shadow:none;padding:14px;margin:10px 0"><label for="kg-{p['slug']}">Anh chị cần bao nhiêu {e(p.get('unit', 'kg'))}?</label><div class="in"><input id="kg-{p['slug']}" type="number" inputmode="decimal" min="1" value="10"></div><div class="out sm"></div></div>""" if pf else f'<div class="buy"><div class="price" style="font-size:20px">Liên hệ báo giá</div><ul class="vars">{vars_}</ul>'
     buy += f'<a class="btn" style="width:100%" href="#bao-gia" data-pick="{e(p["name"])}">Nhận báo giá</a><div class="btns" style="margin-top:10px">{contact_links()}</div></div>'
     s += f"""<section class="ph"><div class="wrap"><p class="crumb"><a href="/">Trang chủ</a> › <a href="/san-pham/">Sản phẩm</a> › {e(p['name'])}</p><h1>{e(p['name'])}</h1><p class="lead">{e(p.get('short', ''))}</p><p class="sm">Dùng cho: {segl}</p></div></section>
 <section class="sec" style="padding-top:28px"><div class="wrap two"><div><div class="box"><h2>Dùng để làm gì</h2><ul>{uses}</ul></div>{dose_box}<div class="tw"><table class="t">{spec}</table></div></div><aside class="side">{buy}</aside></div></section>{form_block(who=SEGN.get(p['seg'][0], '') if p['seg'] else '')}"""
