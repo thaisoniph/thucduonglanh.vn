@@ -27,7 +27,7 @@ Trang này dành cho **Quản lý** và **Quản trị**. Bạn nên biết các
 
 - Từ 14/11 đến 30/11/2026: xem [📊 Đợt phát động mở rộng khách](#dot-phat-dong-mo-rong-khach-14-11-30-11-2026): ai đã làm, làm những gì, ra bao nhiêu khách.
 - Thứ Hai: gọi xác minh 2 khách 🙋 / sale máy chọn sẵn ([xem](#hoa-hong-khach-sale-tu-mang-ve-6-trong-6-thang-thuong-tien-tu-13-11-2026)).
-- Xem đơn [⚠️ Kiểm tra loại đơn](#kiem-tra-loai-don) và thẻ 🔴 ở [🤖 Đội nhân sự AI](#doi-nhan-su-ai-14-11-2026).
+- Xem đơn [⚠️ Kiểm tra loại đơn](#kiem-tra-loai-don) và thẻ 🔴 ở [🤖 Trợ lý AI](#tro-ly-ai-14-11-2026).
 
 **Mỗi tháng:**
 
@@ -66,7 +66,7 @@ Số lấy thẳng trên máy chủ, cách tính giống khung 🌱 trên tab H�
 | Tạo mã giảm giá cho khách | [Mã ưu đãi](#ma-uu-dai-dat-hang-web) |
 | Chu kỳ dùng, mẫu tin, nhân sự, file sale | [Cài đặt bán hàng](#cai-dat-ban-hang-va-cham-soc) |
 | Giao việc cho Phòng Marketing AI, duyệt kết quả | [Phòng Marketing AI](#phong-marketing-ai-giao-viec-duyet-ket-qua-16-11-2026) |
-| Xem trợ lý AI nào đang chạy, lỗi gì | [Đội nhân sự AI](#doi-nhan-su-ai-14-11-2026) |
+| Xem trợ lý AI nào đang chạy, lỗi gì | [Trợ lý AI](#tro-ly-ai-14-11-2026) |
 | Hỏi số liệu bằng câu nói | [Hỏi số liệu](#hoi-so-lieu-dang-dung-thu) |
 | Mở thêm / ẩn bớt mục trên menu của từng người | [Mở dần tính năng](#mo-dan-tinh-nang-cho-tung-nguoi-16-11-2026) |
 
@@ -470,7 +470,7 @@ Mã giảm giá gửi riêng cho **khách cũ, đối tác**. Trên web không q
 
 ## 📣 Phòng Marketing AI: giao việc, duyệt kết quả (16/11/2026)
 
-**Câu dễ nhớ: gõ việc, chờ Lành, bấm Duyệt.** Mở CRM → **Thêm** → **🤖 Đội nhân sự AI**. Phần trên cùng là Phòng Marketing AI. Tạm thời **chỉ anh Sơn và anh Hiếu** (quyền Quản trị) thấy và dùng mục này; Quản lý chỉ thấy phần trợ lý AI tự chạy.
+**Câu dễ nhớ: gõ việc, chờ Lành, bấm Duyệt.** Mở CRM → **🤖 Trợ lý AI** (Quản trị: mục **Marketing & AI**; Quản lý: **Thêm**). Phần trên cùng là Phòng Marketing AI. Tạm thời **chỉ anh Sơn và anh Hiếu** (quyền Quản trị) thấy và dùng mục này; Quản lý chỉ thấy phần trợ lý AI tự chạy.
 
 **Màn hình xếp từ trên xuống (27/11/2026):** ① dòng cam **👉 Việc của anh bây giờ** (có kết quả chờ duyệt thì bấm **Xem & duyệt ›**) → ② dải **4 bước**: ① Giao việc → ② Phòng tự làm → ③ Anh duyệt → ④ Đưa ra dùng (bước đang có việc tô xanh) → ③ ô **① Giao việc** → ④ **📋 Việc của phòng** xếp theo bước, việc chờ duyệt lên đầu → ⑤ **👥 Phòng có ai** (gập, bấm để mở).
 
@@ -497,9 +497,9 @@ Lưu ý:
 - Thiếu thông tin thì Lành ghi **THIẾU: …** trong kết quả. Không làm được thì việc về nhóm Chờ anh duyệt kèm chữ ⚠️ và lý do: anh bấm Sửa lại, ghi thêm thông tin.
 - Máy của Lành tắt hơn 1 tiếng mà còn việc chờ thì Telegram báo 1 lần.
 
-## 🤖 Đội nhân sự AI (14/11/2026)
+## 🤖 Trợ lý AI (14/11/2026)
 
-**Một màn để biết trợ lý AI nào đang gánh việc thật.** Mở CRM → **Thêm** → **🤖 Đội nhân sự AI** (Quản lý và Quản trị), phần **⚙️ Trợ lý AI chạy tự động** (dưới Phòng Marketing AI).
+**Một màn để biết trợ lý AI nào đang gánh việc thật.** Mở CRM → **🤖 Trợ lý AI** (Quản trị: mục **Marketing & AI**; Quản lý: **Thêm**) (Quản lý và Quản trị), phần **⚙️ Trợ lý AI chạy tự động** (dưới Phòng Marketing AI).
 
 Đọc từ trên xuống (trình bày lại 16/11/2026):
 - **4 ô số:** bao nhiêu trợ lý đang làm việc, bao nhiêu cần xem, bao nhiêu im lặng / chưa bật, tiền AI 7 ngày.
@@ -571,14 +571,18 @@ Nút **💡 Góp ý** có số đỏ khi có góp ý mới (trên điện thoạ
 
 Tab đầu tiên, dành cho chủ doanh nghiệp. **Nhìn 5 giây là nắm được tình hình.**
 
-Menu của Quản trị **trên máy tính và điện thoại giống nhau** (từ 11/11/2026), chỉ 3 mục: **Tổng quan · Đơn hàng · Marketing · ••• Thêm** (từ 26/11/2026). Hiệu quả của cả đội đã nằm trong **Tổng quan → 👥 Nhân sự**; muốn mở tab Hiệu quả đầy đủ (việc quản lý, 6 bước bán hàng) thì vào **Thêm → ① Xem đội sale → Hiệu quả**. Trên cùng chỉ còn 2 nút: **🔍** tìm 1 khách / số điện thoại / mã đơn, và **⚙** Cài đặt.
+Menu của Quản trị **trên máy tính và điện thoại giống nhau**, chỉ 4 mục (từ 20/12/2026): **Tổng quan · Tiền & hàng · Marketing & AI · Đội · ••• Thêm**. Mỗi mục gom các tab cùng một việc; bấm vào mục, đầu trang có dải nút nhỏ để chuyển qua lại:
 
-Màn **••• Thêm** chia 4 nhóm:
+| Mục | Trả lời câu hỏi | Gồm |
+| --- | --- | --- |
+| Tổng quan | Tháng này kinh doanh thế nào, lãi hay lỗ? | Tổng quan, ô ✨ Hỏi số liệu ngay đầu trang (anh Sơn, anh Hiếu) |
+| Tiền & hàng | Tiền về chưa, hàng còn đủ bán không? | 💼 Tiền công ty (Kế toán), 📦 Kho, 🛒 Sàn |
+| Marketing & AI | Quảng cáo có lời không, trợ lý AI đang làm gì? | 📣 Quảng cáo, 🤖 Trợ lý AI (Zalo, Fanpage, TikTok, YouTube, Website, Cả đội AI), 🎯 Insight & nội dung. Link & QR: Marketing → Công cụ |
+| Đội | Sale có đang gọi khách và chốt đơn không? | 📊 Hiệu quả, 📞 Hôm nay, 🙋 Khách hỏi, 👥 Khách đã mua, 🧾 Đơn hàng, 💬 Zalo của sale |
 
-- **Việc của sale**: Hôm nay, Khách hỏi, Khách đã mua
-- **Tiền & hàng**: Kế toán, Kho, Sàn
-- **Kênh marketing**: Link & QR, Trợ lý Zalo, Trợ lý Fanpage, Insight & nội dung, Trợ lý Website
-- **Công cụ**: ✨ Hỏi số liệu (anh Sơn, anh Hiếu), Cài đặt, Hướng dẫn sử dụng, 💡 Góp ý, Tải lại dữ liệu
+Ai đã được đặt thanh riêng (vd Marketing trước) thì mục chứa tab đó đứng đầu. Mục nào người đó đang để gọn (🌱) thì không hiện. Trên cùng chỉ còn **🔍** tìm 1 khách / số điện thoại / mã đơn, và nút tài khoản.
+
+Màn **••• Thêm** còn: **👉 Việc cần làm bây giờ**, **Công cụ & trợ giúp** (Hướng dẫn, Cài đặt, Góp ý), và **Công cụ ít dùng** (Mức dùng CRM, Hồ sơ nhân sự, Tuyển dụng).
 
 Số đỏ trên nút Thêm không cộng việc gọi khách của sale.
 

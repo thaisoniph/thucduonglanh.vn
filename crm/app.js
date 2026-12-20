@@ -871,7 +871,7 @@
     { id: 'kho', label: 'Kho', icon: 'kho', kho: 1 }, // 📦 kho hàng (api/src/kho.js): người tích Phụ trách kho, Quản lý, Quản trị (Quản lý / Quản trị vào từ Thêm, Tổng quan)
     { id: 'ke-toan', label: 'Kế toán', icon: 'kt', kt: 1 }, // 💼 tiền về, tiền treo ở hãng, chi phí, lãi lỗ (api/src/kt.js): quyền Kế toán + Quản trị (Quản trị vào từ Thêm)
     { id: 'san', label: 'Sàn', icon: 'shop', san: 1 }, // doanh số Shopee / TikTok Shop: Quản trị + người phụ trách sàn (Quản trị vào từ Tổng quan, không chiếm chỗ trên menu)
-    { id: 'doi-ai', label: 'Đội nhân sự AI', short: 'AI', icon: 'bot', min: 2, ait: 1 }, // 🤖 mỗi trợ lý AI 1 thẻ: làm gì, chạy lúc nào, làm được bao nhiêu, chi phí, lỗi (api/src/aiteam.js, 14/11/2026): Quản lý + Quản trị, vào từ Thêm
+    { id: 'doi-ai', label: 'Trợ lý AI', short: 'AI', icon: 'bot', min: 2, ait: 1 }, // 🤖 mỗi trợ lý AI 1 thẻ: làm gì, chạy lúc nào, làm được bao nhiêu, chi phí, lỗi (api/src/aiteam.js, 14/11/2026): Quản lý + Quản trị, vào từ Thêm
     { id: 'nhan-su', label: 'Hồ sơ nhân sự', short: 'Nhân sự', icon: 'users', min: 2, hr: 1 }, // 🗂 hồ sơ, sinh nhật, thâm niên, điểm mạnh đồng đội ghi nhận, giấy tờ (api/src/hrstaff.js, 15/11/2026): Quản lý + Quản trị
     { id: 'tuyen-dung', label: 'Tuyển dụng', short: 'Tuyển', icon: 'users', min: 2, hr: 1 }, // 🧑‍💼 hồ sơ ứng viên, AI chấm CV, hẹn phỏng vấn, thư mời nhận việc (api/src/hr.js, 15/11/2026): Quản lý + Quản trị, mở thẳng ở hr.thucduonglanh.vn
     { id: 'giao-viec', label: 'Việc tuần', short: 'Việc', icon: 'task', gv: 1 }, // ✅ giao việc + bot Telegram (api/src/giaoviec.js, 14/11/2026): 16/11/2026 chỉ người được bật ✅ Việc tuần (users.gv)
@@ -892,7 +892,53 @@
   var NAV_KHO = ['kho', 'don-hang', 'hom-nay', 'tiem-nang']; // 06/11/2026: Sale được tích 📦 Phụ trách kho (anh Hiệp) → Kho đầu tiên, Đơn hàng ngay sau
   var NAV_MGR = ['bao-cao', 'hom-nay', 'tiem-nang', 'don-hang']; // Quản lý (anh Sơn 31/10/2026): Đơn hàng thay Khách để theo sát đơn của đội sale; Khách vào Thêm
   var NAV_CEO = ['tong-quan', 'marketing', 'don-hang']; // 26/11/2026 (PA A): Hiệu quả của cả đội đã nằm ở Tổng quan → 👥 Nhân sự; tab Hiệu quả vào từ Thêm → ① Xem đội sale // Quản trị (anh Sơn 29/10/2026): kết quả, đội sale, tiền quảng cáo, đơn / tiền chờ thu. Hôm nay, Khách hỏi, Khách là việc của sale → Thêm
+  /* 🧭 Gom theo việc (giai đoạn 1, anh Sơn duyệt 20/12/2026): menu Quản trị chỉ 4 mục, mỗi mục gom các tab cùng một việc;
+   * đầu mỗi tab có dải chuyển nhanh sang tab cùng mục. 5 trợ lý AI + Đội AI = 1 mục 🤖 Trợ lý AI cho mọi vai trò. CRM Việt An (BR_OFF) giữ menu cũ.
+   * Chỉ đổi menu: mọi tab vẫn mở được bằng link cũ (#ten-tab), không đổi dữ liệu, không đổi cách tính. Phương án: Claude Doc "Phương án gom gọn CRM Thực Dưỡng Lành theo vai trò". */
+  var AI_VIEWS = ['doi-ai', 'tro-ly-zalo', 'fanpage', 'tiktok', 'youtube', 'bai-web'];
+  var AI_LBL = { 'doi-ai': '🤖 Cả đội AI', 'tro-ly-zalo': 'Zalo', fanpage: 'Fanpage', tiktok: 'TikTok', youtube: 'YouTube', 'bai-web': 'Website' };
+  var SX_CEO = [
+    { id: 'tq', label: 'Tổng quan', icon: 'dash', items: [['tong-quan', 'Tổng quan']], extra: ['hoi-so-lieu'] },
+    { id: 'tien', label: 'Tiền & hàng', short: 'Tiền', icon: 'kt', items: [['ke-toan', '💼 Tiền công ty'], ['kho', '📦 Kho'], ['san', '🛒 Sàn']] },
+    { id: 'mkt', label: 'Marketing & AI', short: 'Marketing', icon: 'mega', items: [['marketing', '📣 Quảng cáo'], [AI_VIEWS, '🤖 Trợ lý AI'], ['noi-dung', '🎯 Insight & nội dung']], extra: ['link-qr'] }, // Link & QR: vào từ Marketing → Công cụ
+    { id: 'doi', label: 'Đội', icon: 'users', items: [['bao-cao', '📊 Hiệu quả'], ['hom-nay', '📞 Hôm nay'], ['tiem-nang', '🙋 Khách hỏi'], ['khach-hang', '👥 Khách đã mua'], ['don-hang', '🧾 Đơn hàng'], ['zalo-sale', '💬 Zalo của sale']] }
+  ];
+  function sxOn() { return !BR_OFF.length && isCeo(); }
+  function sxSeen(id) { return myViews().some(function (v) { return v.id === id && !gonHid(v); }); }
+  function sxList() {
+    if (!sxOn()) return [];
+    var L = SX_CEO.map(function (s) {
+      var it = s.items.map(function (x) { var vs = [].concat(x[0]).filter(sxSeen); return vs.length ? { vs: vs, label: x[1] } : null; }).filter(Boolean);
+      if (!it.length) return null;
+      var all = []; it.forEach(function (x) { all = all.concat(x.vs); }); (s.extra || []).filter(sxSeen).forEach(function (id) { all.push(id); });
+      return { id: s.id, label: s.label, short: s.short, icon: s.icon, items: it, views: all, home: it[0].vs[0] };
+    }).filter(Boolean);
+    var m = S.user && !gonBoss(S.user.email) && (gonCfg(S.user.email).main || [])[0]; // ⭐ người có thanh riêng (vd anh Hiếu: Marketing trước) → mục chứa tab đó lên đầu
+    if (m) L = L.filter(function (s) { return s.views.indexOf(m) >= 0; }).concat(L.filter(function (s) { return s.views.indexOf(m) < 0; }));
+    return L;
+  }
+  function sxOf(v) { return sxList().filter(function (s) { return s.views.indexOf(v) >= 0; })[0] || null; }
+  function sxNav() { return sxList().map(function (s) { return '<a href="#' + s.home + '" data-v="' + s.home + '" data-sx="' + s.views.join(',') + '">' + I[s.icon] + '<span' + (s.short ? ' data-short="' + s.short + '"' : '') + '>' + s.label + '</span></a>'; }).join(''); }
+  function aiSeen() { return BR_OFF.length ? [] : AI_VIEWS.filter(sxSeen); }
+  /** Dải chuyển nhanh đầu tab: các tab cùng mục (Quản trị) + các trợ lý AI (mọi vai trò thấy từ 2 trợ lý trở lên). */
+  function sxStrip(v) {
+    var h = '', s = sxOf(v), A = AI_VIEWS.indexOf(v) >= 0 ? aiSeen() : [];
+    if (s && s.items.length > 1) h += '<nav class="sx-strip chips" aria-label="' + esc(s.label) + '">' + s.items.map(function (it) { return '<a class="chip' + (it.vs.indexOf(v) >= 0 ? ' on' : '') + '" href="#' + it.vs[0] + '">' + it.label + '</a>'; }).join('') + '</nav>';
+    if (A.length > 1) h += '<nav class="sx-strip sx-ai chips" aria-label="Trợ lý AI">' + A.map(function (id) { return '<a class="chip' + (id === v ? ' on' : '') + '" href="#' + id + '">' + AI_LBL[id] + '</a>'; }).join('') + '</nav>';
+    return h;
+  }
+  /** ✨ Ô hỏi số liệu ngay đầu Tổng quan (thay nút riêng): gõ câu hỏi → mở màn Hỏi số liệu và gửi luôn. */
+  var DASK = '';
+  function dashAskBar() {
+    if (!askBtn()) return '';
+    return '<div class="dash-ask"><span class="dash-ask-ic" aria-hidden="true">✨</span><input id="dashAskIn" type="text" maxlength="500" value="' + esc(DASK) + '" placeholder="Hỏi số liệu, vd: Doanh số tuần này so với tuần trước?" aria-label="Hỏi số liệu bằng lời"><button type="button" class="btn pri" data-dask="go">Hỏi</button></div>';
+  }
+  function dashAskGo() { var el = $('#dashAskIn'), q = String((el && el.value) || '').trim(); DASK = ''; location.hash = '#hoi-so-lieu'; if (q) { askLoad(); askSend(q); } }
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-dask]'); if (b && S.d) { e.preventDefault(); dashAskGo(); } });
+  document.addEventListener('input', function (e) { if (e.target && e.target.id === 'dashAskIn') DASK = e.target.value; });
+  document.addEventListener('keydown', function (e) { if (e.target && e.target.id === 'dashAskIn' && e.key === 'Enter' && !e.isComposing) { e.preventDefault(); dashAskGo(); } });
   function navMain() {
+    if (sxOn()) { var sxv = []; sxList().forEach(function (s) { sxv = sxv.concat(s.views); }); return sxv; } // 🧭 Quản trị: 4 mục gom (giai đoạn 1, 20/12/2026)
     var all = navViews().filter(function (v) { return v.id !== 'cai-dat'; }).map(function (v) { return v.id; }), out = [], sale = lvl() < 2 && !isMkt() && !isKho() && !isKt();
     var base = S.user && !gonBoss(S.user.email) && (gonCfg(S.user.email).main || []).length ? gonCfg(S.user.email).main : HOST_KEY === 'hr' ? ['nhan-su', 'tuyen-dung'] : sale ? (S.user && S.user.kho ? NAV_KHO : NAV_SALE) : lvl() >= 3 ? NAV_CEO : lvl() >= 2 && !isMkt() ? NAV_MGR : [homeView()], cap = base === NAV_CEO ? 3 : 4;
     base.concat(NAV_FIRST, all).forEach(function (id) { if (out.length < cap && all.indexOf(id) >= 0 && out.indexOf(id) < 0) out.push(id); });
@@ -951,15 +997,18 @@
     'khach-hang': 'Hồ sơ, lịch sử mua, chăm sóc', 'don-hang': 'Đơn mới, đang giao, hoàn / huỷ', 'bao-cao': 'Doanh số, mục tiêu, thi đua',
     marketing: 'Quảng cáo, chi phí, giá 1 số điện thoại', 'link-qr': 'Link và mã QR theo dõi nguồn khách', 'tro-ly-zalo': 'Trợ lý An Lành trong nhóm Zalo', 'zalo-sale': 'Xem sale chăm khách qua Zalo',
     fanpage: 'Trả lời bình luận, tin nhắn Fanpage', youtube: 'Trả lời bình luận kênh YouTube', tiktok: 'Trả lời bình luận tài khoản TikTok', 'bai-web': 'Trợ lý viết bài cho Góc Sống Lành', 'noi-dung': 'Nhóm khách, tension, phễu; kịch bản video', san: 'Doanh số Shopee, TikTok Shop', kho: 'Hàng còn bao nhiêu, sắp hết, đặt thêm hàng', 'ke-toan': 'Tiền về tài khoản, tiền treo ở hãng, lãi lỗ', 'cai-dat': 'Nhân sự, mục tiêu, mẫu tin, tài khoản',
-    'hoi-so-lieu': 'Hỏi bằng lời, AI tự tra số và báo cáo', 'giao-viec': '3 việc trọng tâm, nhờ nhau, báo cáo họp thứ Hai', 'tuyen-dung': 'Ứng viên, AI chấm CV, hẹn phỏng vấn, thư mời', 'nhan-su': 'Hồ sơ, sinh nhật, thâm niên, điểm mạnh, giấy tờ', 'doi-ai': 'Trợ lý AI tự chạy · Phòng Marketing AI (Quản trị)'
+    'hoi-so-lieu': 'Hỏi bằng lời, AI tự tra số và báo cáo', 'giao-viec': '3 việc trọng tâm, nhờ nhau, báo cáo họp thứ Hai', 'tuyen-dung': 'Ứng viên, AI chấm CV, hẹn phỏng vấn, thư mời', 'nhan-su': 'Hồ sơ, sinh nhật, thâm niên, điểm mạnh, giấy tờ', 'doi-ai': 'Mọi trợ lý AI ở 1 chỗ: Zalo, Fanpage, TikTok, YouTube, Website'
   };
   var VIEW_TINT = { 'doi-ai': '#7d4cdb', 'tong-quan': '#1f5f3a', 'hom-nay': '#34a853', 'tiem-nang': '#ff9500', 'khach-hang': '#007aff', 'don-hang': '#a2845e', 'bao-cao': '#5856d6', marketing: '#ff2d55', 'link-qr': '#636366', 'tro-ly-zalo': '#0068ff', 'zalo-sale': '#0b63c4', fanpage: '#1877f2', youtube: '#e62117', tiktok: '#111111', 'bai-web': '#24805b', 'noi-dung': '#d9480f', san: '#ee4d2d', kho: '#8e5a2b', 'ke-toan': '#0a7d5a', 'cai-dat': '#8e8e93', 'hoi-so-lieu': '#af52de', 'giao-viec': '#0a84ff', 'tuyen-dung': '#2f7d5b', 'nhan-su': '#3a7bd5' };
   function viewMore() {
     var main = navMain(), n = navCounts(), info = navInfo();
-    var rest = myViews().filter(function (v) { return !gonHid(v) && main.indexOf(v.id) < 0 && v.id !== 'cai-dat' && v.id !== 'giao-viec'; }), gvV = main.indexOf('giao-viec') < 0 && myViews().filter(function (v) { return v.id === 'giao-viec' && !gonHid(v); })[0]; // ✅ Việc tuần lên đầu màn Thêm (16/11/2026)
+    var rest = myViews().filter(function (v) { return !gonHid(v) && main.indexOf(v.id) < 0 && v.id !== 'cai-dat' && v.id !== 'giao-viec'; }), aiR = isCeo() ? [] : rest.filter(function (v) { return AI_VIEWS.indexOf(v.id) >= 0; }).filter(function () { return !BR_OFF.length; });
+    if (aiR.length > 1) rest = rest.filter(function (v) { return AI_VIEWS.indexOf(v.id) < 0 || v === aiR[0]; }); // 🧭 20/12/2026: các trợ lý AI = 1 dòng, chuyển trợ lý ở dải trên đầu
+    if (!isCeo() && !BR_OFF.length && sxSeen('marketing')) rest = rest.filter(function (v) { return v.id !== 'link-qr'; }); // Link & QR vào từ Marketing → Công cụ
+    var gvV = main.indexOf('giao-viec') < 0 && myViews().filter(function (v) { return v.id === 'giao-viec' && !gonHid(v); })[0]; // ✅ Việc tuần lên đầu màn Thêm (16/11/2026)
     var badge = function (k) { return k ? '<em class="mr-n">' + (k > 99 ? '99+' : k) + '</em>' : ''; };
     var row = function (open, icon, tint, label, desc, k, x) { return open + '<i class="mr-ic" style="background:' + tint + '">' + icon + '</i><span class="mr-t"><b>' + label + '</b>' + (desc ? '<small>' + desc + '</small>' : '') + '</span>' + (x ? navKpi(x) : '') + badge(k) + '<span class="mr-chev" aria-hidden="true">›</span>'; };
-    var vrow = function (v) { return row('<a class="mr-row" href="#' + v.id + '">', I[v.icon], VIEW_TINT[v.id] || '#8e8e93', v.label, VIEW_DESC[v.id], n[v.id], info[v.id]) + '</a>'; };
+    var vrow = function (v) { var hub = aiR.length > 1 && v === aiR[0]; return row('<a class="mr-row" href="#' + v.id + '">', I[v.icon], VIEW_TINT[v.id] || '#8e8e93', hub ? 'Trợ lý AI' : v.label, hub ? VIEW_DESC['doi-ai'] : VIEW_DESC[v.id], n[v.id], info[v.id]) + '</a>'; };
     var group = function (t, rows, sub) { return rows ? '<section class="mr-g">' + (t ? '<h2>' + t + '</h2>' : '') + (sub ? '<p class="mr-sub">' + sub + '</p>' : '') + '<div class="mr-list">' + rows + '</div></section>' : ''; };
     var isCh = function (v) { return v.mkt || v.lq || v.san || v.ait; };
     var h = '<div class="mr"><div class="page-head"><h1>Thêm</h1></div>' +
@@ -1010,7 +1059,7 @@
       group('① Xem đội sale', pick(['bao-cao', 'hom-nay', 'tiem-nang', 'khach-hang', 'zalo-sale']), 'Sale có đang gọi khách và chốt đơn không?') +
       group('② Kiểm tiền & hàng', pick(['ke-toan', 'kho', 'san']), 'Tiền đã về chưa? Hàng còn đủ bán không?') +
       group('③ Kênh kéo khách về', pick(['doi-ai', 'link-qr', 'tro-ly-zalo', 'fanpage', 'youtube', 'tiktok', 'noi-dung', 'bai-web']), 'Giao việc cho Phòng Marketing AI, và nơi khách tìm đến công ty: Zalo, Fanpage, YouTube, TikTok, bài viết, mã QR') +
-      group('④ Công cụ & trợ giúp',
+      group((sxOn() ? '' : '④ ') + 'Công cụ & trợ giúp',
         pick(['hoi-so-lieu']) +
         row('<a class="mr-row" href="/huong-dan/crm/" target="_blank" rel="noopener">', I.help, '#30b0c7', 'Hướng dẫn sử dụng', 'Từng bước làm, có hình minh hoạ', 0) + '</a>' +
         (isKho() || isKt() || isVmMem() || !brOn('marketing') ? '' : row('<button type="button" class="mr-row" data-mr="qcq">', '⚡', '#c26a00', 'Nhập số quảng cáo', 'Dán tin nhắn khách → giao sale ngay', 0) + '</button>') +
@@ -1036,7 +1085,7 @@
     $('#app').innerHTML = '<header class="top' + (isCeo() ? ' ceo' : '') + (gonBar() ? ' gon' : '') + '"><div class="top-in">' + // Quản trị (anh Sơn 11/11/2026, PA A): máy tính chỉ 4 mục + Thêm như điện thoại, nút tròn chỉ còn 🔍 + ⚙
 
       '<a class="brand" href="#' + homeView() + '"><img src="/icon-180.png" alt="">' + (HOST ? HOST.short : 'CRM') + '</a>' +
-      '<nav class="nav' + (navViews().length > 6 || lvl() >= 2 ? ' nav-many' : '') + (navViews().length < myViews().length ? ' nav-hasmore' : '') + '" data-sig="' + navSig() + '">' + navOrd().map(function (v) { return '<a href="#' + v.id + '" data-v="' + v.id + '"' + (v.id === 'cai-dat' ? ' class="nav-set"' : main.indexOf(v.id) < 0 ? ' class="nav-x"' : '') + '>' + I[v.icon] + '<span' + (v.short ? ' data-short="' + v.short + '"' : '') + '>' + v.label + '</span></a>'; }).join('') +
+      '<nav class="nav' + (navViews().length > 6 || lvl() >= 2 ? ' nav-many' : '') + (navViews().length < myViews().length ? ' nav-hasmore' : '') + '" data-sig="' + navSig() + '">' + (sxOn() ? sxNav() : navOrd().map(function (v) { return '<a href="#' + v.id + '" data-v="' + v.id + '"' + (v.id === 'cai-dat' ? ' class="nav-set"' : main.indexOf(v.id) < 0 ? ' class="nav-x"' : '') + '>' + I[v.icon] + '<span' + (v.short ? ' data-short="' + v.short + '"' : '') + '>' + v.label + '</span></a>'; }).join('')) +
       '<a href="#them" data-v="them" class="nav-more">' + I.more + '<span>Thêm</span></a></nav>' +
       '<div class="grow"></div>' + xcHTML() + '<div class="me">' + meHTML() + '</div>' +
       '<button class="icon-btn fb-btn" id="fbBtn" title="Góp ý: báo lỗi, chỗ khó dùng, ý tưởng" aria-label="Góp ý">💡<span class="fb-lbl">Góp ý</span></button>' +
@@ -1234,10 +1283,11 @@
     n.them = more; // số trên nút Thêm = số của các mục đang nằm trong Thêm (đơn mới, góp ý mới…)
     if (more) nd.tip.them = 'Số việc trong các mục ở màn Thêm (đơn mới, khách hỏi, góp ý mới…)';
     $$('.nav a').forEach(function (a) {
-      var v = a.getAttribute('data-v'), d = $('.dot', a), k = $('.nav-kpi', a), x = info[v], lb = $('span', a); if (d) d.remove(); if (k) k.remove();
-      if (n[v]) a.insertAdjacentHTML('beforeend', '<span class="dot">' + (n[v] > 99 ? '99+' : n[v]) + '</span>');
+      var v = a.getAttribute('data-v'), d = $('.dot', a), k = $('.nav-kpi', a), x = info[v], lb = $('span', a), sx = a.getAttribute('data-sx'); if (d) d.remove(); if (k) k.remove();
+      var c = sx ? sx.split(',').reduce(function (t, id) { return t + (lvl() >= 3 && (id === 'hom-nay' || id === 'tiem-nang') ? 0 : n[id] || 0); }, 0) : n[v]; // 🧭 mục gom: cộng số các tab trong mục
+      if (c) a.insertAdjacentHTML('beforeend', '<span class="dot">' + (c > 99 ? '99+' : c) + '</span>');
       if (x) a.insertAdjacentHTML('beforeend', navKpi(x));
-      var tip = [n[v] ? nd.tip[v] : '', x ? x.tip : ''].filter(Boolean).join('\n');
+      var tip = [c ? nd.tip[v] : '', x ? x.tip : ''].filter(Boolean).join('\n');
       if (tip) a.title = tip; else a.removeAttribute('title');
       a.setAttribute('aria-label', (lb ? lb.textContent : '') + (tip ? '. ' + tip : ''));
     });
@@ -1321,11 +1371,12 @@
   function render() {
     if (!S.d || !$('#view')) return;
     var wide = window.matchMedia && matchMedia('(min-width: 860px)').matches, r = route(), v = r.view === 'them' ? 'them' : myViews().some(function (x) { return x.id === r.view; }) ? r.view : homeView(), main = navMain();
-    $$('.nav a').forEach(function (a) { var d = a.getAttribute('data-v'); a.classList.toggle('on', d === v || (d === 'them' && (wide && !isCeo() && !gonBar() ? !navViews().some(function (x) { return x.id === v; }) : main.indexOf(v) < 0))); }); var ts = $('.top-set'); if (ts) ts.classList.toggle('on', v === 'cai-dat'); var ub = $('#umBtn'); if (ub) ub.classList.toggle('on', v === 'cai-dat');
+    $$('.nav a').forEach(function (a) { var d = a.getAttribute('data-v'), sx = a.getAttribute('data-sx'); a.classList.toggle('on', d === v || (!!sx && sx.split(',').indexOf(v) >= 0) || (d === 'them' && (wide && !isCeo() && !gonBar() ? !navViews().some(function (x) { return x.id === v; }) : main.indexOf(v) < 0))); }); var ts = $('.top-set'); if (ts) ts.classList.toggle('on', v === 'cai-dat'); var ub = $('#umBtn'); if (ub) ub.classList.toggle('on', v === 'cai-dat');
     var keepScroll = lastView === v, y = window.scrollY;
     var el = $('#view');
     var focusId = document.activeElement && document.activeElement.id, selStart = document.activeElement && document.activeElement.selectionStart;
     el.innerHTML = ({ 'hom-nay': viewToday, 'khach-hang': viewCustomers, 'don-hang': viewOrders, 'tiem-nang': viewLeads, 'bao-cao': viewReport, 'cai-dat': viewSettings, 'tong-quan': viewDash, san: viewSan, marketing: viewMkt, 'link-qr': viewLinks, 'tro-ly-zalo': viewZbot, 'zalo-sale': viewZsale, fanpage: viewFp, youtube: viewYt, tiktok: viewTt, 'bai-web': viewBlog, 'noi-dung': viewIns, 'hoi-so-lieu': viewAsk, kho: viewKho, 'ke-toan': viewKtab, 'giao-viec': viewGv, 'tuyen-dung': viewTuy, 'nhan-su': viewHso, 'doi-ai': viewAit, 'mau-video': viewVmk, them: viewMore })[v]();
+    var sxh = v === 'them' ? '' : sxStrip(v); if (sxh) el.insertAdjacentHTML('afterbegin', sxh); // 🧭 dải chuyển nhanh (20/12/2026)
     if (v === homeView()) { btMount(el); htMount(el); snhMount(el); tbMount(el); vhMount(el); hiwMount(el); gvHomeMount(el); topFold(el); goalNag(); } // ☀️ lời chào + lời chúc trên cùng, ngay dưới là 🌿 điều văn hoá hôm nay (16/11/2026 liền mạch với lời chào), rồi 📢 Thông báo
     el.insertAdjacentHTML('beforeend', updatedLine());
     if (focusId && $('#' + focusId)) { var f = $('#' + focusId); f.focus(); try { f.setSelectionRange(selStart, selStart); } catch (e) { } }
@@ -6812,7 +6863,7 @@
     var month = monthOf(Math.min(R[1] - 1, Date.now())), sj = snGet(R, P, month), M = mktCalc(key, R, P, sj), gl = dashGoal(month, sj);
     var sn = sj ? sanSum(sj.days, 2) : null, snp = sj ? sanSum(sj.prev, 1) : null;
     var T = { san: sn ? sn.g : 0, paid: b.paid + (sn ? sn.gp || 0 : 0), sanPaid: sn ? sn.gp || 0 : 0, rev: b.rev + (sn ? sn.g + sn.gv : 0), revP: bp.rev + (snp ? snp.g + snp.gv : 0), vRev: b.vRev + (sn ? sn.gv : 0), net: b.rev - b.vRev + (sn ? sn.g : 0), netP: bp.rev - bp.vRev + (snp ? snp.g : 0), sanV: sn ? sn.gv : 0, n: b.n + (sn ? sn.n + sn.c + sn.r : 0), nP: bp.n + (snp ? snp.n + snp.c + snp.r : 0), tr: dashSeries(R, P, sj), vs: voidStats(R), vsp: voidStats(P) };
-    var h = '<div class="page-head"><h1>Tổng quan</h1><div class="grow"></div>' + askBtn() + '<button class="btn ghost" data-dash="fresh" title="Lấy số mới nhất (quảng cáo, website)">↻ Cập nhật số</button></div>' + perChips('g', f.p);
+    var h = '<div class="page-head"><h1>Tổng quan</h1><div class="grow"></div>' + (sxOn() ? '' : askBtn()) + '<button class="btn ghost" data-dash="fresh" title="Lấy số mới nhất (quảng cáo, website)">↻ Cập nhật số</button></div>' + (sxOn() ? dashAskBar() : '') + perChips('g', f.p);
     h += dashNotes(T, b, g, f.p, M, sj, gl); // 👉 Cần anh xử lý hôm nay: đầu trang (anh Sơn 11/11/2026, PA A)
     // 19/11/2026 (anh Sơn: "làm tương tự" Insight / Marketing): 4 số chính + 🩺 vào thẻ 📊 Tình hình; 4 nhóm thu gọn cũ thành thẻ, chia 3 nhóm theo việc
     var dt = dashTab(f);
@@ -19086,8 +19137,8 @@
     if (!AIT.d || Date.now() - AIT.at > 60e3) aitFetch();
     if (boss && (!PMA.d || Date.now() - PMA.at > 30e3)) pmaFetch();
     var at = boss ? pgTab('ait', ['pma', 'auto'], 'pma') : 'auto'; // 19/11/2026: Quản trị chia 2 thẻ
-    if (boss && at === 'pma') return '<div class="ait-wrap"><div class="page-head"><h1>🤖 Đội nhân sự AI</h1></div>' + grpPick([['🤖 Đội AI', 'giao việc, xem trợ lý', ['pma', 'auto']]], { pma: ['📣', 'Phòng Marketing AI', 'giao việc, duyệt'], auto: ['⚙️', 'Trợ lý tự động', 'đang chạy, lỗi, tiền AI'] }, at, pgAt('ait')) + pmaHTML() + '</div>';
-    var h = '<div class="ait-wrap"><div class="page-head"><h1>🤖 Đội nhân sự AI</h1></div>' + (boss ? grpPick([['🤖 Đội AI', 'giao việc, xem trợ lý', ['pma', 'auto']]], { pma: ['📣', 'Phòng Marketing AI', 'giao việc, duyệt'], auto: ['⚙️', 'Trợ lý tự động', 'đang chạy, lỗi, tiền AI'] }, at, pgAt('ait')) : '') + 
+    if (boss && at === 'pma') return '<div class="ait-wrap"><div class="page-head"><h1>🤖 Trợ lý AI</h1></div>' + grpPick([['🤖 Đội AI', 'giao việc, xem trợ lý', ['pma', 'auto']]], { pma: ['📣', 'Phòng Marketing AI', 'giao việc, duyệt'], auto: ['⚙️', 'Trợ lý tự động', 'đang chạy, lỗi, tiền AI'] }, at, pgAt('ait')) + pmaHTML() + '</div>';
+    var h = '<div class="ait-wrap"><div class="page-head"><h1>🤖 Trợ lý AI</h1></div>' + (boss ? grpPick([['🤖 Đội AI', 'giao việc, xem trợ lý', ['pma', 'auto']]], { pma: ['📣', 'Phòng Marketing AI', 'giao việc, duyệt'], auto: ['⚙️', 'Trợ lý tự động', 'đang chạy, lỗi, tiền AI'] }, at, pgAt('ait')) : '') + 
       '<section class="aiq"><div class="aiq-head"><h2>⚙️ Trợ lý AI chạy tự động</h2><button class="btn aiq-re" data-ait="re">🔄 Tải lại</button></div>' +
       '<p class="aiq-intro">Các trợ lý tự làm việc mỗi ngày, không cần ai giao. Mở màn này <b>không tốn tiền AI</b>.</p>';
     if (AIT.err && !AIT.d) return h + '<p class="err">' + esc(AIT.err) + '</p></section></div>';

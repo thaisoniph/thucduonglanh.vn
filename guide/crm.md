@@ -490,7 +490,11 @@ Khách trả lời xong thấy mã ưu đãi, mã tự áp dụng khi khách đ�
 
 **Các tab** (trên điện thoại nằm ở thanh dưới cùng). Thanh dưới chỉ hiện **4 tab hay dùng + ••• Thêm**: với sale là **Hôm nay · Khách hỏi · Đơn hàng · Hiệu quả**. Tab nào không thấy thì bấm **••• Thêm**: ở đó có các tab còn lại (mỗi dòng ghi rõ dùng để làm gì), **Cài đặt**, **Hướng dẫn**, **💡 Góp ý**, **Tải lại dữ liệu**. Số đỏ trên nút Thêm = việc đang chờ ở các tab bên trong (ví dụ đơn mới).
 
-**Màn Thêm của Quản trị** đọc từ trên xuống: khung đỏ **👉 Việc cần làm bây giờ** (mỗi dòng là một việc, chữ đầu là việc cần làm, bấm vào là tới đúng chỗ; không có khung đỏ nghĩa là chưa có việc gấp) → 4 bước **① Xem đội sale · ② Kiểm tiền & hàng · ③ Kênh kéo khách về · ④ Công cụ & trợ giúp**. Công cụ ít dùng (Mức dùng CRM, Đội nhân sự AI, Cài ra màn hình, Tải lại dữ liệu) được cất trong dòng **Công cụ ít dùng**.
+**Menu của Quản trị** (từ 20/12/2026) chỉ 4 mục, mỗi mục gom các tab cùng một việc: **Tổng quan · Tiền & hàng · Marketing & AI · Đội · ••• Thêm**. Bấm vào mục, đầu trang có dải nút nhỏ để chuyển sang tab cùng mục (ví dụ Tiền & hàng: 💼 Tiền công ty · 📦 Kho · 🛒 Sàn).
+
+**Màn Thêm của Quản trị** đọc từ trên xuống: khung đỏ **👉 Việc cần làm bây giờ** (mỗi dòng là một việc, chữ đầu là việc cần làm, bấm vào là tới đúng chỗ; không có khung đỏ nghĩa là chưa có việc gấp) → **Công cụ & trợ giúp** (Hướng dẫn, Cài đặt, Góp ý). Công cụ ít dùng (Mức dùng CRM, Hồ sơ nhân sự, Tuyển dụng, Cài ra màn hình, Tải lại dữ liệu) được cất trong dòng **Công cụ ít dùng**.
+
+**🤖 Trợ lý AI**: các trợ lý Zalo, Fanpage, TikTok, YouTube, Website và màn Cả đội AI nằm chung 1 chỗ. Mở 1 trợ lý bất kỳ, đầu trang có dải nút để chuyển sang trợ lý khác.
 
 **Cần trợ giúp?** Bấm **❓** ở góc trên bên phải là mở ngay trang hướng dẫn đúng việc của bạn, gõ câu hỏi vào ô tìm ở đó.
 

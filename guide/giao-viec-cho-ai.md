@@ -23,7 +23,7 @@ description: Nhờ AI (Claude, ChatGPT, Gemini) làm việc thay bạn mà khôn
 
 **Việc của bạn:** đưa việc mình hay làm từ cấp 1 lên cấp 2. Câu lệnh nào dùng tốt nhiều lần thì gửi anh Sơn để đưa lên cấp 3, cấp 4.
 
-Muốn xem các trợ lý cấp 3, cấp 4 của công ty đang làm được gì: Quản lý mở CRM → **Thêm** → **🤖 Đội nhân sự AI**.
+Muốn xem các trợ lý cấp 3, cấp 4 của công ty đang làm được gì: mở CRM → **🤖 Trợ lý AI** → **🤖 Cả đội AI** (Quản trị: mục **Marketing & AI**; Quản lý: **Thêm**).
 
 ## Công thức 3 phần: Bối cảnh – Hành động – Kết quả
 
