@@ -56,6 +56,7 @@ Nếu CRM web (`crm/`) cần Apps Script bản mới mới chạy được thì 
 - Báo đơn qua email và Telegram (bot @thucduonglanh_donhang_bot, nhóm "Đơn hàng Thực Dưỡng Lành"). Tin "CSKH hôm nay" gửi lúc 8h sáng. **Không bật webhook cho bot này** (nút Kết nối Telegram đọc tin bằng getUpdates).
 - ✅ Việc tuần (14–15/11/2026: 3 việc trọng tâm, nhịp T3 9h · T5 21h · CN 21h, minh chứng, báo cáo họp thứ Hai, Notion song song một chiều): bot Telegram RIÊNG, webhook `/gv/tg/<secret>`, code `api/src/giaoviec.js`, tab CRM `giao-viec`, áp dụng mọi nhân sự (HUONG-DAN.md mục 6, "Giao việc qua Telegram"). Thử: `node scripts/test-giaoviec.mjs`.
 - CRM: đăng nhập bằng mã email; quyền lấy từ bảng `users` trong D1, sửa ở CRM → Cài đặt (thaisoniph@gmail.com luôn là Quản trị).
+- 🧭 Gom theo việc, giai đoạn 1 (anh Sơn duyệt 20/12/2026): menu Quản trị 4 mục Tổng quan · Tiền & hàng · Marketing & AI · Đội (`SX_CEO`, `sxList`, `sxNav`, `sxStrip` trong `crm/app.js`); đầu mỗi tab có dải chuyển nhanh sang tab cùng mục; 6 màn trợ lý AI (`AI_VIEWS`) là 1 mục 🤖 Trợ lý AI cho mọi vai trò; ô ✨ hỏi số liệu ở đầu Tổng quan (`dashAskBar`). Chỉ đổi menu, link `#ten-tab` cũ vẫn mở được; CRM Việt An (`BR_OFF`) và menu sale không đổi. Giai đoạn 2–3 (sale, gộp Khách) chờ anh duyệt riêng.
 - Phí ship 30.000đ, miễn phí từ 300.000đ. Chuyển khoản qua QR VCB. Hotline/Zalo: 0966 326 522.
 
 ## Đo lường

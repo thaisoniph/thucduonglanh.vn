@@ -4217,3 +4217,13 @@ details.gv-fold .gv-rh { margin: 0; }
 .xc-btn:hover { background: var(--primary-soft, #f1f8f3); }
 .xc-btn.busy { opacity: .6; cursor: wait; }
 @media (max-width: 859px) { .xc-btn { height: 30px; padding: 0 8px; } .xc-btn .xc-lbl { font-size: 12px; } }
+
+/* 🧭 Gom theo việc (giai đoạn 1, 20/12/2026): dải chuyển nhanh đầu tab + ô hỏi số liệu trên Tổng quan */
+.sx-strip { margin: 0 0 10px; }
+.sx-strip .chip { text-decoration: none; }
+.sx-strip.sx-ai .chip { padding: 5px 11px; font-size: 13px; }
+.sx-strip.sx-ai .chip:not(.on) { background: var(--primary-soft, #f3f8f4); }
+.dash-ask { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; padding: 6px 6px 6px 12px; border: 1.5px solid var(--line); border-radius: 14px; background: #fff; }
+.dash-ask:focus-within { border-color: var(--primary); }
+.dash-ask-ic { font-size: 18px; }
+.dash-ask input { flex: 1; min-width: 0; border: 0; outline: 0; font-size: 16px; background: transparent; padding: 8px 0; }
