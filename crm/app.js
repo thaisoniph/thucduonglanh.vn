@@ -88,7 +88,7 @@
   var LOST_REASONS = ['Giá cao', 'Chưa có nhu cầu', 'Đã mua nơi khác', 'Không liên lạc được', 'Khác'];
   // Đơn vị vận chuyển → link tra cứu ({c} = mã vận đơn). Hãng không có link thẳng thì mở trang tra cứu, mã được copy sẵn để dán.
   var CARRIERS = { 'Viettel Post': 'https://viettelpost.vn/viettelpost-iframe/tra-cuu-hanh-trinh-don-hang-v3-recaptcha?orderString={c}', 'BEST Express': 'https://www.best-inc.vn/track?bills={c}', 'GHN': 'https://donhang.ghn.vn/?order_code={c}', 'GHTK': 'https://i.ghtk.vn/{c}', 'J&T Express': 'https://jtexpress.vn/vi/tracking?type=track&billcode={c}', 'SPX Express': 'https://spx.vn/track?{c}', 'VNPost': 'https://vnpost.vn/', 'Xe ôm': '', 'Ahamove': '', 'Grab / Be': '', 'Tự giao': '', 'Tại văn phòng': '' };
-  var CAR_MAIN = ['BEST Express', 'Viettel Post', 'Xe ôm', 'Grab / Be']; // hãng hay dùng hiện sẵn ở form lên đơn, hãng khác bấm "＋ Hãng khác" (anh Sơn 20/10/2026)
+  var CAR_MAIN = CFG.car_main && CFG.car_main.length ? CFG.car_main : ['BEST Express', 'Viettel Post', 'Xe ôm', 'Grab / Be']; // hãng hay dùng hiện sẵn ở form lên đơn, hãng khác bấm "＋ Hãng khác" (anh Sơn 20/10/2026); công ty khác đặt cfg.car_main trong brands/<key>.json (Việt An 21/12/2026: J&T đầu tiên)
   /** Ghi chú giao hàng hay dùng – bấm để thêm / bỏ trong ô ghi chú. Cặp trái nghĩa (cho / không cho xem hàng, sáng / chiều) bấm cái này thì bỏ cái kia. */
   var NOTE_GROUPS = [['Xem hàng', [['Cho xem hàng'], ['Không cho xem hàng', 'Không cho xem']]], ['Thời gian', [['Giao giờ hành chính', 'Giờ hành chính'], ['Giao buổi sáng', 'Buổi sáng'], ['Giao buổi chiều', 'Buổi chiều'], ['Giao cuối tuần', 'Cuối tuần'], ['Giao gấp']]], ['Khác', [['Gọi trước khi giao'], ['Gửi bảo vệ / lễ tân']]]]; // [chữ ghi vào ghi chú, chữ trên nút (ngắn hơn, đã có tên nhóm)]
   var NOTE_QUICK = [].concat.apply([], NOTE_GROUPS.map(function (g) { return g[1].map(function (x) { return x[0]; }); }));
@@ -3810,7 +3810,7 @@
     }
     var addrMini = !eo && !!c0 && !c0.isLead && !!fullAddr; // khách cũ đã có địa chỉ: hiện gọn 1 khung (CRM đọc không ra tỉnh thì tự mở đủ ô để chọn)
     var src0 = store('crm_osrc'); if (SOURCES.indexOf(src0) < 0) src0 = SOURCES[0]; // nhớ lựa chọn lần trước của từng người
-    var car0 = eo ? carrierOf(eo) : 'BEST Express'; // đơn mới mặc định BEST Express (anh Sơn 20/10/2026)
+    var car0 = eo ? carrierOf(eo) : CFG.car_default || 'BEST Express'; // đơn mới mặc định BEST Express (anh Sơn 20/10/2026); công ty khác đổi bằng cfg.car_default
     var carMore = Object.keys(CARRIERS).filter(function (k) { return CAR_MAIN.indexOf(k) < 0; }), carOpen = carMore.indexOf(car0) >= 0; // hãng ít dùng thu gọn, đơn gửi hãng khác thì mở sẵn
     var free0 = !(eo && eo.shipping > 0), fee0 = eo && eo.shipping > 0 ? eo.shipping : CFG.shipping_fee || 30000; // mặc định miễn phí vận chuyển
     var sumMini = !eo && !!c0 && !c0.isLead && !!lastGoodOrder(c0.phone); // đơn đặt lại: thu gọn thanh toán / vận chuyển / mã đơn

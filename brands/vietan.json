@@ -316,6 +316,13 @@
     "web_gift": "",
     "zalo_group": "",
     "free_ship_threshold": 0,
+    "car_main": [
+      "J&T Express",
+      "BEST Express",
+      "Viettel Post",
+      "Xe ôm",
+      "Grab / Be"
+    ],
     "jt_export": {
       "_ghi_chu": "📤 Nút File J&T ở tab Đơn hàng (21/12/2026). Mặc định theo file J&T nhân sự gửi 17/12: EXPRESS, người gửi cuối tháng trả phí, J&T đến lấy, giao 1 phần Có, địa chỉ cũ, bao bì +7% (10 kg → 10,7 kg).",
       "svc": "EXPRESS",
