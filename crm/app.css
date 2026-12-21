@@ -4233,3 +4233,21 @@ details.gv-fold .gv-rh { margin: 0; }
 .dash-ask:focus-within { border-color: var(--primary); }
 .dash-ask-ic { font-size: 18px; }
 .dash-ask input { flex: 1; min-width: 0; border: 0; outline: 0; font-size: 16px; background: transparent; padding: 8px 0; }
+/* 📤 File nhập đơn J&T (openJt) */
+.jt-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0 0 6px; font-size: 14px; }
+.jt-list { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin-bottom: 10px; }
+.jt-row { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; padding: 8px 10px; border-top: 1px solid var(--line); background: #fff; }
+.jt-row:first-child { border-top: 0; }
+.jt-row.jt-bad { background: #fff6f5; }
+.jt-pk { display: flex; gap: 8px; align-items: flex-start; min-width: 0; cursor: pointer; }
+.jt-pk input { margin-top: 3px; flex: none; }
+.jt-pk span { min-width: 0; }
+.jt-pk small { display: block; font-size: 12.5px; }
+.jt-sm { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jt-er { color: #c0392b; } .jt-wn { color: #a26300; }
+.jt-kg { white-space: nowrap; font-size: 13px; color: var(--muted); }
+.jt-kg input { width: 64px; padding: 6px; font-size: 15px; text-align: right; }
+.jt-cod { font-size: 13px; white-space: nowrap; text-align: right; min-width: 64px; }
+.jt-set summary { cursor: pointer; font-size: 13px; color: var(--muted); padding: 4px 0; }
+.jt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; margin-top: 8px; }
+@media (max-width: 560px) { .jt-row { grid-template-columns: 1fr auto; } .jt-cod { grid-column: 2; } .jt-grid { grid-template-columns: 1fr; } }

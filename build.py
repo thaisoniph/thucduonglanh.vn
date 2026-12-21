@@ -4484,6 +4484,7 @@ def build_crm():
         shutil.copy(brand / f, out / f)
     shutil.copy(DATA / "vn-units.json", out / "vn-units.json")
     shutil.copy(DATA / "vn-units-old.json", out / "vn-units-old.json")  # địa chỉ cũ 63 tỉnh + xã mới tương ứng (scripts/vn-units-old.py)
+    shutil.copy(DATA / "jt-mau.xlsx", out / "jt-mau.xlsx")  # 📤 mẫu J&T "Nhập đơn hàng loạt" (scripts/jt-mau.py), nút File J&T ở tab Đơn hàng
     def combo_parts(p):  # 📦 Kho (06/11/2026): combo gồm những sản phẩm nào → máy chủ tự trừ kho từng sản phẩm (api/src/kho.js khoResolve)
         out = []
         for it in p.get("items") or []:
