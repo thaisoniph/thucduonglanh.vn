@@ -103,7 +103,7 @@ Bấm **＋ Thêm khách được giới thiệu**. Nguồn **🎁 Khách giới
 3. Gõ vài chữ tên hoặc số của **người giới thiệu**, bấm chọn đúng người.
 4. Bấm **Tạo khách hỏi**. Gọi tư vấn người bạn ngay trong ngày.
 
-📎 Có tin nhắn giới thiệu (Zalo, Messenger) thì chụp ảnh, gửi vào hồ sơ khách (**📎 Chọn ảnh**) để được tính nhanh.
+📎 Có tin nhắn giới thiệu (Zalo, Messenger) thì chụp ảnh, bấm **📎 Gửi ảnh tin nhắn giới thiệu** ngay dưới ô chọn người giới thiệu (lúc thêm khách hỏi) để được tính nhanh. Quên thì gửi sau ở hồ sơ khách hỏi, hoặc ở dòng nhắc **📎 khách giới thiệu còn thiếu ảnh** đầu tab Hôm nay.
 
 ## Việc 5: Đăng 1 bài lên Facebook cá nhân hoặc hội nhóm
 

@@ -345,7 +345,7 @@ Sale bấm **🕊️ Khách đã mất / bỏ số** khi khách đã mất hoặ
 
 [[steps:ql-duyet]]
 
-**Bằng chứng khách giới thiệu (3 lớp):** (1) sale gửi **ảnh tin nhắn** khách cũ giới thiệu ở hồ sơ khách → máy bỏ cờ, tự chốt sau 14 ngày; (2) **không có ảnh** → khách có cờ ⚠️ *Chưa có ảnh tin nhắn khách giới thiệu*, nằm ở Hôm nay → 🙋 chờ quản lý: gọi hỏi **người được giới thiệu** *"Chị biết bên em qua ai ạ?"* rồi bấm Tính / Không tính; (3) máy tự chặn như dưới. Quản lý bấm **🖼 Xem ảnh** để xem. Ảnh tự xoá sau 120 ngày (dữ liệu cá nhân của khách).
+**Bằng chứng khách giới thiệu (3 lớp):** (1) sale gửi **ảnh tin nhắn** khách cũ giới thiệu ngay lúc ghi người giới thiệu (form khách hỏi), ở hồ sơ khách hỏi / hồ sơ khách hoặc dòng nhắc 📎 ở Hôm nay → máy bỏ cờ, tự chốt sau 14 ngày; (2) **không có ảnh** → khách có cờ ⚠️ *Chưa có ảnh tin nhắn khách giới thiệu*, nằm ở Hôm nay → 🙋 chờ quản lý: gọi hỏi **người được giới thiệu** *"Chị biết bên em qua ai ạ?"* rồi bấm Tính / Không tính; (3) máy tự chặn như dưới. Quản lý bấm **🖼 Xem ảnh** để xem. Ảnh tự xoá sau 120 ngày (dữ liệu cá nhân của khách).
 
 - **Máy tự làm**: khi khách có đơn đầu, CRM xét trong 25 phút: có khách hỏi do sale tự thêm (kênh không phải quảng cáo) hoặc đặt qua link riêng của sale → **🙋 Tự tìm**; có người giới thiệu → **🙋 Được giới thiệu**. Báo Telegram cho sale, ghi Nhật ký **Khách tự mang về** (người làm: *Hoa hồng (tự động)*).
 - **Rào chắn máy tự làm** (cập nhật 10/11/2026):

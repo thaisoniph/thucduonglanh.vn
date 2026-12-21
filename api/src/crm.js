@@ -566,7 +566,9 @@ export function leadDue(l, today) {
 }
 
 /* ================================================================ đọc dữ liệu cho giao diện */
-const leadOut = r => ({ id: r.id, time: r.time, name: r.name || '', phone: r.phone || '', channel: r.channel || '', interest: r.interest || '', status: r.status || 'Mới hỏi', owner: r.owner || '', lastAt: r.last_at, callback: r.callback, reason: r.reason || '', note: r.note || '', orderId: r.order_id || '', by: r.by_name || '', refPhone: r.ref_phone || '', refName: r.ref_name || '', ownAt: r.own_at || r.time, poolN: r.pool_n || 0, poolFrom: r.pool_from || '', how: r.how || '' });
+const leadOut = r => ({ id: r.id, time: r.time, name: r.name || '', phone: r.phone || '', channel: r.channel || '', interest: r.interest || '', status: r.status || 'Mới hỏi', owner: r.owner || '', lastAt: r.last_at, callback: r.callback, reason: r.reason || '', note: r.note || '', orderId: r.order_id || '', by: r.by_name || '', refPhone: r.ref_phone || '', refName: r.ref_name || '', ownAt: r.own_at || r.time, poolN: r.pool_n || 0, poolFrom: r.pool_from || '', how: r.how || '', pf: Number(r.own_pf) || 0 });
+/** 📎 khách hỏi kênh giới thiệu đã có ảnh tin nhắn chưa (own_proof, 21/12/2026) */
+const LEAD_PF = "CASE WHEN coalesce(ref_phone, '') != '' OR coalesce(ref_name, '') != '' THEN EXISTS (SELECT 1 FROM own_proof p WHERE p.phone = leads.phone) ELSE 0 END AS own_pf";
 /** ✏️ Điều chỉnh tiền đơn (11/11/2026): sale ghi Hạ COD / Ký 1 phần / Đổi hàng → total = tiền thực thu, adj_from = tiền ban đầu. */
 const orderOut = r => ({ row: r.rid, time: r.time, id: r.id, name: r.name || '', phone: r.phone || '', email: r.email || '', province: r.province || '', ward: r.ward || '', address: r.address || '', items: r.items || '', subtotal: r.subtotal || 0,
   shipping: r.shipping || 0, total: r.total || 0, payment: r.payment || '', note: r.note || '', status: r.status || 'Mới', source: r.source || '', consent: !!r.consent, paid: r.paid || '', carrier: r.carrier || '', tracking: r.tracking || '', seller: r.seller || '', ca: r.ca || '', line: r.line || '', ship: r.ship || '',
@@ -713,7 +715,7 @@ async function crmLoad(x, u, d) {
     return { ok: true, orders: ro.reverse().map(orderOut), log: rl.reverse().map(logOut) };
   }
   const cusSql = CUS_SQL + " WHERE (orders > 0 OR flag != '')" + (staff ? ' AND ' + see : '');
-  const leadSql = 'SELECT * FROM leads' + (staff ? ' WHERE ' + seeL : '') + ' ORDER BY rid DESC LIMIT 3000';
+  const leadSql = 'SELECT *, ' + LEAD_PF + ' FROM leads' + (staff ? ' WHERE ' + seeL : '') + ' ORDER BY rid DESC LIMIT 3000';
   const smallP = loadSmall(x, u, R, mode); smallP.catch(() => { }); // chạy song song với lượt đọc chính
   const res = await x.db.batch([
     b(`SELECT ${NOW_MS} AS sv, (SELECT max(rid) FROM logs) AS lr`), // mốc cho lần tự làm mới sau chỉ lấy phần thay đổi
@@ -741,7 +743,7 @@ async function crmDelta(x, u, d) {
     b(`SELECT ${NOW_MS} AS sv, (SELECT max(rid) FROM logs) AS lr`),
     b(CUS_SQL + ' WHERE upd > ?1 LIMIT ' + (MAX + 1), since2),
     b('SELECT o.*, c.owner AS c_owner FROM orders o LEFT JOIN customers c ON c.phone = o.phone WHERE o.upd > ?1 LIMIT ' + (MAX + 1), since2),
-    b('SELECT * FROM leads WHERE upd > ?1 LIMIT ' + (MAX + 1), since2),
+    b('SELECT *, ' + LEAD_PF + ' FROM leads WHERE upd > ?1 LIMIT ' + (MAX + 1), since2),
     b('SELECT rid, time, by_name, what, ref, name, result, note FROM logs WHERE rid > ?1 ORDER BY rid LIMIT ' + (MAX + 1), lr)
   ])).map(r => r.results || []);
   if (cs.length > MAX || os.length > MAX || ls.length > MAX || lg.length > MAX) return { ok: true, delta: true, full: true };
@@ -1133,9 +1135,26 @@ async function ownAudit(x) {
   const users = await crmUsers(x), msg = '<b>📞 Gọi xác minh khách tự mang về tuần này</b> (' + pick.length + ' khách, máy chọn ngẫu nhiên)\nHỏi khách: <i>"Chị biết Thực Dưỡng Lành qua đâu ạ?"</i> rồi bấm Đúng / Sai ở CRM → Hôm nay.\n' + pick.map(c => '• ' + esc(c.name || 'Khách') + ' – ' + c.phone + ' (' + esc(c.own_by) + ', ' + (c.own_src === 'self' ? 'tự tìm' : 'giới thiệu') + ')').join('\n');
   for (const m of users) if (m.active && m.tg && m.level >= 2) { try { await telegramTo(x.env, m.tg, msg); } catch (e) { } }
 }
+/** 📎 Ảnh tin nhắn giới thiệu gửi từ lúc sale ghi người giới thiệu (21/12/2026, anh Sơn duyệt "Đưa nút ra ngoài"): số chưa là khách 🙋 (chưa mua / máy chưa xét)
+ *  nhưng có khách hỏi kênh giới thiệu → lưu vào own_proof như cũ. Khi khách mua, ownCheck thấy đã có ảnh nên không gắn cờ thiếu ảnh. Quyền: người phụ trách / người thêm khách hỏi, quản lý. */
+async function ownProofLead(x, u, act, phone, d) {
+  const ld = await first(x.db, "SELECT owner, by_name FROM leads WHERE phone = ? AND (coalesce(ref_phone, '') != '' OR coalesce(ref_name, '') != '') ORDER BY rid DESC LIMIT 1", phone);
+  if (!ld) return { ok: false, error: 'Chỉ khách được giới thiệu mới cần ảnh tin nhắn (ghi người giới thiệu trước).' };
+  if (ld.owner !== u.name && ld.by_name !== u.name && u.level < 2) return { ok: false, error: 'Chỉ ' + (ld.owner || 'sale phụ trách') + ' hoặc quản lý gửi / xem được.' };
+  if (act === 'proof_get') {
+    const pf = await first(x.db, 'SELECT data, at, by_name FROM own_proof WHERE phone = ?', phone); if (!pf) return { ok: false, error: 'Chưa có ảnh (hoặc ảnh đã tự xoá sau ' + OWN_PF_DAYS + ' ngày).' };
+    return { ok: true, src: pf.data, at: pf.at, by: pf.by_name };
+  }
+  const img = String(d.img || ''); if (!/^data:image\/(jpeg|png|webp);base64,/.test(img)) return { ok: false, error: 'Chọn 1 ảnh chụp màn hình tin nhắn.' };
+  if (img.length > 900000) return { ok: false, error: 'Ảnh lớn quá, chụp lại phần tin nhắn thôi nhé.' };
+  await run(x.db, 'INSERT INTO own_proof (phone, data, at, by_name) VALUES (?, ?, ?, ?) ON CONFLICT(phone) DO UPDATE SET data = excluded.data, at = excluded.at, by_name = excluded.by_name', phone, img, Date.now(), u.name);
+  await crmLog(x, u, 'Ảnh tin nhắn giới thiệu', phone, '', ld.owner || '', 'Gửi ảnh bằng chứng khách giới thiệu (lúc ghi người giới thiệu)');
+  return { ok: true, ownPf: 1 };
+}
 /** Lệnh CRM own: { phone, act: 'how' (sale bổ sung khách biết qua đâu) | 'ok' / 'no' (quản lý duyệt / không tính) | 'chk_ok' / 'chk_no' (kết quả gọi xác minh), how, why }. */
 async function crmOwn(x, u, d) {
   const phone = normPhone(d.phone), act = String(d.act || ''), c = await first(x.db, "SELECT phone, name, own_src, own_by, coalesce(own_ok, 0) AS own_ok, coalesce(own_flag, '') AS own_flag, coalesce(own_chk, 0) AS own_chk FROM customers WHERE phone = ?", phone);
+  if ((act === 'proof' || act === 'proof_get') && (!c || !c.own_src)) return ownProofLead(x, u, act, phone, d); // 21/12/2026: gửi ảnh ngay lúc ghi người giới thiệu (khách hỏi chưa mua / máy chưa xét)
   if (!c || (c.own_src !== 'self' && c.own_src !== 'ref')) return { ok: false, error: 'Khách này không phải khách tự mang về (hoặc đã bị gỡ).' };
   const why = String(d.why || '').trim().slice(0, 200), out = () => first(x.db, "SELECT own_src, own_ok, coalesce(own_flag, '') AS own_flag, coalesce(own_how, '') AS own_how, coalesce(own_chk, 0) AS own_chk, EXISTS (SELECT 1 FROM own_proof p WHERE p.phone = customers.phone) AS own_pf FROM customers WHERE phone = ?", phone).then(r => ({ ok: true, ownPf: Number(r.own_pf) || 0, ownSrc: r.own_src === 'no' ? '' : r.own_src, ownOk: r.own_ok || 0, ownFlag: r.own_flag, ownHow: r.own_how, ownChk: r.own_chk }));
   if (act === 'proof_get') {
