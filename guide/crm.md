@@ -426,7 +426,7 @@ Khách **bạn tự tìm** (bạn tự thêm vào CRM, không từ số quảng 
 
 - **Mọi đơn bạn bán cho khách đó trong 6 tháng đầu** được tính **6% tiền hàng** (khách cũ thường 3–5% tùy thâm niên).
 - **Thưởng thêm tiền** theo tổng tiền hàng khách đó mua trong **60 ngày đầu** (ghi **ngay khi đơn giao thành công**, tính vào **tháng lên đơn** nếu giao xong trước ngày 10 tháng sau, giao muộn hơn thì vào tháng giao; khách trả hàng thì trừ lại): đủ **300.000đ → 20.000đ**, đủ **700.000đ → tổng 50.000đ**, đủ **2.000.000đ → tổng 100.000đ** (từ 13/11/2026). Thưởng ghi khi khách đã qua 14 ngày chờ chốt.
-- **Khách được giới thiệu: gửi ảnh chụp tin nhắn** khách cũ giới thiệu bạn đó (Zalo, Messenger…). Mở hồ sơ khách → khung 🙋 → **📎 Chọn ảnh**. Có ảnh thì máy tự chốt sau 14 ngày. Không có tin nhắn (khách giới thiệu qua điện thoại, gặp trực tiếp) thì quản lý sẽ gọi hỏi người được giới thiệu rồi mới tính.
+- **Khách được giới thiệu: gửi ảnh chụp tin nhắn** khách cũ giới thiệu bạn đó (Zalo, Messenger…). Gửi luôn lúc thêm khách hỏi: chọn người giới thiệu xong bấm **📎 Gửi ảnh tin nhắn giới thiệu**. Gửi sau được ở hồ sơ khách hỏi, hồ sơ khách (khung 🙋 → **📎 Chọn ảnh**) hoặc dòng nhắc 📎 ở tab Hôm nay. Có ảnh thì máy tự chốt sau 14 ngày. Không có tin nhắn (khách giới thiệu qua điện thoại, gặp trực tiếp) thì quản lý sẽ gọi hỏi người được giới thiệu rồi mới tính.
 
 - Máy tự nhận ra khi khách có đơn đầu, báo Telegram cho bạn: *"🙋 Khách bạn tự mang về … → 6% mọi đơn tới ngày …"*. Trong hồ sơ khách có nhãn **🙋 Tự tìm** hoặc **🙋 Được giới thiệu** kèm ngày hết hạn.
 - Xem tiền ở **Hiệu quả → 💰 Thu nhập tạm tính**, dòng **🙋 HH khách tự mang về**.

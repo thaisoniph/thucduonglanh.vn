@@ -2094,7 +2094,7 @@
         (q.rest ? '<p class="small muted" style="margin:8px 0 0">Còn ' + q.rest + ' khách chăm sóc để các ngày sau (tối đa ' + dayLimit() + ' khách/ngày).</p>' : '') + '</div></details></section>';
     }
     if (up.length) h += '<section class="section"><details class="grp" data-grp="unpaid" open><summary><span class="g-t">💳 Chuyển khoản chưa nhận tiền</span><span class="count">' + up.length + '</span><span class="g-tip">tiền về thì mở đơn bấm “Xác nhận đã nhận tiền”</span></summary><div class="crows">' + capRows(up, orderRow) + '</div></details></section>';
-    h += occBlock() + refThanksBlock() + tdsPlan(); // 23/11/2026: danh sách gọi lên đầu, lịch gợi ý xuống cuối
+    h += refPfTodo() + occBlock() + refThanksBlock() + tdsPlan(); // 21/12/2026: 📎 nhắc khách giới thiệu còn thiếu ảnh tin nhắn · 23/11/2026: danh sách gọi lên đầu, lịch gợi ý xuống cuối
     var S_GOI = h; h = '';
     var busy = q.list.reduce(function (m, c) { m[c.phone] = 1; return m; }, {}), pool = isPoolStaff() && poolOn();
     if (growOn) h += idleBlock() + ambBlock(busy, '') + (pool ? poolBlock() : '');
@@ -4642,7 +4642,8 @@
       '<a class="btn" href="tel:' + l.phone + '">📞 Gọi</a>' + (fbLink(l) ? '<a class="btn" href="' + esc(fbLink(l)) + '" target="_blank" rel="noopener">📘 ' + (/comment_id=/.test(fbLink(l)) ? 'Xem bình luận' : 'Xem bài viết') + '</a>' : '') + // 31/10/2026: bỏ nút Zalo (trong Tư vấn đã có Nhắn Zalo), Sửa chuyển xuống khung thông tin → 1 hàng nút
       (open || leadNoOrder(l) ? '<button class="btn" data-leadorder="' + esc(l.id) + '">🛒 ' + (open ? 'Chốt đơn' : 'Lên đơn') + '</button>' : '') + '</div>') +
       (c ? '<div class="notice info">👤 Số này đã là khách hàng: <b>' + esc(c.name) + '</b> · ' + c.orders + ' đơn, ' + money(c.spent) + ' <button class="btn" data-cust="' + c.phone + '" style="margin-left:6px">Xem khách</button></div>' : '') + (open && leadDue(l) === 'callback' ? '<div class="notice">' + leadDueLine(l) + '</div>' : '') + // tỉnh / bên mình có bao nhiêu khách ở đó: xem trong Tư vấn; mới hỏi / lâu chưa liên hệ đã có nhãn bên dưới
-      (l.refPhone || l.refName ? '<div class="notice info">🎁 Được <b>' + esc(refWho(l.refPhone, l.refName)) + '</b>' + (l.refPhone ? ' (' + fPhone(l.refPhone) + ')' : '') + ' giới thiệu' + (cust(l.refPhone) ? ' <button class="btn" data-cust="' + cust(l.refPhone).phone + '" style="margin-left:6px">Xem người giới thiệu</button>' : '') + '</div>' : '') +
+      (l.refPhone || l.refName ? '<div class="notice info">🎁 Được <b>' + esc(refWho(l.refPhone, l.refName)) + '</b>' + (l.refPhone ? ' (' + fPhone(l.refPhone) + ')' : '') + ' giới thiệu' + (cust(l.refPhone) ? ' <button class="btn" data-cust="' + cust(l.refPhone).phone + '" style="margin-left:6px">Xem người giới thiệu</button>' : '') +
+        (refPfShow(l) ? '<div class="ref-pf-l">' + refPfCtl(normPhone(l.phone), refPfHas(l)) + (refPfHas(l) ? '' : ' <small class="muted">Ảnh chụp tin nhắn khách cũ giới thiệu (Zalo, Messenger…), có ảnh thì quản lý không phải gọi hỏi lại.</small>') + '</div>' : '') + '</div>' : '') +
       '<div class="r-age" style="margin:0 0 12px">' + leadAge(l) + '</div>' +
       '<div class="box"><div class="box-h"><h3 style="margin:0">Thông tin</h3>' + (isMkt() ? '' : '<button class="btn sm" data-editlead="' + esc(l.id) + '">✏️ Sửa</button>') + '</div><div class="grid-info">' + info('Điện thoại', fPhone(l.phone), false, normPhone(l.phone)) + info('Quan tâm', intLabel(l.interest) || '–') + info('Kênh', chLabel(l.channel) + (chLabel(l.channel) !== l.channel ? ' (' + l.channel + ')' : '')) + info('Ngày hỏi', fDate(l.time)) +
       (lvl() >= 2 || l.owner !== S.user.name ? info('Phụ trách', l.owner || '– Chưa ai –') : '') + (open && l.callback && leadDue(l) !== 'callback' ? info('Hẹn liên hệ lại', fDate(l.callback)) : '') + // trạng thái có ở tiêu đề, lần liên hệ gần nhất có ở nhãn tuổi → bỏ cho gọn
@@ -4698,6 +4699,7 @@
       '<label class="f"><span>Quan tâm sản phẩm</span><input type="text" name="interest" list="lfProducts" value="' + esc(l.interest) + '" placeholder="Chọn hoặc gõ"><datalist id="lfProducts">' + productNames().map(function (n) { return '<option value="' + esc(n) + '">'; }).join('') + '</datalist></label></div>' +
       '<div class="lf-ref" id="lfRef" hidden><span class="lf-ref-t">🎁 Ai giới thiệu khách này?</span><div id="lfRefSel"></div>' +
         '<div id="lfRefFind"><input type="text" id="lfRefQ" autocomplete="off" placeholder="Gõ tên hoặc số điện thoại người giới thiệu"><div class="ref-sug" id="lfRefSug"></div></div>' +
+        '<div class="lf-ref-pf" id="lfRefPf" hidden></div>' +
         '<p class="small muted" style="margin:6px 0 0">Ghi đúng người giới thiệu để CRM đếm họ đã giới thiệu bao nhiêu người, mang về bao nhiêu doanh thu → tặng quà cảm ơn.</p></div>' +
       '<div id="lfHowBox" hidden>' + ownHowSel('lf', l.how) + '</div>' +
       '<div class="row2c"><label class="f"><span>Hẹn liên hệ lại ngày</span><input type="date" name="callback" value="' + (l.callback ? isoDate(l.callback) : '') + '"></label>' +
@@ -4719,6 +4721,17 @@
         (ref.phone && !cust(ref.phone) && !leadsOf(ref.phone).length ? '<input type="text" id="lfRefName" placeholder="Tên người giới thiệu (vd Chị Hoa)" value="' + esc(ref.name) + '" style="margin-top:8px">' : '') : '';
       var x = $('#lfRefX', m); if (x) x.onclick = function () { ref = null; drawRef(); refQ.value = ''; refSug.innerHTML = ''; refQ.focus(); };
       var rn = $('#lfRefName', m); if (rn) rn.oninput = function () { ref.name = rn.value.trim(); };
+      drawPf();
+    }
+    /* ---- 📎 21/12/2026: ảnh chụp tin nhắn giới thiệu chọn ngay ở đây, gửi lên sau khi lưu khách hỏi (không bắt buộc) */
+    var pfImg = '', pfHas = edit && refPfHas(l);
+    function drawPf() {
+      var bx = $('#lfRefPf', m); if (!bx) return; bx.hidden = !ref || !ownPlanOn() || isMkt();
+      if (bx.hidden) return;
+      bx.innerHTML = pfHas && !pfImg ? '<span class="small">📎 Đã có ảnh tin nhắn giới thiệu ✓</span>'
+        : '<label class="btn sm">' + (pfImg ? '✓ Đã chọn ảnh · Đổi ảnh' : '📎 Gửi ảnh tin nhắn giới thiệu') + '<input type="file" accept="image/*" id="lfPfIn" hidden></label>' +
+          '<span class="small muted">' + (pfImg ? 'Ảnh gửi lên khi bấm lưu.' : 'Không bắt buộc. Có ảnh chụp tin nhắn (Zalo, Messenger…) thì được tính nhanh, quản lý không phải gọi hỏi.') + '</span>';
+      var inp = $('#lfPfIn', m); if (inp) inp.onchange = function () { var f = inp.files && inp.files[0]; if (!f) return; shrinkImage(f).then(function (img) { pfImg = img; drawPf(); }, function () { toast('Không đọc được ảnh này, chọn ảnh khác giúp em', true); }); };
     }
     function findRef() {
       var q = norm(refQ.value.trim()), qd = refQ.value.replace(/\D/g, ''), ph = normPhone(F.phone.value), np = normPhone(refQ.value), seen = {}, out = [];
@@ -4793,6 +4806,8 @@
         closeModal(true); if (edit) history.replaceState(null, '', '#tiem-nang');
         toast(j.merged ? 'Số này đã có – đã ghi nối vào khách cũ ✓' : j.refTo ? (j.refTo === S.user.name ? '🌱 Đã lưu ✓ Khách mới do khách cũ của bạn giới thiệu: khách mua & nhận hàng là bạn được thưởng' : '🌱 Đã lưu ✓ Khách mới do khách của ' + j.refTo + ' giới thiệu nên giao cho ' + j.refTo) : 'Đã lưu ✓');
         if (!edit && location.hash.indexOf('#tiem-nang') !== 0 && location.hash.indexOf('#hom-nay') !== 0) location.hash = '#tiem-nang';
+        if (pfImg && (p.refPhone || p.refName)) api('own', { phone: ph, act: 'proof', img: pfImg }).then(function () { (S.d.leads || []).forEach(function (x) { if (normPhone(x.phone) === ph) x.pf = 1; }); var c0 = cust(ph); if (c0 && c0.ownSrc === 'ref') c0.ownPf = 1; toast('Đã gửi ảnh tin nhắn giới thiệu ✓'); render(); },
+          function (e) { toast('Đã lưu khách hỏi, nhưng chưa gửi được ảnh: ' + (e.message || 'lỗi mạng') + '. Mở khách hỏi để gửi lại.', true); });
         load(true);
       }, function (e) { btn.disabled = false; btn.textContent = label; err.textContent = e.message; });
     };
@@ -16505,11 +16520,28 @@
       (L.length > 20 ? '<p class="small muted">… và ' + (L.length - 20) + ' khách nữa (xử lý xong mấy khách trên sẽ hiện tiếp).</p>' : '') + '</section>';
   }
   function ownPctTxt() { return (((S.d.rules && S.d.rules.payplan) || {}).own || 6) + '%'; }
+  /* 📎 21/12/2026 anh Sơn duyệt "Đưa nút ra ngoài": nút gửi ảnh tin nhắn giới thiệu nằm ngay chỗ sale ghi người giới thiệu (form khách hỏi, hồ sơ khách hỏi)
+   *  + 1 dòng nhắc ở Hôm nay cho khách giới thiệu đã mua mà còn thiếu ảnh. Ảnh lưu như cũ (own_proof, tự xoá sau 120 ngày), cách tính hoa hồng không đổi. */
+  function ownPlanOn() { return !!(((S.d.rules && S.d.rules.payplan) || {}).own); }
+  function refPfCtl(ph, has) {
+    return '<span class="ref-pf" data-refpf="' + ph + '">' + (has ? '📎 Đã có ảnh tin nhắn <button type="button" class="btn sm ghost" data-ownpf="' + ph + '|get">🖼 Xem ảnh</button>'
+      : '<label class="btn sm">📎 Gửi ảnh tin nhắn<input type="file" accept="image/*" data-ownpf="' + ph + '|up" hidden></label>') + '</span>';
+  }
+  function refPfHas(l) { var c = cust(l.phone); return !!(l.pf || (c && c.ownPf)); }
+  function refPfShow(l) { var c = cust(l.phone); return !isMkt() && ownPlanOn() && (l.owner === S.user.name || l.by === S.user.name || lvl() >= 2) && !(c && c.ownSrc && c.ownSrc !== 'ref') && !(c && c.ownOk); }
+  function refPfTodo() {
+    if (lvl() >= 2 || isMkt() || !ownPlanOn()) return ''; // quản lý đã có khung 🙋 chờ duyệt
+    var L = S.d.customers.filter(function (c) { return c.ownSrc === 'ref' && c.ownOk === 0 && !c.ownPf && c.ownBy === S.user.name; });
+    if (!L.length) return '';
+    return '<section class="section"><div class="notice warn ref-pf-todo"><div>📎 <b>' + L.length + ' khách giới thiệu còn thiếu ảnh tin nhắn.</b> Gửi ảnh để được tính ' + ownPctTxt() + ' nhanh, khỏi chờ quản lý gọi hỏi.</div>' +
+      L.slice(0, 5).map(function (c) { var by = refByOf(c.phone); return '<div class="ref-pf-r"><span><b class="link" data-cust="' + c.phone + '">' + esc(c.name || 'Khách') + '</b>' + (by ? ' <small class="muted">do ' + esc(refWho(by.phone, by.name)) + ' giới thiệu</small>' : '') + '</span>' + refPfCtl(c.phone, 0) + '</div>'; }).join('') +
+      (L.length > 5 ? '<p class="small muted" style="margin:0">… và ' + (L.length - 5) + ' khách nữa (gửi xong mấy khách trên sẽ hiện tiếp).</p>' : '') + '</div></section>';
+  }
   /* 📎 Ảnh tin nhắn khách giới thiệu (11/11/2026, 3 lớp anh Sơn chọn): sale gửi ảnh → máy chủ bỏ cờ thiếu ảnh; quản lý / sale đó xem lại được. Ảnh tự xoá sau 120 ngày. */
   document.addEventListener('change', function (e) {
     var f = e.target; if (!f || !f.matches || !f.matches('input[data-ownpf]') || !f.files || !f.files[0]) return;
     var ph = f.getAttribute('data-ownpf').split('|')[0], c = cust(ph), lb = f.closest('label'); if (lb) lb.firstChild.textContent = 'Đang gửi…';
-    shrinkImage(f.files[0]).then(function (img) { return api('own', { phone: ph, act: 'proof', img: img }); }).then(function (j) { if (c) ownSet(c, j); toast('Đã gửi ảnh tin nhắn giới thiệu ✓'); render(); var nb = $('.modal [data-ownbox="' + ph + '"]'); if (nb && c) nb.outerHTML = ownBox(c); },
+    shrinkImage(f.files[0]).then(function (img) { return api('own', { phone: ph, act: 'proof', img: img }); }).then(function (j) { if (c) ownSet(c, j); (S.d.leads || []).forEach(function (l) { if (normPhone(l.phone) === ph) l.pf = 1; }); toast('Đã gửi ảnh tin nhắn giới thiệu ✓'); render(); var nb = $('.modal [data-ownbox="' + ph + '"]'); if (nb && c) nb.outerHTML = ownBox(c); var rp = $('.modal [data-refpf="' + ph + '"]'); if (rp) rp.outerHTML = refPfCtl(ph, 1); },
       function (er) { if (lb) lb.firstChild.textContent = '📎 Chọn ảnh'; toast(er.message || 'Không gửi được ảnh', true); });
   });
   document.addEventListener('click', function (e) {
