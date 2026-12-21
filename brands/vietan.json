@@ -316,6 +316,7 @@
     "web_gift": "",
     "zalo_group": "",
     "free_ship_threshold": 0,
+    "car_default": "J&T Express",
     "car_main": [
       "J&T Express",
       "BEST Express",
