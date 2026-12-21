@@ -296,6 +296,20 @@ Doanh số của bạn tính theo **tiền thực thu**. Kế toán xem đơn n�
 
 **Bấm nhầm?** Mở đơn, chọn lại cho đúng. Máy có lưu lịch sử, không sao cả.
 
+### 📤 Gửi nhiều đơn J&T một lần (CRM Việt An)
+
+Chỉ CRM Việt An có nút này. Dùng khi gửi hàng qua J&T Express, khỏi gõ tay từng đơn trên trang J&T.
+
+1. Tab **Đơn hàng** → bấm **📤 File J&T**. Máy liệt kê đơn **Mới / Đã xác nhận** chưa có mã vận đơn (30 ngày gần đây). Đơn **Đã xác nhận** chưa xuất lần nào được tick sẵn.
+2. Xem cột **kg**: máy tự cộng số kg trong quy cách (vd 5 gói 1 kg = 5 kg) rồi cộng thêm 7% bao bì (5 kg → 5,4 kg). Sản phẩm không ghi kg (chai, lít khác…) thì máy để trống, bạn gõ số kg vào.
+3. Dòng đỏ ⛔ là thiếu số điện thoại, địa chỉ, số kg, nặng quá 70 kg hoặc thu hộ quá 30 triệu: sửa đơn hoặc bỏ tick. Dòng ⚠️ chỉ là lưu ý (đơn chưa xác nhận, đơn đang ghi hãng khác).
+4. Bấm **⬇️ Tải file J&T**. Máy tải về file `JT_nhap_don_<ngày>_<giờ>.xlsx` đúng mẫu J&T.
+5. Vào trang J&T → **Nhập đơn hàng loạt** → tải file này lên → kiểm tra → tạo đơn.
+
+Mỗi dòng có sẵn: tên, SĐT, địa chỉ (mặc định địa chỉ cũ như Misa, không có thì địa chỉ mới), **mã đơn** CRM ở ô *Mã đơn hàng riêng*, tên sản phẩm, số kg, 1 kiện, tiền thu hộ (đơn chuyển khoản = 0), ghi chú đơn. Bấm **⚙️** ở cuối hộp để đổi mặc định: dịch vụ (EXPRESS…), ai trả cước, J&T đến lấy hay mang ra bưu cục, giao 1 phần, địa chỉ cũ / mới, % bao bì, ghi chú chung. Máy nhớ lựa chọn trên máy của bạn.
+
+Đơn đã tải file hiện nhãn **đã xuất <giờ>** và lần sau không tick sẵn, tránh tạo trùng đơn trên J&T. J&T cấp mã vận đơn xong thì nhập mã vào đơn trong CRM như thường (đơn chuyển sang Đang giao).
+
 > **Phí ship (từ 01/12/2026):**
 > - **Khách tự đặt trên web** (gửi khách link web của bạn, bạn vẫn được ghi công): đơn từ 300.000đ miễn phí ship, dưới 300.000đ phí 30.000đ. Web tự tính.
 > - **Khách đến từ quảng cáo**: theo đúng chương trình của quảng cáo đó (xem 🎁 Ưu đãi ở tab Marketing).

@@ -3375,7 +3375,7 @@
     var OS = ordersSeen();
     var mR = monthRange(monthOf(Date.now())), todayOs = OS.filter(function (o) { return o.time >= t0 && !isVoid(o.status); }), monthOs = OS.filter(function (o) { return o.time >= mR[0] && o.time < mR[1] && o.status !== 'Huỷ'; });
     var backM = monthOs.filter(function (o) { return /hoàn/i.test(o.status); }).length, shipOs = OS.filter(function (o) { return o.status === 'Đang giao'; }), shipping = shipOs.length, codOut = shipOs.reduce(function (s0, o) { return s0 + (isBank(o) ? 0 : o.total); }, 0);
-    var h = '<div class="page-head"><h1>Đơn hàng</h1><div class="grow"></div>' + whoSel() + (lvl() >= 2 ? '<button class="btn" data-recon="">📦 Đối soát vận chuyển</button><button class="btn" data-ofc="">🏢 Bán tại văn phòng</button>' : '') + '<button class="btn pri" data-neworder="">＋ Tạo đơn (Zalo, điện thoại…)</button></div>' +
+    var h = '<div class="page-head"><h1>Đơn hàng</h1><div class="grow"></div>' + whoSel() + (lvl() >= 2 ? '<button class="btn" data-recon="">📦 Đối soát vận chuyển</button><button class="btn" data-ofc="">🏢 Bán tại văn phòng</button>' : '') + (jtOn() ? '<button class="btn" data-jt="" title="Tải file Excel đúng mẫu J&T để nhập nhiều đơn một lần">📤 File J&T</button>' : '') + '<button class="btn pri" data-neworder="">＋ Tạo đơn (Zalo, điện thoại…)</button></div>' +
       '<div class="minis" id="oMinis">' + mini('🧾 Đơn hôm nay', todayOs.length, '', '') + mini('💰 Doanh số hôm nay', moneyShort(todayOs.reduce(function (s0, o) { return s0 + o.total; }, 0)), '', 'good') + mini('🚚 Đang giao', shipping + (codOut ? '<small class="mini-sub" title="Tiền COD bưu cục đang giữ của các đơn đang giao">thu hộ ' + moneyShort(codOut) + '</small>' : ''), '', '') + mini('↩ Hoàn tháng này', monthOs.length ? pct(backM, monthOs.length) + '%' : '–', '', backM ? 'bad' : '') + '</div>' +
       '<div class="tools"><div class="search">' + I.search + '<input type="search" id="oq" placeholder="Tìm tên, SĐT, mã đơn, sản phẩm…" value="' + esc(f.q) + '"><button type="button" class="search-x" aria-label="Xoá chữ tìm kiếm" title="Xoá">✕</button></div></div>';
     h += '<div id="oTabs">' + ordTabsHTML(f) + '</div>' +
@@ -14703,7 +14703,7 @@
     var n = dv.getUint16(e + 10, true), p = dv.getUint32(e + 16, true), td = new TextDecoder();
     for (var k = 0; k < n && dv.getUint32(p, true) === 0x02014b50; k++) {
       var nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true);
-      out[td.decode(u8.subarray(p + 46, p + 46 + nl))] = { m: dv.getUint16(p + 10, true), cs: dv.getUint32(p + 20, true), us: dv.getUint32(p + 24, true), lo: dv.getUint32(p + 42, true) };
+      out[td.decode(u8.subarray(p + 46, p + 46 + nl))] = { m: dv.getUint16(p + 10, true), crc: dv.getUint32(p + 16, true), cs: dv.getUint32(p + 20, true), us: dv.getUint32(p + 24, true), lo: dv.getUint32(p + 42, true) };
       p += 46 + nl + xl + cl;
     }
     return out;
@@ -16953,6 +16953,166 @@
   function csvSave(lines, file) {
     var csv = '﻿' + lines.map(function (l) { return l.map(function (v) { v = String(v == null ? '' : v); return /[",\n;]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(','); }).join('\n');
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = file; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  /* ---------- 📤 File nhập đơn hàng loạt J&T Express (21/12/2026, anh Sơn – Việt An): người phụ trách đơn chọn đơn → tải file đúng mẫu J&T → vào J&T "Nhập đơn hàng loạt" tải lên.
+   *  Mẫu gốc của J&T (đã bỏ đơn mẫu) ở data/jt-mau.xlsx (tạo bằng scripts/jt-mau.py) → /jt-mau.xlsx. Máy điền từ dòng 14 trang "Danh sách Lên đơn", giữ nguyên tiêu đề, ô chọn, trang hướng dẫn.
+   *  Bật bằng cfg.jt_export trong brands/<key>.json (true hoặc { svc, pay, post, part, addr, pack, note } làm mặc định). Mặc định người dùng đổi lưu trên máy (localStorage jt_cfg), đơn đã xuất lưu jt_done.
+   *  Trọng lượng = tổng kg đọc trong quy cách ("Thùng (20 kg)", "1 kg", "500g", "1 lít") × (1 + % bao bì), giống file mẫu nhân sự gửi (10 kg → 10,7 kg). Kiểm: node scripts/test-jt.mjs */
+  var JT_SVC = ['EXPRESS', 'FAST', 'SUPER', 'SAME DAY'], JT_PAY = ['Người gửi cuối tháng trả phí', 'Người gửi trả phí', 'Người nhận trả phí'];
+  var JT_DEF = { svc: 'EXPRESS', pay: 'Người gửi cuối tháng trả phí', post: 'Không', part: 'Có', addr: 'old', pack: 7, note: '' };
+  var JT_ST = [19, 20, 62, 19, 19, 19, 21, 19, 19, 19, 22, 22, 22, 22, 22, 23, 23, 21, 19]; // kiểu ô cột A–S của dòng đơn trong mẫu J&T
+  function jtOn() { return !!CFG.jt_export; }
+  function jtCfg() { var c = {}; try { c = JSON.parse(localStorage.getItem('jt_cfg') || '{}') || {}; } catch (e) { c = {}; } var b = typeof CFG.jt_export === 'object' ? CFG.jt_export : {}, r = {}; Object.keys(JT_DEF).forEach(function (k) { r[k] = c[k] != null ? c[k] : b[k] != null ? b[k] : JT_DEF[k]; }); return r; }
+  function jtDone() { try { return JSON.parse(localStorage.getItem('jt_done') || '{}') || {}; } catch (e) { return {}; } }
+  /** Tổng kg hàng của đơn (cả quà). miss = có dòng không đọc được kg → người dùng gõ tay. */
+  function jtKg(o) {
+    var kg = 0, miss = false, L = parseItems(o.items);
+    if (!L.length) miss = true;
+    L.forEach(function (i) {
+      var x = /(\d+(?:[.,]\d+)?)\s*(kg|g|gr|gram|ml|l|lít|lit)(?![a-zà-ỹ])/i.exec((i.variant || '') + ' ' + i.name);
+      if (!x) { miss = true; return; }
+      var v = parseFloat(x[1].replace(',', '.')), u = x[2].toLowerCase();
+      kg += i.qty * (u === 'g' || u === 'gr' || u === 'gram' || u === 'ml' ? v / 1000 : v);
+    });
+    return { kg: Math.round(kg * 1000) / 1000, miss: miss };
+  }
+  function jtProd(o) { return String(o.items || '').split('\n').map(function (l) { var g = /^🎁/.test(l); l = l.replace(/^🎁\s*/, '').replace(/\s*=\s*[\d.,]+\s*₫?$/, '').trim(); return l && g ? l + ' (quà)' : l; }).filter(Boolean).join(', '); } // đơn không có dòng Lên đơn ngắn: tên + số lượng, cả quà
+  function jtW(kg, c) { return kg > 0 ? Math.max(0.1, Math.round(kg * (1 + (Number(c.pack) || 0) / 100) * 10) / 10) : 0; }
+  function jtCod(o) { return isBank(o) ? 0 : Math.max(0, Number(o.total) || 0); }
+  /** 1 dòng file J&T (19 cột A–S) cho 1 đơn. w = trọng lượng (kg) đã chốt. */
+  function jtVals(o, c, w, stt) {
+    var addr = (c.addr === 'old' && o.addrOld) || fullAddr(o), prod = String(o.ship || jtProd(o)).trim().slice(0, 250);
+    var note = [c.note, noteShort(o)].filter(Boolean).join('; ').slice(0, 250), cod = jtCod(o);
+    return [stt, String(o.name || '').trim(), normPhone(o.phone), addr, o.id, c.svc, c.post, c.pay, prod, 'HÀNG HÓA', w, '', '', '', 1, cod || '', '', c.part, note];
+  }
+  /** Lỗi chặn tải (thiếu ô bắt buộc / vượt giới hạn J&T) và lưu ý của 1 đơn. */
+  function jtChk(o, w) {
+    var bad = [], warn = [], car = carrierOf(o);
+    if (!/^0\d{9}$/.test(normPhone(o.phone))) bad.push('thiếu số điện thoại');
+    if (!String(o.address || o.addrOld || '').trim()) bad.push('thiếu địa chỉ');
+    if (!(w > 0)) bad.push('gõ số kg');
+    else if (w > 70) bad.push('nặng hơn 70 kg: J&T không nhận 1 dòng, tách đơn');
+    if (jtCod(o) > 30000000) bad.push('thu hộ quá 30 triệu');
+    if (isBank(o) && !o.paid) warn.push('chuyển khoản chưa nhận tiền');
+    if (car && car !== 'J&T Express') warn.push('đơn đang ghi hãng ' + car);
+    if (o.status === 'Mới') warn.push('chưa xác nhận');
+    return { bad: bad, warn: warn };
+  }
+  function jtX(s) { return String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function jtCrc(u8) {
+    var t = jtCrc.t;
+    if (!t) { t = jtCrc.t = new Uint32Array(256); for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } }
+    var r = 0xFFFFFFFF; for (var i = 0; i < u8.length; i++) r = t[(r ^ u8[i]) & 255] ^ (r >>> 8);
+    return (r ^ 0xFFFFFFFF) >>> 0;
+  }
+  function jtPack(u8) { // nén lại phần đã sửa; trình duyệt cũ không nén được thì lưu nguyên (file to hơn, vẫn mở được)
+    if (typeof CompressionStream === 'undefined') return Promise.resolve(null);
+    return new Response(new Blob([u8]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer().then(function (b) { return new Uint8Array(b); }, function () { return null; });
+  }
+  function jtRaw(u8, e) { var dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength), st = e.lo + 30 + dv.getUint16(e.lo + 26, true) + dv.getUint16(e.lo + 28, true); return u8.subarray(st, st + e.cs); }
+  /** Ghép file .xlsx: mẫu J&T (u8) + các dòng (mảng 19 giá trị). → Promise<Blob>. */
+  function jtBuild(u8, rows) {
+    var z = zipDir(u8), SH = 'xl/worksheets/sheet1.xml', SS = 'xl/sharedStrings.xml';
+    if (!z[SH] || !z[SS]) return Promise.reject(new Error('File mẫu J&T bị lỗi. Tải lại trang rồi thử lại.'));
+    if (rows.length > 990) return Promise.reject(new Error('Mỗi file tối đa 990 đơn. Chọn bớt đơn rồi tải nhiều lần.'));
+    return Promise.all([zipText(u8, z, SH), zipText(u8, z, SS)]).then(function (T) {
+      var sh = T[0], ss = T[1], idx = {}, add = [], uc = +((/uniqueCount="(\d+)"/.exec(ss) || [])[1] || 0), cnt = +((/ count="(\d+)"/.exec(ss) || [])[1] || 0);
+      function si(v) { v = String(v); cnt++; if (idx[v] === undefined) { idx[v] = uc + add.length; add.push('<si><t xml:space="preserve">' + jtX(v) + '</t></si>'); } return idx[v]; }
+      var xml = rows.map(function (vals, k) {
+        var r = 14 + k;
+        return '<row r="' + r + '" spans="1:27">' + vals.map(function (v, i) {
+          var a = '<c r="' + String.fromCharCode(65 + i) + r + '" s="' + JT_ST[i] + '"';
+          if (v === '' || v == null) return a + '/>';
+          if (typeof v === 'number' && isFinite(v)) return a + '><v>' + v + '</v></c>';
+          return a + ' t="s"><v>' + si(v) + '</v></c>';
+        }).join('') + '</row>';
+      }).join('');
+      var p0 = sh.indexOf('<row r="14"'), p1 = sh.indexOf('<row r="' + (14 + rows.length) + '"');
+      if (p0 < 0) p0 = p1 = sh.indexOf('</sheetData>'); if (p1 < 0) p1 = sh.indexOf('</sheetData>');
+      sh = sh.slice(0, p0) + xml + sh.slice(p1);
+      ss = ss.replace(/uniqueCount="\d+"/, 'uniqueCount="' + (uc + add.length) + '"').replace(/ count="\d+"/, ' count="' + cnt + '"').replace('</sst>', add.join('') + '</sst>');
+      var te = new TextEncoder(), nw = {}; nw[SH] = te.encode(sh); nw[SS] = te.encode(ss);
+      return Promise.all([jtPack(nw[SH]), jtPack(nw[SS])]).then(function (P) {
+        var pk = {}; pk[SH] = P[0]; pk[SS] = P[1];
+        var now = vnDate(Date.now()), dd = ((now.y - 1980) << 9) | (now.m << 5) | now.d, tt = (now.h << 11) | (now.mi << 5);
+        var out = [], cd = [], off = 0;
+        Object.keys(z).forEach(function (n) {
+          var e = z[n], d, m, crc, us;
+          if (nw[n]) { us = nw[n].length; crc = jtCrc(nw[n]); d = pk[n] || nw[n]; m = pk[n] ? 8 : 0; } else { d = jtRaw(u8, e); m = e.m; crc = e.crc; us = e.us; }
+          var nm = te.encode(n), h = new DataView(new ArrayBuffer(30)), c = new DataView(new ArrayBuffer(46));
+          h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, m, true); h.setUint16(10, tt, true); h.setUint16(12, dd, true); h.setUint32(14, crc, true); h.setUint32(18, d.length, true); h.setUint32(22, us, true); h.setUint16(26, nm.length, true);
+          c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, m, true); c.setUint16(12, tt, true); c.setUint16(14, dd, true); c.setUint32(16, crc, true); c.setUint32(20, d.length, true); c.setUint32(24, us, true); c.setUint16(28, nm.length, true); c.setUint32(42, off, true);
+          out.push(new Uint8Array(h.buffer), nm, d); cd.push(new Uint8Array(c.buffer), nm); off += 30 + nm.length + d.length;
+        });
+        var cl = cd.reduce(function (s0, x) { return s0 + x.length; }, 0), eo = new DataView(new ArrayBuffer(22)), n = Object.keys(z).length;
+        eo.setUint32(0, 0x06054b50, true); eo.setUint16(8, n, true); eo.setUint16(10, n, true); eo.setUint32(12, cl, true); eo.setUint32(16, off, true);
+        return new Blob(out.concat(cd, [new Uint8Array(eo.buffer)]), { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      });
+    });
+  }
+  /** Đơn có thể gửi J&T: chưa có mã vận đơn, Mới / Đã xác nhận, đặt trong 30 ngày (theo người đang xem, như tab Đơn hàng). */
+  function jtCands() { var t30 = Date.now() - 30 * 864e5; return ordersSeen().filter(function (o) { return !o.tracking && (o.status === 'Mới' || o.status === 'Đã xác nhận') && o.time >= t30; }).sort(function (a, b) { return a.time - b.time; }); }
+  function openJt() {
+    var c = jtCfg(), done = jtDone(), L = jtCands(), W = {};
+    L.forEach(function (o) { var k = jtKg(o); W[o.id] = jtW(k.kg, c); });
+    function pick(o) { var car = carrierOf(o); return o.status === 'Đã xác nhận' && (!car || car === 'J&T Express') && !done[o.id]; }
+    function ckH(ck) { return (ck.bad.length ? '<small class="jt-er">⛔ ' + esc(ck.bad.join(' · ')) + '</small>' : '') + (ck.warn.length ? '<small class="jt-wn">⚠️ ' + esc(ck.warn.join(' · ')) + '</small>' : ''); }
+    function reck(o) { var r = $('[data-jtrow="' + o.id.replace(/["\\]/g, '\\$&') + '"]', m); if (!r) return; var ck = jtChk(o, W[o.id]); r.classList.toggle('jt-bad', !!ck.bad.length); $('.jt-ck', r).innerHTML = ckH(ck); }
+    function rowH(o) {
+      var ck = jtChk(o, W[o.id]), cod = jtCod(o);
+      return '<div class="jt-row' + (ck.bad.length ? ' jt-bad' : '') + '" data-jtrow="' + esc(o.id) + '"><label class="jt-pk"><input type="checkbox" data-jtid="' + esc(o.id) + '"' + (pick(o) ? ' checked' : '') + '><span><b>' + esc(o.name) + '</b> <small class="muted">' + esc(o.id) + '</small>' +
+        (done[o.id] ? ' <span class="tag">đã xuất ' + esc(fDateTime(done[o.id])) + '</span>' : '') +
+        '<small class="jt-sm">' + esc(o.ship || jtProd(o)) + '</small>' +
+        '<span class="jt-ck">' + ckH(ck) + '</span></span></label>' +
+        '<label class="jt-kg"><input type="text" inputmode="decimal" data-jtkg="' + esc(o.id) + '" value="' + (W[o.id] ? String(W[o.id]).replace('.', ',') : '') + '" placeholder="?"> kg</label>' +
+        '<span class="jt-cod">' + (cod ? 'thu ' + moneyShort(cod) : '<small class="muted">không thu hộ</small>') + '</span></div>';
+    }
+    function setH() {
+      var sel = function (k, arr) { return '<select data-jtc="' + k + '">' + arr.map(function (v) { var x = Array.isArray(v) ? v : [v, v]; return '<option value="' + esc(x[0]) + '"' + (String(c[k]) === String(x[0]) ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; }).join('') + '</select>'; };
+      return '<div class="jt-grid"><label class="f"><span>Dịch vụ</span>' + sel('svc', JT_SVC) + '</label><label class="f"><span>Ai trả cước</span>' + sel('pay', JT_PAY) + '</label>' +
+        '<label class="f"><span>Mang ra bưu cục gửi</span>' + sel('post', [['Không', 'Không (J&T đến lấy)'], ['Có', 'Có']]) + '</label><label class="f"><span>Giao 1 phần</span>' + sel('part', ['Có', 'Không']) + '</label>' +
+        '<label class="f"><span>Địa chỉ</span>' + sel('addr', [['old', 'Địa chỉ cũ (như Misa) nếu có'], ['new', 'Địa chỉ mới (34 tỉnh)']]) + '</label><label class="f"><span>Cộng bao bì (%)</span><input type="number" min="0" max="50" step="1" data-jtc="pack" value="' + esc(c.pack) + '"></label></div>' +
+        '<label class="f"><span>Ghi chú chung cho shipper (thêm vào mọi đơn)</span><input type="text" data-jtc="note" value="' + esc(c.note) + '" placeholder="vd Cho xem hàng, không thử"></label>';
+    }
+    var body = L.length ? '<p class="small muted" style="margin:0 0 8px">Đơn chưa có mã vận đơn (30 ngày gần đây). Tick đơn cần gửi → <b>Tải file</b> → vào J&T: <b>Nhập đơn hàng loạt</b> → tải file lên.</p>' +
+      '<div class="jt-bar"><label><input type="checkbox" id="jtAll"> Chọn tất cả</label><span id="jtN" class="small"></span></div><div class="jt-list">' + L.map(rowH).join('') + '</div>' +
+      '<details class="jt-set"><summary>⚙️ <span id="jtSum"></span></summary>' + setH() + '</details>'
+      : empty('Không có đơn nào chờ gửi (Mới / Đã xác nhận, chưa có mã vận đơn).');
+    var m = modal('📤 File nhập đơn J&T', body, '<button class="btn" data-close>Đóng</button>' + (L.length ? '<button class="btn pri" id="jtGo">⬇️ Tải file J&T</button>' : ''));
+    if (!L.length) return;
+    function chosen() { return $$('[data-jtid]', m).filter(function (x) { return x.checked; }).map(function (x) { return findOrder(x.getAttribute('data-jtid')); }).filter(Boolean); }
+    function sync() {
+      var C = chosen(); $('#jtN', m).textContent = C.length + ' đơn · thu hộ ' + moneyShort(C.reduce(function (s0, o) { return s0 + jtCod(o); }, 0));
+      $('#jtGo', m).textContent = '⬇️ Tải file J&T (' + C.length + ' đơn)'; $('#jtGo', m).disabled = !C.length;
+      $('#jtAll', m).checked = C.length === L.length;
+      $('#jtSum', m).textContent = [c.svc, c.pay, c.post === 'Có' ? 'gửi tại bưu cục' : 'J&T đến lấy', 'giao 1 phần: ' + c.part, c.addr === 'old' ? 'địa chỉ cũ' : 'địa chỉ mới', 'bao bì +' + c.pack + '%'].join(' · ');
+    }
+    m.addEventListener('change', function (e) {
+      var t = e.target;
+      if (t.id === 'jtAll') { $$('[data-jtid]', m).forEach(function (x) { x.checked = t.checked; }); }
+      else if (t.hasAttribute('data-jtc')) {
+        var k = t.getAttribute('data-jtc'); c[k] = k === 'pack' ? Math.max(0, Math.min(50, +t.value || 0)) : t.value;
+        var mine = {}; Object.keys(JT_DEF).forEach(function (x) { mine[x] = c[x]; }); try { localStorage.setItem('jt_cfg', JSON.stringify(mine)); } catch (er) { /* máy chặn lưu: vẫn dùng cho lần này */ }
+        if (k === 'pack') L.forEach(function (o) { var i = $('[data-jtkg="' + o.id.replace(/["\\]/g, '\\$&') + '"]', m); if (i && !i.dataset.hand) { W[o.id] = jtW(jtKg(o).kg, c); i.value = W[o.id] ? String(W[o.id]).replace('.', ',') : ''; reck(o); } });
+      } else if (t.hasAttribute('data-jtkg')) { t.dataset.hand = '1'; var o1 = findOrder(t.getAttribute('data-jtkg')); W[o1.id] = Math.round((parseFloat(String(t.value).replace(',', '.')) || 0) * 10) / 10; reck(o1); }
+      sync();
+    });
+    sync();
+    $('#jtGo', m).onclick = function () {
+      $$('[data-jtkg]', m).forEach(function (i) { W[i.getAttribute('data-jtkg')] = Math.round((parseFloat(String(i.value).replace(',', '.')) || 0) * 10) / 10; }); // số kg vừa gõ chưa rời ô
+      var b = this, C = chosen(), bad = C.filter(function (o) { return jtChk(o, W[o.id]).bad.length; });
+      if (bad.length) { toast(bad.length + ' đơn còn thiếu (⛔): ' + bad.slice(0, 3).map(function (o) { return o.name; }).join(', ') + '. Sửa đơn hoặc bỏ tick rồi tải lại.', true); return; }
+      b.disabled = true; b.textContent = 'Đang tạo file…';
+      fetch('/jt-mau.xlsx').then(function (r) { if (!r.ok) throw new Error('Không tải được mẫu J&T (' + r.status + ')'); return r.arrayBuffer(); }).then(function (buf) {
+        return jtBuild(new Uint8Array(buf), C.map(function (o, i) { return jtVals(o, c, W[o.id], i + 1); }));
+      }).then(function (blob) {
+        var x = vnDate(Date.now()), nm = 'JT_nhap_don_' + x.y + '-' + pad(x.m) + '-' + pad(x.d) + '_' + pad(x.h) + 'h' + pad(x.mi) + '.xlsx';
+        var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nm; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+        var D = jtDone(), t = Date.now(), cut = t - 60 * 864e5; C.forEach(function (o) { D[o.id] = t; }); Object.keys(D).forEach(function (k) { if (D[k] < cut) delete D[k]; });
+        try { localStorage.setItem('jt_done', JSON.stringify(D)); } catch (er) { /* bỏ qua */ }
+        closeModal(); toast('Đã tải ' + nm + ' (' + C.length + ' đơn) ✓ Vào J&T → Nhập đơn hàng loạt → tải file này lên');
+      }).catch(function (er) { b.disabled = false; sync(); toast(er.message, true); });
+    };
   }
   function openDaily(name, day) {
     name = name === undefined ? (lvl() >= 2 ? null : S.user.name) : name; day = day || Date.now();
@@ -21423,7 +21583,7 @@
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-gmore]'); if (!b) return; var r = b.previousElementSibling; if (r) r.hidden = false; b.remove(); });
   document.addEventListener('toggle', function (e) { var d = e.target; if (d && d.matches && d.matches('details[data-grp]')) { S.f.gopen = S.f.gopen || {}; S.f.gopen[d.getAttribute('data-grp')] = d.open; } }, true);
   document.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-fbpool],[data-gopen],[data-recon],[data-ofc],[data-otab],[data-per],[data-pq],[data-promo],[data-occ],[data-rf],[data-vipgo],[data-stopgo],[data-stop],[data-taghelp],[data-consent],[data-daily],[data-usage],[data-flow],[data-tdf],[data-tdbrk],[data-tbk],[data-tbkbr],[data-zalo],[data-quick],[data-care],[data-next],[data-neworder],[data-cf],[data-os],[data-och],[data-tf],[data-cat],[data-addtag],[data-deltag],[data-claim],[data-bcdt],[data-srcadd],[data-srcedit],[data-srcsync],[data-srcdel],[data-adsedit],[data-adssync],[data-who],[data-target],[data-race],[data-offer],[data-myold],[data-more],[data-add],[data-rm],[data-consult],[data-leadorder],[data-newlead],[data-commpick],[data-editlead],[data-leaddel],[data-cust],[data-order],[data-lead]');
+    var t = e.target.closest('[data-fbpool],[data-gopen],[data-recon],[data-jt],[data-ofc],[data-otab],[data-per],[data-pq],[data-promo],[data-occ],[data-rf],[data-vipgo],[data-stopgo],[data-stop],[data-taghelp],[data-consent],[data-daily],[data-usage],[data-flow],[data-tdf],[data-tdbrk],[data-tbk],[data-tbkbr],[data-zalo],[data-quick],[data-care],[data-next],[data-neworder],[data-cf],[data-os],[data-och],[data-tf],[data-cat],[data-addtag],[data-deltag],[data-claim],[data-bcdt],[data-srcadd],[data-srcedit],[data-srcsync],[data-srcdel],[data-adsedit],[data-adssync],[data-who],[data-target],[data-race],[data-offer],[data-myold],[data-more],[data-add],[data-rm],[data-consult],[data-leadorder],[data-newlead],[data-commpick],[data-editlead],[data-leaddel],[data-cust],[data-order],[data-lead]');
     if (!t || !S.d) return;
     if (e.target.closest('a[href]') && !t.hasAttribute('data-myold')) return; // nút gọi / Zalo bên trong thẻ
     if (e.target.closest('select[data-oassign]')) return; // ô “Giao cho…” trên dòng đơn: không mở hộp đơn
@@ -21443,6 +21603,7 @@
     if (t.hasAttribute('data-consent')) { e.stopPropagation(); var cc = cust(a('data-consent')); if (cc) { var off = t.hasAttribute('data-off'); if (off && !confirm('Khách không muốn nhận tin ưu đãi nữa? CRM sẽ bỏ khách này khỏi 📣 Gửi ưu đãi lần lượt.')) return; sendOp('customer', { phone: cc.phone, consent: off ? 0 : 1 }); t.outerHTML = consentTag(cc); toast(off ? 'Đã bỏ: khách không nhận tin ưu đãi' : 'Đã ghi: khách đồng ý nhận ưu đãi ✓'); } return; }
     if (t.hasAttribute('data-daily')) { openDaily(a('data-daily') || null); return; }
     if (t.hasAttribute('data-recon')) { openRecon(); return; }
+    if (t.hasAttribute('data-jt')) { openJt(); return; }
     if (t.hasAttribute('data-ofc')) { openOfc(); return; }
     if (t.hasAttribute('data-usage')) { openUsage(a('data-usage') || null); return; }
     if (t.hasAttribute('data-zalo')) { e.stopPropagation(); var zc = cust(a('data-zalo')); if (zc) { setZalo(zc, true); var zb = $('.modal [data-zalo]'); if (zb) zb.outerHTML = zaloTag(zc); } return; }

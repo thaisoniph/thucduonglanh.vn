@@ -315,7 +315,16 @@
     "gifts": [],
     "web_gift": "",
     "zalo_group": "",
-    "free_ship_threshold": 0
+    "free_ship_threshold": 0,
+    "jt_export": {
+      "_ghi_chu": "📤 Nút File J&T ở tab Đơn hàng (21/12/2026). Mặc định theo file J&T nhân sự gửi 17/12: EXPRESS, người gửi cuối tháng trả phí, J&T đến lấy, giao 1 phần Có, địa chỉ cũ, bao bì +7% (10 kg → 10,7 kg).",
+      "svc": "EXPRESS",
+      "pay": "Người gửi cuối tháng trả phí",
+      "post": "Không",
+      "part": "Có",
+      "addr": "old",
+      "pack": 7
+    }
   },
   "off": [
     "tro-ly-zalo",
