@@ -88,7 +88,8 @@ export async function crmGa(x, u, d) {
   if (u.level < 3) return { ok: false, error: 'Chỉ Quản trị xem được số liệu website.' };
   if (![d.from, d.to, d.pf, d.pt].every(s => DAY_RE.test(String(s || '')))) return { ok: false, error: 'Khoảng thời gian chưa đúng.' };
   const todayIso = fmtDate(startOfDay(Date.now()), 'yyyy-MM-dd'), key = 'gac2_' + [d.from, d.to, d.pf, d.pt].join('_');
-  const [g, cf] = await Promise.all([gaPart(x, d, key, todayIso), cfPart(x, d, todayIso)]); // 2 nguồn chạy song song, nguồn này lỗi không kéo theo nguồn kia
+  const noGa = (x.env.OFF || '').split(',').includes('marketing'); // 🏢 web công ty này không gắn Google Analytics (Việt An): chỉ dùng Cloudflare
+  const [g, cf] = await Promise.all([noGa ? { ga: null, gaOff: 1 } : gaPart(x, d, key, todayIso), cfPart(x, d, todayIso)]); // 2 nguồn chạy song song, nguồn này lỗi không kéo theo nguồn kia
   return Object.assign({ ok: true }, g, cf);
 }
 async function gaPart(x, d, key, todayIso) {

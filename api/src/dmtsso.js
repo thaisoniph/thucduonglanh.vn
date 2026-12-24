@@ -6,6 +6,7 @@
 import { first, kvJson, startOfDay, monthStartVN, TZ_MS, DAY } from './lib.js';
 import { GOAL_KEYS } from './san.js';
 import { plMtd } from './fin.js';
+import { cfWeek } from './cfweb.js';
 
 const VOID = "status NOT LIKE '%uỷ%' AND status NOT LIKE '%ủy%' AND status NOT LIKE '%oàn%'"; // như crm.js (Huỷ / Hoàn / Đang chuyển hoàn)
 const ymd = t => new Date(t + TZ_MS).toISOString().slice(0, 10);
@@ -48,5 +49,8 @@ export async function dmtsSo(x, req, now = Date.now()) {
     const m = dDay.slice(0, 7), T = (await kvJson(x.db, 'san_targets', {}) || {})[m] || {}, ppl = await first(x.db, 'SELECT COALESCE(SUM(amount), 0) AS s FROM targets WHERE month = ?', m);
     const v = GOAL_KEYS.reduce((s, k) => s + (Number(T[k]) || (k === 'Sale' ? (ppl && ppl.s) || 0 : 0)), 0); return v > 0 ? { v, m } : null;
   })().catch(e => { console.error('dmts-so goal', e && e.message); return null; });
-  return res({ ok: true, day: dDay, t: now, today: pack(oD, sD), month: pack(oM, sM), sanLast, prev: Object.assign(pack(oP, sP), { to: pTo }), pl, ket, goal });
+  // web = lượt vào website 7 ngày qua so 7 ngày trước + khách để lại số + 1 gợi ý (24/12/2026, số nằm ở khối 🌐 Website của CRM, Bàn làm việc chỉ hiện lại). Chỉ đọc, chỉ số đếm.
+  // Chờ tối đa 2,5 giây để doanh số không bị trễ theo; lần sau có sẵn bản lưu tạm.
+  const wk = cfWeek(x, false, now), web = await Promise.race([wk, new Promise(ok => setTimeout(() => ok({ cho: 1 }), 2500))]); if (web && web.cho && x.later) x.later(wk);
+  return res({ ok: true, day: dDay, t: now, today: pack(oD, sD), month: pack(oM, sM), sanLast, prev: Object.assign(pack(oP, sP), { to: pTo }), pl, ket, goal, web });
 }

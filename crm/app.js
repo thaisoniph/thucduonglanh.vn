@@ -6843,6 +6843,24 @@
   function trendRateNZ(a, b, k) { return b ? a.map(function (x, i) { return x && b[i] ? x * (k || 1) / b[i] : null; }) : null; }
   /** Hoàn trên đơn văn phòng đã gửi (n không gồm đơn huỷ; c = số đơn huỷ). */
   function voidStats(R) { var n = 0, v = 0, vr = 0, l = 0, c = 0; S.d.orders.forEach(function (o) { if (o.time >= R[0] && o.time < R[1]) { if (isCancel(o.status)) { c++; return; } n++; if (isBack(o.status)) { v++; vr += o.total || 0; l += backFee(o); } } }); return { n: n, v: v, vr: vr, l: l, c: c, pct: n ? Math.round(v * 100 / n) : null }; }
+  /* 📈 Website 7 ngày qua so 7 ngày trước (24/12/2026, anh Sơn: "nắm bắt được nhanh… Kaizen… để cải tiến được thì phải đo lường được"): 2 số + 14 cột + 1 gợi ý, đầu khối 🌐 Website.
+     Số từ api/src/webtuan.js (Cloudflare, đúng tên miền web), không theo kỳ đang chọn. Chưa đo được thì ghi rõ, không ghi 0. */
+  function wkDm(d) { return String(d || '').slice(8, 10) + '/' + String(d || '').slice(5, 7); }
+  function wkUp(v, p) { // số ít (< 20) thì nói chênh bao nhiêu, không nói %
+    if (p === null || p === undefined) return ''; var d = v - p; if (!d) return '<em class="wk-eq">= tuần trước</em>';
+    return '<em class="' + (d > 0 ? 'wk-up' : 'wk-dn') + '">' + (d > 0 ? '▲ ' : '▼ ') + (p >= 20 ? Math.round(Math.abs(d) * 100 / p) + '%' : Math.abs(d)) + '</em>';
+  }
+  function wkBox(w) {
+    if (!w || w.off) return ''; // chưa nối: hộp 🔌 bên dưới hướng dẫn
+    if (w.err) return '<div class="box wk-box"><p class="muted">⚠️ Chưa lấy được số 7 ngày: ' + esc(w.err) + ' <button class="link" data-dash="fresh">Thử lại</button></p></div>';
+    if (w.none) return '<div class="box wk-box"><p class="muted">Chưa đo được: Cloudflare chưa ghi lượt vào nào của web trong 28 ngày qua.</p></div>';
+    var n = function (v) { return Number(v || 0).toLocaleString('vi-VN'); }, mx = Math.max.apply(null, w.d14.map(function (x) { return x[1] || 0; })) || 1, web = (w.lh || 0) - (w.don || 0);
+    return '<div class="box wk-box"><p class="wk-h"><b>7 ngày qua</b> <span class="muted">' + wkDm(w.from) + '–' + wkDm(w.to) + (w.p === null ? ' · mới đo từ ' + wkDm(w.since) + ', chưa đủ 2 tuần để so' : ' so 7 ngày trước') + '</span></p>' +
+      '<div class="wk-nums"><div><span>Lượt vào web</span><b>' + n(w.v) + '</b>' + wkUp(w.v, w.p) + '</div><div><span>Khách để lại số' + (w.don || w.donP ? ', đặt hàng' : '') + '</span><b>' + n(w.lh) + '</b>' + wkUp(w.lh, w.lhP) + (w.don ? '<small>' + n(web) + ' để số · ' + n(w.don) + ' đơn</small>' : '') + '</div></div>' +
+      '<div class="wk-bars" role="img" aria-label="Lượt vào từng ngày, 14 ngày: ' + w.d14.map(function (x) { return wkDm(x[0]) + ' ' + (x[1] === null ? 'chưa đo' : x[1]); }).join(', ') + '">' + w.d14.map(function (x, i) { return '<i class="' + (i > 6 ? 'cur' : '') + '" title="' + wkDm(x[0]) + ': ' + (x[1] === null ? 'chưa đo' : n(x[1]) + ' lượt vào') + '"><u style="height:' + (x[1] ? Math.max(4, Math.round(x[1] * 100 / mx)) : 0) + '%"></u></i>'; }).join('') + '</div>' +
+      '<p class="wk-lg"><span>7 ngày trước</span><span class="cur">7 ngày qua</span></p>' +
+      '<p class="wk-tip">👉 <b>Nên cải tiến:</b> ' + esc(w.tip) + '</p></div>';
+  }
   /** 🌐 Website: lượt vào (Cloudflare), hành vi (Google Analytics), tỷ lệ ra đơn. 26/11/2026 chuyển từ Tổng quan sang Marketing → 🔎 Vì sao → câu 4 (mỗi số 1 chỗ). */
   function webBlk(R, P) {
     var key = gaKey(R, P), gj = GA.cache[key], g = gj && gj.ga, noGaCmp = R[1] - R[0] <= DAY, b = bizStats(R), bp = bizStats(P);
@@ -6853,21 +6871,24 @@
     var conv = (cf || g) && vis ? b.web * 100 / vis : null, convP = (cf || g) && visP ? bp.web * 100 / visP : null, wh = '';
     var GD = g ? g.days || [] : [], eng = GD.length && GD[0][3] !== undefined, gs = function (i) { return trendSum(DB, GD, function (r) { return dayMs(r[0]); }, function (r) { return r[i] || 0; }); }, gS = g ? gs(1) : null, gU = g ? gs(2) : null;
     var cfS = cf ? trendSum(DB, cf.days || [], function (r) { return dayMs(r[0]); }, function (r) { return r[1] || 0; }) : null, vS = cf ? cfS : gS;
+    var gOff = gj && gj.gaOff, wk = wkBox(gj && gj.wk); // gOff: web công ty này không gắn Google Analytics (Việt An) → không mời nối, đo bằng khách để lại số thay cho đơn web
     var okPct = cf && g && cf.cur.visits ? Math.min(100, pct(g.cur.sessions, cf.cur.visits)) : null; // ước tỷ lệ khách bấm Đồng ý cookie
     if (cf || g) {
       wh = '<p class="small muted">' + (cf ? 'Lượt vào: Cloudflare (đếm đủ 100%, không cần cookie)' : '') + (cf && g ? ' · ' : '') + (g ? 'Hành vi: Google Analytics (chỉ khách bấm Đồng ý cookie)' : '') + ' · cập nhật ' + fDateTime((cf || g).at) + (cf ? ' · <button class="link" data-dash="cfoff">ngắt Cloudflare</button>' : '') + '</p><div class="metrics dash-m3">' +
         metric('Lượt vào web', vis.toLocaleString('vi-VN'), cf ? cf.cur.views.toLocaleString('vi-VN') + ' lượt xem trang. Cloudflare đếm không cần cookie nên đủ mọi khách.' + (g ? ' Google Analytics chỉ thấy ' + g.cur.sessions.toLocaleString('vi-VN') + ' lượt (≈ ' + okPct + '% khách bấm Đồng ý).' : '') : g.cur.views.toLocaleString('vi-VN') + ' lượt xem trang · mỗi lượt xem TB ' + (g.cur.sessions ? oneDec(g.cur.views / g.cur.sessions) : 0) + ' trang. Chỉ đếm khách bấm Đồng ý cookie.', noGaCmp ? '' : delta(vis, visP), '', sk(vS)) +
         (g ? metric('Người xem', g.cur.users.toLocaleString('vi-VN'), g.cur.newUsers.toLocaleString('vi-VN') + ' người lần đầu vào web (Google Analytics).', noGaCmp ? '' : delta(g.cur.users, g.prev.users), '', sk(gU)) : '') +
-        metric('Đơn đặt trên web', b.web, moneyShort(b.webRev) + ' · đếm từ CRM, đủ cả khách không bấm đồng ý cookie.', delta(b.web, bp.web), '', sk(trendPick(BZ, 'web'))) +
-        metric('Tỷ lệ ra đơn', conv === null ? '–' : oneDec(conv) + '%', 'Đơn web ÷ lượt vào. Web bán lẻ thường đạt 1–3%.' + (cf ? '' : ' Hơi cao hơn thực tế vì Analytics chỉ đếm khách bấm đồng ý cookie.'), conv === null || noGaCmp ? '' : dRate(conv, convP), '', sk(trendRate(trendPick(BZ, 'web'), vS, 100))) +
+        (gOff ? metric('Khách để lại số trên web', b.webLeads, 'Khách điền form trên web trong kỳ đang chọn.', delta(b.webLeads, bp.webLeads)) + metric('Tỷ lệ để lại số', vis ? oneDec(b.webLeads * 100 / vis) + '%' : '–', 'Khách để lại số ÷ lượt vào web.', !vis || !visP || noGaCmp ? '' : dRate(b.webLeads * 100 / vis, bp.webLeads * 100 / visP)) : '') +
+        (gOff ? '' : metric('Đơn đặt trên web', b.web, moneyShort(b.webRev) + ' · đếm từ CRM, đủ cả khách không bấm đồng ý cookie.', delta(b.web, bp.web), '', sk(trendPick(BZ, 'web'))) +
+        metric('Tỷ lệ ra đơn', conv === null ? '–' : oneDec(conv) + '%', 'Đơn web ÷ lượt vào. Web bán lẻ thường đạt 1–3%.' + (cf ? '' : ' Hơi cao hơn thực tế vì Analytics chỉ đếm khách bấm đồng ý cookie.'), conv === null || noGaCmp ? '' : dRate(conv, convP), '', sk(trendRate(trendPick(BZ, 'web'), vS, 100)))) +
         (g ? metric('Khách ở lại xem', g.cur.sessions ? pct(g.cur.engaged, g.cur.sessions) + '%' : '–', 'Lượt truy cập có xem ≥ 10 giây, hoặc xem ≥ 2 trang, hoặc bấm mua / gọi. Thấp = trang vào đầu không hợp với khách.', noGaCmp || !g.prev.sessions ? '' : delta(pct(g.cur.engaged, g.cur.sessions), pct(g.prev.engaged, g.prev.sessions), 'rate'), '', eng ? sk(trendRate(gs(3), gS, 100)) : '') +
           metric('Thời gian xem TB', g.cur.users ? fDur(g.cur.dur / g.cur.users) : '–', 'Thời gian 1 người thật sự xem web (tab đang mở) trong kỳ.', noGaCmp || !g.prev.users ? '' : delta(Math.round(g.cur.dur / g.cur.users), Math.round(g.prev.dur / g.prev.users)), '', eng ? sk(trendRate(gs(4), gU)) : '') : '') +
         '</div>';
-      if (!g) wh += gaSetupBox(gj);
+      if (!g && !gOff) wh += gaSetupBox(gj);
       if (!cf) wh += cfwSetupBox(gj);
       wh += '<details class="dash-webmore"><summary>Xem thêm: khách vào web từ đâu' + (g ? ', phễu mua hàng, trang xem nhiều, video' : ', trang xem nhiều') + '</summary>' + (cf ? cfwBlocks(cf) : '') + (g ? gaBlocks(g, b, noGaCmp) : '') + '</details>';
-    } else wh = gaSetupBox(gj) + cfwSetupBox(gj);
-    return { line: cf || g ? vis.toLocaleString('vi-VN') + ' lượt vào · ' + b.web + ' đơn web' + (conv === null ? '' : ' · ' + oneDec(conv) + '% ra đơn') : gj ? '🔌 chưa kết nối' : GA.err ? '⚠️ chưa tải được' : '⏳ đang tải…', h: wh };
+    } else wh = (gOff ? '' : gaSetupBox(gj)) + cfwSetupBox(gj);
+    wh = wk + wh;
+    return { line: cf || g ? vis.toLocaleString('vi-VN') + ' lượt vào · ' + (gOff ? b.webLeads + ' khách để lại số' : b.web + ' đơn web') + (gOff ? '' : conv === null ? '' : ' · ' + oneDec(conv) + '% ra đơn') : gj ? '🔌 chưa kết nối' : GA.err ? '⚠️ chưa tải được' : '⏳ đang tải…', h: wh };
   }
   function viewDash() {
     beRatePush(); // ⚖️ gửi tỷ lệ gộp giá vốn + ship + VAT cho khung hoà vốn của sale
@@ -6972,7 +6993,7 @@
     // ---- website: chi tiết ở Marketing (26/11/2026), ở đây 1 dòng + nút
     var WB = webBlk(R, P);
     X.web = dashMore('web', '🌐 Website', WB.line, '<p class="small muted">Lượt vào web, tỷ lệ ra đơn, khách mới / cũ đặt web nằm ở tab Marketing.</p><p><a class="btn" href="#marketing" data-gomk="ct" data-gomko="web">🌐 Xem website ở Marketing</a></p>');
-    if (!brOn('marketing')) { delete X.mkt; delete X.web; } // 🏢 công ty tắt Marketing / Sàn (brands/<key>.json): Tổng quan không nhắc
+    if (!brOn('marketing')) { delete X.mkt; X.web = dashMore('web', '🌐 Website: bao nhiêu người vào, bao nhiêu khách để lại số?', WB.line, WB.h); } // 24/12/2026: công ty không có tab Marketing thì xem số web ngay ở đây // 🏢 công ty tắt Marketing / Sàn (brands/<key>.json): Tổng quan không nhắc
     if (!brOn('san')) delete X.san;
     // 4 nhóm thu gọn: mở nhóm → thấy các mục kèm dòng số tóm tắt → bấm mục mới ra chi tiết
     var GR = [
@@ -14998,7 +15019,7 @@
       '<li>Token name: <b>CRM Web Analytics</b>. Permissions chọn 3 ô: <b>Account</b> → <b>Account Analytics</b> → <b>Read</b>. Account Resources: Include → <b>tài khoản chứa thucduonglanh.vn</b>. Bấm <b>Continue to summary → Create Token</b>.</li>' +
       '<li>Bấm <b>Copy</b> rồi dán vào ô dưới → <b>Kết nối</b>. Mã chỉ hiện 1 lần; CRM lưu trên máy chủ, không hiện lại.</li></ol>' +
       '<div class="row2c"><label class="f"><span>Mã API Cloudflare</span><input type="password" id="cfwTok" autocomplete="off" placeholder="dãy ~40 chữ và số"></label></div><button class="btn pri" data-dash="cftok">Kết nối</button> ' +
-      '<p class="small muted" style="margin-top:8px">Chưa bật Web Analytics? Cloudflare → Workers &amp; Pages → thucduonglanh → Metrics → Web Analytics → Enable (đã bật 15/10/2026).</p>';
+      (!brOn('marketing') ? '' : '<p class="small muted" style="margin-top:8px">Chưa bật Web Analytics? Cloudflare → Workers &amp; Pages → thucduonglanh → Metrics → Web Analytics → Enable (đã bật 15/10/2026).</p>');
     var open = st && st !== 'token';
     return '<details class="box dash-setup dash-cfw"' + (open ? ' open' : '') + '><summary><b>🔌 Đếm đủ 100% lượt vào web bằng Cloudflare</b> <span class="muted">(làm 1 lần' + (open ? ' · đang dở' : '') + ')</span></summary>' + body + (st && st !== 'token' ? '<button class="btn ghost" data-dash="cfoff">Ngắt kết nối</button>' : '') + '</details>';
   }
