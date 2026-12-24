@@ -1,7 +1,7 @@
 // 🚚 Thử đổi mức miễn phí ship trong chữ đã lưu (api/src/shipmig.js, 24/12/2026). node scripts/test-ship500.mjs — D1 giả (node:sqlite), không gọi dịch vụ thật.
 import { DatabaseSync } from 'node:sqlite';
 import assert from 'node:assert/strict';
-import { shipFix, shipLeft, ship500, ship500Pub, shipBare, ruocFix, ruoc320 } from '../api/src/shipmig.js';
+import { shipFix, shipLeft, ship500, ship500Pub, shipBare, ruocFix, ruoc320, dd500 } from '../api/src/shipmig.js';
 const doi = [
   ['Miễn phí ship đơn từ 300.000đ · Đổi trả 7 ngày', 'Miễn phí ship đơn từ 500.000đ · Đổi trả 7 ngày'],
   ['đơn từ 300.000đ được miễn phí giao hàng.', 'đơn từ 500.000đ được miễn phí giao hàng.'],
@@ -46,4 +46,7 @@ const pb = await ship500Pub({ db }); assert.equal(pb.da_dang_fp_posts, 1); asser
 assert.match(one("SELECT text FROM fp_posts WHERE id = 'p1'").text, /300k/, 'bài đã đăng giữ nguyên'); assert.equal(one("SELECT note FROM logs WHERE result LIKE '%Fanpage 1 bài'").note, '2026-12-20 Trà'); assert.equal(await ship500Pub({ db }), null);
 for (const [a, b] of [['Ruốc Rong Biển mua 4 tặng 1 giá 300.000đ', 'Ruốc Rong Biển combo 5 hũ giá 320.000đ'], ['Ruốc: Mua 4 tặng 1 (5 hũ): 300k', 'Ruốc: Combo 5 hũ: 320k'], ['Ruốc combo 5 hũ chỉ 300 nghìn', 'Ruốc combo 5 hũ chỉ 320 nghìn'], ['Đơn từ 300k tặng 1 hũ Ruốc', 0], ['Ruốc 75k/hũ, 5 hũ 1.300.000đ', 0], ['Trà 5 hộp 300k', 0], ['Mua 5 hũ ruốc, pha 300ml', 0]]) assert.equal(ruocFix(a), b || a);
 raw.exec("INSERT INTO templates VALUES (9, '', 'Ruốc', 'Ruốc mua 4 tặng 1 300.000đ')"); const rr = await ruoc320({ db }); assert.equal(rr.templates, 1); assert.equal(one('SELECT text FROM templates WHERE rid = 9').text, 'Ruốc combo 5 hũ 320.000đ'); assert.equal(await ruoc320({ db }), null);
+for (const [a, b] of [['Ngày Đôi 1/1: miễn ship đơn từ 150K, đơn từ 300K tặng Ruốc', 'Ngày Đôi 1/1: miễn ship đơn từ 500K, đơn từ 300K tặng Ruốc'], ['freeship từ 150.000đ', 'freeship từ 500.000đ'], ['đơn từ 300.000đ tặng ruốc và miễn phí ship từ 150.000đ', 'đơn từ 300.000đ tặng ruốc và miễn phí ship từ 500.000đ'], ['Trà 150.000đ / hộp, giao hàng toàn quốc', 0], ['Pha 150ml nước, freeship đơn từ 500k', 0], ['miễn phí ship đơn từ 1.150.000đ', 0]]) assert.equal(shipFix(a, 150).s, b || a);
+raw.exec("INSERT INTO templates VALUES (10, '', 'Ngày Đôi', 'Miễn ship đơn từ 150K'); INSERT INTO fp_posts VALUES ('p9', '2026-12-22', 'Ngày Đôi', '1/1 miễn ship đơn từ 150K', '1_9', 'sent'), ('p8', '2026-12-12', 'Ngày Đôi', '12/12 miễn ship đơn từ 150K', '1_8', 'sent')");
+const d5 = await dd500({ db }); assert.equal(d5.templates, 1); assert.deepEqual(d5.da_dang_fp_posts, [2, 1]); assert.match(one("SELECT text FROM fp_posts WHERE id = 'p9'").text, /150K/, 'bài đã đăng giữ nguyên'); assert.equal(one('SELECT text FROM templates WHERE rid = 10').text, 'Miễn ship đơn từ 500K'); assert.equal(await dd500({ db }), null);
 console.log('✓ đổi mức miễn phí ship trong chữ đã lưu');

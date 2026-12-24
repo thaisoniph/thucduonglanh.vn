@@ -16,7 +16,7 @@ const GIFT = (what, who) => 'Gợi ý quà ' + what + ': 1–2 sản phẩm hợ
 const WOMEN = day => 'Ngày ' + day + ': lời chúc các bà, các mẹ, các chị em trong nhóm; nhắc chị em dành chút thời gian chăm mình (ngủ đủ, ăn sáng đủ chất, vận động nhẹ); mời các anh gửi lời chúc tới người phụ nữ của mình.' + NO_SELL;
 const mon = c => monthName(c.l.m, c.l.leap);
 const DD_NAME = 'Ngày Đôi Sống Lành';
-const DD_HOW = 'Ưu đãi chỉ nói đúng như mục ƯU ĐÃI (dòng Ngày Đôi: điều kiện miễn ship, quà, số suất; KHÔNG tự thêm mức freeship 500k hay mã giảm giá). Chỉ áp dụng khi khách TỰ ĐẶT TRÊN WEB thucduonglanh.vn, không cần mã, quà tự vào đơn, được kiểm hàng trước khi nhận; đặt qua sale / gọi điện không áp dụng.';
+const DD_HOW = 'Ưu đãi chỉ nói đúng như mục ƯU ĐÃI (dòng Ngày Đôi: điều kiện miễn ship, quà, số suất; KHÔNG tự thêm mức khác hay mã giảm giá; miễn ship từ 500K là mức như ngày thường nên quà mới là điểm chính, KHÔNG khoe miễn ship là ưu đãi riêng của ngày này). Chỉ áp dụng khi khách TỰ ĐẶT TRÊN WEB thucduonglanh.vn, không cần mã, quà tự vào đơn, được kiểm hàng trước khi nhận; đặt qua sale / gọi điện không áp dụng.';
 
 const EVENTS = [
   // ---------------------------------------------------------------- Tết Nguyên Đán (ngày lễ = mùng 1 tháng Giêng)

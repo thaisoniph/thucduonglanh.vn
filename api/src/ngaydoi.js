@@ -1,13 +1,13 @@
 // 🎉 Ngày Đôi Sống Lành (10/11/2026, anh Sơn): các ngày 1/1, 2/2 … 12/12 (giờ Việt Nam), đơn ĐẶT TRÊN WEB được:
 //   miễn ship đơn từ free_ship_min (0 = mọi đơn) + đơn từ gift_min tặng quà + first_n đơn đầu tiên trong ngày (từ first_min) tặng thêm quà.
-//   11/11/2026 anh Sơn: miễn ship từ 150k; đơn dùng mã giảm tiền / % (discount > 0) vẫn miễn ship nhưng KHÔNG kèm quà (không cộng dồn).
+//   24/12/2026 anh Sơn: miễn ship từ 500k như ngày thường (11/11/2026: 150k); đơn dùng mã giảm tiền / % (discount > 0) vẫn miễn ship nhưng KHÔNG kèm quà (không cộng dồn).
 // Không cần mã: máy chủ tự trừ ship, tự thêm quà vào đơn (dòng 🎁, giá 0) và ghi chú "🎉 Ngày Đôi d/m: …" để kho gói kèm.
 // Cài đặt: /admin → Cài đặt chung → 🎉 Ngày Đôi (data/site.json → double_day) → build.py ghi https://thucduonglanh.vn/ngay-doi.json.
 // Máy chủ đọc file đó (giữ 10 phút, bản đọc được gần nhất lưu kv dd_cfg); chưa đọc được lần nào thì dùng DEF.
 // Đếm suất "N đơn đầu": kv dd_<YYYY-MM-DD> (tăng 1 cho mỗi đơn đủ điều kiện, đơn huỷ không trả suất).
 import { first, kvGet, kvSet, fmt } from './lib.js';
 
-const DEF = { enabled: true, name: 'Ngày Đôi Sống Lành', free_ship: true, free_ship_min: 150000, // 11/11/2026 (bản đơn giản kiểu Hormozi): miễn ship từ 150k · từ 300k tặng Ruốc · 11 đơn đầu từ 500k tặng thêm Trà
+const DEF = { enabled: true, name: 'Ngày Đôi Sống Lành', free_ship: true, free_ship_min: 500000, // 24/12/2026 anh Sơn: miễn ship từ 500k như ngày thường (trước 150k) · từ 300k tặng Ruốc · 11 đơn đầu từ 500k tặng thêm Trà
   gift_min: 300000, gift: { name: 'Ruốc Rong Biển Vị Sườn Non Thuần Chay', variant: 'Hũ 165g', label: '1 hũ Ruốc Rong Biển 165g' },
   gift2_min: 0, gift2: null, // bậc 2 (quà thay quà 1 khi đơn đủ mức): đang tắt từ 11/11/2026 trưa cho chương trình đơn giản // gift2: quà bậc 2, đủ mức thì nhận THAY quà 1
   first_n: 11, first_min: 500000, first: { name: 'Trà Hòa Tan DILVANG – Đinh Lăng Chè Vằng', variant: 'Hộp lẻ 75g (15 gói x 5g)', label: '1 hộp Trà DILVANG' },

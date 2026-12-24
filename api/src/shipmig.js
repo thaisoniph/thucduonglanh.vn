@@ -5,23 +5,24 @@
 import { all, run, kvGet, kvSet, fmtDate } from './lib.js';
 
 const SHIP = '(?:miễn phí|miễn|free|không mất phí|không tính phí|0đ)\\s*(?:phí\\s*)?(?:ship|giao hàng|giao|vận chuyển)|free\\s?-?ship(?:ping)?|freeship';
-const OLD = '300(?:(?:[.,]000|000)(?=\\s*(?:₫|đồng|vnđ|vnd|đ)|(?![\\d.,]*\\d))|(?=\\s*(?:k|nghìn|ngàn)(?![\\p{L}\\d])))';
 const GAP = n => `(?:(?!tặng|quà|giảm|hoàn|thưởng|voucher)[^.!?;\\n\\\\\\d·•|]){0,${n}}?`; // cùng 1 ý, không qua số khác / quà tặng
-const RE = [
+const RES = from => { const OLD = from + '(?:(?:[.,]000|000)(?=\\s*(?:₫|đồng|vnđ|vnd|đ)|(?![\\d.,]*\\d))|(?=\\s*(?:k|nghìn|ngàn)(?![\\p{L}\\d])))';
+return [
   new RegExp(`((?:${SHIP})${GAP(35)}(?:từ|trên|đủ|đạt|tới|≥|>=?|đơn)\\s*(?:hàng\\s*)?)${OLD}`, 'giu'),   // miễn phí ship cho đơn từ 300k
   new RegExp(`((?:${SHIP})\\s*[(:]?\\s*)${OLD}`, 'giu'),                                                      // freeship 300k
   new RegExp(`((?:đơn|giỏ|mua|đặt|tổng)[^.!?;\\n\\\\\\d]{0,20}?(?:từ|trên|đủ|đạt|tới|≥|>=?)\\s*)${OLD}(?=\\s*(?:₫|đồng|vnđ|vnd|đ|k|nghìn|ngàn)?${GAP(25)}(?:${SHIP}))`, 'giu'), // đơn từ 300k được freeship
   new RegExp(`((?:cho đủ|đủ|đạt|≥|>=)\\s*)${OLD}(?=${GAP(25)}(?:${SHIP}))`, 'giu'),                       // đủ 300k freeship
   new RegExp(`((?:dưới|chưa đủ|chưa tới|chưa đạt)\\s*)${OLD}(?=[^.!?;\\n\\\\\\d]{0,30}(?:ship|phí giao|giao hàng|vận chuyển))`, 'giu'), // đơn dưới 300k ship 30k
   new RegExp(`((?:ship|phí giao|giao hàng|vận chuyển)[^.!?;\\n\\\\\\d]{0,20}30(?:[.,]000|\\s*(?:k|nghìn|ngàn))[^.!?;\\n\\\\\\d]{0,25}(?:dưới|chưa đủ|chưa tới)\\s*)${OLD}`, 'giu'), // ship 30k cho đơn dưới 300k
-];
-const TO = s => s.length > 3 ? s.replace(/^300/, '500') : '500';
+]; };
+const RE = { 300: RES(300), 150: RES(150) }; // 150: mức cũ của Ngày Đôi
+const TO = s => s.length > 3 ? s.replace(/^\d{3}/, '500') : '500';
 /** Đổi mức cũ trong 1 đoạn chữ → { s: chữ mới, n: số chỗ đổi } */
-export function shipFix(text) {
-  let s = String(text == null ? '' : text), n = 0; if (!/300/.test(s)) return { s, n };
+export function shipFix(text, from = 300) {
+  let s = String(text == null ? '' : text), n = 0; if (!s.includes(String(from))) return { s, n };
   const nf = s.normalize('NFC');
   let r = nf;
-  for (const re of RE) r = r.replace(re, (m, pre) => { n++; return pre + TO(m.slice(pre.length)); });
+  for (const re of RE[from]) r = r.replace(re, (m, pre) => { n++; return pre + TO(m.slice(pre.length)); });
   return n ? { s: r, n } : { s, n };
 }
 const HAS = new RegExp(SHIP, 'iu');
@@ -147,4 +148,29 @@ export async function ruoc320(x) {
   for (const t of ['fp_posts', 'tt_posts', 'v_posts', 'zb_posts']) try { out['da_dang_' + t] = (await all(x.db, `SELECT text FROM ${t} WHERE status = 'sent' AND text LIKE '%300%'`)).filter(r => ruocFix(r.text) !== r.text).length; } catch (e) { out['da_dang_' + t] = 'LỖI'; }
   await run(x.db, "INSERT INTO logs (time, by_name, what, ref, name, result, note) VALUES (?, 'Hệ thống', 'Cài đặt', '-', '', 'Gói 5 hũ ruốc: 300k → 320k trong chữ đã lưu', ?)", now, Object.entries(out).filter(z => z[1]).map(z => z.join(': ')).join(' | ') || 'không có chỗ nào');
   await kvSet(x.db, 'ruoc320_mig', JSON.stringify({ at: now })); return out;
+}
+
+/** 🎉 Ngày Đôi: miễn ship từ 150k → 500k (24/12/2026 anh Sơn, mọi Ngày Đôi từ 1/1/2027). Sửa chữ CHƯA đăng (bản cũ ở kv dd500_bak_*); bài ĐÃ đăng chỉ ghi ngày + tên vào Nhật ký, đánh dấu bài có nhắc 1/1 */
+export async function dd500(x) {
+  if (await kvGet(x.db, 'dd500_mig')) return null;
+  const c = await run(x.db, "INSERT OR IGNORE INTO kv (k, v, exp) VALUES ('dd500_mig', 'run', NULL)"); if (!c.meta.changes) return null;
+  const now = Date.now(), out = {}, fix = v => shipFix(v, 150).s, log = (r, n) => run(x.db, "INSERT INTO logs (time, by_name, what, ref, name, result, note) VALUES (?, 'Hệ thống', 'Cài đặt', '-', '', ?, ?)", now, r, n);
+  for (const [t, key, cols, where] of TABS(fmtDate(now, 'yyyy-MM-dd'))) try {
+    const have = (await all(x.db, `PRAGMA table_info(${t})`)).map(r => r.name), cs = cols.filter(v => have.includes(v)); if (!cs.length) continue;
+    const bak = [], upd = [];
+    for (const r of await all(x.db, `SELECT ${key} AS _k, ${cs.map(v => `"${v}"`).join(', ')} FROM ${t} WHERE (${where}) AND (${cs.map(v => `"${v}" LIKE '%150%'`).join(' OR ')})`)) { const set = {}; for (const v of cs) { const n = fix(r[v]); if (n !== String(r[v] == null ? '' : r[v])) { set[v] = n; bak.push([r._k, v, r[v]]); } } if (Object.keys(set).length) upd.push([r._k, set]); }
+    if (bak.length) await kvSet(x.db, 'dd500_bak_' + t, JSON.stringify(bak));
+    for (const [k, set] of upd) { const ks = Object.keys(set); await run(x.db, `UPDATE ${t} SET ${ks.map(v => `"${v}" = ?`).join(', ')} WHERE ${key} = ?`, ...ks.map(v => set[v]), k); }
+    out[t] = upd.length;
+  } catch (e) { out[t] = 'LỖI ' + String(e.message).slice(0, 100); }
+  try {
+    const bak = []; for (const r of await all(x.db, "SELECT k, v FROM kv WHERE v LIKE '%150%'")) { if (!KV.test(r.k)) continue; const n = fix(r.v); if (n === r.v) continue; if (/^[[{]/.test(r.v)) JSON.parse(n); bak.push([r.k, r.v, n]); }
+    if (bak.length) await kvSet(x.db, 'dd500_bak_kv', JSON.stringify(bak.map(b => b.slice(0, 2)))); for (const b of bak) await run(x.db, 'UPDATE kv SET v = ? WHERE k = ?', b[2], b[0]); out.kv = bak.length;
+  } catch (e) { out.kv = 'LỖI ' + String(e.message).slice(0, 100); }
+  await log('Ngày Đôi: miễn ship 150k → 500k trong chữ chưa đăng', Object.entries(out).filter(z => z[1]).map(z => z.join(': ')).join(' | ') || 'không có chỗ nào');
+  for (const [n, t, nm] of [['Fanpage', 'fp_posts', 'topic'], ['TikTok ảnh', 'tt_posts', 'title'], ['Video', 'v_posts', 'title'], ['Nhóm Zalo', 'zb_posts', 'topic']]) try {
+    const L = (await all(x.db, `SELECT day, ${nm} AS t, text FROM ${t} WHERE status = 'sent' ORDER BY day DESC`)).filter(r => shipFix(r.t + '\n' + r.text, 150).n).map(r => [r, /(?<![\d/])0?1\/0?1(?![\d])/.test(r.t + ' ' + r.text)]);
+    out['da_dang_' + t] = [L.length, L.filter(z => z[1]).length]; await log(`Bài đã đăng ghi miễn ship từ 150k: ${n} ${L.length} bài, nhắc 1/1: ${L.filter(z => z[1]).length}`, L.map(([r, h]) => (h ? '(1/1) ' : '') + r.day + ' ' + String(r.t || '').slice(0, 60)).join(' | ').slice(0, 3000) || 'không có');
+  } catch (e) { await log(`Bài đã đăng ghi miễn ship từ 150k: ${n} LỖI`, String(e.message).slice(0, 200)); }
+  await kvSet(x.db, 'dd500_mig', JSON.stringify({ at: now })); return out;
 }
