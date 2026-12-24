@@ -7,13 +7,14 @@ const DB = { prepare(sql) { return { _a: [], bind(...a) { this._a = a.map(v => v
   async all() { return { results: sq.prepare(sql).all(...this._a) }; }, async first() { return sq.prepare(sql).get(...this._a) || null; }, async run() { const r = sq.prepare(sql).run(...this._a); return { meta: { changes: r.changes } }; } }; } };
 sq.exec('CREATE TABLE kv (k TEXT PRIMARY KEY, v TEXT, exp INTEGER); CREATE TABLE orders (source TEXT, first_source TEXT, total INTEGER, status TEXT, time INTEGER); CREATE TABLE logs (rid INTEGER PRIMARY KEY, time INTEGER, by_name TEXT, what TEXT, ref TEXT, name TEXT, result TEXT, note TEXT)');
 const KB = readFileSync(new URL('../dist/chat-kb.txt', import.meta.url), 'utf8'), calls = []; let fail = false;
-const POST = 'CHỦ ĐỀ: Bài thử\nGIÁ TRỊ: Biết vì sao có cây thông Noel\nNHÓM KHÁCH: x\nTENSION: a ↔ b\nSẢN PHẨM: không\nẢNH: không\n---\nNội dung mới.';
+const LONG = 'Nội dung mới. ' + 'một mẹo nhỏ dễ làm '.repeat(25).trim() + '.'; let short = 0;
+const POST = 'CHỦ ĐỀ: Bài thử\nGIÁ TRỊ: Biết vì sao có cây thông Noel\nNHÓM KHÁCH: x\nTENSION: a ↔ b\nSẢN PHẨM: không\nẢNH: không\n---\n' + LONG;
 globalThis.fetch = async (url, init) => { url = String(url);
   if (url.includes('chat-kb.txt')) return new Response(KB);
   if (url.includes('anh-zalo.json')) return new Response('[]');
   if (url.includes('api.telegram.org')) return new Response('{"ok":true}');
   if (url.includes('anthropic.com')) { if (fail) return new Response('{"type":"error","error":{"type":"invalid_request_error","message":"thử lỗi"}}', { status: 400, headers: { 'content-type': 'application/json' } });
-    const b = JSON.parse(init.body); calls.push(b); return new Response(JSON.stringify({ id: 'm', type: 'message', role: 'assistant', model: b.model, content: [{ type: 'text', text: b.messages[0].content.startsWith('Lập KẾ') ? '[]' : POST }], stop_reason: 'end_turn', usage: { input_tokens: 1, output_tokens: 1 } }), { headers: { 'content-type': 'application/json' } }); }
+    const b = JSON.parse(init.body); calls.push(b); return new Response(JSON.stringify({ id: 'm', type: 'message', role: 'assistant', model: b.model, content: [{ type: 'text', text: b.messages[0].content.startsWith('Lập KẾ') ? '[]' : short-- > 0 ? POST.replace(LONG, 'Nói với cô chú hay trằn trọc: ghi ra giấy.') : POST }], stop_reason: 'end_turn', usage: { input_tokens: 1, output_tokens: 1 } }), { headers: { 'content-type': 'application/json' } }); }
   throw new Error('không gọi mạng ' + url); };
 const ce = console.error; console.error = () => { };
 const x = { db: DB, env: { DB, ANTHROPIC_API_KEY: 'x' }, later: () => { } };
@@ -38,7 +39,10 @@ const noel = await ask('20271224', 'toi'), thuong = await ask('20270112', 'sang'
 ok(/1 ĐIỀU MANG VỀ/.test(noel) && /Kinh Thánh không ghi/.test(noel) && /sự tích hoặc nguồn gốc/.test(noel) && /GIÁ TRỊ: </.test(noel), 'Giáng sinh: luật + sự tích + dòng GIÁ TRỊ');
 ok(/1 ĐIỀU MANG VỀ/.test(thuong) && !/Hôm nay có dịp/.test(thuong) && !/ĐIỀU ĐÁNG BIẾT \(đã/.test(thuong), 'ngày thường: chỉ có luật chung');
 ok(JSON.parse(sq.prepare("SELECT ins FROM zb_posts WHERE id = '20271224_toi'").get().ins).gt === 'Biết vì sao có cây thông Noel', 'lưu điều người đọc nhận được');
-ok(sq.prepare("SELECT text FROM zb_posts WHERE id = '20271224_toi'").get().text === 'Nội dung mới.', 'dòng GIÁ TRỊ không lọt vào bài');
+ok(sq.prepare("SELECT text FROM zb_posts WHERE id = '20271224_toi'").get().text === LONG, 'dòng GIÁ TRỊ không lọt vào bài');
+// bài ngắn, chép lời dặn → tự viết lại 1 lần; vẫn chưa đạt thì giữ bản đầu, không gọi mãi
+short = 1; await ask('20270113', 'toi'); ok(calls.length === 2 && /Bài chưa đạt: quá ngắn.*chép lời dặn/.test(calls[1].messages[2].content) && sq.prepare("SELECT text FROM zb_posts WHERE id = '20270113_toi'").get().text === LONG, 'bài chưa đạt được viết lại 1 lần');
+short = 9; await ask('20270114', 'toi'); ok(calls.length === 2, 'không gọi AI quá 2 lần / bài'); short = 0;
 if (process.env.DUMP) for (const [d, s] of (process.env.DAYS || '20271224_toi,20261225_sang,20261227_sang,20261227_toi,20261228_toi,20261231_toi,20270101_sang').split(',').map(v => v.split('_'))) { sq.exec('DELETE FROM zb_posts'); await ask(d, s); const c = calls[0]; writeFileSync(process.env.DUMP + '/' + d + '_' + s + '.txt', c.system.map(b => b.text).join('\n\n') + '\n\n=====\n\n' + c.messages[0].content); }
 
 // 3) soạn lại 1 lần bài AI đã viết sẵn: chừa bài hôm nay, bài đã duyệt, bài người sửa; AI lỗi thì giữ bài cũ
@@ -48,8 +52,8 @@ ins(T + '_toi', 'draft', 'AI'); ins(d1 + '_sang', 'draft', 'AI'); ins(d1 + '_toi
 const txt = id => sq.prepare('SELECT text FROM zb_posts WHERE id = ?').get(id).text;
 fail = true; for (let i = 0; i < 2; i++) await Z.zValueMig(x); ok(txt(d1 + '_sang') === 'bài cũ', 'AI lỗi: bài cũ còn nguyên'); fail = false;
 for (let i = 0; i < 4; i++) await Z.zValueMig(x);
-ok([d1 + '_sang', d2 + '_sang', d2 + '_toi'].every(id => txt(id) === 'Nội dung mới.'), 'soạn lại đủ 3 bài AI chưa duyệt');
+ok([d1 + '_sang', d2 + '_sang', d2 + '_toi'].every(id => txt(id) === LONG), 'soạn lại đủ 3 bài AI chưa duyệt');
 ok([T + '_toi', d1 + '_toi', D.addDay(T, 3) + '_sang'].every(id => txt(id) === 'bài cũ'), 'không đụng bài hôm nay, bài đã duyệt, bài người sửa');
-ok(JSON.parse(sq.prepare('SELECT v FROM kv WHERE k = ?').get('zgt_bak_' + d1 + '_sang').v).text === 'bài cũ' && sq.prepare('SELECT count(*) n FROM logs').get().n === 3, 'giữ bản cũ + ghi nhật ký');
+ok(JSON.parse(sq.prepare('SELECT v FROM kv WHERE k = ?').get('zgt_bak2_' + d1 + '_sang').v).text === 'bài cũ' && sq.prepare("SELECT count(*) n FROM logs WHERE result LIKE 'Đọc duyệt%(1)'").get().n === 3 && sq.prepare('SELECT max(length(note)) n FROM logs').get().n <= 280, 'giữ bản cũ + ghi nhật ký');
 ok(await Z.zValueMig(x) === null, 'chỉ chạy 1 lần');
 console.log(process.exitCode ? 'CÓ LỖI' : 'Tất cả đều ổn');

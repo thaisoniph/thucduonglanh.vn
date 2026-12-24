@@ -29,7 +29,7 @@ import { botRef } from './partner.js';
 import { offersLive } from './salemkt.js';
 import { lunar } from './lunar.js';
 import { dayTheme, upcoming, addDay, weekday, isDdDay } from './zday.js';
-import { valueBlock, knowOf } from './zgiatri.js'; // 🎁 bài nào cũng cho người đọc 1 điều mang về (24/12/2026)
+import { valueBlock, knowOf, valueMiss } from './zgiatri.js'; // 🎁 bài nào cũng cho người đọc 1 điều mang về (24/12/2026)
 import { snTick, snMorning, snDdAfternoon, snQueue } from './nhacsale.js';
 import { insPick, insBlock, insParse, insLog, insBank, insRisk, insViet, insStyle, INS_HEAD, FUN, spName, insSplit } from './insight.js';
 
@@ -869,7 +869,7 @@ export async function zWrite(x, day, slot, hint, by, grp, other) { // other = �
   const ask = [
     'Viết 1 bài đăng nhóm Zalo cộng đồng "Sống khỏe cùng Thực Dưỡng Lành" (thành viên phần lớn là cô chú trung niên, mẹ bỉm, người ăn chay, dân văn phòng).',
     'Ngày: ' + ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][wd] + ' ' + day.slice(6, 8) + '/' + day.slice(4, 6) + (evTxt ? ' (âm lịch: ' + lu.text + ') · dịp: ' + th.ev : '') + ' · đăng lúc ' + at.replace(':', 'h') + ' (' + tod + ').',
-    pl ? 'Chủ đề ' + (pl.status === 'ok' ? 'ĐÃ DUYỆT' : 'đã lên') + ' trong kế hoạch nội dung (viết đúng chủ đề này): ' + pl.topic + ' (tầng phễu: ' + FUNNEL[th.f] + ')' + (pl.idea ? '\nGóc viết / câu mở gợi ý: ' + pl.idea : '') + (pl.cta ? '\nLối ra của bài: ' + pl.cta : '') +
+    pl ? 'Chủ đề ' + (pl.status === 'ok' ? 'ĐÃ DUYỆT' : 'đã lên') + ' trong kế hoạch nội dung (viết đúng chủ đề này): ' + pl.topic + ' (tầng phễu: ' + FUNNEL[th.f] + ')' + (pl.idea ? '\nGóc viết / câu mở gợi ý: ' + pl.idea.replace(/^\s*nói với [^:]{2,80}:\s*/i, '') : '') + (pl.cta ? '\nLối ra của bài: ' + pl.cta : '') +
       (pl.sp ? '\nSản phẩm của bài: ' + ((prods[pl.sp] || {}).name || spName(pl.sp)) : '') + (same ? '\nKhung chủ đề theo thứ / dịp (giữ nhịp nhóm): ' + fr.t : '') + (hint ? '\nYêu cầu thêm của nhân sự: ' + hint : '')
       : 'Chủ đề hôm nay: ' + th.t + ' (tầng phễu: ' + FUNNEL[th.f] + ')' + (hint ? '\nYêu cầu thêm của nhân sự: ' + hint : ''),
     '', insBlock(ip, th.f, { light: !!(th.ev && !th.moved && th.f === 'TOFU') }), plTn ? 'TENSION ĐÃ CHỌN TRONG KẾ HOẠCH (dùng đúng tension này): ' + plTn : '', 'Chủ đề hôm nay là khung bắt buộc: giữ đúng chủ đề, chỉ chọn góc viết (món, mẹo, câu hỏi, sản phẩm) chạm đúng tension của nhóm khách trên.', '',
@@ -896,18 +896,24 @@ export async function zWrite(x, day, slot, hint, by, grp, other) { // other = �
     system: [{ type: 'text', text: 'Bạn viết bài cho nhóm Zalo cộng đồng của Thực Dưỡng Lành (VitaGreen Nutrition). Tiếng Việt chuẩn, tự nhiên.\n' + TRUTH_RULES + '\n' + AUD_RULE },
       { type: 'text', text: 'TÀI LIỆU (thông tin chính thức của Thực Dưỡng Lành):\n\n' + know, cache_control: { type: 'ephemeral' } }],
     messages: [{ role: 'user', content: ask }] };
-  let res; // bị bộ lọc an toàn từ chối nhầm → máy chủ Anthropic tự chuyển mô hình dự phòng (fallbacks); tham số này lỗi thì gọi lại không kèm
-  try { res = await ai(x.env).beta.messages.create(Object.assign({ betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' }, req), { headers: { 'x-tdl-muc': 'zalo-bai' } }); }
-  catch (e) { if (!(e instanceof Anthropic.BadRequestError)) throw e; res = await ai(x.env).messages.create(req, { headers: { 'x-tdl-muc': 'zalo-bai' } }); }
-  if (res.stop_reason === 'refusal') throw new Error('AI từ chối viết bài');
-  const [head, bodyRaw] = insSplit(textOf(res)); // AI quên dòng "---" vẫn tách được ghi chú khỏi bài (30/11/2026)
-  const body = insViet(safe(bodyRaw.trim()));
+  const gen = async more => { const rq = Object.assign({}, req, { messages: req.messages.concat(more || []) }); let res; // bị bộ lọc an toàn từ chối nhầm → máy chủ Anthropic tự chuyển mô hình dự phòng (fallbacks); tham số này lỗi thì gọi lại không kèm
+    try { res = await ai(x.env).beta.messages.create(Object.assign({ betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' }, rq), { headers: { 'x-tdl-muc': 'zalo-bai' } }); }
+    catch (e) { if (!(e instanceof Anthropic.BadRequestError)) throw e; res = await ai(x.env).messages.create(rq, { headers: { 'x-tdl-muc': 'zalo-bai' } }); }
+    if (res.stop_reason === 'refusal') throw new Error('AI từ chối viết bài');
+    const raw = textOf(res), [head, bodyRaw] = insSplit(raw), body = insViet(safe(bodyRaw.trim())), gt = ((head.match(/GIÁ TRỊ\**\s*:\s*(.+)/i) || [])[1] || '').replace(/\*/g, '').trim().slice(0, 300); // AI quên dòng "---" vẫn tách được ghi chú khỏi bài (30/11/2026)
+    return { raw, head, body, gt, miss: valueMiss(body, gt, sang && !th.dd) }; };
+  let g1 = await gen();
+  if (g1.body && g1.miss.length) try { // 🧪 bài chưa đạt "1 điều mang về" → nhắc đúng chỗ thiếu, viết lại 1 lần, lấy bản ít lỗi hơn
+    const g2 = await gen([{ role: 'assistant', content: g1.raw }, { role: 'user', content: 'Bài chưa đạt: ' + g1.miss.join('; ') + '. Viết lại cả bài cho đạt, giữ chủ đề, trả về đủ định dạng đã dặn (các dòng ghi chú, dòng ---, rồi nội dung bài).' }]);
+    if (g2.body && g2.miss.length < g1.miss.length) g1 = g2;
+  } catch (e) { console.error('zWrite lần 2', e.message); }
+  const { head, body, gt } = g1;
   const topic = ((head.match(/CHỦ ĐỀ:\s*(.+)/) || [])[1] || body.split('\n')[0]).replace(/\*/g, '').trim().slice(0, 120);
   const code = ((head.match(/SẢN PHẨM:\s*(?:\[\[sp:)?([a-z0-9-]+)/) || [])[1] || ''); // gpt-oss có lúc ghi [[sp:mã]]
   const pick = lib[Number((head.match(/ẢNH:\s*(\d+)/) || [])[1]) - 1];
   const img = fb && fb.img ? fb.img : prods[code] && prods[code].img ? prods[code].img : pick ? pick.url : '';
   if (!body) throw new Error('AI chưa viết được bài');
-  const id = day + '_' + slot, now = Date.now(), ins = Object.assign(insParse(head, ip.bank, ip.g), { w: insRisk(body), v: insStyle(body), b: ip.big ? ip.big.t : '', gt: ((head.match(/GIÁ TRỊ\**\s*:\s*(.+)/i) || [])[1] || '').replace(/\*/g, '').trim().slice(0, 300) }); if (ip.angle) ins.a = ip.angle; // gt = điều người đọc mang về
+  const id = day + '_' + slot, now = Date.now(), ins = Object.assign(insParse(head, ip.bank, ip.g), { w: insRisk(body), v: insStyle(body), b: ip.big ? ip.big.t : '', gt }); if (ip.angle) ins.a = ip.angle; // gt = điều người đọc mang về
   // link web trong bài → gắn mã bài để CRM đếm đơn từ bài này (đơn ghi nguồn "zalo / nhom / <mã bài>")
   const tagged = tagLinks(body.replace(/(^|[\s(])_([^_\n]+)_(?=[\s).,!?]|$)/gm, '$1$2').replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,!?]|$)/gm, '$1$2'), id);
   if (fb) { const all = (await kvJson(x.db, 'zb_fb', [])) || []; for (const f of all) if (f.id === fb.id) f.used = now; await kvSet(x.db, 'zb_fb', JSON.stringify(all)); }
@@ -1163,10 +1169,10 @@ export async function crmZbot(x, u, d, crmLog) {
   return { ok: false, error: 'Không rõ thao tác: ' + a };
 }
 
-/** 🎁 Chạy 1 lần (24/12/2026): bài AI đã soạn sẵn theo cách cũ (từ ngày mai trở đi, chưa duyệt, chưa ai sửa) → soạn lại theo luật "mỗi bài 1 điều mang về", tối đa 3 bài / lượt cron.
+/** 🎁 Chạy 1 lần (24/12/2026): bài AI đã soạn sẵn theo cách cũ (từ ngày mai trở đi, chưa duyệt, chưa ai sửa) → soạn lại theo luật "mỗi bài 1 điều mang về", tối đa 3 bài / lượt cron. Lượt 2 (zgt_mig2): chỉ viết lại bài chưa qua valueMiss, và chép nguyên văn mọi bài vào Nhật ký theo khúc 280 chữ cái (máy đọc nhật ký cắt ở 300) để đọc duyệt.
  * Viết đè tại chỗ nên AI lỗi thì bài cũ còn nguyên; bản cũ giữ ở kv zgt_bak_<id>. Bài hôm nay không đụng (anh Sơn duyệt riêng). Kết quả ghi Nhật ký để đọc lại. */
 export async function zValueMig(x) {
-  const K = 'zgt_mig'; let L = await kvJson(x.db, K, null); const now = Date.now(), today = fmtDate(now, 'yyyyMMdd');
+  const K = 'zgt_mig2'; let L = await kvJson(x.db, K, null); const now = Date.now(), today = fmtDate(now, 'yyyyMMdd');
   if (L && (L.done || now - (L.lock || 0) < 8 * 60e3)) return null; // xong, hoặc lượt trước đang chạy
   if (!x.env.ANTHROPIC_API_KEY) return null;
   const COND = "status = 'draft' AND by_name = 'AI' AND COALESCE(ed_by, '') = '' AND slot IN ('sang', 'toi')";
@@ -1175,10 +1181,12 @@ export async function zValueMig(x) {
   for (let i = 0; i < 3 && L.ids.length; i++) {
     const id = L.ids[0], p = await first(x.db, 'SELECT * FROM zb_posts WHERE id = ? AND ' + COND, id);
     if (p && p.day > today) try {
-      await kvSet(x.db, 'zgt_bak_' + id, JSON.stringify({ topic: p.topic, text: p.text, img: p.img, prod: p.prod, funnel: p.funnel, ins: p.ins }));
-      await zWrite(x, p.day, p.slot, ''); L.n++;
+      let g0 = ''; try { g0 = JSON.parse(p.ins || '{}').gt || ''; } catch (e) { }
+      const bad = valueMiss(p.text, g0, p.slot !== 'toi');
+      if (bad.length) { await kvSet(x.db, 'zgt_bak2_' + id, JSON.stringify({ topic: p.topic, text: p.text, img: p.img, prod: p.prod, funnel: p.funnel, ins: p.ins })); await zWrite(x, p.day, p.slot, ''); L.n++; }
       const q = await first(x.db, 'SELECT topic, text, ins FROM zb_posts WHERE id = ?', id); let gt = ''; try { gt = JSON.parse(q.ins || '{}').gt || ''; } catch (e) { }
-      await run(x.db, "INSERT INTO logs (time, by_name, what, ref, name, result, note) VALUES (?, 'Hệ thống', 'Bài Zalo', '-', '', ?, ?)", Date.now(), 'Soạn lại cho có điều hữu ích: ' + (SLOT_NAME[p.slot] || p.slot) + ' ' + dm(p.day), ('Chủ đề: ' + q.topic + ' · Người đọc nhận được: ' + (gt || '(không ghi)') + ' · Bài: ' + q.text).slice(0, 3000));
+      const all1 = (bad.length ? '[viết lại vì ' + bad.join('; ') + '] ' : '[giữ] ') + (valueMiss(q.text, gt, p.slot !== 'toi').join('; ') || 'đạt') + ' · Người đọc nhận được: ' + (gt || '(không ghi)') + ' · ' + q.text;
+      for (let k = 0; k * 280 < all1.length && k < 10; k++) await run(x.db, "INSERT INTO logs (time, by_name, what, ref, name, result, note) VALUES (?, 'Hệ thống', 'Bài Zalo', '-', '', ?, ?)", Date.now() + k, 'Đọc duyệt ' + (SLOT_NAME[p.slot] || p.slot).toLowerCase() + ' ' + dm(p.day) + ' (' + (k + 1) + ')', all1.slice(k * 280, k * 280 + 280));
     } catch (e) { console.error('zValueMig', id, e.message); L.err[id] = (L.err[id] || 0) + 1; if (L.err[id] < 3) break; } // AI lỗi: lượt sau thử lại, tối đa 3 lần rồi giữ bài cũ
     L.ids.shift();
   }

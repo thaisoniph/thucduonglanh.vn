@@ -41,7 +41,7 @@ aiReply = body => {
     const ids = [...ask.matchAll(/^- (\d{8}_(?:sang|toi)) · /gm)].map(m => m[1]);
     return 'Đây là kế hoạch:\n' + JSON.stringify(ids.map((id, i) => ({ id, f: i % 3 === 0 ? 'BOFU' : 'TOFU', topic: 'Chủ đề ' + id, idea: 'Góc ' + i, cta: 'Mời bình luận', g: 'me-bim', tn: 'Muốn A ↔ ngại B', sp: i % 2 ? 'tra-hoa-tan-dilvang-dinh-lang-che-vang' : 'khong-co' })));
   }
-  return 'CHỦ ĐỀ: Bài thử\nNHÓM KHÁCH: Mẹ sau sinh, mẹ bỉm\nISSUE: x\nTENSION: a ↔ b\nINSIGHT: tôi\nIDEA: y\nSẢN PHẨM: không\nẢNH: không\n---\n**BÀI THỬ**\nNội dung bài thử.';
+  return 'CHỦ ĐỀ: Bài thử\nGIÁ TRỊ: Biết một mẹo nhỏ để thử\nNHÓM KHÁCH: Mẹ sau sinh, mẹ bỉm\nISSUE: x\nTENSION: a ↔ b\nINSIGHT: tôi\nIDEA: y\nSẢN PHẨM: không\nẢNH: không\n---\n**BÀI THỬ**\nNội dung bài thử. ' + 'một mẹo nhỏ dễ làm '.repeat(25); // đủ dài để qua tự kiểm valueMiss (zgiatri.js)
 };
 
 const now = Date.now(), today = fmtDate(now, 'yyyyMMdd');
