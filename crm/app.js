@@ -7037,7 +7037,7 @@
       if (!o.refPhone && !o.partner) return;
       x.n++; x.rev += t;
       if (o.refPhone) { x.fr++; x.frRev += t; x.off += o.discount || 0; var w = x.who[o.refPhone] || (x.who[o.refPhone] = { n: 0, v: 0 }); w.n++; w.v += t; }
-      if (o.partner) { x.ctv++; x.ctvRev += t; var cm = Math.max(0, Math.round((t - (o.shipping || 0)) * (o.pRate || 0) / 100)); x.comm += cm; var c = x.ctvs[o.partner] || (x.ctvs[o.partner] = { n: 0, v: 0, cm: 0 }); c.n++; c.v += t; c.cm += cm; }
+      if (o.partner) { x.ctv++; x.ctvRev += t; var cm = Math.max(0, Math.round((t - (o.shipping || 0) - (o.pOff || 0)) * (o.pRate || 0) / 100)); x.comm += cm; var c = x.ctvs[o.partner] || (x.ctvs[o.partner] = { n: 0, v: 0, cm: 0 }); c.n++; c.v += t; c.cm += cm; }
     });
     x.newN = Object.keys(nw).length; x.newRef = Object.keys(nr).length; x.pct = x.all ? pct(x.n, x.all) : 0; x.revPct = x.allRev ? pct(x.rev, x.allRev) : 0; x.newPct = x.newN ? pct(x.newRef, x.newN) : null;
     rbData(); x.sb = ((S._rb && S._rb.pays) || []).reduce(function (a, p) { return p.at >= R[0] && p.at < R[1] ? a + p.amount : a; }, 0); // 🌱 thưởng sale khách mới nhờ giới thiệu (sổ ref_pay)
@@ -18959,7 +18959,7 @@
           '<div class="acts"><button class="btn pri" data-ptok="' + a.id + '">✅ Duyệt</button><button class="btn ghost" data-ptno="' + a.id + '">Từ chối</button></div></div>'; }).join('') + '</div>';
       if (!j.list.length) h += empty('Chưa có CTV nào. Bấm ＋ Thêm CTV, hoặc gửi trang thucduonglanh.vn/cong-tac-vien/ để người muốn làm CTV tự đăng ký.');
       else h += '<div class="list">' + j.list.map(function (p, i) {
-        return '<div class="card"' + (p.active ? '' : ' style="opacity:.6"') + '><div class="r1"><b>' + esc(p.name) + '</b><span class="small">' + esc(p.kind) + ' · ' + p.rate + '%</span>' + (p.active ? '' : '<span class="small muted">· tạm dừng</span>') + '</div>' +
+        return '<div class="card"' + (p.active ? '' : ' style="opacity:.6"') + '><div class="r1"><b>' + esc(p.name) + '</b><span class="small">' + esc(p.kind) + ' · ' + p.rate + '%' + (p.skip ? ' (trừ ' + esc(p.skip) + ')' : '') + '</span>' + (p.active ? '' : '<span class="small muted">· tạm dừng</span>') + '</div>' +
           '<div class="small muted" style="margin:4px 0">🔗 thucduonglanh.vn/?ref=' + esc(p.code) + (p.vcode ? ' · 🎟 mã ' + esc(p.vcode) : '') + (p.phone ? ' · ' + fPhone(p.phone) : '') + '</div>' +
           ((p.warn || []).length ? '<div class="small pt-warn">' + p.warn.map(function (w) { return (/^⚠️/.test(w) ? '' : '⚠️ ') + esc(w); }).join('<br>') + '<br><i>Xem kỹ trước khi trả hoa hồng (💰 Đơn & đối soát).</i></div>' : '') +
           '<div class="small">👥 ' + p.cust + ' khách · 🛒 ' + p.n + ' đơn · ' + moneyShort(p.sales) + ' tiền hàng<br>💰 Đủ điều kiện trả: <b>' + money(p.ready) + '</b> (' + p.readyN + ' đơn) · chờ giao / đổi trả: ' + money(p.wait) + ' · đã trả: ' + money(p.paid) + '</div>' +
@@ -18985,7 +18985,7 @@
     function ptView(p) { return 'https://thucduonglanh.vn/ctv/#' + p.viewKey; }
     function ptMsg(p) {
       return 'Chào ' + p.name + ', đây là link giới thiệu riêng của bạn với Thực Dưỡng Lành: https://thucduonglanh.vn/?ref=' + p.code + (p.vcode ? '\nMã giảm giá cho khách mới của bạn: ' + p.vcode + ' (khách nhập ở trang thanh toán, hoặc dùng link https://thucduonglanh.vn/?uudai=' + p.vcode + '&ref=' + p.code + ')' : '') +
-        '\nKhách mới đặt qua link / mã này: bạn nhận ' + p.rate + '% tiền hàng cho mọi đơn của khách trong ' + D.j.cfg.months + ' tháng. Hoa hồng tính khi đơn đã giao và qua 7 ngày đổi trả, đối soát cuối tháng.' + (p.viewKey ? '\nXem khách, đơn và hoa hồng của bạn bất cứ lúc nào (link riêng, đừng gửi người khác): ' + ptView(p) : '') +
+        '\nKhách mới đặt qua link / mã này: bạn nhận ' + p.rate + '% tiền hàng' + (p.skip ? ' (trừ ' + p.skip + ')' : '') + ' cho mọi đơn của khách trong ' + D.j.cfg.months + ' tháng. Hoa hồng tính khi đơn đã giao và qua 7 ngày đổi trả, đối soát cuối tháng.' + (p.viewKey ? '\nXem khách, đơn và hoa hồng của bạn bất cứ lúc nào (link riêng, đừng gửi người khác): ' + ptView(p) : '') +
         '\nLưu ý khi đăng bài: chỉ nói đúng công dụng trên bao bì / hồ sơ công bố, không dùng các từ "chữa", "điều trị", "khỏi bệnh", và ghi rõ "sản phẩm không phải là thuốc, không có tác dụng thay thế thuốc chữa bệnh".';
     }
     function form(p) {
@@ -18999,9 +18999,10 @@
         '<div class="row2c"><label class="f"><span>Số điện thoại</span><input type="tel" id="ptPhone" value="' + esc(p.phone) + '"></label><label class="f"><span>Email</span><input type="email" id="ptEmail" value="' + esc(p.email) + '"></label></div>' +
         '<div class="row2c"><label class="f"><span>Tài khoản nhận tiền (ngân hàng, số TK, tên)</span><input type="text" id="ptBank" value="' + esc(p.bank) + '"></label><label class="f"><span>Số CCCD (để khấu trừ thuế)</span><input type="text" id="ptId" value="' + esc(p.idno) + '"></label></div>' +
         '<label class="f"><span>Ghi chú</span><input type="text" id="ptNote" value="' + esc(p.note) + '" maxlength="300"></label>' +
+        (BR_OFF.length ? '' : '<label class="switch"><input type="checkbox" id="ptXd"' + (p.skip ? ' checked' : '') + '> 🚫 Không tính hoa hồng xì dầu</label><br>') +
         '<label class="switch"><input type="checkbox" id="ptAct"' + (p.active ? ' checked' : '') + '> Đang hợp tác</label>' +
         (isNew ? '' : '<br><label class="switch"><input type="checkbox" id="ptNk"> 🔐 Đổi link xem hoa hồng (link cũ hết dùng được, dùng khi CTV lỡ gửi link cho người khác)</label>') +
-        (isNew ? '' : '<p class="small muted">Đổi % hoa hồng chỉ áp dụng cho đơn mới, đơn đã ghi giữ % cũ. Mã giảm giá đang có: điền lại % giảm khi lưu, để trống ô % là tắt mã.</p>') +
+        (isNew ? '' : '<p class="small muted">Đổi % hoa hồng hoặc ô xì dầu chỉ áp dụng cho đơn mới, đơn đã ghi giữ cách tính cũ. Mã giảm giá đang có: điền lại % giảm khi lưu, để trống ô % là tắt mã.</p>') +
         '<div class="steps" style="margin-top:12px"><button class="btn pri" id="ptSave">' + (isNew ? 'Thêm CTV' : 'Lưu') + '</button><button class="btn ghost" id="ptBack">Quay lại</button></div>' +
         (isNew ? '' : '<details class="p-edit" style="margin-top:12px"><summary>＋ Gắn khách cho CTV này</summary><div class="box" style="margin:8px 0 0"><p class="small muted" style="margin:0 0 8px">Khách mới đặt qua điện thoại / Zalo nhưng do CTV giới thiệu: nhập số khách (đã có đơn trong CRM). Tính từ đơn đầu tiên của khách.</p><input type="tel" id="ptClPh" placeholder="Số điện thoại khách"><button class="btn" id="ptCl" style="margin-top:8px">Gắn khách</button></div></details>');
       $('#ptKind', m).value = p.kind;
@@ -19009,7 +19010,7 @@
       $('#ptSave', m).onclick = function () {
         var b = this; b.disabled = true;
         api('partner_save', { isNew: isNew, code: $('#ptCode', m).value || $('#ptName', m).value, name: $('#ptName', m).value, kind: $('#ptKind', m).value, rate: $('#ptRate', m).value.trim() === '' ? '' : parseFloat($('#ptRate', m).value.replace(',', '.')),
-          vcode: $('#ptVc', m).value.trim(), vpct: parseFloat($('#ptVp', m).value.replace(',', '.')) || 0, phone: $('#ptPhone', m).value.trim(), email: $('#ptEmail', m).value.trim(), bank: $('#ptBank', m).value.trim(), idno: $('#ptId', m).value.trim(), note: $('#ptNote', m).value.trim(), active: $('#ptAct', m).checked, newKey: !!($('#ptNk', m) && $('#ptNk', m).checked) })
+          vcode: $('#ptVc', m).value.trim(), vpct: parseFloat($('#ptVp', m).value.replace(',', '.')) || 0, phone: $('#ptPhone', m).value.trim(), email: $('#ptEmail', m).value.trim(), bank: $('#ptBank', m).value.trim(), idno: $('#ptId', m).value.trim(), note: $('#ptNote', m).value.trim(), active: $('#ptAct', m).checked, noXd: $('#ptXd', m) ? $('#ptXd', m).checked : undefined, newKey: !!($('#ptNk', m) && $('#ptNk', m).checked) })
           .then(function (j) { done(j); toast(isNew ? 'Đã thêm – bấm 📋 Tin gửi CTV để gửi link' : 'Đã lưu'); }, function (e) { fail(e); b.disabled = false; });
       };
       if ($('#ptCl', m)) $('#ptCl', m).onclick = function () { var b = this; b.disabled = true; api('partner_claim', { code: p.code, phone: $('#ptClPh', m).value.trim() }).then(function (j) { D.j = j; toast('Đã gắn khách cho ' + p.name); b.disabled = false; $('#ptClPh', m).value = ''; }, function (e) { fail(e); b.disabled = false; }); };
@@ -19021,10 +19022,10 @@
         var st = function (o) { return o.void ? 'huỷ / hoàn' : o.paid ? '✅ đã trả' : o.ready ? '💰 đủ điều kiện' : '⏳ chờ giao / đổi trả'; };
         box().innerHTML = '<p style="margin:0 0 8px"><b>' + esc(p.name) + '</b> · ' + L.length + ' đơn</p>' +
           (rd.length ? '<div class="notice">Đủ điều kiện trả: <b>' + rd.length + ' đơn · ' + money(sum) + '</b>' + (tax ? ' · trừ thuế TNCN 10%: ' + money(tax) + ' → chuyển <b>' + money(sum - tax) + '</b>' : '') + (p.bank ? '<br>🏦 ' + esc(p.bank) : '<br>⚠️ Chưa có tài khoản nhận tiền (✏️ Sửa để thêm)') + '</div><div class="steps" style="margin:8px 0"><button class="btn pri" id="ptPay">✅ Đã chuyển tiền ' + rd.length + ' đơn này</button><button class="btn" id="ptRep">📋 Copy bảng đối soát gửi CTV</button></div>' : '<p class="small muted">Chưa có đơn đủ điều kiện trả.</p><button class="btn" id="ptRep" style="margin-bottom:8px">📋 Copy bảng đối soát gửi CTV</button>') +
-          '<div class="small">' + (L.length ? L.map(function (o) { return fDate(o.time) + ' · ' + esc(o.who) + ' · ' + money(o.goods) + ' · ' + o.rate + '% = <b>' + money(o.comm) + '</b> · ' + esc(o.status) + ' · ' + st(o); }).join('<br>') : 'Chưa có đơn.') + '</div>' +
+          '<div class="small">' + (L.length ? L.map(function (o) { return fDate(o.time) + ' · ' + esc(o.who) + ' · ' + money(o.goods) + (o.off ? ' (trừ ' + esc(o.offName) + ' ' + money(o.off) + ')' : '') + ' · ' + o.rate + '% = <b>' + money(o.comm) + '</b> · ' + esc(o.status) + ' · ' + st(o); }).join('<br>') : 'Chưa có đơn.') + '</div>' +
           '<div class="steps" style="margin-top:12px"><button class="btn ghost" id="ptBack">Quay lại</button></div>';
         $('#ptBack', m).onclick = list;
-        $('#ptRep', m).onclick = function () { copy('Đối soát hoa hồng – ' + p.name + ' (' + fDate(Date.now()) + ')\n' + L.map(function (o) { return fDate(o.time) + ' | ' + o.who + ' | tiền hàng ' + money(o.goods) + ' | ' + o.rate + '% = ' + money(o.comm) + ' | ' + st(o); }).join('\n') + '\nĐủ điều kiện trả: ' + money(sum) + (tax ? ' − thuế TNCN 10% ' + money(tax) + ' = ' + money(sum - tax) : '')).then(function () { toast('Đã copy – dán vào Zalo gửi CTV'); }); };
+        $('#ptRep', m).onclick = function () { copy('Đối soát hoa hồng – ' + p.name + ' (' + fDate(Date.now()) + ')\n' + L.map(function (o) { return fDate(o.time) + ' | ' + o.who + ' | tiền hàng ' + money(o.goods) + (o.off ? ' (trừ ' + o.offName + ' ' + money(o.off) + ')' : '') + ' | ' + o.rate + '% = ' + money(o.comm) + ' | ' + st(o); }).join('\n') + '\nĐủ điều kiện trả: ' + money(sum) + (tax ? ' − thuế TNCN 10% ' + money(tax) + ' = ' + money(sum - tax) : '')).then(function () { toast('Đã copy – dán vào Zalo gửi CTV'); }); };
         if ($('#ptPay', m)) $('#ptPay', m).onclick = function () {
           if (!confirm('Xác nhận đã chuyển ' + money(sum - tax) + ' cho ' + p.name + '? Các đơn này sẽ ghi là đã trả.')) return; var b = this; b.disabled = true;
           api('partner_pay', { code: p.code, ids: rd.map(function (o) { return o.id; }) }).then(function (j2) { D.j = j2; toast('Đã ghi trả ' + money(j2.paid.net)); orders(p); }, function (e) { fail(e); b.disabled = false; });

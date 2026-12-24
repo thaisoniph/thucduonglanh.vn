@@ -51,6 +51,8 @@ export async function partnerSchema(db) {
   const add = async (t, cols) => { const have = (await all(db, `PRAGMA table_info(${t})`)).map(r => r.name); for (const [c, d] of cols) if (!have.includes(c)) { try { await run(db, `ALTER TABLE ${t} ADD COLUMN ${c} ${d}`); } catch (e) { } } };
   await add('orders', [['partner', "TEXT DEFAULT ''"], ['partner_rate', 'REAL DEFAULT 0'], ['paid_out', 'INTEGER DEFAULT 0'], ['ref_phone', "TEXT DEFAULT ''"], ['ref_gift', "TEXT DEFAULT ''"]]);
   await add('customers', [['partner', "TEXT DEFAULT ''"], ['partner_at', 'INTEGER']]);
+  await add('partners', [['skip', "TEXT DEFAULT ''"]]); // 24/12/2026: món không tính hoa hồng (COMM_SKIP), chốt vào orders.partner_skip lúc gắn CTV như partner_rate
+  await add('orders', [['partner_skip', "TEXT DEFAULT ''"]]);
   await add('partners', [['view_key', "TEXT DEFAULT ''"]]); // link bí mật CTV tự xem hoa hồng: thucduonglanh.vn/ctv/#<view_key>
   await add('vouchers', [['ref_phone', "TEXT DEFAULT ''"], ['partner', "TEXT DEFAULT ''"], ['new_only', 'INTEGER DEFAULT 0']]);
   await add('orders', [['ref_told', 'INTEGER DEFAULT 0']]); // đã báo khách voucher cảm ơn tự động
@@ -59,6 +61,10 @@ export async function partnerSchema(db) {
   if (!(await first(db, "SELECT v FROM kv WHERE k = 'rt_ctv_mig'"))) { // 30/10/2026: mốc mời CTV cũ ghi tier = ctvN (5) → 1000 + 5, vì nay 5 người cũng là 1 mốc quà
     await run(db, 'UPDATE OR IGNORE ref_tiers SET tier = ? + tier WHERE tier = 5', CTV_T);
     await run(db, "INSERT INTO kv (k, v) VALUES ('rt_ctv_mig', '1') ON CONFLICT(k) DO NOTHING");
+  }
+  if (!(await first(db, "SELECT v FROM kv WHERE k = 'pskip_mig'"))) { // 24/12/2026 anh Sơn "Loại xì dầu": đối tác hoa hồng 20% không tính xì dầu (lãi mỏng); đối tác khác giữ nguyên
+    await run(db, "UPDATE partners SET skip = 'xi-dau' WHERE code = 'hotdeal'");
+    await run(db, "INSERT INTO kv (k, v) VALUES ('pskip_mig', '1') ON CONFLICT(k) DO NOTHING");
   }
   // 🌱 sale được ghi công khách mới nhờ khách cũ giới thiệu (30/10/2026): 1 dòng / khách mới. ok_at = lúc đủ điều kiện thưởng, void = 1 không thưởng (trùng địa chỉ người giới thiệu)
   await run(db, `CREATE TABLE IF NOT EXISTS ref_sale (phone TEXT PRIMARY KEY, sale TEXT DEFAULT '', ref_phone TEXT DEFAULT '', at INTEGER, src TEXT DEFAULT '', amount INTEGER DEFAULT 0, ok_at INTEGER, order_id TEXT DEFAULT '', void INTEGER DEFAULT 0, by_name TEXT DEFAULT '')`);
@@ -80,7 +86,9 @@ export async function partnerSchema(db) {
 export async function partnerFill(x) {
   const cfg = await partnerCfg(x), win = Math.round(cfg.months * 30.44 * DAY);
   await run(x.db, `UPDATE orders SET partner = (SELECT c.partner FROM customers c WHERE c.phone = orders.phone),
-      partner_rate = coalesce((SELECT p.rate FROM customers c JOIN partners p ON p.code = c.partner WHERE c.phone = orders.phone), ?)
+      partner_rate = coalesce((SELECT p.rate FROM customers c JOIN partners p ON p.code = c.partner WHERE c.phone = orders.phone), ?),
+      partner_skip = coalesce((SELECT CASE WHEN coalesce(p.skip, '') != '' AND EXISTS (SELECT 1 FROM vouchers v WHERE v.code = orders.voucher AND coalesce(orders.voucher, '') != '' AND instr(coalesce(v.skip, ''), p.skip) > 0) THEN p.skip || '+vc' ELSE p.skip END
+        FROM customers c JOIN partners p ON p.code = c.partner WHERE c.phone = orders.phone), '')
     WHERE coalesce(partner, '') = '' AND EXISTS (SELECT 1 FROM customers c WHERE c.phone = orders.phone AND coalesce(c.partner, '') != '' AND c.partner_at IS NOT NULL
       AND orders.time >= c.partner_at - 3600000 AND orders.time <= c.partner_at + ?)`, cfg.rate, win);
 }
@@ -363,7 +371,25 @@ function payAt(o) {
   const t = Number(o && o.time) || Date.now(), d = new Date(t + 7 * 3600e3), cut = Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1) - 7 * 3600e3 + PAY_CUT * DAY;
   return Date.now() < cut ? t : Date.now(); // ghi sau khi đã chốt lương tháng đó (vd quản lý duyệt muộn) → không lùi về tháng đã chốt
 }
-const comm = o => Math.max(0, Math.round(((Number(o.total) || 0) - (Number(o.shipping) || 0)) * (Number(o.partner_rate) || 0) / 100));
+/** 🚫 Món không tính hoa hồng CTV (24/12/2026, anh Sơn: xì dầu lãi mỏng, 20% là gần hết lãi). Bật từng CTV: partners.skip, chốt vào đơn ở orders.partner_skip
+ *  ('xi-dau+vc' = mã ưu đãi của đơn cũng không giảm cho món đó → tiền giảm thuộc hết về món khác). Nhận theo ĐẦU tên dòng hàng: đơn web "Xì Dầu 2S…", sale gõ "xì dầu", "Nước tương".
+ *  Set quà có xì dầu bên trong là sản phẩm riêng (như vouchers.skip), vẫn tính hoa hồng. */
+const COMM_SKIP = { 'xi-dau': { name: 'xì dầu', re: /^((combo|chai|loc|thung|hop|\d+) )*(xi ?dau|nuoc tuong|2s( |$))/ } };
+export function skipName(v) { const s = COMM_SKIP[String(v || '').split('+')[0]]; return s ? s.name : ''; }
+const goodsOf = o => (Number(o.total) || 0) - (Number(o.shipping) || 0);
+/** Phần tiền hàng không tính hoa hồng. Giảm giá / Hạ COD chia đều theo tiền từng dòng; hàng tặng (🎁) không tính. */
+export function skipOff(o) {
+  const sk = String(o.partner_skip || ''), S = COMM_SKIP[sk.split('+')[0]], goods = Math.max(0, goodsOf(o)); if (!S || !goods) return 0;
+  let all = 0, xd = 0, n = 0, nx = 0;
+  String(o.items || '').split('\n').forEach(l => {
+    const m = /^🎁/.test(l) ? null : l.match(/^(.*) x\d+ = ([\d.]+)/); if (!m) return;
+    const v = Number(m[2].replace(/\./g, '')) || 0, hit = S.re.test(nrm(m[1].split(' (')[0]).trim()); n++; all += v; if (hit) { nx++; xd += v; }
+  });
+  if (!nx) return 0; if (nx === n) return goods; if (!xd) return 0;
+  const less = /\+vc$/.test(sk) ? Math.min(Number(o.discount) || 0, Math.max(0, all - goods), all - xd) : 0; // tiền giảm của mã chỉ dành cho món khác
+  return Math.min(goods, Math.round(goods * xd / (all - less)));
+}
+const comm = o => Math.max(0, Math.round((goodsOf(o) - skipOff(o)) * (Number(o.partner_rate) || 0) / 100));
 function mask(name, phone) {
   const n = String(name || '').trim().split(/\s+/).filter(Boolean).map(w => w[0] + '***').join(' ');
   return (n || 'Khách') + ' · ' + String(phone || '').slice(0, 3) + '****' + String(phone || '').slice(-3);
@@ -372,7 +398,7 @@ async function pList(x) {
   await partnerFill(x);
   for (const p of await all(x.db, "SELECT code FROM partners WHERE coalesce(view_key, '') = ''")) await run(x.db, 'UPDATE partners SET view_key = ? WHERE code = ?', randHex(12), p.code);
   const ps = await all(x.db, 'SELECT p.*, (SELECT v.value FROM vouchers v WHERE v.code = p.vcode AND v.active = 1) AS vpct FROM partners p ORDER BY p.active DESC, p.created');
-  const os = await all(x.db, "SELECT id, phone, status, total, shipping, partner, partner_rate, paid_out, time, ship_at, received_at FROM orders WHERE coalesce(partner, '') != ''");
+  const os = await all(x.db, "SELECT id, phone, status, total, shipping, items, discount, partner, partner_rate, partner_skip, paid_out, time, ship_at, received_at FROM orders WHERE coalesce(partner, '') != ''");
   const pays = await all(x.db, 'SELECT * FROM partner_pay ORDER BY id DESC LIMIT 200');
   const st = {};
   os.forEach(o => {
@@ -395,7 +421,7 @@ async function pList(x) {
   const apps = await all(x.db, "SELECT * FROM partner_apps WHERE st = 'new' OR done_at > ? ORDER BY st = 'new' DESC, id DESC LIMIT 60", Date.now() - 30 * DAY);
   return {
     ok: true, cfg: await partnerCfg(x), refs, apps: apps.map(a => ({ warn: staffHit(staff, a), id: a.id, at: a.at, name: a.name, phone: a.phone, email: a.email, area: a.area, channel: a.channel, bank: a.bank, note: a.note, src: a.src, st: a.st, code: a.code, doneAt: a.done_at, doneBy: a.done_by, reason: a.reason })),
-    list: ps.map(p => { const s = st[p.code] || { cust: {}, n: 0, sales: 0, ready: 0, readyN: 0, wait: 0, waitN: 0, paid: 0 }; return { code: p.code, name: p.name, phone: p.phone, email: p.email, kind: p.kind, rate: p.rate, bank: p.bank, idno: p.idno, note: p.note, vcode: p.vcode, vpct: p.vpct || '', viewKey: p.view_key || '', warn: flag[p.code] || [], active: !!p.active, created: p.created, by: p.by_name, cust: Object.keys(s.cust).length, n: s.n, sales: s.sales, ready: s.ready, readyN: s.readyN, wait: s.wait, waitN: s.waitN, paid: s.paid }; }),
+    list: ps.map(p => { const s = st[p.code] || { cust: {}, n: 0, sales: 0, ready: 0, readyN: 0, wait: 0, waitN: 0, paid: 0 }; return { code: p.code, name: p.name, phone: p.phone, email: p.email, kind: p.kind, rate: p.rate, skip: skipName(p.skip), bank: p.bank, idno: p.idno, note: p.note, vcode: p.vcode, vpct: p.vpct || '', viewKey: p.view_key || '', warn: flag[p.code] || [], active: !!p.active, created: p.created, by: p.by_name, cust: Object.keys(s.cust).length, n: s.n, sales: s.sales, ready: s.ready, readyN: s.readyN, wait: s.wait, waitN: s.waitN, paid: s.paid }; }),
     pays: pays.map(p => ({ id: p.id, code: p.code, at: p.at, amount: p.amount, tax: p.tax, net: p.net, n: p.n, note: p.note, by: p.by_name }))
   };
 }
@@ -439,23 +465,24 @@ async function pSave(x, u, d, log, staffNames) {
     if (vcode && vcode !== want) await run(x.db, 'UPDATE vouchers SET active = 0 WHERE code = ? AND partner = ?', vcode, code);
     vcode = want;
   } else if (vcode) { await run(x.db, 'UPDATE vouchers SET active = 0 WHERE code = ? AND partner = ?', vcode, code); vcode = ''; }
-  const row = [name, phone, String(d.email || '').trim().slice(0, 120), d.kind === 'Đối tác' ? 'Đối tác' : 'CTV', rate, String(d.bank || '').slice(0, 200), String(d.idno || '').slice(0, 30), String(d.note || '').slice(0, 300), vcode, d.active === false ? 0 : 1];
-  if (old) await run(x.db, 'UPDATE partners SET name = ?, phone = ?, email = ?, kind = ?, rate = ?, bank = ?, idno = ?, note = ?, vcode = ?, active = ? WHERE code = ?', ...row, code);
-  else await run(x.db, 'INSERT INTO partners (name, phone, email, kind, rate, bank, idno, note, vcode, active, code, created, by_name) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', ...row, code, Date.now(), u.name);
+  const skip = d.noXd == null ? (old ? old.skip || '' : '') : d.noXd ? 'xi-dau' : ''; // CRM bản cũ không gửi → giữ nguyên
+  const row = [name, phone, String(d.email || '').trim().slice(0, 120), d.kind === 'Đối tác' ? 'Đối tác' : 'CTV', rate, String(d.bank || '').slice(0, 200), String(d.idno || '').slice(0, 30), String(d.note || '').slice(0, 300), vcode, d.active === false ? 0 : 1, skip];
+  if (old) await run(x.db, 'UPDATE partners SET name = ?, phone = ?, email = ?, kind = ?, rate = ?, bank = ?, idno = ?, note = ?, vcode = ?, active = ?, skip = ? WHERE code = ?', ...row, code);
+  else await run(x.db, 'INSERT INTO partners (name, phone, email, kind, rate, bank, idno, note, vcode, active, skip, code, created, by_name) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', ...row, code, Date.now(), u.name);
   if (old && d.newKey) await run(x.db, 'UPDATE partners SET view_key = ? WHERE code = ?', randHex(12), code); // link cũ hết dùng được
-  await log(x, u, old ? 'Sửa CTV' : 'Thêm CTV', code, name, rate + '%' + (vcode ? ' · mã ' + vcode : '') + (row[9] ? '' : ' · tạm dừng'), '');
+  await log(x, u, old ? 'Sửa CTV' : 'Thêm CTV', code, name, rate + '%' + (vcode ? ' · mã ' + vcode : '') + (skip ? ' · trừ ' + skipName(skip) : '') + (row[9] ? '' : ' · tạm dừng'), '');
   return pList(x);
 }
 async function pOrders(x, code) {
   await partnerFill(x);
   const p = await first(x.db, 'SELECT * FROM partners WHERE code = ?', code); if (!p) return { ok: false, error: 'Không tìm thấy CTV.' };
-  const os = await all(x.db, "SELECT id, phone, name, status, total, shipping, partner_rate, paid_out, time, ship_at, received_at FROM orders WHERE partner = ? ORDER BY time DESC LIMIT 1000", code);
-  return { ok: true, list: os.map(o => ({ id: o.id, who: mask(o.name, o.phone), phone: o.phone, time: o.time, status: o.status, goods: (Number(o.total) || 0) - (Number(o.shipping) || 0), rate: o.partner_rate, comm: isVoid(o.status) ? 0 : comm(o), ready: !isVoid(o.status) && !o.paid_out && ready(o), paid: o.paid_out || 0, void: isVoid(o.status) })) };
+  const os = await all(x.db, "SELECT id, phone, name, status, total, shipping, items, discount, partner_rate, partner_skip, paid_out, time, ship_at, received_at FROM orders WHERE partner = ? ORDER BY time DESC LIMIT 1000", code);
+  return { ok: true, list: os.map(o => ({ id: o.id, who: mask(o.name, o.phone), phone: o.phone, time: o.time, status: o.status, goods: goodsOf(o), off: skipOff(o), offName: skipName(o.partner_skip), rate: o.partner_rate, comm: isVoid(o.status) ? 0 : comm(o), ready: !isVoid(o.status) && !o.paid_out && ready(o), paid: o.paid_out || 0, void: isVoid(o.status) })) };
 }
 async function pPay(x, u, d, log) {
   const code = String(d.code || ''), ids = (Array.isArray(d.ids) ? d.ids : []).map(String).slice(0, 500);
   if (!ids.length) return { ok: false, error: 'Chưa chọn đơn nào.' };
-  const os = (await all(x.db, "SELECT rid, id, status, total, shipping, partner_rate, paid_out, time, ship_at, received_at FROM orders WHERE partner = ? AND id IN (SELECT value FROM json_each(?))", code, JSON.stringify(ids))).filter(o => !o.paid_out && !isVoid(o.status) && ready(o));
+  const os = (await all(x.db, "SELECT rid, id, status, total, shipping, items, discount, partner_rate, partner_skip, paid_out, time, ship_at, received_at FROM orders WHERE partner = ? AND id IN (SELECT value FROM json_each(?))", code, JSON.stringify(ids))).filter(o => !o.paid_out && !isVoid(o.status) && ready(o));
   if (!os.length) return { ok: false, error: 'Các đơn đã chọn chưa đủ điều kiện (đã giao + qua 7 ngày) hoặc đã trả rồi.' };
   // 25/11/2026 (rà soát bảo mật): giữ đơn trước bằng 1 câu lệnh (chỉ đơn chưa trả) rồi mới ghi phiếu chi – bấm 2 lần / mạng gửi lại không còn ra 2 phiếu cho cùng đơn
   const mk = -(1 + Math.floor(Math.random() * 2e9)), got = new Set((await all(x.db, 'UPDATE orders SET paid_out = ? WHERE rid IN (SELECT value FROM json_each(?)) AND coalesce(paid_out, 0) = 0 RETURNING rid', mk, JSON.stringify(os.map(o => o.rid)))).map(r => r.rid));
@@ -537,12 +564,12 @@ export async function ctvMe(x, d) {
   const vc = p.vcode ? await first(x.db, 'SELECT value FROM vouchers WHERE code = ? AND active = 1', p.vcode) : null;
   const custs = {}; L.filter(live).forEach(o => { custs[o.phone] = 1; });
   return {
-    ok: true, name: p.name, kind: p.kind, active: !!p.active, code: p.code, rate: p.rate, months: cfg.months, vcode: vc ? p.vcode : '', vpct: vc ? vc.value : 0,
+    ok: true, name: p.name, kind: p.kind, active: !!p.active, code: p.code, rate: p.rate, skip: skipName(p.skip), months: cfg.months, vcode: vc ? p.vcode : '', vpct: vc ? vc.value : 0,
     bank: p.bank ? String(p.bank).replace(/\d(?=\d{4})/g, '•') : '',
     cust: Object.keys(custs).length, n: cnt(live), sales: L.filter(live).reduce((s, o) => s + o.goods, 0),
     ready: sum(o => o.ready), readyN: cnt(o => o.ready), wait: sum(o => live(o) && !o.paid && !o.ready), waitN: cnt(o => live(o) && !o.paid && !o.ready),
     paid: pays.reduce((s, q) => s + (q.net || 0), 0), taxFrom: TAX_FROM, taxPct: TAX_PCT,
-    orders: L.slice(0, 300).map(o => ({ who: o.who.split(' · ')[0], time: o.time, goods: o.goods, rate: o.rate, comm: o.comm, st: o.void ? 'void' : o.paid ? 'paid' : o.ready ? 'ready' : 'wait', status: o.status })),
+    orders: L.slice(0, 300).map(o => ({ who: o.who.split(' · ')[0], time: o.time, goods: o.goods, off: o.off, offName: o.offName, rate: o.rate, comm: o.comm, st: o.void ? 'void' : o.paid ? 'paid' : o.ready ? 'ready' : 'wait', status: o.status })),
     pays: pays.map(q => ({ at: q.at, net: q.net, tax: q.tax, n: q.n }))
   };
 }
