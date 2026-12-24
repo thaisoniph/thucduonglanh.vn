@@ -7,16 +7,16 @@
   "order": 1,
   "badge": "Bán chạy",
   "sku": "TDL-BADD",
-  "price": 450000,
-  "regular_price": null,
-  "web_discount": 0,
+  "price": 399000,
+  "regular_price": 450000,
+  "web_discount": 25,
   "unit": "",
   "variants": [
     {
       "name": "Hộp 500g (20 gói x 25g)",
-      "price": 450000,
-      "regular_price": null,
-      "web_discount": null,
+      "price": 399000,
+      "regular_price": 450000,
+      "web_discount": 25,
       "servings": 20
     },
     {
@@ -27,23 +27,16 @@
       "servings": 5
     },
     {
-      "name": "Combo 2 hộp 500g",
-      "price": 799000,
-      "regular_price": 900000,
-      "web_discount": null,
-      "servings": 40
-    },
-    {
       "name": "Mua 3 tặng 1",
       "price": 1350000,
-      "regular_price": 1800000,
-      "web_discount": null,
+      "regular_price": 2250000,
+      "web_discount": 15,
       "servings": 80
     },
     {
-      "name": "Mua 5 tặng 2",
-      "price": 2250000,
-      "regular_price": 3150000,
+      "name": "Thùng 12 hộp",
+      "price": 3300000,
+      "regular_price": 5400000,
       "web_discount": null,
       "servings": 140
     }
@@ -141,6 +134,7 @@
     "bua-phu-tu-hat"
   ],
   "reviews": [],
+  "videos": [],
   "guarantee": "",
   "keywords": [
     "bữa sáng",
