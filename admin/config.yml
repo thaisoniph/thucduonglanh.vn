@@ -398,7 +398,7 @@ collections:
           - { label: "Mô tả (trang gói)", name: detail, i18n: true, widget: text, required: false }
           - { label: "Thông điệp ngắn (trang gói)", name: quote, i18n: true, widget: string, required: false }
       - { label: "Giá gói (đồng)", name: price, widget: number, value_type: int, hint: "Nên thấp hơn tổng giá mua lẻ trên web (đã giảm %) để khách thấy lợi khi mua gói. Web hiện cả 2 mức tiết kiệm." }
-      - { label: "Miễn phí vận chuyển", name: free_ship, widget: boolean, default: true, hint: "Bật: đơn có gói này được miễn phí ship." }
+      - { label: "Miễn phí vận chuyển", name: free_ship, widget: boolean, default: false, hint: "Bật: đơn có gói này được miễn phí ship dù chưa đủ mức chung (24/12/2026: miễn ship từ 500.000đ). Chỉ bật cho gói từ 500.000đ." }
       - { label: "Số ngày dùng hết gói", name: days, widget: number, value_type: int, required: false, hint: "CRM dùng để nhắc sale gọi khách trước khi dùng hết (ví dụ 10)." }
       - { label: "Giảm thêm khi đặt trên web (%)", name: web_discount, widget: number, value_type: int, min: 0, max: 90, required: false, hint: "Thường để trống (= không giảm thêm, vì giá gói đã là giá ưu đãi)." }
       - { label: "Nhãn nhỏ trên tiêu đề", name: eyebrow, i18n: true, widget: string, required: false, hint: "Thẻ gói ở trang chủ. Ví dụ: Gói khởi động. Có ô Tiêu đề lớn thì thẻ gói dùng bố cục mới (lợi ích, nút lớn)." }
@@ -855,7 +855,7 @@ collections:
               - { label: "Bật", name: enabled, widget: boolean, default: true }
               - { label: "Tên chương trình", name: name, widget: string, default: "Ngày Đôi Sống Lành" }
               - { label: "Miễn ship", name: free_ship, widget: boolean, default: true }
-              - { label: "Miễn ship cho đơn từ (đồng)", name: free_ship_min, widget: number, value_type: int, default: 150000, hint: "Tính theo tạm tính. 0 = miễn ship mọi đơn. Ngày thường vẫn là 300.000đ." }
+              - { label: "Miễn ship cho đơn từ (đồng)", name: free_ship_min, widget: number, value_type: int, default: 150000, hint: "Tính theo tạm tính. 0 = miễn ship mọi đơn. Ngày thường vẫn là 500.000đ." }
               - { label: "Quà 1: đơn từ (đồng)", name: gift_min, widget: number, value_type: int, default: 500000, hint: "Tính theo tạm tính (giá web, trước mã ưu đãi). 0 = không tặng quà 1." }
               - { label: "Không tính vào mức quà", name: gift_skip, widget: string, required: false, default: "xi-dau-2s-do-den-nguu-bang", hint: "Mã sản phẩm lãi mỏng (cách nhau dấu phẩy): tiền các sản phẩm này không cộng vào mức tặng quà (vẫn được miễn ship). 14/12/2026: Xì dầu giá vốn ~65–70% giá bán, cộng quà Ruốc thì đơn hoà vốn / lỗ." }
               - { label: "Quà 1: mã sản phẩm", name: gift_slug, widget: string, default: "ruoc-rong-bien-vi-suon-non", hint: "Tên file sản phẩm (vd ruoc-rong-bien-vi-suon-non, tra-hoa-tan-dilvang-dinh-lang-che-vang). Kho gói quy cách đầu tiên của sản phẩm." }

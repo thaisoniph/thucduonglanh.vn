@@ -336,7 +336,7 @@
     "account_no": "1064130558",
     "account_name": "CT TNHH TAP DOAN VITAGREEN NUTRITION"
   },
-  "free_ship_threshold": 300000,
+  "free_ship_threshold": 500000,
   "shipping_fee": 30000,
   "aov_milestone": {
     "enabled": false,

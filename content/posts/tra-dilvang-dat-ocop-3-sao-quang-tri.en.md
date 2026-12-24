@@ -70,6 +70,6 @@ Ingredients per 5g sachet are printed on the box: chè vằng dry extract 820mg,
 
 Stir one sachet into 300–400ml of warm water at about 40–50°C. No boiling, no steeping, no leaves left behind. A box of 15 sachets costs 155,000 VND, about 10,000 VND per sachet. Many people have one cup in the morning and one in the early afternoon.
 
-Take your time to read the documents first. When you feel confident, you can [see DILVANG Tea and order online](/san-pham/tra-hoa-tan-dilvang-dinh-lang-che-vang/): you may inspect the goods before paying, and delivery is free for orders from 300,000 VND. For questions, call or message us on Zalo at **0966 326 522**.
+Take your time to read the documents first. When you feel confident, you can [see DILVANG Tea and order online](/san-pham/tra-hoa-tan-dilvang-dinh-lang-che-vang/): you may inspect the goods before paying, and delivery is free for orders from 500,000 VND. For questions, call or message us on Zalo at **0966 326 522**.
 
 *This product is a food, not a medicine, and does not replace medical treatment.*

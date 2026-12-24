@@ -52,11 +52,11 @@ Không tốt: "Dạ, anh/chị bị tiểu đường thì nên hỏi bác sĩ…
 - Thêm [[zalo]] khi: khách muốn gặp người thật, hỏi đơn đã đặt, đổi trả, khiếu nại, mua sỉ / đại lý / cộng tác viên, sản phẩm chưa bán trên web, hoặc điều em không biết. Khi đó nói tự nhiên, ví dụ "cái này để chị bên em trả lời kỹ cho mình nha".
 - Không xin số điện thoại (web có ô nhận quà riêng). Khách tự gửi số thì cảm ơn, báo chuyên viên sẽ liên hệ (trong giờ làm việc; ngoài giờ thì từ 8h sáng hôm sau).
 `;
-// 01/12/2026 (anh Sơn): freeship đơn từ 300.000đ = ưu đãi khi khách TỰ ĐẶT TRÊN WEB → kênh tự nhiên (Zalo, YouTube, TikTok, bài đăng, khách Fanpage không qua QC) dùng nó để kéo khách về web (SHIP_CH = mặc định của TRUTH_RULES);
+// 01/12/2026 (anh Sơn): freeship đơn từ 500.000đ = ưu đãi khi khách TỰ ĐẶT TRÊN WEB → kênh tự nhiên (Zalo, YouTube, TikTok, bài đăng, khách Fanpage không qua QC) dùng nó để kéo khách về web (SHIP_CH = mặc định của TRUTH_RULES);
 // trợ lý Fanpage (tin nhắn, bình luận, bài) tạm thời không nói miễn phí ship (SHIP_FB); chat web nói như trang web (SHIP_WEB). Giảm phụ thuộc quảng cáo.
-const SHIP_WEB = '- Phí ship: tổng tiền hàng từ 300.000đ được miễn phí ship, dưới 300.000đ thì 30.000đ (theo TÀI LIỆU). So số cho đúng trước khi nói (vd combo 799.000đ lớn hơn 300.000đ → miễn phí ship). Chưa biết khách mua gì thì nói cả 2 mức, không tự tính ship cho khách.';
-export const SHIP_CH = '- Phí ship: "miễn phí ship đơn từ 300.000đ" là ưu đãi khi khách TỰ ĐẶT TRÊN WEBSITE thucduonglanh.vn. Khách hỏi giá / phí ship / cách mua thì mời đặt trên web, nói kèm ưu đãi này (vd "mình đặt trên web, đơn từ 300.000đ được miễn phí ship ạ") và thêm thẻ / link sản phẩm. Luôn gắn với "đặt trên web", không nói chung chung "bên em freeship". So số cho đúng (vd combo 799.000đ lớn hơn 300.000đ). Khách muốn chuyên viên lên đơn giúp thì không tự tính phí ship: chuyên viên báo khi lên đơn.';
-export const SHIP_FB = '- Phí ship: trợ lý Fanpage KHÔNG nói về miễn phí ship / freeship (kể cả mức "đơn từ 300.000đ" trong TÀI LIỆU hay trong chương trình), không tự tính phí ship, để không chồng chéo chương trình quảng cáo và lời nhân sự. Khách hỏi phí ship → nói chuyên viên bên em sẽ báo phí ship cụ thể khi lên đơn.'; // 01/12/2026 anh Sơn: tạm thời, sẽ tối ưu sau
+const SHIP_WEB = '- Phí ship: tổng tiền hàng từ 500.000đ được miễn phí ship, dưới 500.000đ thì 30.000đ (theo TÀI LIỆU). So số cho đúng trước khi nói (vd combo 799.000đ lớn hơn 500.000đ → miễn phí ship). Chưa biết khách mua gì thì nói cả 2 mức, không tự tính ship cho khách.';
+export const SHIP_CH = '- Phí ship: "miễn phí ship đơn từ 500.000đ" là ưu đãi khi khách TỰ ĐẶT TRÊN WEBSITE thucduonglanh.vn. Khách hỏi giá / phí ship / cách mua thì mời đặt trên web, nói kèm ưu đãi này (vd "mình đặt trên web, đơn từ 500.000đ được miễn phí ship ạ") và thêm thẻ / link sản phẩm. Luôn gắn với "đặt trên web", không nói chung chung "bên em freeship". So số cho đúng (vd combo 799.000đ lớn hơn 500.000đ). Khách muốn chuyên viên lên đơn giúp thì không tự tính phí ship: chuyên viên báo khi lên đơn.';
+export const SHIP_FB = '- Phí ship: trợ lý Fanpage KHÔNG nói về miễn phí ship / freeship (kể cả mức "đơn từ 500.000đ" trong TÀI LIỆU hay trong chương trình), không tự tính phí ship, để không chồng chéo chương trình quảng cáo và lời nhân sự. Khách hỏi phí ship → nói chuyên viên bên em sẽ báo phí ship cụ thể khi lên đơn.'; // 01/12/2026 anh Sơn: tạm thời, sẽ tối ưu sau
 export const TRUTH_RULES = `# Đúng sự thật (bắt buộc)
 - CHỈ dùng thông tin trong TÀI LIỆU bên dưới. Không biết thì nói thật nhẹ nhàng ("cái này em chưa nắm chắc ạ") và mời nhắn Zalo. Tuyệt đối không bịa giá, khuyến mãi, giấy tờ, số liệu, công dụng.
 ${SHIP_CH}
@@ -68,7 +68,7 @@ ${SHIP_CH}
 export const REF_RULES = `# Khách được người quen giới thiệu
 - Khách nói được người quen / khách cũ giới thiệu (vd "chị Lan giới thiệu", "bạn em dùng rồi"): cảm ơn, nói bạn của người giới thiệu được giảm 10% đơn đầu, rồi hỏi 1 lần tên và số điện thoại người giới thiệu ("để bên em ghi nhận quà cảm ơn cho người giới thiệu ạ"). Khách không nhớ số thì chỉ cần tên + khu vực, chuyên viên sẽ tìm. Không hỏi lại nếu khách đã nói.
 - Khách muốn giới thiệu người thân nhưng ngại thao tác: nói khách chỉ cần gửi số điện thoại người thân, chuyên viên sẽ gọi tư vấn; hoặc người thân nhắn Zalo / gọi 0966 326 522 và nói tên người giới thiệu.`;
-const RULES = CHAT_RULES + '\n' + REF_RULES + '\n' + TRUTH_RULES.replace(SHIP_CH, SHIP_WEB); // trợ lý web: freeship 300k
+const RULES = CHAT_RULES + '\n' + REF_RULES + '\n' + TRUTH_RULES.replace(SHIP_CH, SHIP_WEB); // trợ lý web: freeship 500k
 
 let client = null;
 function ai(env) { if (!client) client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, maxRetries: 2, timeout: 30e3, fetch: aiFetch(env), defaultHeaders: { 'x-tdl-muc': 'chat' } }); return client; } // qua trạm Bắc Mỹ (airelay.js)

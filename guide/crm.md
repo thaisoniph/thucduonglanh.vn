@@ -311,7 +311,7 @@ Mỗi dòng có sẵn: tên, SĐT, địa chỉ (mặc định địa chỉ cũ 
 Đơn đã tải file hiện nhãn **đã xuất <giờ>** và lần sau không tick sẵn, tránh tạo trùng đơn trên J&T. J&T cấp mã vận đơn xong thì nhập mã vào đơn trong CRM như thường (đơn chuyển sang Đang giao).
 
 > **Phí ship (từ 01/12/2026):**
-> - **Khách tự đặt trên web** (gửi khách link web của bạn, bạn vẫn được ghi công): đơn từ 300.000đ miễn phí ship, dưới 300.000đ phí 30.000đ. Web tự tính.
+> - **Khách tự đặt trên web** (gửi khách link web của bạn, bạn vẫn được ghi công): đơn từ 500.000đ miễn phí ship, dưới 500.000đ phí 30.000đ. Web tự tính.
 > - **Khách đến từ quảng cáo**: theo đúng chương trình của quảng cáo đó (xem 🎁 Ưu đãi ở tab Marketing).
 > - **Bạn tự lên đơn** (khách gọi, nhắn Zalo, không theo quảng cáo): bạn báo phí ship riêng cho khách. Đừng hứa "bên em freeship": muốn khách được miễn ship thì mời khách tự đặt qua link web.
 

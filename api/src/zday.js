@@ -12,17 +12,17 @@ import { lunar, monthName } from './lunar.js';
 const P = { TET: 1, BIG: 2, MOON: 3, PRE: 4, SALE: 5 };
 const NO_SELL = ' Không bán hàng, không nhắc sản phẩm.';
 const NO_SPIRIT = ' Không nói chuyện tâm linh, bói toán, ngày tốt xấu.';
-const GIFT = (what, who) => 'Gợi ý quà ' + what + ': 1–2 sản phẩm hợp làm quà sức khỏe cho ' + who + ' (vì sao hợp, cách dùng, quy cách, giá đúng tài liệu), ưu đãi đang chạy nếu có; nhắc đặt trên web được kiểm hàng trước khi nhận, freeship đơn từ 300k, nên đặt sớm vài ngày cho kịp (không hứa ngày giao cụ thể); để 1 link sản phẩm. Ấm áp, không thúc ép.';
+const GIFT = (what, who) => 'Gợi ý quà ' + what + ': 1–2 sản phẩm hợp làm quà sức khỏe cho ' + who + ' (vì sao hợp, cách dùng, quy cách, giá đúng tài liệu), ưu đãi đang chạy nếu có; nhắc đặt trên web được kiểm hàng trước khi nhận, freeship đơn từ 500k, nên đặt sớm vài ngày cho kịp (không hứa ngày giao cụ thể); để 1 link sản phẩm. Ấm áp, không thúc ép.';
 const WOMEN = day => 'Ngày ' + day + ': lời chúc các bà, các mẹ, các chị em trong nhóm; nhắc chị em dành chút thời gian chăm mình (ngủ đủ, ăn sáng đủ chất, vận động nhẹ); mời các anh gửi lời chúc tới người phụ nữ của mình.' + NO_SELL;
 const mon = c => monthName(c.l.m, c.l.leap);
 const DD_NAME = 'Ngày Đôi Sống Lành';
-const DD_HOW = 'Ưu đãi chỉ nói đúng như mục ƯU ĐÃI (dòng Ngày Đôi: điều kiện miễn ship, quà, số suất; KHÔNG tự thêm mức freeship 300k hay mã giảm giá). Chỉ áp dụng khi khách TỰ ĐẶT TRÊN WEB thucduonglanh.vn, không cần mã, quà tự vào đơn, được kiểm hàng trước khi nhận; đặt qua sale / gọi điện không áp dụng.';
+const DD_HOW = 'Ưu đãi chỉ nói đúng như mục ƯU ĐÃI (dòng Ngày Đôi: điều kiện miễn ship, quà, số suất; KHÔNG tự thêm mức freeship 500k hay mã giảm giá). Chỉ áp dụng khi khách TỰ ĐẶT TRÊN WEB thucduonglanh.vn, không cần mã, quà tự vào đơn, được kiểm hàng trước khi nhận; đặt qua sale / gọi điện không áp dụng.';
 
 const EVENTS = [
   // ---------------------------------------------------------------- Tết Nguyên Đán (ngày lễ = mùng 1 tháng Giêng)
   { id: 'tet', n: 'Mùng 1 Tết', k: 'L 1/1', p: P.TET, parts: [
     { o: -14, s: 'toi', f: 'BOFU', n: 'Quà Tết', t: GIFT('Tết', 'ông bà, cha mẹ, họ hàng, thầy cô, đối tác') },
-    { o: -10, s: 'toi', f: 'BOFU', n: 'Nhắc đặt quà Tết sớm', t: 'Nhắc nhẹ: ai định biếu quà Tết sức khỏe thì nên đặt sớm vì cận Tết bên giao hàng rất đông đơn (không hứa ngày giao cụ thể); 1 câu về sản phẩm hợp làm quà + ưu đãi nếu có; được kiểm hàng trước khi nhận, freeship từ 300k; để 1 link sản phẩm. Không thúc ép.' },
+    { o: -10, s: 'toi', f: 'BOFU', n: 'Nhắc đặt quà Tết sớm', t: 'Nhắc nhẹ: ai định biếu quà Tết sức khỏe thì nên đặt sớm vì cận Tết bên giao hàng rất đông đơn (không hứa ngày giao cụ thể); 1 câu về sản phẩm hợp làm quà + ưu đãi nếu có; được kiểm hàng trước khi nhận, freeship từ 500k; để 1 link sản phẩm. Không thúc ép.' },
     { o: -4, s: 'sang', f: 'MOFU', n: 'Chuẩn bị Tết lành', t: 'Chuẩn bị Tết lành: đi chợ Tết vừa đủ, mâm cỗ cân bằng (thêm rau xanh, dưa góp, món luộc / hấp bên cạnh món chiên, đồ ngọt), uống đủ nước, giữ giờ ngủ những ngày cận Tết. Kiến thức phổ thông, dễ làm.' + NO_SELL },
     { o: -1, s: 'sang', f: 'TOFU', p: P.TET, n: 'Tất niên (ngày cuối năm âm lịch)', t: 'Ngày cuối năm âm lịch (tất niên): chúc cả nhà chiều nay sum họp bữa cơm tất niên ấm áp; gợi ý mâm cơm cuối năm vừa đủ, nhẹ nhàng; cảm ơn mọi người đã đồng hành cùng nhóm suốt năm qua.' + NO_SELL + NO_SPIRIT },
     { o: -1, s: 'toi', f: 'TOFU', p: P.TET, n: 'Đêm giao thừa', t: c => 'Đêm giao thừa (bài đăng trước thời khắc giao thừa): lời chúc năm mới ' + c.l.yName + ' an khang, mạnh khỏe, sum vầy; cảm ơn cả nhà một năm đồng hành; mời mọi người gửi lời chúc đầu năm.' + NO_SELL + NO_SPIRIT },
@@ -103,7 +103,7 @@ for (const e of EVENTS) { const [cal, dm] = e.k.split(' '), [d, m] = dm.split('/
  * Mỗi dịp: k = chuc (lời chúc, không chào bán) | qua (gợi ý quà: chỉ khách đồng ý nhận ưu đãi), o..to = gửi từ ngày nào tới ngày nào so với ngày lễ,
  * who = all (mọi khách + khách hỏi) | close (khách thân: VIP, mua từ 2 lần), t = tin mẫu ([Tên], [Sản phẩm] CRM tự điền). Sale sửa được trước khi gửi;
  * quản lý đổi mẫu ở Cài đặt → Mẫu tin: dòng có Thời điểm = tên dịp (vd "Chúc Tết", "Chúc rằm", "Quà 8/3"). */
-const QUA = (lead, who, tail) => 'Dạ [Tên] ơi, ' + lead + '. Nếu [Tên] muốn ' + who + ' một món quà sức khỏe, [Tên] có thể chọn [Sản phẩm] hoặc để em gợi ý thêm món hợp với người nhận ạ. Đơn từ 300K được freeship, được kiểm hàng trước khi nhận.' + (tail || ' Mình đặt sớm vài ngày cho kịp nha.');
+const QUA = (lead, who, tail) => 'Dạ [Tên] ơi, ' + lead + '. Nếu [Tên] muốn ' + who + ' một món quà sức khỏe, [Tên] có thể chọn [Sản phẩm] hoặc để em gợi ý thêm món hợp với người nhận ạ. Đơn từ 500K được freeship, được kiểm hàng trước khi nhận.' + (tail || ' Mình đặt sớm vài ngày cho kịp nha.');
 const SALE = {
   tet: [{ k: 'qua', o: -16, to: -8, n: 'Quà Tết', t: QUA('Tết sắp đến rồi ạ', 'biếu ông bà, cha mẹ hay người thân', ' Cận Tết bên giao hàng rất đông đơn, mình đặt sớm để kịp nhận trước Tết nha.') },
     { k: 'chuc', o: -1, to: 2, who: 'all', n: 'Chúc Tết', t: c => 'Dạ [Tên] ơi, nhân dịp năm mới ' + c.l.yName + ', em ở Thực Dưỡng Lành kính chúc [Tên] và gia đình một năm an khang, mạnh khỏe, vạn sự như ý ạ 🌸 Cảm ơn [Tên] đã luôn tin tưởng và đồng hành cùng bên em.' }],
