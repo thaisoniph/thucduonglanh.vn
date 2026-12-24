@@ -336,8 +336,13 @@ def variant_units(p):
     p["vdef"] = min(multi)[1] if multi else 0
 
 
+# 🎁 Tự áp giá gói (24/12/2026, anh Sơn duyệt cho Ruốc): khách mua lẻ đủ số của gói "Mua X tặng Y" → giỏ tự tính giá gói (main.js lineCalc). Sản phẩm khác không đổi.
+AUTO_BUNDLE = {"ruoc-rong-bien-vi-suon-non"}
+
+
 for p in PRODUCTS:
     variant_units(p)
+    p["auto"] = next((i for i, v in enumerate(p["variants"]) if i and v.get("units") and v.get("price") and re.search(r"mua\s*\d+\s*tặng", (v.get("name_vi") or "").lower())), 0) if p["slug"] in AUTO_BUNDLE else 0
 _BY_SLUG = {p["slug"]: p for p in PRODUCTS}
 for p in PRODUCTS:
     if not p.get("combo"):
@@ -4081,7 +4086,7 @@ def main():
     for p in PRODUCTS_ALL:
         jp = {
             "slug": p["slug"], "name": p["name"], "short": p.get("short_name") or p["name"], "price": p.get("price"),
-            "regular": p.get("regular_price"), "off": p.get("web_off") or 0, "fs": bool(p.get("free_ship")), "days": num(p.get("days")) or 0, "servings": p.get("servings"), "vdef": p.get("vdef", 0), "serving_unit": p.get("serving_unit") or "", "unit": p.get("unit", ""),
+            "regular": p.get("regular_price"), "off": p.get("web_off") or 0, "fs": bool(p.get("free_ship")), "days": num(p.get("days")) or 0, "servings": p.get("servings"), "vdef": p.get("vdef", 0), "auto": p.get("auto", 0), "serving_unit": p.get("serving_unit") or "", "unit": p.get("unit", ""),
             "variants": [{k: v for k, v in x.items() if IS_VI is False or k != "name_vi"} for x in p.get("variants", [])],
             "img": pimg(p["images"][0], True), "url": lp(f"/san-pham/{p['slug']}/") if p["slug"] in shown else f"/san-pham/{p['slug']}/", "cat": CAT_BY[p["category"]]["name"],
             "text": strip_tags(p["name"] + " " + p["summary"] + " " + " ".join(p.get("highlights", []))),
