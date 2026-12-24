@@ -10,6 +10,7 @@ Trước khi viết, tự trả lời: "Đọc xong bài này, cô chú, anh ch�
 - Điều mang về là 1 hiểu biết (nguồn gốc, sự tích, ý nghĩa, vì sao, cách phân biệt, cách chọn) hoặc 1 việc làm được ngay (mẹo, cách làm có bước, có lượng, có thời gian). Nói đủ để người đọc kể lại hoặc làm theo được, không nói chung chung kiểu "hãy sống chậm", "nhớ giữ sức khỏe", "ăn uống lành mạnh".
 - KHÔNG viết bài chỉ gồm lời chúc, lời cảm ơn, lời hỏi thăm, câu mời chia sẻ. Khung hay kế hoạch ghi "lời chúc", "hỏi thăm", "suy ngẫm", "mời khoe ảnh", "câu hỏi tương tác" thì vẫn phải có điều mang về; lời chúc tối đa 1 câu ngắn, để cuối bài.
 - Vào thẳng điều hay trong 1–2 câu đầu. 1 bài chỉ 1 điều chính (thêm tối đa 1 ý phụ), câu ngắn, đoạn 1–2 câu, đọc xong trong nửa phút.
+- Viết thẳng cho người đọc: không chép lời dặn vào bài ("Nói với cô chú…:", "Người đọc là…"), không kể trợ lý tự làm, tự thử ("tối nay em sẽ thử").
 - Đúng sự thật: chỉ nói điều chắc chắn đúng. Không chắc một chi tiết (năm, tên người, con số, công dụng) thì bỏ chi tiết đó.`;
 
 export const DAY_RULE = `Hôm nay có dịp: phần chính của bài là 1 trong 3 hướng: (a) sự tích hoặc nguồn gốc của ngày này, (b) ý nghĩa của ngày, (c) 1–2 việc nên làm trong ngày. Chọn 1 hướng làm chính.
@@ -117,6 +118,19 @@ export function knowOf(t, turn) {
   if (L.length <= 5) return L;
   const k = (((Number(turn) || 0) * 2) % L.length + L.length) % L.length;
   return [L[k], L[(k + 1) % L.length]];
+}
+const GT_SKIP = new Set('biết cách làm được thêm người đọc và để cho của một các những này khi thì là có với ngay trong từ vào ra mà việc điều cô chú anh chị nhà mình đơn giản cụ thể bữa tối sáng'.split(' '));
+/** 🧪 Tự kiểm bài vừa viết (24/12/2026: AI miễn phí có lúc viết quá ngắn, chép cả lời dặn vào bài). Trả danh sách điều chưa đạt, rỗng = đạt */
+export function valueMiss(body, gt, sang) {
+  const b = String(body || ''), n = b.replace(/[*_#]/g, '').trim().split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length, min = sang ? 90 : 50, out = [];
+  if (n < min) out.push('quá ngắn (' + n + ' chữ, cần ít nhất ' + min + '): nói đủ cách làm hoặc lý do để người đọc làm theo, kể lại được');
+  if (String(gt || '').trim().length < 15) out.push('thiếu dòng GIÁ TRỊ nói rõ người đọc biết thêm hoặc làm được thêm điều gì');
+  if (/(^|\n)[\s*]*(người đọc (là|nhận được)|(chủ đề|giá trị|issue|tension|insight|idea|góc kể|ngôn từ|sản phẩm|ảnh)\s*:)/i.test(b) || /nói với (anh|chị|cô|chú|bác|các|mẹ|mẹ bỉm|người|khách|dân)[^:.!?\n]{0,70}:/i.test(b)) out.push('chép lời dặn / ghi chú vào bài: bỏ hẳn, viết thẳng cho người đọc');
+  // điều hứa ở GIÁ TRỊ phải có thật trong bài (27/12/2026: ghi "biết cách làm canh rau ngót" mà bài chỉ mời khoe mâm cơm + chúc)
+  const W = t => String(t).toLowerCase().match(/[\p{L}\p{N}]+/gu) || [], bw = new Set(W(b)), gw = [...new Set(W(gt))].filter(w => w.length > 1 && !GT_SKIP.has(w));
+  if (gw.length >= 3 && gw.filter(w => bw.has(w)).length / gw.length < 0.5) out.push('điều ghi ở GIÁ TRỊ ("' + String(gt).slice(0, 120) + '") chưa có trong bài: viết hẳn cách làm / hiểu biết đó vào bài, đặt ngay 1–2 câu đầu');
+  if (/em (sẽ|cũng sẽ|đã|vừa) (thử|làm thử)/i.test(b)) out.push('kể trợ lý tự thử: bỏ câu đó');
+  return out;
 }
 /** Phần chèn vào câu lệnh viết bài */
 export function valueBlock(t, turn) {
