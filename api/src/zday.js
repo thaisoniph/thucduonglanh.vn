@@ -159,7 +159,7 @@ function pick(day, slot, hasOffer) {
       const c = ctx(addDay(day, -p.o)); if (!hit(e, c)) continue;
       const pri = p.p || (p.o === 0 ? e.p : P.PRE);
       if (best && best.pri <= pri) continue;
-      best = { pri, f: p.f, t: val(p.t, c), ev: val(p.n || e.n, c), offer: !!e.offer, dd: !!e.dd };
+      best = { pri, f: p.f, t: val(p.t, c), ev: val(p.n || e.n, c), offer: !!e.offer, dd: !!e.dd, evId: e.id, evO: p.o, evS: p.s };
     }
   }
   return best;
@@ -168,7 +168,7 @@ function pick(day, slot, hasOffer) {
 /** Chủ đề bài cho (ngày, khung). base(day, slot) = chủ đề theo thứ trong tuần. Trả về { f, t, ev?, quiz?, moved?, offer? } */
 export function dayTheme(day, slot, base, hasOffer) {
   const b = base(day, slot), e = pick(day, slot, hasOffer);
-  if (e) return { f: e.f, t: e.t, ev: e.ev, quiz: b.quiz, offer: e.offer, dd: e.dd }; // giữ cờ đố vui: sáng Thứ 5 vẫn công bố đáp án tối qua
+  if (e) return { f: e.f, t: e.t, ev: e.ev, quiz: b.quiz, offer: e.offer, dd: e.dd, evId: e.evId, evO: e.evO, evS: e.evS }; // evId…: tra điều đáng biết của dịp (zgiatri.js) · giữ cờ đố vui: sáng Thứ 5 vẫn công bố đáp án tối qua
   if (slot !== 'sang') return b;
   const prev = addDay(day, -1), pb = base(prev, slot), pe = pb.f === 'BOFU' ? pick(prev, slot, hasOffer) : null;
   if (pe && pe.f !== 'BOFU' && b.f === 'TOFU' && (pick(day, 'toi', hasOffer) || base(day, 'toi')).f !== 'BOFU') return Object.assign({}, pb, { ev: 'Bài bán dời từ hôm qua vì ' + pe.ev, moved: 1 });

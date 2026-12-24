@@ -13,7 +13,7 @@ import { mkSnapBuild, mkPhatAlert, mkSoOk } from './mktg.js';
 import { mktDailyMsgs, capNow } from './mktv.js';
 import { wbTick } from './wb.js';
 import { backfillCustomerExtras } from './migrate.js';
-import { zbotTick } from './zbot.js';
+import { zbotTick, zValueMig } from './zbot.js';
 import { zsaleTick } from './zsale.js';
 import { blogTick } from './blog.js';
 import { spRepurposeTick, spFillTick } from './spost.js';
@@ -247,6 +247,7 @@ export async function scheduled(x, cron) {
   if (on('noi-dung')) x.later(spFillTick(x).catch(e => console.error('spFillTick', e.message))); // 🗂 viết dần kho bài cho sale (spf_fill, 23/11/2026) // ♻️ bài web / nhóm Zalo → bài FB cá nhân + tin Zalo cho sale (13/11/2026)
   if (on('noi-dung')) x.later(vqTick(x).catch(e => console.error('vqTick', e.message))); // 🗣 9h mỗi ngày: gom lời khách nguyên văn vào kho + AI phân loại (voc.js)
   if (on('bai-web')) x.later(blogTick(x)); // 📝 trợ lý viết bài web (blog.js): viết nháp trước 1 ngày, đăng bài đã duyệt đúng giờ. Chạy song song vì 1 bài mất 2–5 phút, không để chậm các việc khác
+  if (!x.env.OFF && !x.env.DEMO) try { await zValueMig(x); } catch (e) { console.error('zValueMig', e.message); } // 🎁 24/12/2026: soạn lại 1 lần các bài Zalo AI đã viết sẵn theo cách cũ
   if (on('tro-ly-zalo')) try { await zbotTick(x); } catch (e) { console.error('zbotTick', e.message); } // 🤖 trợ lý Zalo: soạn bài đăng nhóm trước 3 ngày (cfg.lead), 📋 tự lập / nhắc duyệt kế hoạch chủ đề, báo khi mất kết nối
   if (on('zalo-sale')) try { await zsaleTick(x); } catch (e) { console.error('zsaleTick', e.message); } // 👀 Zalo của sale: báo khách chưa được trả lời, báo người đọc mất kết nối, dọn tin cũ
   try { await aiTick(x); } catch (e) { console.error('aiTick', e.message); } // 💳 tiền AI ước tính sắp hết → nhắc Telegram (aiuse.js)
