@@ -4163,7 +4163,9 @@ def main():
     (DIST / "_headers").write_text(
         "/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n"
         "/assets/css/*\n  Cache-Control: public, max-age=31536000, immutable\n"
-        "/assets/js/*\n  Cache-Control: public, max-age=31536000, immutable\n"
+        # giá + cách tính tiền (data*.js, main.js): chỉ giữ 5 phút. 24/12/2026: lúc vừa đăng web, bộ đệm lưu file CŨ dưới ?v= MỚI → giữ 1 năm, giỏ tính giá cũ
+        + "".join(f"/assets/js/{f}\n  Cache-Control: public, max-age=300, must-revalidate\n" for f in ("data.js", "data-en.js", "main.js"))
+        + "".join(f"/assets/js/{f}\n  Cache-Control: public, max-age=31536000, immutable\n" for f in ("qrcode.js", "quiz-nhom.js")) +
         "/assets/img/*\n  Cache-Control: public, max-age=604800\n"
         "/assets/fonts/*\n  Cache-Control: public, max-age=2592000\n"  # font tự lưu (25/11/2026, thay Google Fonts)
         "/assets/video/*\n  Cache-Control: public, max-age=604800\n", "utf-8")
