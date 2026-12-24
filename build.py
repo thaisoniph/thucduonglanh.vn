@@ -2464,7 +2464,7 @@ def dl_prices():
 def web_prices():
     """💰 Bảng giá web /web-gia.json (25/11/2026, rà soát bảo mật): máy chủ api/src/webgia.js tính lại tiền đơn web theo bảng này, không tin giá trình duyệt gửi.
     Cùng số với window.TDL_PRODUCTS (price, variants[].price) → khách thấy giá nào, máy chủ tính đúng giá đó."""
-    return {"ship": SITE.get("shipping_fee", 0), "items": {p["slug"]: {"p": p.get("price"), "v": {v["name"]: v["price"] for v in p.get("variants", []) if v.get("name") and v.get("price") is not None}} for p in PRODUCTS_ALL}}
+    return {"ship": SITE.get("shipping_fee", 0), "items": {p["slug"]: {"n": p.get("short_vi") or p["name"], "p": p.get("price"), "v": {v["name"]: v["price"] for v in p.get("variants", []) if v.get("name") and v.get("price") is not None}} for p in PRODUCTS_ALL}}
 
 
 def page_dl_order():
