@@ -152,3 +152,34 @@ export async function crmSt(x, u, d, crmLog) {
   if (a === 'ins_stcfg') { raw.remind_days = Math.max(30, Math.min(365, Number(d.remind_days) || 90)); await stPut(x.db, raw); return out(); }
   return { ok: false, error: 'Không rõ thao tác.' };
 }
+
+/* ---------------------------------------------------------------- 🗣🩺 Sửa 1 lần 24/12/2026 (anh Sơn: đồng nhất cách trợ lý xưng hô + trả lời khách hỏi dạ dày, đi cùng CARE_RULES ở chat.js)
+ * Sổ tay cũ ghi "cô/chú/bác → con/cháu" nên trợ lý trộn cháu với con. Chỉ thay đúng câu cũ (anh đã sửa tay khác đi thì để nguyên); bản cũ nằm trong hist của mục (CRM → 📗 Sổ tay xem lại / dùng lại được).
+ * Mục sửa / thêm để "Chờ anh xác nhận" như khi nhân sự sửa. kv st_tuvan_mig = đã chạy. Chạy từ cron.js, chỉ Thực Dưỡng Lành. */
+const TV_FIX = [
+  ['(cô/chú/bác → con/cháu; chị → em; chưa rõ → anh/chị)', '(khách gọi "cháu" → xưng cháu, gọi cô/chú/bác; khách gọi "em" → xưng em, gọi anh/chị; khách gọi "con" trước thì mới xưng con; chưa rõ → xưng em, gọi anh/chị; 1 câu trả lời chỉ dùng 1 cách tự xưng)'],
+  ['Dạ cô ơi, sữa hạt bên con dùng đường cỏ ngọt', 'Dạ cô ơi, sữa hạt bên cháu dùng đường cỏ ngọt'],
+];
+export const TV_NEW = { group: '❓ Câu hỏi khó + câu trả lời đã duyệt', title: 'Bị đau, viêm loét dạ dày uống sữa hạt curcumin được không?',
+  body: 'Tư vấn để khách yên tâm và muốn dùng: sản phẩm là dinh dưỡng bổ trợ thêm cho bữa ăn, không nói chuyện chữa bệnh. Nhắc hỏi bác sĩ tùy mức độ, không phải câu nào cũng nhắc. Xưng hô theo cách khách gọi.\n'
+    + '1. Chỉ bụng yếu, đầy hơi: Dạ cô bắt đầu nửa liều pha nước ấm, thấy hợp rồi tăng dần nha. (Không nhắc bác sĩ.)\n'
+    + '2. Từng đau, viêm loét hoặc chỉ nói mình bị: Dạ cô ơi, sữa hạt curcumin là sản phẩm dinh dưỡng, dùng như một bữa phụ để bổ sung thêm đạm thực vật và chất béo tốt từ hạt. Nhiều cô chú đã dùng và phản hồi tốt, khen thơm ngon, dễ uống ạ. Nếu dạ dày cô đang ổn định thì cô bắt đầu nhẹ nhàng nửa ly pha ấm, thấy hợp rồi tăng dần nha. Còn nếu cô đang đau nhiều hoặc đang uống thuốc điều trị thì cô hỏi bác sĩ một câu trước ạ, vì sữa không thay thuốc. (Mời khách nhắn Zalo để chuyên viên tư vấn kỹ theo tình trạng.)\n'
+    + '3. Đang đau nhiều, đang uống thuốc điều trị, thuốc loãng máu, bệnh túi mật, sắp phẫu thuật, mang thai, cho con bú: mời khách hỏi bác sĩ một câu trước khi dùng, nói ấm áp.\n'
+    + '4. Đi ngoài phân đen, nôn ra máu, đau dữ dội: khuyên đi bệnh viện ngay, không bán hàng.\n'
+    + '(Không nói "chưa dám khuyên dùng". Không nói sản phẩm tốt cho dạ dày, không kể khách hết đau hay không cần uống thuốc.)' };
+export async function stTuVan(x) {
+  if (await kvGet(x.db, 'st_tuvan_mig')) return null;
+  const raw = await stRaw(x.db); if (!raw.items.length || raw.from === 'tmp') return null; // Sổ tay chưa đọc được → lượt sau làm
+  const r = await x.db.prepare("INSERT OR IGNORE INTO kv (k, v, exp) VALUES ('st_tuvan_mig', 'run', NULL)").run(); if (!r.meta.changes) return null; // 2 lượt cron chạy cùng lúc
+  const now = Date.now(), d = JSON.parse(JSON.stringify(raw)), did = [];
+  for (const v of d.items) {
+    let b = v.body; for (const [a, c] of TV_FIX) b = b.replace(a, () => c);
+    if (b === v.body) continue;
+    v.hist = (v.hist || []).concat([{ title: v.title, body: v.body, by: v.ub || v.by || '', at: v.upd || 0 }]).slice(-5);
+    Object.assign(v, { body: b, status: v.status === 'Tắt' ? 'Tắt' : 'Chờ anh xác nhận', upd: now, ub: 'Trợ lý (24/12/2026)' }); did.push('Sửa: ' + v.title);
+  }
+  if (!d.items.some(v => v.title === TV_NEW.title)) { d.items.push(Object.assign(norm(TV_NEW), { upd: now, ub: 'Trợ lý (24/12/2026)' })); did.push('Thêm: ' + TV_NEW.title); }
+  if (did.length) await stPut(x.db, d);
+  await x.db.prepare("INSERT INTO logs (time, by_name, what, ref, name, result, note) VALUES (?, 'Hệ thống', 'Sổ tay', '-', '', 'Đồng nhất xưng hô + trả lời khách hỏi dạ dày', ?)").bind(now, did.join(' · ') || 'không có chỗ nào').run();
+  return did;
+}

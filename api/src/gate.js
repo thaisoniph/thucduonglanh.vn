@@ -7,6 +7,7 @@
  *   4. 🌿 Công dụng: câu "giúp / hỗ trợ / tốt cho / giảm / tăng cường… + điều về sức khoẻ" thì điều đó phải có trong phần SẢN PHẨM của tài liệu (lấy từ trang
  *      sản phẩm = hồ sơ công bố); các cụm chỉ dùng khi đúng hồ sơ (lợi sữa, giảm cân, giải độc…) như luật LAW.
  *   5. 🚫 Bệnh / hứa hẹn / doạ: "giúp / hỗ trợ / ngừa… + tên bệnh", chữa / điều trị / khỏi bệnh / thay thuốc, cam kết hiệu quả, "100% khỏi", "nếu không dùng thì…" + bệnh nặng.
+ *   6. 🩺 Khách đang viêm loét / xuất huyết dạ dày, uống thuốc dạ dày hoặc thuốc loãng máu mà hỏi dùng sản phẩm: câu trả lời phải có lời nhắc hỏi bác sĩ, các câu khác không bắt buộc (24/12/2026, đi cùng CARE_RULES ở chat.js).
  * Không đạt → câu gửi khách đổi thành GATE_MSG ("để em kiểm tra lại rồi báo anh/chị"), báo Telegram nhóm nhân sự, ghi bảng gate_log (CRM → 🎯 → 🛡 Gác cổng).
  * Chế độ (kv gate_cfg { mode }): 'block' (mặc định, chặn + báo) · 'log' (chỉ ghi nhật ký để xem có chặn nhầm không). */
 import { run, all, first, kvGet, kvSet, kvJson, nrm, esc, fmtDate, DAY, CRM_URL } from './lib.js';
@@ -42,6 +43,7 @@ export function moneyOf(text) {
   }
   return out;
 }
+const RISK = q => /xuất huyết (dạ dày|tiêu ho|đường tiêu)|chảy máu dạ dày|loãng máu|chống đông|thuốc (đau |điều trị )?(dạ dày|bao tử)/.test(q) || /loét/.test(q) && !/từng|trước đây|hồi trước|đã khỏi|khỏi rồi|khỏi lâu/.test(q); // mức 3 + đang viêm loét
 /** Dữ kiện cho phép, tính từ TÀI LIỆU (chat-kb.txt); giữ trong bộ nhớ theo nội dung tài liệu */
 let factsMem = null;
 export function facts(kbText) {
@@ -117,6 +119,10 @@ export function gateCheck(reply, kbText, ctx) {
       const bn = BENEFIT.find(has); if (bn && !f.prodTxt.includes(nrm(bn))) why.push({ k: 'cong', t: 'Công dụng "' + m[0].trim().slice(0, 50) + '" không có trong hồ sơ / trang sản phẩm' });
     }
   }
+  // 6. khách có bệnh / thuốc cần hỏi bác sĩ (chỉ xét tin mới nhất của khách; trợ lý chưa nói tới việc dùng, chỉ hỏi lại hay cảm ơn, thì bỏ qua)
+  const lastQ = q.split(' | ').pop().toLowerCase().normalize('NFC');
+  if (RISK(lastQ) && /sữa|curcumin|cucumin|nghệ|hạt|trà|sản phẩm|dùng|uống/i.test(lastQ) && /dùng|uống|ly|liều|\[\[sp:/i.test(String(reply || '')) && !/bác sĩ|bác sỹ|bệnh viện|cấp cứu|115/i.test(low.normalize('NFC')))
+    why.push({ k: 'benh', t: 'Khách đang viêm loét / uống thuốc dạ dày, thuốc loãng máu mà câu trả lời không nhắc hỏi bác sĩ' });
   const seen = new Set(); return why.filter(w => { const k = w.k + w.t; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 6);
 }
 

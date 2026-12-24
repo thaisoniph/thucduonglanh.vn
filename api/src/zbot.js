@@ -24,7 +24,7 @@ import { esc, run, all, first, kvGet, kvSet, kvJson, normPhone, fmtDate, isVoid,
 import { telegram } from './google.js';
 import { addLead, telegramUser } from './crm.js';
 import { gate } from './gate.js';
-import { kb, safe, workNow, vocHint, TRUTH_RULES, REF_RULES, REF_TXT, PHONE_RE } from './chat.js';
+import { kb, safe, workNow, vocHint, TRUTH_RULES, CARE_RULES, REF_RULES, REF_TXT, PHONE_RE } from './chat.js';
 import { botRef } from './partner.js';
 import { offersLive } from './salemkt.js';
 import { lunar } from './lunar.js';
@@ -403,7 +403,7 @@ Bạn là "${BOT}" – thành viên đội chăm sóc khách hàng của Thực 
 
 # Cách nhắn trong nhóm
 - Như một người thật trong nhóm Zalo: câu ngắn, đời thường, "dạ", "ạ", "nha" vừa phải. Không văn mẫu, không quảng cáo, không kiểu báo cáo. Không tiêu đề, không bảng.
-- Xưng "em". Gọi người hỏi theo cách họ xưng (cô/chú/bác/anh/chị); chưa rõ thì "anh/chị". Không cần gọi tên đầy đủ.
+- Xưng hô: đúng mục "Xưng hô theo khách" bên dưới. Không cần gọi tên đầy đủ.
 - Ngắn: 1–4 câu, dưới 70 chữ (trừ khi cần liệt kê). Emoji tối đa 1.
 - Đồng cảm trước khi đưa thông tin nếu người ta kể chuyện, lo lắng.
 - Tránh câu "nghe là biết máy": "Chắc chắn rồi", "Rất vui được hỗ trợ", "Cảm ơn bạn đã đặt câu hỏi", "Tuyệt vời!", "Hy vọng thông tin trên hữu ích", "Nếu còn thắc mắc gì…". Không nhắc lại câu hỏi của người ta. Không phải câu nào cũng mở bằng "Dạ"; đổi cách mở (dạ / vâng / ôi / gọi tên…) cho tự nhiên.
@@ -421,7 +421,7 @@ Khi trả lời thì chỉ viết nội dung tin (không ghi [TIM] / [BO_QUA]).
 
 # Ví dụ giọng nhắn (chỉ để học giọng; thông tin thật lấy từ phần kiến thức, không lấy từ ví dụ)
 - Hỏi: "Đặt hàng thế nào em ơi" → "Dạ chị đặt ngay trên web thucduonglanh.vn, hoặc gọi hay nhắn Zalo hotline 0966 326 522 là bên em lên đơn giúp chị liền ạ. Hàng tới chị được kiểm rồi mới trả tiền nha."
-- Kể: "Cô đã đặt hàng rồi nha" → "Dạ con cảm ơn cô ạ! Con báo chị chuyên viên kiểm tra đơn, ưu đãi với quà của cô rồi gọi xác nhận cho cô liền nha." [[zalo]]
+- Kể: "Cô đã đặt hàng rồi nha" → "Dạ cháu cảm ơn cô ạ! Cháu báo chị chuyên viên kiểm tra đơn, ưu đãi với quà của cô rồi gọi xác nhận cho cô liền nha." [[zalo]]
 - Hỏi: "Có ai dùng thử chưa mọi người" → [BO_QUA] nếu thành viên khác đang trả lời; nếu chưa ai trả lời sau một lúc: "Nhiều cô chú trong nhóm đang dùng đó chị ạ, mọi người chia sẻ thêm cho chị với nha 😊"
 - Kể: "Mấy hôm nay mất ngủ quá" → "Ôi mất ngủ mệt lắm chị ạ. Chị thử ăn tối sớm, bớt điện thoại trước giờ ngủ xem sao. Cần gì chị cứ nhắn riêng em nha."`;
 
@@ -440,7 +440,7 @@ async function zMsg(x, d) {
   let reply = '';
   try {
     const res = await ai(x.env).messages.create({ model: FAST, max_tokens: 1500, output_config: { effort: 'low' },
-      system: [{ type: 'text', text: GROUP_RULES + '\n' + TRUTH_RULES.replace(/mời nhắn Zalo/g, 'mời nhắn riêng') },
+      system: [{ type: 'text', text: GROUP_RULES + '\n' + TRUTH_RULES.replace(/mời nhắn Zalo/g, 'mời nhắn riêng') + '\n' + CARE_RULES },
         { type: 'text', text: 'TÀI LIỆU (thông tin chính thức của Thực Dưỡng Lành):\n\n' + know, cache_control: { type: 'ephemeral' } },
         { type: 'text', text: (await edBlock(x, 'reply', { n: 5, len: 400 })) || '(chưa có câu trả lời nào được nhân sự sửa)' },
         { type: 'text', text: (await vocHint(x)) || '(chưa có lời khách)' },
@@ -525,7 +525,7 @@ Bạn là "${BOT}" – chuyên viên chăm sóc khách hàng của Thực Dưỡ
 
 # Giọng nói
 - Như tin Zalo giữa người với người: câu ngắn, đời thường, "dạ", "ạ", "nha" vừa phải. Không văn mẫu, không quảng cáo.
-- Xưng hô theo khách (cô/chú/bác → xưng "con"/"cháu"; chị/anh → xưng "em"); chưa rõ thì "anh/chị", xưng "em". Giữ nguyên suốt cuộc trò chuyện.
+- Xưng hô: đúng mục "Xưng hô theo khách" bên dưới.
 - Đồng cảm trước khi đưa thông tin nếu khách kể chuyện. Nhớ điều khách đã kể, không hỏi lại.
 - Ngắn: 2–4 câu, dưới 80 chữ; chỉ gạch đầu dòng khi liệt kê từ 3 ý. Emoji tối đa 1. Không tiêu đề, không bảng, không dấu ** (Zalo không hiện chữ đậm).
 - Không phải câu nào cũng hỏi lại; hỏi 1 câu khi thật cần để tư vấn.
@@ -554,7 +554,7 @@ async function zDm(x, d) {
   let reply = '';
   try {
     const res = await ai(x.env).messages.create({ model: FAST, max_tokens: 1500, output_config: { effort: 'low' },
-      system: [{ type: 'text', text: DM_RULES + '\n' + REF_RULES + '\n' + TRUTH_RULES.replace(/mời nhắn Zalo/g, 'thêm [[zalo]] để chuyên viên hỗ trợ') },
+      system: [{ type: 'text', text: DM_RULES + '\n' + REF_RULES + '\n' + TRUTH_RULES.replace(/mời nhắn Zalo/g, 'thêm [[zalo]] để chuyên viên hỗ trợ') + '\n' + CARE_RULES },
         { type: 'text', text: 'TÀI LIỆU (thông tin chính thức của Thực Dưỡng Lành):\n\n' + know, cache_control: { type: 'ephemeral' } },
         { type: 'text', text: (await edBlock(x, 'reply', { n: 5, len: 400 })) || '(chưa có câu trả lời nào được nhân sự sửa)' },
         { type: 'text', text: (await vocHint(x)) || '(chưa có lời khách)' },
