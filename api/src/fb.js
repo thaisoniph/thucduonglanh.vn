@@ -17,7 +17,7 @@ import { telegram } from './google.js';
 import { addLead, telegramUser, crmUsers, SUPER_ADMIN } from './crm.js';
 import { insPick, insBlock, insParse, insLog, insBank, insRisk, insViet, insStyle, INS_HEAD, FUN, insSplit } from './insight.js';
 import { mkAdRef } from './mkcamp.js';
-import { kb, safe, workNow, TRUTH_RULES, SHIP_CH, SHIP_FB, REF_RULES, REF_TXT, PHONE_RE } from './chat.js';
+import { kb, safe, workNow, TRUTH_RULES, CARE_RULES, SHIP_CH, SHIP_FB, REF_RULES, REF_TXT, PHONE_RE } from './chat.js';
 import { botRef } from './partner.js';
 import { prodMap, zbotLead, zCfg, imgLib, zImgSave, imgList } from './zbot.js';
 import { edAdd, edBlock, edCount } from './edlearn.js';
@@ -257,7 +257,7 @@ async function commentOpener(x, p, name, text, post, hasPhone) {
     try {
       const know = await kb(), pt = await postText(x, p, post);
       const res = await ai(x.env).messages.create({ model: FAST, max_tokens: 800, output_config: { effort: 'low' },
-        system: [{ type: 'text', text: MSG_RULES + '\n' + REF_RULES + '\n' + TRUTH_FB.replace(/mời nhắn Zalo/g, 'thêm [[zalo]]') },
+        system: [{ type: 'text', text: MSG_RULES + '\n' + REF_RULES + '\n' + TRUTH_FB.replace(/mời nhắn Zalo/g, 'thêm [[zalo]]') + '\n' + CARE_RULES },
           { type: 'text', text: 'TÀI LIỆU (thông tin chính thức của Thực Dưỡng Lành):\n\n' + know, cache_control: { type: 'ephemeral' } }, { type: 'text', text: (await edBlock(x, 'reply', { n: 5, len: 400 })) || '(chưa có câu trả lời nào được nhân sự sửa)' }],
         messages: [{ role: 'user', content: (pt ? 'Bài viết trên fanpage "' + p.name + '":\n' + pt + '\n\n' : '') + 'Khách "' + name + '" bình luận dưới bài: "' + text + '"\n\nViết 1–2 câu (dưới 50 chữ) trả lời thẳng điều khách hỏi trong bình luận, để gửi trong tin nhắn riêng. Không chào (đã chào rồi), không mời nhận quà (đã có câu riêng). Bình luận không có câu hỏi thì viết đúng: [KHONG]' }] });
       ans = res.stop_reason === 'refusal' ? '' : textOf(res);
@@ -275,7 +275,7 @@ Bạn là "${BOT}" – chuyên viên chăm sóc khách hàng của Thực Dưỡ
 
 # Giọng nói
 - Như tin nhắn giữa người với người: câu ngắn, đời thường, "dạ", "ạ", "nha" vừa phải. Không văn mẫu, không quảng cáo.
-- Xưng hô theo khách (cô/chú/bác → xưng "con"/"cháu"; chị/anh → xưng "em"); chưa rõ thì "anh/chị", xưng "em". Giữ nguyên suốt cuộc trò chuyện. Không gọi khách là "bạn".
+- Xưng hô: đúng mục "Xưng hô theo khách" bên dưới. Không gọi khách là "bạn".
 - Đồng cảm trước khi đưa thông tin nếu khách kể chuyện. Nhớ điều khách đã kể, không hỏi lại.
 - Ngắn: tổng cộng dưới 90 chữ. Viết 1–3 đoạn ngắn, mỗi đoạn 1 ý, cách nhau 1 dòng trống (hệ thống gửi từng đoạn thành từng tin như người thật nhắn). Chỉ gạch đầu dòng khi liệt kê từ 3 ý. Emoji tối đa 1.
 - Chỉ chữ thường: không tiêu đề, không bảng, không dấu **, không thẻ HTML (<br>…), không markdown.
@@ -447,7 +447,7 @@ async function onMessage(x, p, m, app, app2) {
     while (merged.length && merged[merged.length - 1].role === 'assistant') merged.pop(); // 2 lượt chạy chồng nhau → tin cuối là của bot → Anthropic báo lỗi 400 'prefill'
     if (!merged.length) return;
     const res = await ai(x.env).messages.create({ model: FAST, max_tokens: 1500, output_config: { effort: 'low' },
-      system: [{ type: 'text', text: MSG_RULES + '\n' + REF_RULES + '\n' + TRUTH_FB.replace(/mời nhắn Zalo/g, 'thêm [[zalo]] để chuyên viên hỗ trợ') }, // không nói miễn phí ship
+      system: [{ type: 'text', text: MSG_RULES + '\n' + REF_RULES + '\n' + TRUTH_FB.replace(/mời nhắn Zalo/g, 'thêm [[zalo]] để chuyên viên hỗ trợ') + '\n' + CARE_RULES }, // không nói miễn phí ship
         { type: 'text', text: 'TÀI LIỆU (thông tin chính thức của Thực Dưỡng Lành):\n\n' + know, cache_control: { type: 'ephemeral' } },
         { type: 'text', text: (await edBlock(x, 'reply', { n: 5, len: 400 })) || '(chưa có câu trả lời nào được nhân sự sửa)' },
         ...(pr.txt ? [{ type: 'text', text: pr.txt }] : []),

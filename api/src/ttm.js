@@ -14,7 +14,7 @@ import { aiFetch } from './airelay.js';
 import { esc, run, all, first, kvGet, kvSet, kvDel, kvJson, kvIncr, normPhone, fmtDate, CRM_URL, DAY } from './lib.js';
 import { addLead } from './crm.js';
 import { telegram } from './google.js';
-import { kb, safe, workNow, TRUTH_RULES, REF_RULES, PHONE_RE, REF_TXT } from './chat.js';
+import { kb, safe, workNow, TRUTH_RULES, CARE_RULES, REF_RULES, PHONE_RE, REF_TXT } from './chat.js';
 import { edAdd, edBlock } from './edlearn.js';
 import { gate } from './gate.js';
 import { prodMap } from './zbot.js';
@@ -28,7 +28,7 @@ Bạn là "An Lành" – chuyên viên chăm sóc khách hàng của Thực Dư�
 
 # Giọng nói
 - Như tin nhắn giữa người với người: câu ngắn, đời thường, "dạ", "ạ", "nha" vừa phải. Không văn mẫu, không quảng cáo. Khách TikTok thường trẻ: gần gũi, vui vẻ.
-- Xưng hô theo khách (cô/chú → xưng "con"/"cháu"; chị/anh → xưng "em"); chưa rõ thì "anh/chị", xưng "em". Không gọi khách là "bạn".
+- Xưng hô: đúng mục "Xưng hô theo khách" bên dưới. Không gọi khách là "bạn".
 - Ngắn: dưới 80 chữ, 1–3 đoạn ngắn. Chỉ chữ thường: không tiêu đề, không bảng, không dấu **, không markdown. Emoji tối đa 1.
 - Nhớ điều khách đã kể, không hỏi lại. Khách nhắn nhiều tin liền: trả lời gộp 1 lần.
 
@@ -125,7 +125,7 @@ async function draft(x, A, row, name, hist, know) {
   if (!msgs.length) return '';
   const w = workNow(Date.now());
   const res = await ai(x.env).messages.create({ model: FAST, max_tokens: 1200, output_config: { effort: 'low' },
-    system: [{ type: 'text', text: RULES + '\n' + REF_RULES + '\n' + TRUTH_RULES.replace(/mời nhắn Zalo/g, 'thêm [[zalo]] để chuyên viên hỗ trợ') },
+    system: [{ type: 'text', text: RULES + '\n' + REF_RULES + '\n' + TRUTH_RULES.replace(/mời nhắn Zalo/g, 'thêm [[zalo]] để chuyên viên hỗ trợ') + '\n' + CARE_RULES },
       { type: 'text', text: 'TÀI LIỆU (thông tin chính thức của Thực Dưỡng Lành):\n\n' + know, cache_control: { type: 'ephemeral' } },
       { type: 'text', text: (await edBlock(x, 'reply', { n: 5, len: 400 })) || '(chưa có câu trả lời nào được nhân sự sửa)' },
       { type: 'text', text: 'Tài khoản TikTok: "' + A.name + '". Bây giờ là ' + w.label + '. Chuyên viên ' + (w.on ? 'đang trực.' : 'ngoài giờ (trực Thứ 2 – Thứ 7, 8h–17h).') + ' Tên TikTok của khách: ' + name + '.' + (row.phone ? ' (Ghi chú nội bộ: khách đã để số, đừng xin số nữa.)' : '') }],

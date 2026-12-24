@@ -25,7 +25,7 @@ import { finSync, finMorning } from './fin.js';
 import { khoTick, khoMorning } from './kho.js';
 import { insWeekly } from './insight.js';
 import { insMonthly } from './inskill.js';
-import { stRemind } from './sotay.js';
+import { stRemind, stTuVan } from './sotay.js';
 import { vqTick } from './voc.js';
 import { ytWeekly, kenhMonthly } from './yt.js';
 import { ytcTick } from './ytc.js';
@@ -164,6 +164,7 @@ export async function scheduled(x, cron) {
   if (cron === '* * * * *') { if (on('tiktok')) try { await ttmTick(x); } catch (e) { console.error('ttmTick', e.message); } return on('marketing') ? adsFast(x) : undefined; } // 💬 tin nhắn TikTok mỗi phút, cả đêm (ttm.js)
   if (!await kvGet(x.db, 'migrated')) return;
   if (!x.env.OFF && !x.env.DEMO) try { await ship500(x); await ship500Pub(x); await ruoc320(x); await dd500(x); } catch (e) { console.error('ship500', e.message); } // 🚚 24/12/2026: chỉ Thực Dưỡng Lành, chạy 1 lần
+  if (!x.env.OFF && !x.env.DEMO) try { await stTuVan(x); } catch (e) { console.error('stTuVan', e.message); } // 🗣 24/12/2026: Sổ tay đồng nhất xưng hô + câu hỏi dạ dày, chạy 1 lần
   const now = Date.now(), vn = new Date(now + 7 * 3600e3);
   if (on('marketing')) try { await mkSchTick(x, { mktFbEdit, crmLog, crmUsers, telegramUser }); } catch (e) { console.error('mkSchTick', e.message); } // 🕛 áp thay đổi quảng cáo lúc 0h theo múi giờ tài khoản (mksch.js), chạy cả đêm
   if (vn.getUTCHours() === 3 && vn.getUTCMinutes() < 10) x.later(x.db.prepare("DELETE FROM kv WHERE exp IS NOT NULL AND exp < ? AND (k LIKE 'rl\\_%' ESCAPE '\\' OR k LIKE 'otpn\\_%' ESCAPE '\\' OR k LIKE 'cotpn\\_%' ESCAPE '\\' OR k LIKE 'reff\\_%' ESCAPE '\\' OR k LIKE 'chat\\_ip\\_%' ESCAPE '\\')").bind(now).run().catch(e => console.error('kv clean', e.message))); // 🧹 3h sáng: xoá bộ đếm giới hạn đã hết hạn (kvIncr, 25/11/2026)

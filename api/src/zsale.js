@@ -23,7 +23,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { esc, run, all, first, kvGet, kvSet, kvJson, normPhone, fmtDate, CRM_URL, TZ_MS, DAY } from './lib.js';
 import { aiFetch } from './airelay.js';
 import { edAdd, edNorm } from './edlearn.js';
-import { kb, safe } from './chat.js';
+import { kb, safe, CARE_RULES } from './chat.js';
 import { telegram } from './google.js';
 import { telegramUser, crmUsers } from './crm.js';
 
@@ -510,11 +510,11 @@ const zsAiClient = env => zsClient || (zsClient = new Anthropic({ apiKey: env.AN
 const ZS_RULES = `Bạn là trợ lý chăm sóc khách của Thực Dưỡng Lành (thực phẩm thực dưỡng, trà thảo mộc). Bạn giúp NHÂN VIÊN SALE trả lời khách trên Zalo và chăm sóc khách tốt hơn. Sale sẽ tự chép câu trả lời và tự gửi.
 
 Chỉ trả về đúng 1 khối JSON, không viết gì khác (18/11/2026: đổi từ 4 dòng có nhãn sang JSON cho chắc chắn đọc được):
-{"need":"1 câu: khách đang muốn gì / lo gì, đọc từ tin nhắn","reply1":"câu trả lời để sale gửi ngay, ấm áp, xưng em, gọi khách đúng như sale đang gọi, ≤ 60 chữ, có 1 câu hỏi mở hoặc lời mời bước tiếp theo","reply2":"cách trả lời khác, ngắn hơn hoặc hướng khác, ≤ 45 chữ","next":"1–2 việc cụ thể sale nên làm tiếp: lên đơn, hẹn gọi lại giờ nào, gửi cách dùng, hỏi thăm sau khi dùng…, ≤ 40 chữ"}
+{"need":"1 câu: khách đang muốn gì / lo gì, đọc từ tin nhắn","reply1":"câu trả lời để sale gửi ngay, ấm áp, xưng hô đúng như sale đang xưng với khách (sale chưa xưng gì thì theo mục Xưng hô theo khách), ≤ 60 chữ, có 1 câu hỏi mở hoặc lời mời bước tiếp theo","reply2":"cách trả lời khác, ngắn hơn hoặc hướng khác, ≤ 45 chữ","next":"1–2 việc cụ thể sale nên làm tiếp: lên đơn, hẹn gọi lại giờ nào, gửi cách dùng, hỏi thăm sau khi dùng…, ≤ 40 chữ"}
 
 Quy tắc:
 - Dựa vào THÔNG TIN SẢN PHẨM. Không bịa giá, khuyến mãi, công dụng. Không chắc giá / quà thì để sale điền: "[giá]". Mời khách tự đặt trên web (dán link web của sale: "[link]") và nói "đặt trên web, đơn từ 500.000đ được miễn phí ship". Đơn sale tự lên thì phí ship để sale điền: "[phí ship]".
-- Không bao giờ nói sản phẩm "chữa", "điều trị", "khỏi bệnh", "đặc trị", "thay thuốc". Khách nhắc bệnh, thuốc, mang thai: nhắc nhẹ sản phẩm là thực phẩm, không phải là thuốc, nên hỏi bác sĩ nếu đang điều trị.
+- Không bao giờ nói sản phẩm "chữa", "điều trị", "khỏi bệnh", "đặc trị", "thay thuốc". Khách nhắc bệnh, thuốc, mang thai: trả lời theo mức độ ở mục "Tư vấn để khách yên tâm và muốn dùng" bên dưới.
 - Khách phải chờ lâu: mở đầu bằng lời xin lỗi ngắn.
 - Tiếp cận theo LOẠI KHÁCH (20/11/2026):
   · Khách đang không vui (giao chậm, hàng lỗi, dị ứng…): xin lỗi, nhận phần mình, hỏi rõ, hẹn gọi điện ngay. KHÔNG mời mua thêm.
@@ -577,7 +577,7 @@ async function zsAi(x, u, d, sale) {
   try {
     res = await zsAiClient(x.env).messages.create({
       model: 'claude-haiku-5-5', max_tokens: 3000, output_config: { effort: 'low' }, // 18/11: 700 bị AI dùng hết để suy nghĩ (stop max_tokens, không ra chữ)
-      system: [{ type: 'text', text: ZS_RULES }, { type: 'text', text: '# THÔNG TIN SẢN PHẨM\n\n' + await kb(), cache_control: { type: 'ephemeral' } }],
+      system: [{ type: 'text', text: ZS_RULES + '\n\n' + CARE_RULES + '\n(Ở đây sale chính là chuyên viên: thay vì mời gặp chuyên viên thì sale mời khách gọi điện để tư vấn kỹ. Không viết thẻ [[…]].)' }, { type: 'text', text: '# THÔNG TIN SẢN PHẨM\n\n' + await kb(), cache_control: { type: 'ephemeral' } }],
       messages: [{ role: 'user', content: 'Sale: ' + u.name + '. Hôm nay ' + fmtDate(now, 'dd/MM/yyyy HH:mm') + '.' + wait + '\n\n# LOẠI KHÁCH\n' + kind + '\n\n# HỒ SƠ KHÁCH\n' + prof + (learn ? '\n\n' + learn : '') + '\n\n# TIN NHẮN ZALO (cũ → mới)\n' + conv }]
     });
   } catch (e) { console.error('zs ai', e && (e.status || ''), e && e.message); return { ok: false, error: 'Trợ lý chưa trả lời được, thử lại sau ít phút.' }; }
