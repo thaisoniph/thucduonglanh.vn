@@ -21,14 +21,14 @@
     },
     {
       "name": "Combo 3 hũ",
-      "price": 199000,
+      "price": 210000,
       "regular_price": 297000,
       "web_discount": null,
       "servings": null
     },
     {
-      "name": "Mua 4 tặng 1 (5 hũ)",
-      "price": 300000,
+      "name": "Combo 5 hộp",
+      "price": 320000,
       "regular_price": 495000,
       "web_discount": null,
       "servings": null
@@ -105,6 +105,8 @@
     "an-chay-ngon-mieng"
   ],
   "reviews": [],
+  "videos": [],
+  "guarantee": "",
   "keywords": [
     "ruốc chay",
     "chà bông",
