@@ -3,7 +3,7 @@
 import { fmt } from './lib.js';
 
 let cache = null, cacheAt = 0;
-async function webPrices(x) {
+export async function webPrices(x) {
   if (cache && Date.now() - cacheAt < 300e3) return cache;
   const r = await fetch((x.env.SITE_URL || 'https://thucduonglanh.vn') + '/web-gia.json', { cf: { cacheTtl: 300, cacheEverything: true } });
   if (!r.ok) throw new Error('web-gia.json ' + r.status);

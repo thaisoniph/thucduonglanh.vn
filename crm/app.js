@@ -18339,8 +18339,10 @@
       '<p class="hint" style="margin:0 0 10px">Mỗi đơn dùng 1 mã. Freeship vẫn tính theo tiền hàng <b>trước</b> khi giảm. Đơn huỷ / hoàn thì mã được trả lại lượt dùng.</p><button class="btn pri" id="vcOpen">Quản lý mã ưu đãi</button></div>';
   }
   function vcLink(c) { return 'https://thucduonglanh.vn/?uudai=' + encodeURIComponent(c); }
+  var VC_PRODS = []; // sản phẩm trên web (voucher_list trả prods) cho ô "Không áp dụng cho"
+  function vcSkipTxt(v) { return (v.skip || []).map(function (s) { var p = VC_PRODS.filter(function (r) { return r.slug === s; })[0]; return p ? p.name : s; }).join(', '); }
   function vcMsgText(v) {
-    return 'Thực Dưỡng Lành gửi anh/chị mã ưu đãi riêng: ' + v.code + ' (' + v.label.replace(' ₫', 'đ') + (v.min_sub ? ', đơn từ ' + money(v.min_sub) : '') + (v.exp ? ', dùng đến ' + v.exp.split('-').reverse().join('/') : '') + ').\nBấm link để đặt hàng, mã tự áp dụng: ' + vcLink(v.code);
+    return 'Thực Dưỡng Lành gửi anh/chị mã ưu đãi riêng: ' + v.code + ' (' + v.label.replace(' ₫', 'đ') + (v.min_sub ? ', đơn từ ' + money(v.min_sub) : '') + (vcSkipTxt(v) ? ', không áp dụng cho ' + vcSkipTxt(v) : '') + (v.exp ? ', dùng đến ' + v.exp.split('-').reverse().join('/') : '') + ').\nBấm link để đặt hàng, mã tự áp dụng: ' + vcLink(v.code);
   }
   function openVouchers() {
     var D = { list: null, edit: null };
@@ -18353,6 +18355,7 @@
       c.push(v.max_uses ? 'tối đa ' + v.max_uses + ' đơn' : 'không giới hạn lượt');
       if (v.once) c.push('mỗi SĐT 1 lần');
       if (v.phone) c.push('chỉ SĐT ' + fPhone(v.phone));
+      if (vcSkipTxt(v)) c.push('🚫 không áp dụng cho ' + vcSkipTxt(v));
       return c.join(' · ');
     }
     function list() {
@@ -18384,6 +18387,7 @@
         '<div class="row2c"><label class="f"><span>Tổng số đơn được dùng</span><input type="number" min="0" id="vcUses" value="' + esc(v.max_uses || '') + '" placeholder="để trống = không giới hạn"></label>' +
         '<label class="f"><span>Chỉ cho 1 số điện thoại (mã riêng)</span><input type="tel" id="vcPhone" value="' + esc(v.phone) + '" placeholder="để trống = ai có mã cũng dùng được"></label></div>' +
         '<label class="f"><span>Ghi chú (gửi cho ai, dịp gì)</span><input type="text" id="vcNote" value="' + esc(v.note) + '" maxlength="200" placeholder="vd Đối tác chị Lan, tri ân khách cũ tháng 10"></label>' +
+        (VC_PRODS.length ? '<details class="f" id="vcSkipBox"' + ((v.skip || []).length ? ' open' : '') + '><summary>🚫 Không áp dụng cho sản phẩm nào (nếu có)</summary>' + VC_PRODS.map(function (r) { return '<label class="switch"><input type="checkbox" data-vcskip="' + esc(r.slug) + '"' + ((v.skip || []).indexOf(r.slug) >= 0 ? ' checked' : '') + '> ' + esc(r.name) + '</label><br>'; }).join('') + '</details>' : '') +
         '<label class="switch"><input type="checkbox" id="vcOnce"' + (v.once ? ' checked' : '') + '> Mỗi số điện thoại chỉ dùng 1 lần</label><br>' +
         '<label class="switch"><input type="checkbox" id="vcAct"' + (v.active ? ' checked' : '') + '> Đang dùng</label>' +
         '<div class="steps" style="margin-top:12px"><button class="btn pri" id="vcSave">' + (isNew ? 'Tạo mã' : 'Lưu') + '</button><button class="btn ghost" id="vcBack">Quay lại</button></div>';
@@ -18395,12 +18399,13 @@
         var b = this, x = k.value, val = $('#vcVal', m).value;
         var p = { isNew: isNew, code: $('#vcCode', m).value, kind: x, value: x === 'percent' ? parseFloat(String(val).replace(',', '.')) || 0 : x === 'ship' ? 0 : parseMoney(val), max_off: x === 'percent' ? parseMoney($('#vcMax', m).value) : 0,
           min_sub: parseMoney($('#vcMin', m).value), exp: $('#vcExp', m).value, max_uses: +$('#vcUses', m).value || 0, phone: $('#vcPhone', m).value.trim(), note: $('#vcNote', m).value.trim(), once: $('#vcOnce', m).checked, active: $('#vcAct', m).checked };
+        if ($('#vcSkipBox', m)) p.skip = $$('[data-vcskip]', m).filter(function (i) { return i.checked; }).map(function (i) { return i.getAttribute('data-vcskip'); });
         b.disabled = true;
         api('voucher_save', p).then(function (j) { D.list = j.list; list(); toast(isNew ? 'Đã tạo mã – bấm 📋 để copy tin gửi khách' : 'Đã lưu'); }, function (e) { toast(e.message, true); b.disabled = false; });
       };
     }
     $('#vcNew').onclick = function () { form(null); };
-    api('voucher_list').then(function (j) { D.list = j.list || []; list(); }, function (e) { var bx = $('#vcMain', m); if (bx) bx.innerHTML = '<p class="err">' + esc(e.message) + '</p>'; });
+    api('voucher_list').then(function (j) { VC_PRODS = j.prods || []; D.list = j.list || []; list(); }, function (e) { var bx = $('#vcMain', m); if (bx) bx.innerHTML = '<p class="err">' + esc(e.message) + '</p>'; });
   }
   /* ---------- 🎁 Khách cũ giới thiệu + 🤝 Cộng tác viên / đối tác (api/src/partner.js) */
   /** "Giảm 10%" → "giảm 35.000đ cho đơn 350.000đ (đơn 700.000đ giảm 70.000đ)" để khách lớn tuổi khỏi tự tính. Nhãn từ vcLabel (api/src/voucher.js). */

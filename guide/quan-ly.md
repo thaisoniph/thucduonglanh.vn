@@ -448,6 +448,7 @@ Mã giảm giá gửi riêng cho **khách cũ, đối tác**. Trên web không q
 2. Bấm **＋ Tạo mã mới**.
 3. Chọn loại: giảm số tiền (ví dụ 50k), giảm % (có thể đặt giảm tối đa), hoặc miễn phí ship.
 4. Đặt điều kiện nếu cần: đơn từ bao nhiêu tiền, dùng đến ngày nào, bao nhiêu lượt. Muốn mã chỉ cho 1 khách thì điền số điện thoại của khách đó.
+   Muốn mã **không giảm cho sản phẩm nào** (ví dụ Xì dầu lãi mỏng) thì mở mục **🚫 Không áp dụng cho sản phẩm nào** và tích sản phẩm đó (từ 24/12/2026). Combo, set quà có món đó bên trong vẫn được giảm.
 5. Ghi chú: gửi cho ai, dịp gì.
 6. Bấm **Tạo mã**. Rồi bấm **📋 Copy tin gửi khách** và gửi qua Zalo. Khách bấm link là web tự áp mã.
 

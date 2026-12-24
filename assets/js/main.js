@@ -1160,16 +1160,19 @@
   function vcCode(v) { return String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'D').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 30); }
   function coTotals(items) {
     var sub = items.reduce(function (s, i) { return s + i.subtotal; }, 0), sh = shipInfo(sub, items), on = !!(VC && !(VC.min_sub && sub < VC.min_sub)), off = 0;
-    if (on && VC.kind === 'percent') { off = Math.floor(sub * VC.value / 100 / 1000) * 1000; if (VC.max_off) off = Math.min(off, VC.max_off); }
+    var base = VC ? sub - items.reduce(function (s, i) { return s + (vcSkipped(i.slug) ? i.subtotal : 0); }, 0) : sub, none = !!(on && VC.kind !== 'ship' && base <= 0 && sub > 0); if (none) on = false; // 🚫 sản phẩm không áp dụng mã (CRM → Mã ưu đãi)
+    if (on && VC.kind === 'percent') { off = Math.floor(base * VC.value / 100 / 1000) * 1000; if (VC.max_off) off = Math.min(off, VC.max_off); }
     else if (on && VC.kind === 'amount') off = Math.round(VC.value);
-    off = Math.min(off, sub);
+    off = Math.min(off, base);
     var fee = on && VC.kind === 'ship' ? 0 : sh.fee;
-    return { sub: sub, sh: sh, on: on, off: off, fee: fee, total: sub - off + fee };
+    return { sub: sub, sh: sh, on: on, none: none, part: on && VC.kind !== 'ship' && base < sub, off: off, fee: fee, total: sub - off + fee };
   }
+  function vcSkipped(slug) { return !!(VC && VC.skip && VC.skip.indexOf(slug) >= 0); }
+  function vcSkipNames() { return ((VC && VC.skip) || []).map(function (s) { return BY[s] ? BY[s].name : ''; }).filter(Boolean).join(', '); }
   function vcHTML(t) {
     var msg = vcUi.msg ? '<small class="vc-msg' + (vcUi.err ? ' err' : '') + '">' + esc(vcUi.msg) + '</small>' : '';
     if (VC) return '<div class="vc-row"><span>🎟 ' + T('Mã') + ' <b>' + esc(VC.code) + '</b> <button type="button" class="vc-rm" data-vc-rm>' + T('Bỏ mã') + '</button></span>' +
-      (t.on ? '<b class="free">' + (VC.kind === 'ship' ? T('Miễn phí ship') : '−' + money(t.off)) + '</b>' : '<small class="vc-low">' + TF('Áp dụng cho đơn từ {0}', money(VC.min_sub)) + '</small>') + '</div>';
+      (t.on ? '<b class="free">' + (VC.kind === 'ship' ? T('Miễn phí ship') : '−' + money(t.off)) + '</b>' : '<small class="vc-low">' + (t.none ? TF('Không áp dụng cho {0}', esc(vcSkipNames())) : TF('Áp dụng cho đơn từ {0}', money(VC.min_sub))) + '</small>') + '</div>' + (t.part ? '<div class="vc-row"><small class="vc-low">' + TF('Không áp dụng cho {0}', esc(vcSkipNames())) + '</small></div>' : '');
     if (!vcUi.open) return '<div class="vc-box"><button type="button" class="vc-open" data-vc-open>' + T('Có mã ưu đãi / người giới thiệu?') + '</button></div>';
     return '<div class="vc-box"><div class="vc-in"><input type="text" data-vc-in value="' + esc(vcUi.draft) + '" placeholder="' + T('Mã ưu đãi hoặc SĐT người giới thiệu') + '" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30" aria-label="' + T('Mã ưu đãi') + '">' +
       '<button type="button" class="btn vc-go" data-vc-apply' + (vcUi.busy ? ' disabled' : '') + '>' + (vcUi.busy ? T('Đang kiểm tra…') : T('Áp dụng')) + '</button></div>' + msg + '</div>';
@@ -1188,12 +1191,12 @@
     var root = vcCtx.root, sub = vcCtx.items().reduce(function (s, i) { return s + i.subtotal; }, 0), ph = root.querySelector('[name=phone]');
     var phone = normPhone(ph && ph.value) || ((load('tdl_customer', null) || {}).phone) || '';
     vcUi.busy = true; vcUi.open = true; vcUi.msg = ''; vcRedraw();
-    fetch(CFG.endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ type: 'voucher', code: code, subtotal: sub, phone: phone }) })
+    fetch(CFG.endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ type: 'voucher', code: code, subtotal: sub, phone: phone, items: vcCtx.items().map(function (i) { return { slug: i.slug, subtotal: i.subtotal }; }) }) })
       .then(function (r) { return r.json(); })
       .then(function (j) {
         vcUi.busy = false; try { localStorage.removeItem('tdl_vc_code'); } catch (e) { }
         var v = j && (j.ok ? j : j.low);
-        if (v) { VC = { code: v.code, kind: v.kind, value: +v.value || 0, max_off: +v.max_off || 0, min_sub: +v.min_sub || 0, phone: !!v.phone }; save('tdl_vc', VC); vcUi.open = false; vcUi.msg = ''; track('voucher_apply', { coupon: v.code, auto: auto ? 1 : 0 }); if (j.ok) toast(TF('🎟 Đã áp dụng mã {0}', v.code), 'ok'); }
+        if (v) { VC = { code: v.code, kind: v.kind, value: +v.value || 0, max_off: +v.max_off || 0, min_sub: +v.min_sub || 0, phone: !!v.phone, skip: Array.isArray(v.skip) ? v.skip : [] }; save('tdl_vc', VC); vcUi.open = false; vcUi.msg = ''; track('voucher_apply', { coupon: v.code, auto: auto ? 1 : 0 }); if (j.ok) toast(TF('🎟 Đã áp dụng mã {0}', v.code), 'ok'); }
         else { vcUi.msg = (j && j.error) || T('Chưa kiểm tra được mã, bạn thử lại nhé.'); vcUi.err = true; track('voucher_fail', { coupon: code, reason: vcUi.msg, at: auto ? 'link' : 'nhap' }); }
         vcRedraw(!v && !auto);
       }, function () { vcUi.busy = false; vcUi.msg = T('Mạng chập chờn, bạn bấm Áp dụng lại nhé.'); vcUi.err = true; vcRedraw(); });
