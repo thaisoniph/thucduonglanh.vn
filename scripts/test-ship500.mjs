@@ -39,5 +39,7 @@ assert.equal(one("SELECT v FROM kv WHERE k = 'ads_rows'").v, 'freeship 300k'); a
 assert.match(one("SELECT v FROM kv WHERE k = 'ship500_bak_templates'").v, /300k/); assert.equal(raw.prepare('SELECT COUNT(*) n FROM logs').get().n, 2);
 assert.equal(await ship500({ db, env: {} }), null, 'chỉ chạy 1 lần');
 raw.exec("ALTER TABLE zb_posts ADD COLUMN day TEXT; CREATE TABLE fp_posts (id TEXT, day TEXT, topic TEXT, text TEXT, fb_id TEXT, status TEXT); INSERT INTO fp_posts VALUES ('p1', '2026-12-20', 'Trà', 'Đơn từ 300k freeship', '1_2', 'sent'), ('p2', '2026-12-21', 'Quà', 'Đơn từ 300k tặng ruốc', '1_3', 'sent')");
-const pb = await ship500Pub({ db }); assert.equal(pb[0][1], 1); assert.match(pb[0][2], /1_2/); assert.equal(pb[3][1], 1); assert.match(one("SELECT text FROM fp_posts WHERE id = 'p1'").text, /300k/, 'chỉ liệt kê'); assert.equal(await ship500Pub({ db }), null);
+raw.exec("CREATE TABLE sp_posts (id INTEGER, status TEXT, title TEXT, text TEXT, cmt TEXT, reply TEXT, zmsg TEXT, grp TEXT, znk TEXT); INSERT INTO sp_posts VALUES (5, 'ok', '', 'Gói 349k miễn phí ship', '', '', '', '', '')");
+const pb = Object.fromEntries((await ship500Pub({ db })).map(r => [r[0], r])); assert.equal(pb['Fanpage đã đăng'][1], 1); assert.match(pb['Fanpage đã đăng'][2], /1_2/); assert.equal(pb['Kho bài sale'][1], 1); assert.match(pb['Kho bài sale'][2], /^5 ok "/); assert.equal(pb.kv[2], 'ads_rows');
+assert.match(one("SELECT text FROM fp_posts WHERE id = 'p1'").text, /300k/, 'chỉ đọc'); assert.equal(await ship500Pub({ db }), null); assert.ok(raw.prepare("SELECT MAX(length(note)) n FROM logs WHERE result LIKE 'Soi%'").get().n <= 280);
 console.log('✓ đổi mức miễn phí ship trong chữ đã lưu');

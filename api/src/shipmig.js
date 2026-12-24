@@ -88,21 +88,32 @@ export async function ship500(x) {
   return sum;
 }
 
-/** Bài ĐÃ đăng công khai còn ghi mức cũ: chỉ liệt kê vào Nhật ký để anh Sơn duyệt sửa tay, không đổi gì (24/12/2026) */
+/** Chỉ đọc, ghi Nhật ký để anh Sơn / em duyệt sửa tay (24/12/2026): (1) bài đã đăng còn ghi mức cũ, (2) chữ còn dùng tới mà nhắc miễn phí ship không kèm mức, (3) kv còn mức cũ.
+ * Nhật ký xem qua cổng số liệu chỉ hiện 300 ký tự / dòng → chia dòng ≤ 280. */
 export async function ship500Pub(x) {
-  if (await kvGet(x.db, 'ship500_pub')) return null;
-  const c = await run(x.db, "INSERT OR IGNORE INTO kv (k, v, exp) VALUES ('ship500_pub', 'run', NULL)"); if (!c.meta.changes) return null;
-  const out = [], T = [
-    ['Fanpage', "SELECT id, day, topic AS t, text, fb_id AS l FROM fp_posts WHERE status = 'sent' AND text LIKE '%300%' ORDER BY day DESC"],
-    ['TikTok ảnh', "SELECT id, day, title AS t, title || ' ' || text AS text, post_id AS l FROM tt_posts WHERE status = 'sent' AND (text LIKE '%300%' OR title LIKE '%300%') ORDER BY day DESC"],
-    ['Video', "SELECT id, day, plat || ' ' || title AS t, title || ' ' || text AS text, post_id AS l FROM v_posts WHERE status = 'sent' AND (text LIKE '%300%' OR title LIKE '%300%') ORDER BY day DESC"],
-    ['Nhóm Zalo', "SELECT id, day, topic AS t, text, '' AS l FROM zb_posts WHERE status = 'sent' AND text LIKE '%300%' ORDER BY day DESC"],
+  const KEY = 'ship500_pub2'; if (await kvGet(x.db, KEY)) return null;
+  const c = await run(x.db, "INSERT OR IGNORE INTO kv (k, v, exp) VALUES (?, 'run', NULL)", KEY); if (!c.meta.changes) return null;
+  const d = fmtDate(Date.now(), 'yyyyMMdd'), out = [], T = [ // [tên, câu lấy, kiểu]
+    ['Fanpage đã đăng', "SELECT day AS k, topic || ' ' || fb_id AS t, text AS s FROM fp_posts WHERE status = 'sent' ORDER BY day DESC", 0],
+    ['TikTok ảnh đã đăng', "SELECT day AS k, title || ' ' || post_id AS t, title || '. ' || text AS s FROM tt_posts WHERE status = 'sent' ORDER BY day DESC", 0],
+    ['Video đã đăng', "SELECT day AS k, plat || ' ' || title || ' ' || post_id AS t, title || '. ' || text AS s FROM v_posts WHERE status = 'sent' ORDER BY day DESC", 0],
+    ['Nhóm Zalo đã đăng', "SELECT day AS k, topic AS t, text AS s FROM zb_posts WHERE status = 'sent' ORDER BY day DESC", 0],
+    ['Bài Zalo chờ', `SELECT id AS k, '' AS t, text AS s FROM zb_posts WHERE status IN ('draft', 'ok') AND replace(day, '-', '') >= '${d}'`, 1],
+    ['Kế hoạch Zalo', `SELECT id AS k, '' AS t, topic || '. ' || idea || '. ' || cta || '. ' || frame AS s FROM zb_plan WHERE replace(day, '-', '') >= '${d}'`, 1],
+    ['Bài Fanpage chờ', `SELECT id AS k, '' AS t, text AS s FROM fp_posts WHERE status IN ('draft', 'ok') AND replace(day, '-', '') >= '${d}'`, 1],
+    ['Kế hoạch Fanpage', `SELECT id AS k, '' AS t, topic || '. ' || idea || '. ' || cta AS s FROM fp_plan WHERE replace(day, '-', '') >= '${d}'`, 1],
+    ['Kho bài sale', "SELECT id AS k, status AS t, title || '. ' || text || '. ' || cmt || '. ' || reply || '. ' || zmsg || '. ' || grp || '. ' || znk AS s FROM sp_posts", 1],
+    ['Mẫu tin', "SELECT rid AS k, purpose AS t, text AS s FROM templates", 1],
+    ['kv', "SELECT k, '' AS t, v AS s FROM kv WHERE k NOT LIKE 'ship500%' AND v LIKE '%300%'", 0],
   ];
-  for (const [k, sql] of T) {
-    let r; try { r = (await all(x.db, sql)).filter(p => shipFix(p.text).n); } catch (e) { out.push([k, 0, 'không đọc được: ' + String(e.message).slice(0, 120)]); continue; }
-    out.push([k, r.length, r.slice(0, 40).map(p => [p.day, p.t, p.l].filter(Boolean).join(' · ')).join(' | ')]);
+  for (const [n, sql, kind] of T) {
+    let L; try { L = (await all(x.db, sql)).map(r => kind ? [r, shipLeft(r.s)] : [r, shipFix(r.s).n ? '*' : '']).filter(z => z[1]); } catch (e) { out.push([n, 0, 'LỖI ' + String(e.message).slice(0, 150)]); continue; }
+    let buf = ''; const parts = [];
+    for (const [r, lf] of L) { const w = (n === 'kv' ? r.k : [r.k, r.t, kind ? '"' + lf + '"' : ''].filter(Boolean).join(' ')).slice(0, 270); if (buf && buf.length + w.length > 270) { parts.push(buf); buf = ''; } buf += (buf ? ' | ' : '') + w; }
+    if (buf) parts.push(buf);
+    out.push([n, L.length, ...(parts.length ? parts.slice(0, 12) : ['không còn'])]);
   }
-  for (const [k, n, note] of out) await run(x.db, "INSERT INTO logs (time, by_name, what, ref, name, result, note) VALUES (?, 'Hệ thống', 'Cài đặt', 'ship500 da dang', '', ?, ?)", Date.now(), k + ': ' + n + ' bài đã đăng còn ghi miễn phí ship từ 300k', note.slice(0, 4000));
-  await kvSet(x.db, 'ship500_pub', JSON.stringify({ at: Date.now() }));
+  for (const [n, k, ...ps] of out) for (const [i, p] of ps.entries()) await run(x.db, "INSERT INTO logs (time, by_name, what, ref, name, result, note) VALUES (?, 'Hệ thống', 'Cài đặt', '-', '', ?, ?)", Date.now(), `Soi miễn phí ship · ${n}: ${k} (${i + 1}/${ps.length})`, p);
+  await kvSet(x.db, KEY, JSON.stringify({ at: Date.now() }));
   return out;
 }
