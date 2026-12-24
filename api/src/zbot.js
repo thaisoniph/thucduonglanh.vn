@@ -1177,13 +1177,19 @@ export async function zValueMig(x) {
   if (!x.env.ANTHROPIC_API_KEY) return null;
   const COND = "status = 'draft' AND by_name = 'AI' AND COALESCE(ed_by, '') = '' AND slot IN ('sang', 'toi')";
   if (!L) L = { ids: (await all(x.db, 'SELECT id FROM zb_posts WHERE day > ? AND ' + COND + ' ORDER BY id', today)).map(r => r.id), n: 0, err: {} };
+  if (!L.sk) { // ghi 1 lần các bài sắp đăng không nằm trong lượt tự kiểm và lý do (đã duyệt / đã sửa tay…), chỉ đọc bài
+    L.sk = 1; const nt = await all(x.db, "SELECT day, slot, status, by_name, ed_by, topic FROM zb_posts WHERE day > ? AND slot IN ('sang', 'toi') AND NOT (" + COND + ') ORDER BY id LIMIT 12', today);
+    for (const q of nt) await run(x.db, "INSERT INTO logs (time, by_name, what, ref, name, result, note) VALUES (?, 'Hệ thống', 'Bài Zalo', '-', '', ?, ?)", Date.now(), 'Đọc duyệt bỏ qua ' + (SLOT_NAME[q.slot] || q.slot).toLowerCase() + ' ' + dm(q.day), 'trạng thái ' + q.status + ' · người soạn ' + (q.by_name || '-') + ' · người sửa ' + (q.ed_by || '-') + ' · ' + String(q.topic || '').slice(0, 120));
+  }
   L.lock = now; await kvSet(x.db, K, JSON.stringify(L));
   for (let i = 0; i < 3 && L.ids.length; i++) {
     const id = L.ids[0], p = await first(x.db, 'SELECT * FROM zb_posts WHERE id = ? AND ' + COND, id);
     if (p && p.day > today) try {
       let g0 = ''; try { g0 = JSON.parse(p.ins || '{}').gt || ''; } catch (e) { }
       const bad = valueMiss(p.text, g0, p.slot !== 'toi');
-      if (bad.length) { await kvSet(x.db, 'zgt_bak2_' + id, JSON.stringify({ topic: p.topic, text: p.text, img: p.img, prod: p.prod, funnel: p.funnel, ins: p.ins })); await zWrite(x, p.day, p.slot, ''); L.n++; }
+      if (bad.length) { if (!(await kvGet(x.db, 'zgt_bak2_' + id))) await kvSet(x.db, 'zgt_bak2_' + id, JSON.stringify({ topic: p.topic, text: p.text, img: p.img, prod: p.prod, funnel: p.funnel, ins: p.ins })); await zWrite(x, p.day, p.slot, ''); L.n++;
+        const r = await first(x.db, 'SELECT text, ins FROM zb_posts WHERE id = ?', id); let g1 = ''; try { g1 = JSON.parse(r.ins || '{}').gt || ''; } catch (e) { }
+        if (valueMiss(r.text, g1, p.slot !== 'toi').length) await zWrite(x, p.day, p.slot, ''); } // vẫn chưa đạt: viết thêm 1 lượt
       const q = await first(x.db, 'SELECT topic, text, ins FROM zb_posts WHERE id = ?', id); let gt = ''; try { gt = JSON.parse(q.ins || '{}').gt || ''; } catch (e) { }
       const all1 = (bad.length ? '[viết lại vì ' + bad.join('; ') + '] ' : '[giữ] ') + (valueMiss(q.text, gt, p.slot !== 'toi').join('; ') || 'đạt') + ' · Người đọc nhận được: ' + (gt || '(không ghi)') + ' · ' + q.text;
       for (let k = 0; k * 280 < all1.length && k < 10; k++) await run(x.db, "INSERT INTO logs (time, by_name, what, ref, name, result, note) VALUES (?, 'Hệ thống', 'Bài Zalo', '-', '', ?, ?)", Date.now() + k, 'Đọc duyệt ' + (SLOT_NAME[p.slot] || p.slot).toLowerCase() + ' ' + dm(p.day) + ' (' + (k + 1) + ')', all1.slice(k * 280, k * 280 + 280));

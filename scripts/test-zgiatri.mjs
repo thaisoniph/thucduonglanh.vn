@@ -61,5 +61,6 @@ for (let i = 0; i < 4; i++) await Z.zValueMig(x);
 ok([d1 + '_sang', d2 + '_sang', d2 + '_toi'].every(id => txt(id) === LONG), 'soạn lại đủ 3 bài AI chưa duyệt');
 ok([T + '_toi', d1 + '_toi', D.addDay(T, 3) + '_sang'].every(id => txt(id) === 'bài cũ'), 'không đụng bài hôm nay, bài đã duyệt, bài người sửa');
 ok(JSON.parse(sq.prepare('SELECT v FROM kv WHERE k = ?').get('zgt_bak2_' + d1 + '_sang').v).text === 'bài cũ' && sq.prepare("SELECT count(*) n FROM logs WHERE result LIKE 'Đọc duyệt%(1)'").get().n === 3 && sq.prepare('SELECT max(length(note)) n FROM logs').get().n <= 280, 'giữ bản cũ + ghi nhật ký');
+ok(sq.prepare("SELECT count(*) n FROM logs WHERE result LIKE 'Đọc duyệt bỏ qua%'").get().n === 2, 'ghi rõ bài bỏ qua và lý do, 1 lần');
 ok(await Z.zValueMig(x) === null, 'chỉ chạy 1 lần');
 console.log(process.exitCode ? 'CÓ LỖI' : 'Tất cả đều ổn');
