@@ -21,7 +21,7 @@ assert.match(dayTheme('20270303', 'sang', base, DD).ev, /Trưa Ngày Đôi 3\/3/
 assert.match(dayTheme('20270303', 'toi', base, DD).ev, /^Ngày Đôi 3\/3/);
 assert.ok(dayTheme('20270303', 'toi', base, DD).dd, 'cờ dd cho Fanpage dẫn về web');
 for (const h of [[], [{ id: 'mk' }], false]) assert.ok(!/Ngày Đôi/.test(dayTheme('20270303', 'toi', base, h).ev || ''), 'Ngày Đôi tắt thì không đăng');
-assert.ok(!/freeship từ 300k/i.test(dayTheme('20270303', 'toi', base, DD).t));
+assert.ok(!/freeship từ [35]00k/i.test(dayTheme('20270303', 'toi', base, DD).t));
 assert.ok(!eventsAhead('20261215', 380).some(e => /^dd/.test(e.id)), 'bài web không viết ngày đôi');
 
 // 2) tin sale: có từ hôm trước tới hết ngày, không bị dịp quà 8/3 nuốt, {UD} điền đúng ưu đãi; tắt Ngày Đôi thì không có

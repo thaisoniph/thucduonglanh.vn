@@ -16,8 +16,8 @@ Thời gian có thể thay đổi trong dịp lễ, Tết hoặc do điều ki�
 
 ## Phí giao hàng
 
-- Đơn hàng **dưới 300.000đ**: phí vận chuyển **30.000đ**, cộng vào tổng thanh toán.
-- Đơn hàng **từ 300.000đ**: **miễn phí vận chuyển** toàn quốc.
+- Đơn hàng **dưới 500.000đ**: phí vận chuyển **30.000đ**, cộng vào tổng thanh toán.
+- Đơn hàng **từ 500.000đ**: **miễn phí vận chuyển** toàn quốc.
 
 Phí vận chuyển hiển thị rõ ở bước đặt hàng trước khi khách xác nhận.
 

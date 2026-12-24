@@ -7,12 +7,12 @@
   "order": 2,
   "badge": "Quà Tết 2027",
   "price": 379000,
-  "free_ship": true,
+  "free_ship": false,
   "web_discount": 0,
   "eyebrow": "Quà Tết Sống khỏe chủ động",
   "headline": "Set Sum Vầy",
   "tagline": "Chén trà, mâm cơm, món chay: quà nhỏ mà ngày nào cũng dùng.",
-  "subline": "Gửi thẳng tới bố mẹ · Thiệp viết tay · Freeship",
+  "subline": "Gửi thẳng tới bố mẹ · Thiệp viết tay · Kiểm hàng khi nhận",
   "cta": "Đặt Set Sum Vầy",
   "cta_short": "Đặt quà",
   "cta_note": "Đặt trước 27/1/2027 để kịp giao trước Tết.",
@@ -102,7 +102,7 @@
     "title": "Bạn nhận được",
     "extras": [
       "Hộp quà Tết và thiệp viết tay đúng lời bạn muốn nhắn (ghi lời chúc ở ô Ghi chú khi đặt)",
-      "Gửi thẳng tới bố mẹ: điền địa chỉ người nhận khi đặt hàng, miễn phí giao hàng",
+      "Gửi thẳng tới bố mẹ: điền địa chỉ người nhận khi đặt hàng",
       "Tờ hướng dẫn chữ to: món nào dùng lúc nào trong ngày",
       "Kiểm tra hàng trước khi trả tiền, đổi trả 7 ngày nếu lỗi nhà sản xuất"
     ]
@@ -110,7 +110,7 @@
   "final": {
     "title": "Tết này, quà về trước người",
     "sub": "Đặt hôm nay, Thực Dưỡng Lành gói quà, viết thiệp và gửi tận tay bố mẹ.",
-    "note": "Hộp quà Tết · Thiệp viết tay · Freeship · Kiểm hàng khi nhận"
+    "note": "Hộp quà Tết · Thiệp viết tay · Kiểm hàng khi nhận"
   },
   "highlights": [],
   "sections": [
@@ -142,5 +142,5 @@
     "tết 2027"
   ],
   "needs": [],
-  "pitch": "Trà DILVANG + xì dầu 2S + ruốc chay, gói quà Tết, freeship"
+  "pitch": "Trà DILVANG + xì dầu 2S + ruốc chay, gói quà Tết"
 }

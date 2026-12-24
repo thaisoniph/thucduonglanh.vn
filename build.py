@@ -2590,6 +2590,8 @@ def page_ocx():
         return None
     hot, zl, n = SITE["hotline"], zalo_link(), OCX["boxes"]
     retail, up_retail = p["price"] * n, p["price"] * OCX["up_boxes"]
+    ship = lambda price: f"phí giao {ship_fee_for(price) // 1000}.000đ" if ship_fee_for(price) else "miễn phí giao hàng"  # theo mức freeship chung (24/12/2026: từ 500k)
+    ship_txt, ship_faq = ship(OCX["price"]), f"Bộ 21 Ngày {ship(OCX['price'])}, Trọn 6 Tuần {ship(OCX['up_price'])}."
     bonus = OCX["bonus"]
     total = retail + sum(b[3] for b in bonus)
     vnd = lambda x: f"{int(x):,}".replace(",", ".") + "đ"
@@ -2607,7 +2609,7 @@ def page_ocx():
       <h1>Cốc chè vằng ấm sau 10 giây, <span class="nw">kể cả lúc 2 giờ sáng</span></h1>
       <p class="ocx-lead">Dành cho mẹ đang ở cữ cùng bà. Không cần đun nồi, không phải lọc bã, không cãi nhau với bà chuyện kiêng cữ.</p>
       <div class="ocx-cta"><a class="ocx-btn" href="#dat" data-cta="ocx_hero">Giữ 1 bộ, shop gọi lại</a><a class="ocx-btn ghost" href="#nhan" data-cta="ocx_hero_stack">Xem bộ gồm những gì</a></div>
-      <p class="ocx-mini">Trà hòa tan DILVANG · chè vằng – đinh lăng Quảng Trị · {vnd(OCX["price"])} cả bộ, miễn phí giao hàng</p>
+      <p class="ocx-mini">Trà hòa tan DILVANG · chè vằng – đinh lăng Quảng Trị · {vnd(OCX["price"])} cả bộ, {ship_txt}</p>
     </div>
     {img("/assets/img/products/tra-dilvang-5.webp", 1000, "Xé gói Trà DILVANG, pha nước ấm vào cốc", "ocx-hero-img", ' fetchpriority="high" width="1000" height="1000"').replace(' loading="lazy"', "")}
   </div>
@@ -2678,7 +2680,7 @@ def page_ocx():
     <thead><tr><th>Thành phần</th><th>Để làm gì</th><th class="v">Giá trị</th></tr></thead>
     <tbody>{rows}
       <tr class="ocx-tot"><td>Tổng giá trị</td><td></td><td class="v">{vnd(total)}</td></tr>
-      <tr class="ocx-pr"><td><b>Giá cả bộ hôm nay</b><small>Rẻ hơn mua lẻ {n} hộp ({vnd(retail)}), kèm toàn bộ quà tặng, miễn phí giao hàng</small></td><td></td><td class="v">{vnd(OCX["price"])}</td></tr>
+      <tr class="ocx-pr"><td><b>Giá cả bộ hôm nay</b><small>Rẻ hơn mua lẻ {n} hộp ({vnd(retail)}), kèm toàn bộ quà tặng, {ship_txt}</small></td><td></td><td class="v">{vnd(OCX["price"])}</td></tr>
     </tbody></table></div>
   <div class="ocx-upg"><span><b>Trọn 6 Tuần Ở Cữ:</b> {OCX["up_boxes"]} hộp ({OCX["up_boxes"] * 15} gói), giao làm 2 lần, kèm toàn bộ quà tặng</span><span><s>{vnd(up_retail)}</s> <b>{vnd(OCX["up_price"])}</b></span></div>
   <p class="ocx-note">Giá trị quà tặng là giá tham khảo để mẹ dễ hình dung. {disc}</p>
@@ -2735,15 +2737,15 @@ def page_ocx():
   <details><summary>Mẹ đang cho con bú có dùng được không?</summary><p>Sản phẩm là thực phẩm, không phải thuốc. Mỗi người có thể trạng khác nhau, mẹ nên hỏi ý kiến bác sĩ đang theo dõi mình nếu có băn khoăn. Chuyên viên VitaGreen trên Zalo sẽ gửi mẹ đầy đủ thành phần và hồ sơ sản phẩm.</p></details>
   <details><summary>Pha thế nào cho đúng?</summary><p>1 gói với 300–400ml nước ấm 40–50°C, khuấy đều. Khuyến nghị 2–3 gói mỗi ngày.</p></details>
   <details><summary>Một bộ dùng được bao lâu?</summary><p>Bộ 21 Ngày có {n * 15} gói. Uống 2 gói mỗi ngày thì đủ khoảng 3 tuần, 3 gói mỗi ngày thì khoảng 2 tuần. Ở cữ 6 tuần thì gói Trọn 6 Tuần tiện hơn: shop giao 2 lần để trà luôn mới.</p></details>
-  <details><summary>Giao hàng và thanh toán thế nào?</summary><p>Shop gọi xác nhận trước khi giao, có thể giao thẳng tới nhà nội hoặc nhà ngoại nơi mẹ đang ở cữ. Miễn phí giao hàng, mẹ nhận hàng rồi trả tiền hoặc chuyển khoản.</p></details>
+  <details><summary>Giao hàng và thanh toán thế nào?</summary><p>Shop gọi xác nhận trước khi giao, có thể giao thẳng tới nhà nội hoặc nhà ngoại nơi mẹ đang ở cữ. {ship_faq} Mẹ nhận hàng rồi trả tiền hoặc chuyển khoản.</p></details>
   <details><summary>Chỉ muốn mua lẻ 1 hộp?</summary><p>Mẹ xem và đặt ở <a href="/san-pham/{p["slug"]}/" data-cta="ocx_single">trang Trà DILVANG</a>. Mua lẻ không kèm quà tặng của bộ.</p></details>
   <p class="ocx-ps"><b>Tái bút:</b> mẹ chưa chắc bà có ưng vị chè vằng không? Cứ uống thử 3 gói đầu, không ưng thì nhắn shop trong 7 ngày, VitaGreen hoàn tiền 2 hộp chưa bóc. Nhận hàng rồi mới trả tiền. <a href="#dat" data-cta="ocx_ps">Giữ 1 bộ cho mẹ</a></p>
   <p class="ocx-disc">{disc}</p>
 </div></section>
 </div>
-<div class="ocx-bar"><span><b>{vnd(OCX["price"])}</b> cả bộ · miễn phí giao</span><a class="ocx-btn" href="#dat" data-cta="ocx_bar">Giữ 1 bộ</a></div>'''
+<div class="ocx-bar"><span><b>{vnd(OCX["price"])}</b> cả bộ · {ship_txt}</span><a class="ocx-btn" href="#dat" data-cta="ocx_bar">Giữ 1 bộ</a></div>'''
     return layout(OCX_PATH, "Bộ Ở Cữ Thảnh Thơi 21 Ngày – Trà DILVANG chè vằng Quảng Trị",
-                  "Dành cho mẹ ở cữ cùng bà: cốc chè vằng ấm sau 10 giây, kể cả lúc 2 giờ sáng. Chè vằng Quảng Trị có chỉ dẫn địa lý, nhà máy GMP. Bộ 3 hộp kèm quà, miễn phí giao.",
+                  "Dành cho mẹ ở cữ cùng bà: cốc chè vằng ấm sau 10 giây, kể cả lúc 2 giờ sáng. Chè vằng Quảng Trị có chỉ dẫn địa lý, nhà máy GMP. Bộ 3 hộp kèm quà, giao toàn quốc.",
                   body, og=img_url("/assets/img/products/tra-dilvang-5.webp", 1000), body_class="page-ocx", noindex=True)
 
 
@@ -2787,7 +2789,7 @@ def page_qtet():
     if len(sets) < 2:
         return None
     hot, zl = SITE["hotline"], zalo_link("Chào shop, mình muốn hỏi quà Tết")
-    lo = min(x["price"] for x in sets)
+    lo, fs_min = min(x["price"] for x in sets), SITE.get("free_ship_threshold") or 0
     vnd = lambda x: f"{int(x):,}".replace(",", ".") + "đ"
     tiers = "".join(f'<li><b>{esc(a)}</b>: {esc(b)}</li>' for a, b in QTET["tiers"])
     tep_js = json.dumps(QTET["tep"], ensure_ascii=False).replace("</", "<\\/")
@@ -2802,7 +2804,7 @@ def page_qtet():
     <span class="ocx-eye">Quà Tết 2027 · đặt trước {QTET["until_far"]}</span>
     <h1>Tết này biếu bố mẹ <span class="nw">một thói quen,</span> <span class="nw">không biếu thêm</span> <span class="nw">một món để dành</span></h1>
     <p class="ocx-lead">3 set quà Tết Sống khỏe chủ động: bữa sáng từ hạt, chén trà chè vằng Quảng Trị, xì dầu lên men 99 ngày. Món nào cũng dùng được hằng ngày, mở hộp là dùng ngay sáng mùng 1.</p>
-    {early}<ul class="qtet-ticks"><li>Gửi thẳng tới bố mẹ, miễn phí giao hàng</li><li>Thiệp viết tay đúng lời bạn nhắn</li><li>Kiểm tra hàng trước khi trả tiền</li></ul>
+    {early}<ul class="qtet-ticks"><li>Gửi thẳng tới bố mẹ, miễn phí giao hàng đơn từ {vnd(fs_min)}</li><li>Thiệp viết tay đúng lời bạn nhắn</li><li>Kiểm tra hàng trước khi trả tiền</li></ul>
     <div class="ocx-cta"><a class="ocx-btn" href="#set" data-cta="qtet_hero_set">Chọn set quà, từ {vnd(lo)}</a><a class="ocx-btn ghost" href="#mua-chung" data-cta="qtet_hero_b2b">Mua cho hội, công ty</a></div>
   </div>
   <img class="qtet-hero-img" src="{hero}" alt="Set quà Tết Sống khỏe chủ động" width="600" height="600" fetchpriority="high">
@@ -2888,10 +2890,10 @@ def page_qtet():
   <p class="ocx-disc">{disc}</p>
 </div></section>
 </div>
-<div class="ocx-bar"><span><b>Từ {vnd(lo)}</b> · set quà Tết, freeship</span><a class="ocx-btn" href="#set" data-cta="qtet_bar">Chọn set</a></div>
+<div class="ocx-bar"><span><b>Từ {vnd(lo)}</b> · set quà Tết, freeship đơn từ {vnd(fs_min)}</span><a class="ocx-btn" href="#set" data-cta="qtet_bar">Chọn set</a></div>
 <script type="application/json" id="qtetTep">{tep_js}</script>"""
     return layout(QTET_PATH, "Quà Tết 2027 cho bố mẹ: set quà sức khỏe dùng mỗi ngày",
-                  f"Tết này biếu bố mẹ một thói quen: 3 set quà Tết từ {vnd(lo)} gồm ngũ cốc từ hạt, trà chè vằng Quảng Trị, xì dầu lên men 99 ngày. Gửi thẳng tới bố mẹ, thiệp viết tay, freeship. Mua chung cho hội, công ty giá riêng.",
+                  f"Tết này biếu bố mẹ một thói quen: 3 set quà Tết từ {vnd(lo)} gồm ngũ cốc từ hạt, trà chè vằng Quảng Trị, xì dầu lên men 99 ngày. Gửi thẳng tới bố mẹ, thiệp viết tay, freeship đơn từ {vnd(fs_min)}. Mua chung cho hội, công ty giá riêng.",
                   body, og=img_url(sets[min(1, len(sets) - 1)]["images"][0], 1000), body_class="page-ocx page-qtet")
 
 

@@ -30,7 +30,7 @@ const WD = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6
 const FUNNEL = {
   TOFU: { name: '🔵 Nhận biết (TOFU)', goal: 'Thu hút người chưa biết Thực Dưỡng Lành bằng kiến thức hữu ích, chạm đúng nỗi lòng (tension) của nhóm khách. KHÔNG bán hàng: tối đa 1 câu nhẹ ở cuối bài nhắc tới sản phẩm liên quan, có link.' },
   MOFU: { name: '⚪ Cân nhắc (MOFU)', goal: 'Giúp người đang tìm giải pháp so sánh, biết cách chọn, hiểu tiêu chí; tạo niềm tin bằng nguồn gốc, thành phần, hồ sơ chất lượng thật. Có 1 mục "Giải pháp từ Thực Dưỡng Lành" giới thiệu 1–2 sản phẩm phù hợp, có link.' },
-  BOFU: { name: '🟠 Mua hàng (BOFU)', goal: 'Bài cho người đã sẵn sàng mua: hướng dẫn dùng 1 sản phẩm cụ thể trong đời sống hằng ngày (cách pha, thời điểm, kết hợp bữa ăn), ai nên dùng, ai cần hỏi bác sĩ, câu hỏi thường gặp, cách đặt trên web (freeship đơn từ 300.000đ, được kiểm hàng). Không bịa khuyến mãi.' },
+  BOFU: { name: '🟠 Mua hàng (BOFU)', goal: 'Bài cho người đã sẵn sàng mua: hướng dẫn dùng 1 sản phẩm cụ thể trong đời sống hằng ngày (cách pha, thời điểm, kết hợp bữa ăn), ai nên dùng, ai cần hỏi bác sĩ, câu hỏi thường gặp, cách đặt trên web (freeship đơn từ 500.000đ, được kiểm hàng). Không bịa khuyến mãi.' },
 };
 const MIX = { TOFU: 0.6, MOFU: 0.2, BOFU: 0.2 }; // 11/11/2026 khoá K133: 60/20/20 (trước 50/30/20)
 const CATS = ['kien-thuc-dinh-duong', 'song-lanh-moi-ngay', 'cau-chuyen-san-pham'];

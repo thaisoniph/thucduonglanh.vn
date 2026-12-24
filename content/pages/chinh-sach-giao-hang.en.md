@@ -16,8 +16,8 @@ Delivery times may vary during public holidays, the Lunar New Year (Tet), or due
 
 ## Shipping fees
 
-- Orders **under 300,000 VND**: shipping fee of **30,000 VND**, added to the order total.
-- Orders of **300,000 VND or more**: **free shipping** nationwide.
+- Orders **under 500,000 VND**: shipping fee of **30,000 VND**, added to the order total.
+- Orders of **500,000 VND or more**: **free shipping** nationwide.
 
 The shipping fee is clearly shown at the ordering step before you confirm.
 

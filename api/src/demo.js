@@ -77,7 +77,7 @@ export function demoData(now) {
     for (let k = 0; k < n; k++) { const p = pick(PRODUCTS), v = r() < 0.65 ? p[1][0] : pick(p[1]), q = r() < 0.15 ? 2 : 1; if (lines.some(l => l.indexOf(p[0]) === 0)) continue; lines.push(p[0] + ' (' + v[0] + ') x' + q + ' = ' + fmt(v[1] * q)); sub += v[1] * q; }
     const web = c.src === 'Website', day = fmtDate(t, 'yyMMdd'), pre = web ? 'TDL' : 'DH';
     seq[day] = (seq[day] || 0) + 1;
-    const ck = r() < 0.4, ship = sub >= 300000 ? 0 : 30000, done = /Đã giao|Hoàn/.test(status);
+    const ck = r() < 0.4, ship = sub >= 500000 ? 0 : 30000, done = /Đã giao|Hoàn/.test(status);
     orders.push({ id: pre + day + String(seq[day]).padStart(4, '0'), time: t, name: c.name, phone: c.phone, province: c.province, ward: c.ward, address: c.address, items: lines.join('\n'),
       subtotal: sub, shipping: ship, total: sub + ship, payment: ck ? 'Chuyển khoản' : 'COD', paid: ck && now - t > DAY && r() < 0.97 ? 'Đã nhận tiền ' + fmtDate(t + DAY, 'dd/MM') : '', status, source: web ? 'Website' : 'Nhập tay – ' + c.src, first_source: c.src, consent: 1,
       seller: web ? '' : c.seller, carrier: status === 'Mới' ? '' : 'Viettel Post', tracking: status === 'Mới' ? '' : 'VTP' + int(10000000, 99999999), ship_at: status === 'Mới' ? null : t + DAY, received_at: done ? t + 3 * DAY : null });

@@ -73,9 +73,9 @@ Sản phẩm không dành cho phụ nữ đang mang thai. Khi dùng, mẹ nên b
 
 Giá trên website hiện tại như sau:
 
-- **Hộp lẻ 75g (15 gói x 5g): 155.000đ**, tính ra khoảng 10.300đ mỗi gói. Nếu mẹ uống 1 gói mỗi đêm thì một hộp dùng được khoảng hai tuần. Đơn dưới 300.000đ tính phí giao hàng 30.000đ.
-- **Combo 3 hộp: 435.000đ**, khoảng 9.700đ mỗi gói, đơn đủ 300.000đ nên được miễn phí giao hàng.
-- Nếu mẹ muốn có thêm bữa phụ cho những cữ đói giữa đêm, **[Gói Khởi Động 10 Ngày Sống Lành](https://thucduonglanh.vn/san-pham/thu-thach-10-ngay-song-lanh/)** giá 349.000đ, miễn phí giao hàng, gồm 1 hộp DILVANG, 1 gói trải nghiệm Bữa Ăn Dinh Dưỡng VitaGreen và 1 hộp Sữa Hạt Curcumin 125g.
+- **Hộp lẻ 75g (15 gói x 5g): 155.000đ**, tính ra khoảng 10.300đ mỗi gói. Nếu mẹ uống 1 gói mỗi đêm thì một hộp dùng được khoảng hai tuần. Đơn dưới 500.000đ tính phí giao hàng 30.000đ.
+- **Combo 3 hộp: 435.000đ**, khoảng 9.700đ mỗi gói, phí giao hàng 30.000đ. Đơn từ 500.000đ được miễn phí giao hàng.
+- Nếu mẹ muốn có thêm bữa phụ cho những cữ đói giữa đêm, **[Gói Khởi Động 10 Ngày Sống Lành](https://thucduonglanh.vn/san-pham/thu-thach-10-ngay-song-lanh/)** giá 349.000đ, phí giao hàng 30.000đ, gồm 1 hộp DILVANG, 1 gói trải nghiệm Bữa Ăn Dinh Dưỡng VitaGreen và 1 hộp Sữa Hạt Curcumin 125g.
 
 Cách đặt: vào trang sản phẩm, bấm **Mua ngay** hoặc **Thêm vào giỏ hàng**, điền tên, số điện thoại, địa chỉ nhận rồi chọn thanh toán khi nhận hàng (COD) hoặc chuyển khoản. Mẹ được kiểm tra hàng trước khi thanh toán và được đổi trả trong 7 ngày nếu sản phẩm lỗi do nhà sản xuất. Nếu chồng hoặc bà đặt giúp thì cứ điền địa chỉ của mẹ ở bước thanh toán. Nội thành Hà Nội thường nhận hàng sau 1–2 ngày làm việc, các tỉnh khác sau 2–5 ngày.
 

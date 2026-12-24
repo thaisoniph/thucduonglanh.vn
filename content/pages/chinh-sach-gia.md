@@ -13,8 +13,8 @@ Giá niêm yết trên website **đã bao gồm thuế giá trị gia tăng (VAT
 
 Phí giao hàng được áp dụng theo [Chính sách giao hàng](/chinh-sach-giao-hang/) và được hiển thị rõ tại bước thanh toán:
 
-- Đơn hàng dưới **300.000đ**: phí vận chuyển **30.000đ**.
-- Đơn hàng từ **300.000đ**: miễn phí vận chuyển toàn quốc.
+- Đơn hàng dưới **500.000đ**: phí vận chuyển **30.000đ**.
+- Đơn hàng từ **500.000đ**: miễn phí vận chuyển toàn quốc.
 
 ## Thay đổi giá và ưu đãi
 

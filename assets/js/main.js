@@ -518,11 +518,11 @@
   /* dòng ship trong khung giá (khớp ship_hint ở build.py): theo giá quy cách đang chọn và số lượng khách chọn */
   var UNIT_WORDS = ['hộp', 'hũ', 'chai', 'gói', 'túi', 'lọ', 'bịch'];
   function shipHint(p, v, q) {
-    var th = fsTh(), fee = +CFG.shipping_fee || 0, price = v && v.price;
-    if (ddOn() && CFG.dd.free_ship && LANG === 'vi') return '🎉 <b>' + esc(CFG.dd.name || 'Ngày Đôi') + ' ' + ddOn().label + '</b>: ' + (p.fs || !th || (price && price * (q || 1) >= th) ? 'được <b>miễn phí vận chuyển</b>' : 'miễn phí vận chuyển đơn từ <b>' + ddK(th) + '</b>') + (CFG.dd.gift && CFG.dd.gift_min ? ', đơn từ ' + ddK(CFG.dd.gift_min) + ' tặng ' + esc(CFG.dd.gift) : '') + (CFG.dd.gift2 && CFG.dd.gift2_min ? ', từ ' + ddK(CFG.dd.gift2_min) + ' tặng ' + esc(CFG.dd.gift2) : '');
+    var th = fsTh(), fee = +CFG.shipping_fee || 0, price = v && v.price, sum = price ? lineCalc(p, v === p ? -1 : p.variants.indexOf(v), q || 1).total : 0; // sum: đã áp giá gói (7 hũ ruốc = 450k, chưa đủ 500k)
+    if (ddOn() && CFG.dd.free_ship && LANG === 'vi') return '🎉 <b>' + esc(CFG.dd.name || 'Ngày Đôi') + ' ' + ddOn().label + '</b>: ' + (p.fs || !th || (sum && sum >= th) ? 'được <b>miễn phí vận chuyển</b>' : 'miễn phí vận chuyển đơn từ <b>' + ddK(th) + '</b>') + (CFG.dd.gift && CFG.dd.gift_min ? ', đơn từ ' + ddK(CFG.dd.gift_min) + ' tặng ' + esc(CFG.dd.gift) : '') + (CFG.dd.gift2 && CFG.dd.gift2_min ? ', từ ' + ddK(CFG.dd.gift2_min) + ' tặng ' + esc(CFG.dd.gift2) : '');
     if (p.fs || ddFree()) return T('🚚 Được <b>miễn phí vận chuyển</b>');
     if (!th || !fee || !price) return T('🚚 Giao hàng toàn quốc');
-    if (price * (q || 1) >= th) return (q || 1) > 1 ? T('🚚 Số lượng này được <b>miễn phí vận chuyển</b>') : T('🚚 Được <b>miễn phí vận chuyển</b>');
+    if (sum >= th) return (q || 1) > 1 ? T('🚚 Số lượng này được <b>miễn phí vận chuyển</b>') : T('🚚 Được <b>miễn phí vận chuyển</b>');
     var w = String((v === p ? p.unit : v.name) || '').trim().split(' ')[0].toLowerCase(); if (LANG !== 'vi' || UNIT_WORDS.indexOf(w) < 0) w = T('sản phẩm');
     var n = Math.ceil(th / price);
     return n <= 5 ? TF('🚚 Mua từ <b>{0} {1}</b> được miễn phí vận chuyển', n, w) : TF('🚚 Đơn từ <b>{0}</b> được miễn phí vận chuyển', money(th).replace(' ₫', 'đ'));
@@ -644,7 +644,7 @@
   function ddDate(add) { var d = new Date(Date.now() + VN_MS + (add || 0) * 864e5); return { d: d.getUTCDate(), m: d.getUTCMonth() + 1 }; }
   function ddOn() { if (!CFG.dd) return null; var t = ddDate(0); return t.d === t.m ? { label: t.d + '/' + t.m } : null; }
   function ddFree() { return !!(CFG.dd && CFG.dd.free_ship && !(+CFG.dd.free_ship_min > 0) && ddOn()); } // Ngày Đôi miễn ship MỌI đơn (free_ship_min = 0)
-  /** mức freeship đang áp dụng: ngày thường 300k, Ngày Đôi hạ xuống free_ship_min (11/11/2026: 150k) */
+  /** mức freeship đang áp dụng: ngày thường 500k (24/12/2026), Ngày Đôi hạ xuống free_ship_min (11/11/2026: 150k) */
   function fsTh() { var th = +CFG.free_ship_threshold || 0, d = CFG.dd, m = d && d.free_ship && ddOn() ? +d.free_ship_min || 0 : 0; return m > 0 ? (th ? Math.min(th, m) : m) : th; }
   function ddVcOff(items) { return items && VC ? coTotals(items).off > 0 : false; } // đơn đang dùng mã giảm tiền / %: không kèm quà Ngày Đôi
   function ddK(v) { return Math.round(v / 1000) + 'K'; }

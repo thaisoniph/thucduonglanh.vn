@@ -66,7 +66,7 @@ Giá đang ghi trên web (bà nên xem lại khi đặt):
 - **Combo 3 hộp: 435.000 ₫,** 45 gói, khoảng 9.700 ₫ một gói. Ngày 2 gói thì dùng được khoảng ba tuần.
 - **Combo 5 hộp: 699.000 ₫.**
 
-Nhà mới dùng lần đầu thì bà cứ lấy 1 hộp cho con uống thử xem có hợp vị không. Đơn dưới 300.000 ₫ tính phí giao hàng 30.000 ₫, còn đơn từ 300.000 ₫ (ví dụ 2 hộp lẻ là 310.000 ₫) thì được miễn phí giao hàng toàn quốc.
+Nhà mới dùng lần đầu thì bà cứ lấy 1 hộp cho con uống thử xem có hợp vị không. Đơn dưới 500.000 ₫ tính phí giao hàng 30.000 ₫, còn đơn từ 500.000 ₫ (ví dụ Combo 3 hộp cộng 1 hộp lẻ là 590.000 ₫) thì được miễn phí giao hàng toàn quốc.
 
 Bà ngại đặt trên mạng thì nhờ con bấm hộ, mất chừng hai phút:
 1. Vào trang **[Trà Hòa Tan DILVANG – Đinh Lăng Chè Vằng](https://thucduonglanh.vn/san-pham/tra-hoa-tan-dilvang-dinh-lang-che-vang/)**, chọn hộp lẻ hoặc combo, bấm Mua ngay.

@@ -74,6 +74,6 @@ Thành phần mỗi gói 5g ghi rõ trên hộp: cao khô chè vằng 820mg, cao
 
 Mỗi gói pha với 300–400ml nước ấm khoảng 40–50°C, khuấy đều là uống, không phải đun sắc, không có bã. Hộp 15 gói giá 155.000đ, tính ra khoảng 10.000đ mỗi gói. Nhiều người pha một cốc buổi sáng, một cốc đầu giờ chiều, thay cho ấm nước lá phải đun.
 
-Nếu muốn tự xem giấy tờ trước rồi mới quyết, bạn cứ xem kỹ. Khi thấy yên tâm, bạn có thể [xem Trà DILVANG và đặt trên web](/san-pham/tra-hoa-tan-dilvang-dinh-lang-che-vang/): được kiểm hàng trước khi nhận, miễn phí giao hàng cho đơn từ 300.000đ. Cần hỏi thêm thì gọi hoặc nhắn Zalo **0966 326 522**.
+Nếu muốn tự xem giấy tờ trước rồi mới quyết, bạn cứ xem kỹ. Khi thấy yên tâm, bạn có thể [xem Trà DILVANG và đặt trên web](/san-pham/tra-hoa-tan-dilvang-dinh-lang-che-vang/): được kiểm hàng trước khi nhận, miễn phí giao hàng cho đơn từ 500.000đ. Cần hỏi thêm thì gọi hoặc nhắn Zalo **0966 326 522**.
 
 *Sản phẩm là thực phẩm, không phải là thuốc và không có tác dụng thay thế thuốc chữa bệnh.*

@@ -13,8 +13,8 @@ Prices listed on the website **include value-added tax (VAT)**.
 
 Shipping fees apply according to our [Shipping Policy](/chinh-sach-giao-hang/) and are clearly shown at checkout:
 
-- Orders under **300,000 VND**: shipping fee of **30,000 VND**.
-- Orders of **300,000 VND** or more: free nationwide shipping.
+- Orders under **500,000 VND**: shipping fee of **30,000 VND**.
+- Orders of **500,000 VND** or more: free nationwide shipping.
 
 ## Price changes and promotions
 

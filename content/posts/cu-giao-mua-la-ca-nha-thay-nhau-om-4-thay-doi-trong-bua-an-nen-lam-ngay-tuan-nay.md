@@ -61,7 +61,7 @@ Buổi sáng bận là lúc dễ bỏ bữa nhất, cũng là lúc dễ thiếu 
 
 ![Hộp Trà Hòa Tan DILVANG](/assets/img/products/tra-dilvang-1.webp)
 
-Muốn thử cả ba thói quen (ăn sáng đủ chất, bữa phụ từ hạt, uống ấm mỗi ngày): **[Gói Khởi Động 10 Ngày Sống Lành](https://thucduonglanh.vn/san-pham/thu-thach-10-ngay-song-lanh/)** giá 349.000đ, miễn phí vận chuyển.
+Muốn thử cả ba thói quen (ăn sáng đủ chất, bữa phụ từ hạt, uống ấm mỗi ngày): **[Gói Khởi Động 10 Ngày Sống Lành](https://thucduonglanh.vn/san-pham/thu-thach-10-ngay-song-lanh/)** giá 349.000đ, phí giao hàng 30.000đ.
 
 ![Gói Khởi Động 10 Ngày Sống Lành](/assets/img/products/combo-khoi-dong-10-ngay.webp)
 
