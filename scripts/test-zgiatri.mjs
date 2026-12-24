@@ -8,7 +8,7 @@ const DB = { prepare(sql) { return { _a: [], bind(...a) { this._a = a.map(v => v
 sq.exec('CREATE TABLE kv (k TEXT PRIMARY KEY, v TEXT, exp INTEGER); CREATE TABLE orders (source TEXT, first_source TEXT, total INTEGER, status TEXT, time INTEGER); CREATE TABLE logs (rid INTEGER PRIMARY KEY, time INTEGER, by_name TEXT, what TEXT, ref TEXT, name TEXT, result TEXT, note TEXT)');
 const KB = readFileSync(new URL('../dist/chat-kb.txt', import.meta.url), 'utf8'), calls = []; let fail = false;
 const LONG = 'Nội dung mới. ' + 'một mẹo nhỏ dễ làm '.repeat(25).trim() + '.'; let short = 0;
-const POST = 'CHỦ ĐỀ: Bài thử\nGIÁ TRỊ: Biết vì sao có cây thông Noel\nNHÓM KHÁCH: x\nTENSION: a ↔ b\nSẢN PHẨM: không\nẢNH: không\n---\n' + LONG;
+const POST = 'CHỦ ĐỀ: Bài thử\nGIÁ TRỊ: Biết một mẹo nhỏ dễ làm\nNHÓM KHÁCH: x\nTENSION: a ↔ b\nSẢN PHẨM: không\nẢNH: không\n---\n' + LONG;
 globalThis.fetch = async (url, init) => { url = String(url);
   if (url.includes('chat-kb.txt')) return new Response(KB);
   if (url.includes('anh-zalo.json')) return new Response('[]');
@@ -38,8 +38,14 @@ const ask = async (d, s) => { calls.length = 0; await Z.zWrite(x, d, s, ''); ret
 const noel = await ask('20271224', 'toi'), thuong = await ask('20270112', 'sang'), hoi = await ask('20270111', 'toi');
 ok(/1 ĐIỀU MANG VỀ/.test(noel) && /Kinh Thánh không ghi/.test(noel) && /sự tích hoặc nguồn gốc/.test(noel) && /GIÁ TRỊ: </.test(noel), 'Giáng sinh: luật + sự tích + dòng GIÁ TRỊ');
 ok(/1 ĐIỀU MANG VỀ/.test(thuong) && !/Hôm nay có dịp/.test(thuong) && !/ĐIỀU ĐÁNG BIẾT \(đã/.test(thuong), 'ngày thường: chỉ có luật chung');
-ok(JSON.parse(sq.prepare("SELECT ins FROM zb_posts WHERE id = '20271224_toi'").get().ins).gt === 'Biết vì sao có cây thông Noel', 'lưu điều người đọc nhận được');
+ok(JSON.parse(sq.prepare("SELECT ins FROM zb_posts WHERE id = '20271224_toi'").get().ins).gt === 'Biết một mẹo nhỏ dễ làm', 'lưu điều người đọc nhận được');
 ok(sq.prepare("SELECT text FROM zb_posts WHERE id = '20271224_toi'").get().text === LONG, 'dòng GIÁ TRỊ không lọt vào bài');
+// chấm bằng 3 bài thật trợ lý viết 24/12/2026: 2 bài tối chưa đạt, 1 bài mẫu đạt
+const pad = ' Cứ thong thả làm từng bước một thôi ạ, xong rồi mình kể lại cho cả nhóm cùng nghe nhé, em chờ tin của mọi người trong nhóm mình tối nay ạ.';
+const M = (b, g) => G.valueMiss(b, g, false).join(' | ');
+ok(/điều ghi ở GIÁ TRỊ/.test(M('Tối Chủ nhật rồi, nói với anh chị: cuối tuần có thời gian nấu, mời mọi người khoe mâm cơm tối nay và chúc cả nhà tuần mới bình an.' + pad, 'Biết cách làm canh rau ngót đơn giản cho bữa tối')), 'hứa một đằng viết một nẻo → chưa đạt');
+ok(/chép lời dặn/.test(M('Tối Chủ nhật rồi, nói với anh chị: hôm nay nấu gì.' + pad, 'Biết cách làm canh rau ngót đơn giản')) && /quá ngắn/.test(M('Nói với cô chú hay trằn trọc: trước khi tắt đèn, thử ghi ba việc đang nghĩ ra giấy, để lại đó đến sáng mai nghĩ tiếp, đầu óc nhẹ hơn.', 'Biết cách ghi ba điều lo ra giấy trước ngủ')), 'chép lời dặn, quá ngắn → chưa đạt');
+ok(M('Giáng sinh là ngày 25/12, sao phố xá lại rộn ràng từ tối 24 cô chú, anh chị nhỉ? Vì tối nay là lễ vọng, tức đêm trước ngày lễ chính, nên nhiều nơi đã quây quần từ lúc này rồi ạ.\n\nTối nay nhà mình pha một ấm trà gừng nhé: 3–4 lát gừng tươi, rót nước sôi, đậy nắp 5–10 phút.\n\nTối nay nhà mình quây quần được mấy người ạ?', 'Biết vì sao Giáng sinh là 25/12 mà nhiều nơi quây quần từ tối 24, và biết cách pha 1 ấm trà gừng cho cả nhà.') === '', 'bài mẫu Giáng sinh → đạt');
 // bài ngắn, chép lời dặn → tự viết lại 1 lần; vẫn chưa đạt thì giữ bản đầu, không gọi mãi
 short = 1; await ask('20270113', 'toi'); ok(calls.length === 2 && /Bài chưa đạt: quá ngắn.*chép lời dặn/.test(calls[1].messages[2].content) && sq.prepare("SELECT text FROM zb_posts WHERE id = '20270113_toi'").get().text === LONG, 'bài chưa đạt được viết lại 1 lần');
 short = 9; await ask('20270114', 'toi'); ok(calls.length === 2, 'không gọi AI quá 2 lần / bài'); short = 0;
