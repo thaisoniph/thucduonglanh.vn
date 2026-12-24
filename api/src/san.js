@@ -14,7 +14,7 @@ import { sheetMeta, sheetBatchGet, a1 } from './google.js';
 import { crmSanAi } from './sanai.js';
 
 export const SHOPS = ['Shopee', 'TikTok Shop', 'Lazada'];
-const GOAL_KEYS = ['Sale', 'Website', 'Shopee', 'TikTok Shop', 'Lazada', 'Khác'];
+export const GOAL_KEYS = ['Sale', 'Website', 'Shopee', 'TikTok Shop', 'Lazada', 'Khác'];
 const STATES = ['ok', 'cancel', 'return', 'wait'];
 const DAY_RE = /^\d{4}-\d\d-\d\d$/, MONTH_RE = /^\d{4}-\d\d$/;
 const COLS = ['shop', 'id', 'day', 'status', 'state', 'gmv', 'refund', 'net', 'net_real', 'qty', 'items', 'batch', 'at', 'done_day'];

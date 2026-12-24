@@ -3,7 +3,8 @@
  * GET /dmts-so, header Authorization: Bearer <secret DMTS_SO_KEY> (đặt bằng wrangler secret, KHÔNG ghi vào repo công khai).
  * Chỉ trả các con số tổng, không có tên / số điện thoại khách. Doanh số = cách tính của Tổng quan CRM / ask.js:
  * văn phòng = SUM(total) đơn không huỷ / hoàn theo thời điểm lên đơn (time) + sàn = SUM(gmv - refund) san_orders state 'ok' theo day. */
-import { first, startOfDay, monthStartVN, TZ_MS, DAY } from './lib.js';
+import { first, kvJson, startOfDay, monthStartVN, TZ_MS, DAY } from './lib.js';
+import { GOAL_KEYS } from './san.js';
 import { plMtd } from './fin.js';
 
 const VOID = "status NOT LIKE '%uỷ%' AND status NOT LIKE '%ủy%' AND status NOT LIKE '%oàn%'"; // như crm.js (Huỷ / Hoàn / Đang chuyển hoàn)
@@ -41,5 +42,11 @@ export async function dmtsSo(x, req, now = Date.now()) {
     first(x.db, "SELECT COUNT(*) AS n, COALESCE(SUM(time >= ?), 0) AS n30 FROM leads WHERE status = 'Mới hỏi' AND COALESCE(owner, '') = ''", now - 30 * DAY),
   ]).catch(e => { console.error('dmts-so ket', e && e.message); return []; });
   const ket = kO && kL ? { don: kO.n || 0, don3: kO.n3 || 0, khach: kL.n || 0, khach30: kL.n30 || 0 } : null;
-  return res({ ok: true, day: dDay, t: now, today: pack(oD, sD), month: pack(oM, sM), sanLast, prev: Object.assign(pack(oP, sP), { to: pTo }), pl, ket });
+  // goal = mục tiêu doanh số tháng này của cả công ty (24/12/2026: mục tiêu đặt ở CRM, Bàn làm việc chỉ hiện lại). Đúng cách cộng của Tổng quan → 🎯 Đặt mục tiêu
+  // (crm/app.js goalRows): kv san_targets từng mảng; ô Sale để trống thì = tổng mục tiêu các nhân viên (bảng targets). Chưa đặt gì hoặc lỗi thì null. Chỉ đọc.
+  const goal = await (async () => {
+    const m = dDay.slice(0, 7), T = (await kvJson(x.db, 'san_targets', {}) || {})[m] || {}, ppl = await first(x.db, 'SELECT COALESCE(SUM(amount), 0) AS s FROM targets WHERE month = ?', m);
+    const v = GOAL_KEYS.reduce((s, k) => s + (Number(T[k]) || (k === 'Sale' ? (ppl && ppl.s) || 0 : 0)), 0); return v > 0 ? { v, m } : null;
+  })().catch(e => { console.error('dmts-so goal', e && e.message); return null; });
+  return res({ ok: true, day: dDay, t: now, today: pack(oD, sD), month: pack(oM, sM), sanLast, prev: Object.assign(pack(oP, sP), { to: pTo }), pl, ket, goal });
 }

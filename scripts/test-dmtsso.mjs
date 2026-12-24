@@ -62,4 +62,15 @@ assert.deepEqual(jk.ket, { don: 3, don3: 1, khach: 2, khach30: 1 }); assert.equa
 raw.exec('ALTER TABLE leads RENAME TO leads_x');
 const [sx, jx] = await call('Bearer khoa-thu-123');
 assert.equal(sx, 200); assert.equal(jx.ket, null, 'đếm lỗi → không gửi'); assert.equal(jx.today.ds, 800000, 'doanh số vẫn có');
-console.log('✅ test-dmtsso: 22 kiểm tra đạt');
+// 🎯 mục tiêu tháng của cả công ty (24/12/2026): cộng như Tổng quan → 🎯 Đặt mục tiêu, chỉ đọc
+assert.equal(jx.goal, null, 'chưa đặt gì');
+raw.prepare('INSERT INTO targets (month, name, amount) VALUES (?, ?, ?), (?, ?, ?), (?, ?, ?)').run('2026-12', 'Thu', 100e6, '2026-12', 'Trang', 50e6, '2026-11', 'Thu', 999e6);
+assert.deepEqual((await call('Bearer khoa-thu-123'))[1].goal, { v: 150e6, m: '2026-12' }, 'ô Sale trống = tổng mục tiêu nhân viên tháng này');
+const kvT = v => raw.prepare('INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v').run('san_targets', JSON.stringify(v));
+kvT({ '2026-12': { Shopee: 20e6, Website: 10e6, _by: 'Sơn', _at: 1 }, '2026-11': { Sale: 1 } });
+assert.equal((await call('Bearer khoa-thu-123'))[1].goal.v, 180e6, 'nhân viên + web + sàn, không cộng _at');
+kvT({ '2026-12': { Sale: 200e6, Shopee: 20e6 } });
+assert.equal((await call('Bearer khoa-thu-123'))[1].goal.v, 220e6, 'có đặt ô Sale thì dùng ô Sale');
+raw.exec('ALTER TABLE targets RENAME TO targets_x');
+const [sg, jg] = await call('Bearer khoa-thu-123'); assert.equal(sg, 200); assert.equal(jg.goal, null, 'lỗi → không gửi, doanh số vẫn có'); assert.equal(jg.today.ds, 800000);
+console.log('✅ test-dmtsso: 29 kiểm tra đạt');
