@@ -260,7 +260,7 @@
     "enabled": true,
     "name": "Ngày Đôi Sống Lành",
     "free_ship": true,
-    "free_ship_min": 150000,
+    "free_ship_min": 500000,
     "gift_min": 300000,
     "gift_skip": "xi-dau-2s-do-den-nguu-bang",
     "gift_slug": "ruoc-rong-bien-vi-suon-non",

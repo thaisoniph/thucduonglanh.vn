@@ -644,7 +644,7 @@
   function ddDate(add) { var d = new Date(Date.now() + VN_MS + (add || 0) * 864e5); return { d: d.getUTCDate(), m: d.getUTCMonth() + 1 }; }
   function ddOn() { if (!CFG.dd) return null; var t = ddDate(0); return t.d === t.m ? { label: t.d + '/' + t.m } : null; }
   function ddFree() { return !!(CFG.dd && CFG.dd.free_ship && !(+CFG.dd.free_ship_min > 0) && ddOn()); } // Ngày Đôi miễn ship MỌI đơn (free_ship_min = 0)
-  /** mức freeship đang áp dụng: ngày thường 500k (24/12/2026), Ngày Đôi hạ xuống free_ship_min (11/11/2026: 150k) */
+  /** mức freeship đang áp dụng: ngày thường 500k (24/12/2026), Ngày Đôi theo free_ship_min (24/12/2026: cũng 500k, trước 150k) */
   function fsTh() { var th = +CFG.free_ship_threshold || 0, d = CFG.dd, m = d && d.free_ship && ddOn() ? +d.free_ship_min || 0 : 0; return m > 0 ? (th ? Math.min(th, m) : m) : th; }
   function ddVcOff(items) { return items && VC ? coTotals(items).off > 0 : false; } // đơn đang dùng mã giảm tiền / %: không kèm quà Ngày Đôi
   function ddK(v) { return Math.round(v / 1000) + 'K'; }
