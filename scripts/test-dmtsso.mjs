@@ -49,4 +49,17 @@ const [, j2] = await call('Bearer khoa-thu-123');
 assert.deepEqual(j2.pl, { profit: Math.round(200000 / 1.08 * 0.7 - 1200000), open: true, to: '2026-12-12', note: 'đến 12/12, chưa tính sàn' }, 'lãi tạm tính đúng cách tin Tài chính 8h');
 const [, j1] = await call('Bearer khoa-thu-123', x.env, Date.UTC(2026, 11, 1, 5));
 assert.equal(j1.pl, null, 'ngày 1 chưa trọn ngày nào thì chưa có lãi');
-console.log('✅ test-dmtsso: 15 kiểm tra đạt');
+// 🔴 chỗ đang kẹt (24/12/2026): chỉ đếm số, không đổi dữ liệu
+assert.deepEqual(j.ket, { don: 1, don3: 0, khach: 0, khach30: 0 }, 'chỉ đơn Mới 500k chưa gửi');
+const D = 24 * H, o2 = (id, t, status, tracking, ship) => raw.prepare('INSERT INTO orders (id, time, total, status, tracking, ship_at) VALUES (?, ?, 0, ?, ?, ?)').run(id, t, status, tracking, ship);
+o2('k1', NOW - 4 * D, 'Đã xác nhận', '', null); o2('k2', NOW - 2 * D, 'Đã xác nhận', '', null); // chưa gửi: 1 quá 3 ngày
+o2('k3', NOW - 9 * D, 'Đã xác nhận', 'VD123', null); o2('k4', NOW - 9 * D, 'Đã xác nhận', '', NOW - 8 * D); o2('k5', NOW - 9 * D, 'Đang giao', '', null); // đã gửi
+const ld = (id, t, status, owner) => raw.prepare('INSERT INTO leads (id, time, status, owner) VALUES (?, ?, ?, ?)').run(id, t, status, owner);
+ld('l1', NOW - H, 'Mới hỏi', ''); ld('l2', NOW - 60 * D, 'Mới hỏi', ''); ld('l3', NOW - H, 'Mới hỏi', 'Thu'); ld('l4', NOW - H, 'Không mua', '');
+const dump = () => JSON.stringify([raw.prepare('SELECT * FROM orders').all(), raw.prepare('SELECT * FROM leads').all()]), bef = dump();
+const [, jk] = await call('Bearer khoa-thu-123');
+assert.deepEqual(jk.ket, { don: 3, don3: 1, khach: 2, khach30: 1 }); assert.equal(dump(), bef, 'không đổi đơn hay khách nào');
+raw.exec('ALTER TABLE leads RENAME TO leads_x');
+const [sx, jx] = await call('Bearer khoa-thu-123');
+assert.equal(sx, 200); assert.equal(jx.ket, null, 'đếm lỗi → không gửi'); assert.equal(jx.today.ds, 800000, 'doanh số vẫn có');
+console.log('✅ test-dmtsso: 22 kiểm tra đạt');

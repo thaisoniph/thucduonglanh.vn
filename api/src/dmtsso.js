@@ -1,7 +1,7 @@
 /* ================================================================ 📊 Số nhanh cho Bàn làm việc cá nhân của anh Sơn (toi.dinhminhthaison.com)
  * 13/12/2026, anh Sơn duyệt: "Bàn làm việc hiển thị nhanh doanh thu từ đầu tháng / hôm nay" (sách Tuần làm việc 4 giờ: chỉ nhìn vài số chính).
  * GET /dmts-so, header Authorization: Bearer <secret DMTS_SO_KEY> (đặt bằng wrangler secret, KHÔNG ghi vào repo công khai).
- * Chỉ trả 4 con số tổng, không có tên / số điện thoại khách. Doanh số = cách tính của Tổng quan CRM / ask.js:
+ * Chỉ trả các con số tổng, không có tên / số điện thoại khách. Doanh số = cách tính của Tổng quan CRM / ask.js:
  * văn phòng = SUM(total) đơn không huỷ / hoàn theo thời điểm lên đơn (time) + sàn = SUM(gmv - refund) san_orders state 'ok' theo day. */
 import { first, startOfDay, monthStartVN, TZ_MS, DAY } from './lib.js';
 import { plMtd } from './fin.js';
@@ -33,5 +33,13 @@ export async function dmtsSo(x, req, now = Date.now()) {
   // pl = lãi tạm tính từ đầu tháng tới hết hôm qua, đúng số dòng "Từ đầu tháng" tin Tài chính 8h (fin.js plMtd); chưa có số kế toán thì không gửi
   const p = await plMtd(x, now).catch(e => { console.error('dmts-so pl', e && e.message); return null; });
   const pl = p ? { profit: p.profit, open: true, to: p.to, note: 'đến ' + +p.to.slice(8, 10) + '/' + +p.to.slice(5, 7) + ', chưa tính sàn' } : null;
-  return res({ ok: true, day: dDay, t: now, today: pack(oD, sD), month: pack(oM, sM), sanLast, prev: Object.assign(pack(oP, sP), { to: pTo }), pl });
+  // ket = chỗ đang kẹt (24/12/2026, anh Sơn duyệt "Thêm vào 2 CRM"): chỉ đếm, không đổi đơn hay khách nào. Lỗi thì null, ô bên kia tự ẩn dòng, doanh số vẫn có.
+  // don = đơn Mới / Đã xác nhận mà CRM chưa ghi đã gửi (chưa có mã vận đơn, chưa bấm Đã gửi); don3 = trong đó lên đơn quá 3 ngày;
+  // khach = khách 'Mới hỏi' chưa có sale phụ trách (như tin 🚨 chưa có sale nhận, nhưng không giới hạn 3 ngày); khach30 = trong đó hỏi trong 30 ngày qua.
+  const [kO, kL] = await Promise.all([
+    first(x.db, "SELECT COUNT(*) AS n, COALESCE(SUM(time < ?), 0) AS n3 FROM orders WHERE status IN ('Mới', 'Đã xác nhận') AND COALESCE(tracking, '') = '' AND ship_at IS NULL AND received_at IS NULL", now - 3 * DAY),
+    first(x.db, "SELECT COUNT(*) AS n, COALESCE(SUM(time >= ?), 0) AS n30 FROM leads WHERE status = 'Mới hỏi' AND COALESCE(owner, '') = ''", now - 30 * DAY),
+  ]).catch(e => { console.error('dmts-so ket', e && e.message); return []; });
+  const ket = kO && kL ? { don: kO.n || 0, don3: kO.n3 || 0, khach: kL.n || 0, khach30: kL.n30 || 0 } : null;
+  return res({ ok: true, day: dDay, t: now, today: pack(oD, sD), month: pack(oM, sM), sanLast, prev: Object.assign(pack(oP, sP), { to: pTo }), pl, ket });
 }
