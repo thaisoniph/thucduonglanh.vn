@@ -6,6 +6,7 @@
 import { all, first, run, kvJson, kvSet, normPhone, fmtDate, md5hex, DAY } from './lib.js';
 import { sheetValues, serialToMs } from './google.js';
 import { crmUsers, nameKey } from './crm.js';
+import { fixCodes } from './manv.js';
 import { dobNorm } from './loichuc.js';
 import { ctList, crmHrCt } from './hrhd.js'; // 📄 đợt 3: hợp đồng
 
@@ -158,6 +159,7 @@ export async function crmHrStaff(x, u, d, log) {
     if (users.some(z => z.active && nameKey(z.name) === nameKey(name))) return { ok: false, error: 'Đã có nhân sự tên “' + name + '”. Chọn tên gọi khác (thêm chữ đệm).' };
     const o = parse(a.offer) || {}, st = String(o.start || '').match(/^(\d{4})-(\d{2})-(\d{2})$/), joined = st ? st[3] + '/' + st[2] + '/' + st[1] : fmtDate(now, 'dd/MM/yyyy');
     const ord = ((await first(x.db, 'SELECT MAX(ord) m FROM users')) || {}).m || 0;
+    await fixCodes(x, users); // mã đơn của người cũ cố định trước khi thêm người mới
     await run(x.db, `INSERT INTO users (email, name, role, active, recv, tg, alias, prefix, web, mkv, ord) VALUES (?, ?, ?, 1, ?, '', '', '', '', '', ?)`, email, name, role, role === 'Sale & CSKH' ? 'Có' : 'Không', ord + 1);
     for (const [k, v] of [['full', a.name], ['phone', normPhone(a.phone)], ['joined', joined], ['dob', dobNorm(a.birth)]]) await run(x.db, `UPDATE users SET ${k} = ? WHERE email = ?`, v || '', email);
     x._users = null;

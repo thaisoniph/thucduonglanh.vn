@@ -1,6 +1,7 @@
 // CRM: đăng nhập, dữ liệu, đơn hàng, khách, tiềm năng, cài đặt. Chuyển từ Apps Script sang, giữ nguyên cách làm việc & dữ liệu trả về cho giao diện.
 import { crmMkAud } from './nhaclai.js';
-import { normPhone, nrm, addrJoin, esc, fmt, startOfDay, monthStartVN, TZ_MS, fmtDate, dateOrBlank, slugName, autoPre, replaceRows, isVoid, randHex, all, first, run, insertMany, allIn, kvGet, kvSet, kvDel, kvIncr, kvJson, DAY, CRM_URL, ROLE_URL, refCode, crmSeen, adjOut, adjTot } from './lib.js';
+import { setPre0, fixCodes, codesOnSave } from './manv.js';
+import { normPhone, nrm, addrJoin, esc, fmt, startOfDay, monthStartVN, TZ_MS, fmtDate, dateOrBlank, slugName, replaceRows, isVoid, randHex, all, first, run, insertMany, allIn, kvGet, kvSet, kvDel, kvIncr, kvJson, DAY, CRM_URL, ROLE_URL, refCode, crmSeen, adjOut, adjTot } from './lib.js';
 import { crmSnh } from './sinhnhat.js'; // 🎂 15/11/2026
 import { xcCheck, xcHas, xcPeer, xcGo, xcIn } from './xcrm.js'; // ⇄ chuyển qua lại CRM Thực Dưỡng Lành ⇄ Việt An (16/12/2026)
 import { crmPartner, partnerSchema, partnerCfg, orderAttrib, refClaim, staffOf, staffHit } from './partner.js';
@@ -344,7 +345,7 @@ function usersFrom(x, rows) {
   if (!sa) { if (!(x.env && x.env.DEMO)) list.unshift({ email: SUPER_ADMIN, name: 'Thái Sơn', role: 'Quản trị', active: true, recv: false, tg: '', alias: '', prefix: '', web: true, gv: true }); } // 🧪 bản xem thử: không hiện email thật
   else { sa.role = 'Quản trị'; sa.active = true; sa.gv = true; }
   const dm = x.env && x.env.DEMO && list.find(u => u.email === DEMO_EMAIL); if (dm) dm.gv = true; // 🧪 bản xem thử: mở ✅ Việc tuần
-  list.forEach(u => { u.level = ROLES[u.role]; u.pre0 = autoPre(x.env, u.name); }); // pre0: tiền tố mã đơn tự đặt khi ô Tiền tố trống
+  list.forEach(u => { u.level = ROLES[u.role]; }); setPre0(x.env, list); // pre0: tiền tố mã đơn tự đặt khi ô Tiền tố trống (manv.js)
   return (x._users = list);
 }
 /** Khoá so tên người: không phân biệt vị trí đặt dấu thanh (Thuỷ = Thủy), hoa thường, khoảng trắng. Vẫn phân biệt Thủy ≠ Thúy. */
@@ -1873,7 +1874,8 @@ async function crmMergeSkip(x, u, d) {
 /** Mã đơn theo sale (anh Sơn 20/10/2026): <V nếu gửi Viettel Post><tiền tố><ddMMyy>-<số thứ tự 2 chữ số trong ngày>,
  *  ví dụ Phuong201026-01, VPhuong201026-02 (gạch cho dễ nhìn; sync.js CODE_RE đọc 6 số ddMMyy). Mã không gạch Phuong20102601 (sáng 20/10/2026) vẫn được đếm. Số thứ tự đếm chung đơn có / không có chữ V của sale trong ngày (36 tiếng gần nhất để năm sau không đếm nhầm). */
 async function nextCode(x, u, now, vtp) {
-  const y = (await crmUsers(x)).find(z => z.email === u.email) || u, base = (y.prefix || autoPre(x.env, u.name)) + fmtDate(now, 'ddMMyy');
+  const L = await crmUsers(x); await fixCodes(x, L); // Việt An: mã nhân sự cố định từ đơn đầu tiên
+  const y = L.find(z => z.email === u.email) || u, base = (y.prefix || y.pre0) + fmtDate(now, 'ddMMyy');
   let n = 0; for (const r of await all(x.db, 'SELECT id FROM orders WHERE (substr(id, 1, ?) = ? OR substr(id, 1, ?) = ?) AND time > ?', base.length, base, base.length + 1, 'V' + base, now - 36 * 3600e3)) {
     const t = r.id.charAt(0) === 'V' && r.id.indexOf('V' + base) === 0 ? r.id.slice(base.length + 1) : r.id.slice(base.length), k = t.match(/^-?(\d{2})(?![\d-])/); if (k) n = Math.max(n, +k[1]); // bỏ mã trùng có đuôi SĐT (Phuong051004-5179)
   }
@@ -2307,6 +2309,7 @@ async function crmSaveUsers(x, u, d) {
       alias: String(y.alias !== undefined ? y.alias : o.alias || '').trim(), prefix: String(y.prefix !== undefined ? y.prefix : o.prefix || '').replace(/[^A-Za-z0-9]/g, ''), web: (y.web !== undefined ? y.web : o.web) ? 'Có' : '', mkv: (y.mkv !== undefined ? y.mkv : o.mkv) ? 'Có' : '', zb: (y.zb !== undefined ? y.zb : o.zb) ? 'Có' : '', kho: (y.kho !== undefined ? y.kho : o.kho) ? 'Có' : '', gv: e === SUPER_ADMIN || (y.gv !== undefined ? y.gv : o.gv) ? 'Có' : '', gvsee: (Array.isArray(y.gvsee) ? y.gvsee : o.gvsee || []).map(v => String(v).toLowerCase()).filter(v => /@/.test(v) && v !== e).slice(0, 40).join(','), phone: normPhone(y.phone !== undefined ? y.phone : o.phone || '') || '', full: String(y.full !== undefined ? y.full : o.full || '').trim().slice(0, 80), acct: String(y.acct !== undefined ? y.acct : o.acct || '').replace(/\D/g, '').slice(0, 24), joined: String(y.joined !== undefined ? y.joined : o.joined || '').trim().slice(0, 30), dob: dobNorm(y.dob !== undefined ? y.dob : o.dob), ctv: (y.ctv !== undefined ? y.ctv : o.ctv) ? 'Có' : '', ord: i };
   }).filter(r => { if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(r.email) || seen[r.email]) return false; seen[r.email] = 1; return true; });
   if (!seen[SUPER_ADMIN]) rows.unshift({ email: SUPER_ADMIN, name: 'Thái Sơn', role: 'Quản trị', active: 1, recv: 'Không', tg: cur[SUPER_ADMIN] ? cur[SUPER_ADMIN].tg || '' : '', alias: '', prefix: '', web: 'Có', mkv: '', zb: '', gv: 'Có', gvsee: '', kho: cur[SUPER_ADMIN] && cur[SUPER_ADMIN].kho ? 'Có' : '', phone: cur[SUPER_ADMIN] ? cur[SUPER_ADMIN].phone || '' : '', full: cur[SUPER_ADMIN] ? cur[SUPER_ADMIN].full || '' : '', acct: cur[SUPER_ADMIN] ? cur[SUPER_ADMIN].acct || '' : '', joined: cur[SUPER_ADMIN] ? cur[SUPER_ADMIN].joined || '' : '', dob: cur[SUPER_ADMIN] ? cur[SUPER_ADMIN].dob || '' : '', ctv: '', ord: -1 });
+  const cErr = codesOnSave(x.env, rows, cur); if (cErr) return { ok: false, error: cErr };
   const ren = {}; rows.forEach(r => { const o = cur[r.email]; if (o && o.name && r.name && o.name !== r.name && !rows.some(z => z.name === o.name)) ren[o.name] = r.name; }); // đổi tên → đơn, khách, file sale theo tên mới
   await replaceRows(x.db, 'users', ['email', 'name', 'role', 'active', 'recv', 'tg', 'alias', 'prefix', 'web', 'mkv', 'zb', 'kho', 'gv', 'gvsee', 'phone', 'full', 'acct', 'joined', 'dob', 'ctv', 'ord'], rows); x._users = null;
   try { await unifyNames(x, ren); } catch (e) { console.error('unifyNames', e.message); }
