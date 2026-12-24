@@ -19,7 +19,8 @@ binding = "AI"
 [vars]
 OFF = "__OFF__"
 MAIL_FROM = "crm@vietanbio.vn"
-CODE_NAME = "ten" # mã đơn = tên không dấu (Luong241226-03), trùng tên thì thêm tên đệm (ThuThuy…), mỗi người 1 mã cố định: api/src/manv.js, 24/12/2026. Xoá dòng này = về mã rút gọn 3 chữ
+CODE_NAME = "tat" # mã đơn = mã 3 chữ cố định của từng người (Lng241226-03), không ai trùng ai: api/src/manv.js, 24/12/2026. Xoá dòng này = rút gọn 3 chữ, không chặn trùng
+CODE_PIN = "Thu Thủy=TTy" # chọn trước: Thủy lấy TTy, để chị Thùy giữ Thy như bên Thực Dưỡng Lành
 # ⇄ nút chuyển sang CRM Thực Dưỡng Lành (api/src/xcrm.js, 16/12/2026). Xoá 3 dòng này = tắt nút.
 PARTNER_API = "https://api.thucduonglanh.vn/api"
 PARTNER_URL = "https://crm.thucduonglanh.vn"
