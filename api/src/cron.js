@@ -38,7 +38,7 @@ import { gvTick, gvMorning } from './giaoviec.js';
 import { hrTick } from './hr.js';
 import { snhTick } from './sinhnhat.js'; // 🎂 ngày 25 + trước 3 ngày
 import { dutyTick } from './salemkt.js'; // 🌙 nhắc người trực số tối / CN / lễ
-import { ship500 } from './shipmig.js'; // 🚚 sửa 1 lần mức miễn phí ship cũ trong chữ đã lưu (24/12/2026)
+import { ship500, ship500Pub } from './shipmig.js'; // 🚚 sửa 1 lần mức miễn phí ship cũ trong chữ đã lưu (24/12/2026)
 import { nccDriveTick } from './ncc.js'; // ☁️ thứ Hai chép chứng từ nhà cung cấp lên Drive
 
 function careMessage(items, leads, today, isGroup, who, R) {
@@ -163,7 +163,7 @@ export async function scheduled(x, cron) {
   const on = f => !(x.env.OFF || '').split(',').includes(f); // 🏢 tính năng tắt theo công ty: biến OFF trong wrangler (CRM Việt An 10/12/2026), Thực Dưỡng Lành để trống = chạy hết
   if (cron === '* * * * *') { if (on('tiktok')) try { await ttmTick(x); } catch (e) { console.error('ttmTick', e.message); } return on('marketing') ? adsFast(x) : undefined; } // 💬 tin nhắn TikTok mỗi phút, cả đêm (ttm.js)
   if (!await kvGet(x.db, 'migrated')) return;
-  if (!x.env.OFF && !x.env.DEMO) try { await ship500(x); } catch (e) { console.error('ship500', e.message); } // 🚚 24/12/2026: chỉ Thực Dưỡng Lành, chạy 1 lần
+  if (!x.env.OFF && !x.env.DEMO) try { await ship500(x); await ship500Pub(x); } catch (e) { console.error('ship500', e.message); } // 🚚 24/12/2026: chỉ Thực Dưỡng Lành, chạy 1 lần
   const now = Date.now(), vn = new Date(now + 7 * 3600e3);
   if (on('marketing')) try { await mkSchTick(x, { mktFbEdit, crmLog, crmUsers, telegramUser }); } catch (e) { console.error('mkSchTick', e.message); } // 🕛 áp thay đổi quảng cáo lúc 0h theo múi giờ tài khoản (mksch.js), chạy cả đêm
   if (vn.getUTCHours() === 3 && vn.getUTCMinutes() < 10) x.later(x.db.prepare("DELETE FROM kv WHERE exp IS NOT NULL AND exp < ? AND (k LIKE 'rl\\_%' ESCAPE '\\' OR k LIKE 'otpn\\_%' ESCAPE '\\' OR k LIKE 'cotpn\\_%' ESCAPE '\\' OR k LIKE 'reff\\_%' ESCAPE '\\' OR k LIKE 'chat\\_ip\\_%' ESCAPE '\\')").bind(now).run().catch(e => console.error('kv clean', e.message))); // 🧹 3h sáng: xoá bộ đếm giới hạn đã hết hạn (kvIncr, 25/11/2026)

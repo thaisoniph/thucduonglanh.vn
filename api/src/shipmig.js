@@ -87,3 +87,22 @@ export async function ship500(x) {
   for (const [t, o] of Object.entries(sum)) if (o.con && o.con.length) await log('ship500 ' + t, 'Nhắc miễn phí ship, cần người xem', o.con.join(' | '));
   return sum;
 }
+
+/** Bài ĐÃ đăng công khai còn ghi mức cũ: chỉ liệt kê vào Nhật ký để anh Sơn duyệt sửa tay, không đổi gì (24/12/2026) */
+export async function ship500Pub(x) {
+  if (await kvGet(x.db, 'ship500_pub')) return null;
+  const c = await run(x.db, "INSERT OR IGNORE INTO kv (k, v, exp) VALUES ('ship500_pub', 'run', NULL)"); if (!c.meta.changes) return null;
+  const out = [], T = [
+    ['Fanpage', "SELECT id, day, topic AS t, text, fb_id AS l FROM fp_posts WHERE status = 'sent' AND text LIKE '%300%' ORDER BY day DESC"],
+    ['TikTok ảnh', "SELECT id, day, title AS t, title || ' ' || text AS text, post_id AS l FROM tt_posts WHERE status = 'sent' AND (text LIKE '%300%' OR title LIKE '%300%') ORDER BY day DESC"],
+    ['Video', "SELECT id, day, plat || ' ' || title AS t, title || ' ' || text AS text, post_id AS l FROM v_posts WHERE status = 'sent' AND (text LIKE '%300%' OR title LIKE '%300%') ORDER BY day DESC"],
+    ['Nhóm Zalo', "SELECT id, day, topic AS t, text, '' AS l FROM zb_posts WHERE status = 'sent' AND text LIKE '%300%' ORDER BY day DESC"],
+  ];
+  for (const [k, sql] of T) {
+    let r; try { r = (await all(x.db, sql)).filter(p => shipFix(p.text).n); } catch (e) { out.push([k, 0, 'không đọc được: ' + String(e.message).slice(0, 120)]); continue; }
+    out.push([k, r.length, r.slice(0, 40).map(p => [p.day, p.t, p.l].filter(Boolean).join(' · ')).join(' | ')]);
+  }
+  for (const [k, n, note] of out) await run(x.db, "INSERT INTO logs (time, by_name, what, ref, name, result, note) VALUES (?, 'Hệ thống', 'Cài đặt', 'ship500 da dang', '', ?, ?)", Date.now(), k + ': ' + n + ' bài đã đăng còn ghi miễn phí ship từ 300k', note.slice(0, 4000));
+  await kvSet(x.db, 'ship500_pub', JSON.stringify({ at: Date.now() }));
+  return out;
+}
