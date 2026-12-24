@@ -88,32 +88,36 @@ export async function ship500(x) {
   return sum;
 }
 
-/** Chỉ đọc, ghi Nhật ký để anh Sơn / em duyệt sửa tay (24/12/2026): (1) bài đã đăng còn ghi mức cũ, (2) chữ còn dùng tới mà nhắc miễn phí ship không kèm mức, (3) kv còn mức cũ.
- * Nhật ký xem qua cổng số liệu chỉ hiện 300 ký tự / dòng → chia dòng ≤ 280. */
+const HAS_G = new RegExp(SHIP, 'giu'), MONEY = /(?<![\d.,])(\d{1,3}(?:[.,]\d{3})+|\d{5,8}|\d{2,4}(?=\s*(?:k|nghìn|ngàn)(?![\p{L}\d])))/giu;
+/** "Set 379.000đ, miễn phí giao hàng" (không ghi mức) → "… miễn phí giao hàng đơn từ 500.000đ". Bỏ qua: đã ghi 500 / 150, Ngày Đôi, gói Thành viên, câu chỉ có giá từ 500k trở lên (nói miễn ship là đúng) */
+export function shipBare(text) {
+  const s = String(text == null ? '' : text); if (!shipLeft(s) || /ngày đôi|thành viên|mọi đợt/iu.test(s.normalize('NFC'))) return s;
+  return s.normalize('NFC').split(/(?<=[!?;\n]|\.(?!\d))/u).map(c => {
+    const a = (c.match(MONEY) || []).map(v => { const n = +v.replace(/[.,]/g, ''); return n < 10000 ? n * 1000 : n; });
+    return a.length && a.every(v => v >= 500000) ? c : c.replace(HAS_G, m => m + ' đơn từ 500.000đ');
+  }).join('');
+}
+
+/** Lần 2 (24/12/2026): (1) bài CHƯA đăng + kho bài cho sale nhắc miễn phí ship trống mức → thêm "đơn từ 500.000đ" (bản cũ ở kv ship500_bak2_<bảng>);
+ * (2) bài ĐÃ đăng còn ghi mức cũ: chỉ đếm và ghi ngày + tên bài vào Nhật ký để anh Sơn duyệt sửa tay. Nhật ký không chép nội dung bài. */
 export async function ship500Pub(x) {
-  const KEY = 'ship500_pub2'; if (await kvGet(x.db, KEY)) return null;
+  const KEY = 'ship500_pub3'; if (await kvGet(x.db, KEY)) return null;
   const c = await run(x.db, "INSERT OR IGNORE INTO kv (k, v, exp) VALUES (?, 'run', NULL)", KEY); if (!c.meta.changes) return null;
-  const d = fmtDate(Date.now(), 'yyyyMMdd'), out = [], T = [ // [tên, câu lấy, kiểu]
-    ['Fanpage đã đăng', "SELECT day AS k, topic || ' ' || fb_id AS t, text AS s FROM fp_posts WHERE status = 'sent' ORDER BY day DESC", 0],
-    ['TikTok ảnh đã đăng', "SELECT day AS k, title || ' ' || post_id AS t, title || '. ' || text AS s FROM tt_posts WHERE status = 'sent' ORDER BY day DESC", 0],
-    ['Video đã đăng', "SELECT day AS k, plat || ' ' || title || ' ' || post_id AS t, title || '. ' || text AS s FROM v_posts WHERE status = 'sent' ORDER BY day DESC", 0],
-    ['Nhóm Zalo đã đăng', "SELECT day AS k, topic AS t, text AS s FROM zb_posts WHERE status = 'sent' ORDER BY day DESC", 0],
-    ['Bài Zalo chờ', `SELECT id AS k, '' AS t, text AS s FROM zb_posts WHERE status IN ('draft', 'ok') AND replace(day, '-', '') >= '${d}'`, 1],
-    ['Kế hoạch Zalo', `SELECT id AS k, '' AS t, topic || '. ' || idea || '. ' || cta || '. ' || frame AS s FROM zb_plan WHERE replace(day, '-', '') >= '${d}'`, 1],
-    ['Bài Fanpage chờ', `SELECT id AS k, '' AS t, text AS s FROM fp_posts WHERE status IN ('draft', 'ok') AND replace(day, '-', '') >= '${d}'`, 1],
-    ['Kế hoạch Fanpage', `SELECT id AS k, '' AS t, topic || '. ' || idea || '. ' || cta AS s FROM fp_plan WHERE replace(day, '-', '') >= '${d}'`, 1],
-    ['Kho bài sale', "SELECT id AS k, status AS t, title || '. ' || text || '. ' || cmt || '. ' || reply || '. ' || zmsg || '. ' || grp || '. ' || znk AS s FROM sp_posts", 1],
-    ['Mẫu tin', "SELECT rid AS k, purpose AS t, text AS s FROM templates", 1],
-    ['kv', "SELECT k, '' AS t, v AS s FROM kv WHERE k NOT LIKE 'ship500%' AND v LIKE '%300%'", 0],
-  ];
-  for (const [n, sql, kind] of T) {
-    let L; try { L = (await all(x.db, sql)).map(r => kind ? [r, shipLeft(r.s)] : [r, shipFix(r.s).n ? '*' : '']).filter(z => z[1]); } catch (e) { out.push([n, 0, 'LỖI ' + String(e.message).slice(0, 150)]); continue; }
-    let buf = ''; const parts = [];
-    for (const [r, lf] of L) { const w = (n === 'kv' ? r.k : [r.k, r.t, kind ? '"' + lf + '"' : ''].filter(Boolean).join(' ')).slice(0, 270); if (buf && buf.length + w.length > 270) { parts.push(buf); buf = ''; } buf += (buf ? ' | ' : '') + w; }
-    if (buf) parts.push(buf);
-    out.push([n, L.length, ...(parts.length ? parts.slice(0, 12) : ['không còn'])]);
-  }
-  for (const [n, k, ...ps] of out) for (const [i, p] of ps.entries()) await run(x.db, "INSERT INTO logs (time, by_name, what, ref, name, result, note) VALUES (?, 'Hệ thống', 'Cài đặt', '-', '', ?, ?)", Date.now(), `Soi miễn phí ship · ${n}: ${k} (${i + 1}/${ps.length})`, p);
-  await kvSet(x.db, KEY, JSON.stringify({ at: Date.now() }));
+  const now = Date.now(), d = fmtDate(now, 'yyyyMMdd'), out = {}, DD = `substr(replace(day, '-', ''), 5, 2) != substr(replace(day, '-', ''), 7, 2)`, F = `replace(day, '-', '') >= '${d}' AND ${DD}`; // DD: bỏ ngày đôi (1/1, 2/2…) vì có mức riêng
+  const log = (r, n) => run(x.db, "INSERT INTO logs (time, by_name, what, ref, name, result, note) VALUES (?, 'Hệ thống', 'Cài đặt', '-', '', ?, ?)", now, r, n);
+  for (const [t, cols, w] of [['zb_posts', ['text', 'ai_text'], `status IN ('draft', 'ok') AND ${F}`], ['zb_plan', ['topic', 'idea', 'cta', 'frame'], F], ['fp_posts', ['text'], `status IN ('draft', 'ok') AND ${F}`], ['fp_plan', ['topic', 'idea', 'cta'], F],
+    ['sp_posts', ['title', 'text', 'cmt', 'reply', 'zmsg', 'grp', 'znk'], '1 = 1']]) try {
+    const have = (await all(x.db, `PRAGMA table_info(${t})`)).map(r => r.name), cs = cols.filter(v => have.includes(v)), bak = [], upd = []; if (!cs.length) continue;
+    for (const r of await all(x.db, `SELECT id AS _k, ${cs.join(', ')} FROM ${t} WHERE ${w}`)) { const set = {}; for (const v of cs) { const n = shipBare(r[v]); if (n !== String(r[v] == null ? '' : r[v])) { set[v] = n; bak.push([r._k, v, r[v]]); } } if (Object.keys(set).length) upd.push([r._k, set]); }
+    if (bak.length) await kvSet(x.db, 'ship500_bak2_' + t, JSON.stringify(bak));
+    for (const [k, set] of upd) { const ks = Object.keys(set); await run(x.db, `UPDATE ${t} SET ${ks.map(v => `${v} = ?`).join(', ')} WHERE id = ?`, ...ks.map(v => set[v]), k); }
+    out[t] = upd.length;
+  } catch (e) { out[t] = 'LỖI ' + String(e.message).slice(0, 100); }
+  await log('Miễn phí ship: thêm mức 500k vào bài chưa đăng', Object.entries(out).map(z => z.join(': ')).join(' | '));
+  for (const [n, t, nm] of [['Fanpage', 'fp_posts', 'topic'], ['TikTok ảnh', 'tt_posts', 'title'], ['Video', 'v_posts', 'title'], ['Nhóm Zalo', 'zb_posts', 'topic']]) try {
+    const L = (await all(x.db, `SELECT day, ${nm} AS t, text FROM ${t} WHERE status = 'sent' ORDER BY day DESC`)).filter(r => shipFix(r.t + '\n' + r.text).n);
+    out['da_dang_' + t] = L.length; await log(`Bài đã đăng còn ghi miễn phí ship từ 300k: ${n} ${L.length} bài`, L.map(r => r.day + ' ' + String(r.t || '').slice(0, 60)).join(' | ').slice(0, 3000) || 'không còn');
+  } catch (e) { await log(`Bài đã đăng còn ghi miễn phí ship từ 300k: ${n} LỖI`, String(e.message).slice(0, 200)); }
+  await kvSet(x.db, KEY, JSON.stringify({ at: now }));
   return out;
 }
