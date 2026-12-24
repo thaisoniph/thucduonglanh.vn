@@ -121,3 +121,30 @@ export async function ship500Pub(x) {
   await kvSet(x.db, KEY, JSON.stringify({ at: now }));
   return out;
 }
+
+/** Gói 5 hũ Ruốc: "Mua 4 tặng 1" 300.000đ → "Combo 5 hũ" 320.000đ (24/12/2026 anh Sơn chọn theo giá 320.000đ). Chỉ đổi khi giá đi liền tên gói, trong đoạn có chữ ruốc */
+export function ruocFix(text) {
+  const s = String(text == null ? '' : text), t = s.normalize('NFC'); if (!/ruốc/iu.test(t) || !/300/.test(t)) return s;
+  const r = t.replace(/(mua\s*4\s*tặng\s*1(?:\s*\(5\s*(?:hũ|hộp)\))?|(?:combo|gói|bộ)?\s*5\s*(?:hũ|hộp))([^\d.!?\n]{0,40})300(?=(?:[.,]?000)?\s*(?:₫|đ|đồng|k|nghìn|ngàn)(?![\p{L}\d]))/giu, (m, a, b) => (/^mua/iu.test(a) ? (/^M/.test(a) ? 'Combo 5 hũ' : 'combo 5 hũ') : a) + b + '320');
+  return r === t ? s : r;
+}
+export async function ruoc320(x) {
+  if (await kvGet(x.db, 'ruoc320_mig')) return null;
+  const c = await run(x.db, "INSERT OR IGNORE INTO kv (k, v, exp) VALUES ('ruoc320_mig', 'run', NULL)"); if (!c.meta.changes) return null;
+  const now = Date.now(), out = {};
+  for (const [t, key, cols, where] of TABS(fmtDate(now, 'yyyy-MM-dd'))) try {
+    const have = (await all(x.db, `PRAGMA table_info(${t})`)).map(r => r.name), cs = cols.filter(v => have.includes(v)); if (!cs.length) continue;
+    const bak = [], upd = [];
+    for (const r of await all(x.db, `SELECT ${key} AS _k, ${cs.map(v => `"${v}"`).join(', ')} FROM ${t} WHERE (${where}) AND (${cs.map(v => `"${v}" LIKE '%300%'`).join(' OR ')})`)) { const set = {}; for (const v of cs) { const n = ruocFix(r[v]); if (n !== String(r[v] == null ? '' : r[v])) { set[v] = n; bak.push([r._k, v, r[v]]); } } if (Object.keys(set).length) upd.push([r._k, set]); }
+    if (bak.length) await kvSet(x.db, 'ruoc320_bak_' + t, JSON.stringify(bak));
+    for (const [k, set] of upd) { const ks = Object.keys(set); await run(x.db, `UPDATE ${t} SET ${ks.map(v => `"${v}" = ?`).join(', ')} WHERE ${key} = ?`, ...ks.map(v => set[v]), k); }
+    out[t] = upd.length;
+  } catch (e) { out[t] = 'LỖI ' + String(e.message).slice(0, 100); }
+  try {
+    const bak = []; for (const r of await all(x.db, "SELECT k, v FROM kv WHERE v LIKE '%300%' AND k NOT LIKE 'ship500%' AND k NOT LIKE 'ruoc320%'")) { if (!KV.test(r.k)) continue; const n = ruocFix(r.v); if (n === r.v) continue; if (/^[[{]/.test(r.v)) JSON.parse(n); bak.push([r.k, r.v, n]); }
+    if (bak.length) await kvSet(x.db, 'ruoc320_bak_kv', JSON.stringify(bak.map(b => b.slice(0, 2)))); for (const b of bak) await run(x.db, 'UPDATE kv SET v = ? WHERE k = ?', b[2], b[0]); out.kv = bak.length;
+  } catch (e) { out.kv = 'LỖI ' + String(e.message).slice(0, 100); }
+  for (const t of ['fp_posts', 'tt_posts', 'v_posts', 'zb_posts']) try { out['da_dang_' + t] = (await all(x.db, `SELECT text FROM ${t} WHERE status = 'sent' AND text LIKE '%300%'`)).filter(r => ruocFix(r.text) !== r.text).length; } catch (e) { out['da_dang_' + t] = 'LỖI'; }
+  await run(x.db, "INSERT INTO logs (time, by_name, what, ref, name, result, note) VALUES (?, 'Hệ thống', 'Cài đặt', '-', '', 'Gói 5 hũ ruốc: 300k → 320k trong chữ đã lưu', ?)", now, Object.entries(out).filter(z => z[1]).map(z => z.join(': ')).join(' | ') || 'không có chỗ nào');
+  await kvSet(x.db, 'ruoc320_mig', JSON.stringify({ at: now })); return out;
+}
