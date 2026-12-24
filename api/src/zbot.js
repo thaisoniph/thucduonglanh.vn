@@ -29,7 +29,7 @@ import { botRef } from './partner.js';
 import { offersLive } from './salemkt.js';
 import { lunar } from './lunar.js';
 import { dayTheme, upcoming, addDay, weekday, isDdDay } from './zday.js';
-import { valueBlock, knowOf, valueMiss } from './zgiatri.js'; // 🎁 bài nào cũng cho người đọc 1 điều mang về (24/12/2026)
+import { valueBlock, knowOf, valueMiss, FIX1 } from './zgiatri.js'; // 🎁 bài nào cũng cho người đọc 1 điều mang về (24/12/2026)
 import { snTick, snMorning, snDdAfternoon, snQueue } from './nhacsale.js';
 import { insPick, insBlock, insParse, insLog, insBank, insRisk, insViet, insStyle, INS_HEAD, FUN, spName, insSplit } from './insight.js';
 
@@ -1198,6 +1198,21 @@ export async function zValueMig(x) {
   }
   L.lock = 0; if (!L.ids.length) L.done = Date.now();
   await kvSet(x.db, K, JSON.stringify(L)); return L;
+}
+
+/** 24/12/2026: thay 1 lần câu chữ 3 bài (FIX1 zgiatri.js), chỉ khi bài còn là nháp AI chưa ai sửa / duyệt và còn đúng đoạn cũ; giữ bản cũ ở kv zgt_bak3_<id> */
+export async function zFix1(x) {
+  if (await kvGet(x.db, 'zgt_fix1')) return null;
+  await kvSet(x.db, 'zgt_fix1', String(Date.now()));
+  const today = fmtDate(Date.now(), 'yyyyMMdd'), out = [];
+  for (const [id, L] of Object.entries(FIX1)) {
+    const p = await first(x.db, "SELECT day, slot, text FROM zb_posts WHERE id = ? AND day > ? AND status = 'draft' AND by_name = 'AI' AND COALESCE(ed_by, '') = ''", id, today);
+    const ok = p && L.every(([a]) => a.test(p.text)), t = ok ? L.reduce((s, [a, b]) => s.replace(a, () => b), p.text) : '';
+    if (ok) { await kvSet(x.db, 'zgt_bak3_' + id, p.text); await run(x.db, "UPDATE zb_posts SET text = ? WHERE id = ? AND status = 'draft'", t, id); out.push(id); }
+    const nt = ok ? t : 'không sửa: bài đã duyệt, đã có người sửa hoặc đã đổi nội dung', nm = 'Sửa câu chữ ' + (id.endsWith('sang') ? 'bài sáng ' : 'bài tối ') + dm(id.slice(0, 8));
+    for (let k = 0; k * 280 < nt.length; k++) await run(x.db, "INSERT INTO logs (time, by_name, what, ref, name, result, note) VALUES (?, 'Hệ thống', 'Bài Zalo', '-', '', ?, ?)", Date.now() + k, nm + ' (' + (k + 1) + ')', nt.slice(k * 280, k * 280 + 280));
+  }
+  return out;
 }
 
 /** Sửa / viết lại bài tối có câu đố → nhắc bài sáng hôm sau (công bố đáp án, đã soạn sẵn vì soạn trước 2–3 ngày) cần viết lại cho khớp */

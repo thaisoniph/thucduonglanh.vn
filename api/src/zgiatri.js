@@ -10,7 +10,7 @@ Trước khi viết, tự trả lời: "Đọc xong bài này, cô chú, anh ch�
 - Điều mang về là 1 hiểu biết (nguồn gốc, sự tích, ý nghĩa, vì sao, cách phân biệt, cách chọn) hoặc 1 việc làm được ngay (mẹo, cách làm có bước, có lượng, có thời gian). Nói đủ để người đọc kể lại hoặc làm theo được, không nói chung chung kiểu "hãy sống chậm", "nhớ giữ sức khỏe", "ăn uống lành mạnh".
 - KHÔNG viết bài chỉ gồm lời chúc, lời cảm ơn, lời hỏi thăm, câu mời chia sẻ. Khung hay kế hoạch ghi "lời chúc", "hỏi thăm", "suy ngẫm", "mời khoe ảnh", "câu hỏi tương tác" thì vẫn phải có điều mang về; lời chúc tối đa 1 câu ngắn, để cuối bài.
 - Vào thẳng điều hay trong 1–2 câu đầu. 1 bài chỉ 1 điều chính (thêm tối đa 1 ý phụ), câu ngắn, đoạn 1–2 câu, đọc xong trong nửa phút.
-- Viết thẳng cho người đọc: không chép lời dặn vào bài ("Nói với cô chú…:", "Người đọc là…"), không kể trợ lý tự làm, tự thử ("tối nay em sẽ thử").
+- Viết thẳng cho người đọc: không chép lời dặn vào bài ("Nói với cô chú…:", "Người đọc là…"), không kể trợ lý tự làm, tự thử ("tối nay em sẽ thử", "mình thử nghiệm và thấy"), không bịa người quen ("em có một chị…").
 - Đúng sự thật: chỉ nói điều chắc chắn đúng. Không chắc một chi tiết (năm, tên người, con số, công dụng) thì bỏ chi tiết đó.`;
 
 export const DAY_RULE = `Hôm nay có dịp: phần chính của bài là 1 trong 3 hướng: (a) sự tích hoặc nguồn gốc của ngày này, (b) ý nghĩa của ngày, (c) 1–2 việc nên làm trong ngày. Chọn 1 hướng làm chính.
@@ -130,6 +130,7 @@ export function valueMiss(body, gt, sang) {
   const W = t => String(t).toLowerCase().match(/[\p{L}\p{N}]+/gu) || [], bw = new Set(W(b)), gw = [...new Set(W(gt))].filter(w => w.length > 1 && !GT_SKIP.has(w));
   if (gw.length >= 3 && gw.filter(w => bw.has(w)).length / gw.length < 0.5) out.push('điều ghi ở GIÁ TRỊ ("' + String(gt).slice(0, 120) + '") chưa có trong bài: viết hẳn cách làm / hiểu biết đó vào bài, đặt ngay 1–2 câu đầu');
   if (/em (sẽ|cũng sẽ|đã|vừa) (thử|làm thử)/i.test(b)) out.push('kể trợ lý tự thử: bỏ câu đó');
+  if (/(?<!nhà |\p{L})(em|mình) (đã |vừa |cũng |từng )*(thử nghiệm|từng thử|có thói quen|thấy rằng)/iu.test(b) || /(^|[^\p{L}])em (có|quen) (một |1 )?(người quen|người bạn|chị|cô|chú|bác|anh)(?! (chị )?khách)(?=[^\p{L}])/iu.test(b)) out.push('bịa trải nghiệm hoặc người quen của trợ lý: bỏ hẳn, nói thẳng cách làm và vì sao');
   return out;
 }
 /** Phần chèn vào câu lệnh viết bài */
@@ -137,3 +138,17 @@ export function valueBlock(t, turn) {
   const L = knowOf(t, turn), day = !!(t && t.ev && !t.moved && t.f !== 'BOFU');
   return VALUE_RULE + (day ? '\n' + DAY_RULE : '') + (L.length ? '\nĐIỀU ĐÁNG BIẾT (đã kiểm chứng, chọn 1 ý chính, thêm tối đa 1 ý phụ):\n' + L.map(s => '- ' + s).join('\n') : '');
 }
+
+/** 24/12/2026: câu chữ sửa tay cho 3 bài sắp đăng (đọc duyệt trọn bài: 2 bài bịa trải nghiệm, 1 bài khuyên bọc rau bằng giấy báo). [đoạn cũ, đoạn mới]; đoạn cũ '' = thay cả bài */
+export const FIX1 = {
+  '20261225_sang': [[/Em có một người quen[\s\S]*?chỉ mất một phút\./, 'Thói quen nào cũng có lúc đứt quãng, riêng vươn vai buổi sáng thì dễ giữ, vì chỉ mất một phút.'],
+    [/kéo dài người cho lưng kêu răng rắc, giữ vài giây rồi thả lỏng\./, 'kéo dài người vừa sức, giữ vài giây rồi thả lỏng. Hôm nào đang đau lưng thì bỏ qua bước này.']],
+  '20261225_toi': [[/^[\s\S]*$/, `Tối nằm xuống mà đầu vẫn chạy việc, cô chú, anh chị thử cách này nhé: lấy một tờ giấy, ghi ra ba việc đang nghĩ.
+
+📝 Mỗi việc một dòng, kèm một bước nhỏ sẽ làm ngày mai. Ví dụ: "Gọi thợ sửa vòi nước, 9 giờ sáng".
+
+Ghi xong thì gấp tờ giấy lại, để ngoài phòng ngủ rồi tắt đèn. Việc đã nằm trên giấy, mình khỏi phải cố nhớ nên dễ thả lỏng hơn ạ.
+
+Tối nay cô chú, anh chị ghi việc gì đầu tiên ạ? 💚`]],
+  '20261227_toi': [[/bọc giấy báo cho ráo/, 'bọc khăn giấy sạch cho ráo']]
+};
