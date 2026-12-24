@@ -36,7 +36,7 @@ const ENV = { CODE_NAME: 'ten' }, va = await crm(ENV, T), pre = c => c.raw.prepa
 va.raw.exec("UPDATE users SET active = 0 WHERE name IN ('Lê Thị Thùy', 'Thu Phương')");
 let r = await va.call(3, 'load', {}); assert.ok(r.ok, r.error); assert.equal(r.user.prefix, 'Luong');
 r = await va.call(0, 'load', {}); assert.equal(r.users.find(u => u.name === 'Lê Thị Thùy').pre0, 'ThiThuy');
-r = await va.order(1); assert.equal(r.id, 'ThuThuy' + day + '-01');
+r = await va.order(1, { code: 'ThuThuy' + day + '-01', codeAuto: true }); assert.equal(r.id, 'ThuThuy' + day + '-01'); // như màn hình thật: mã CRM điền sẵn
 const p = pre(va); T.forEach(([n], i) => assert.equal(p[n], want[i], n)); // đơn đầu tiên → mã mọi người được ghi cố định
 va.raw.exec('UPDATE users SET active = 1');
 for (let i = 0; i < T.length; i++) { r = await va.order(i); assert.ok(r.ok, r.error); assert.equal(r.id, want[i] + day + (i === 1 ? '-02' : '-01')); }

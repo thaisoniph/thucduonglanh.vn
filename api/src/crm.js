@@ -1874,8 +1874,7 @@ async function crmMergeSkip(x, u, d) {
 /** Mã đơn theo sale (anh Sơn 20/10/2026): <V nếu gửi Viettel Post><tiền tố><ddMMyy>-<số thứ tự 2 chữ số trong ngày>,
  *  ví dụ Phuong201026-01, VPhuong201026-02 (gạch cho dễ nhìn; sync.js CODE_RE đọc 6 số ddMMyy). Mã không gạch Phuong20102601 (sáng 20/10/2026) vẫn được đếm. Số thứ tự đếm chung đơn có / không có chữ V của sale trong ngày (36 tiếng gần nhất để năm sau không đếm nhầm). */
 async function nextCode(x, u, now, vtp) {
-  const L = await crmUsers(x); await fixCodes(x, L); // Việt An: mã nhân sự cố định từ đơn đầu tiên
-  const y = L.find(z => z.email === u.email) || u, base = (y.prefix || y.pre0) + fmtDate(now, 'ddMMyy');
+  const y = (await crmUsers(x)).find(z => z.email === u.email) || u, base = (y.prefix || y.pre0) + fmtDate(now, 'ddMMyy');
   let n = 0; for (const r of await all(x.db, 'SELECT id FROM orders WHERE (substr(id, 1, ?) = ? OR substr(id, 1, ?) = ?) AND time > ?', base.length, base, base.length + 1, 'V' + base, now - 36 * 3600e3)) {
     const t = r.id.charAt(0) === 'V' && r.id.indexOf('V' + base) === 0 ? r.id.slice(base.length + 1) : r.id.slice(base.length), k = t.match(/^-?(\d{2})(?![\d-])/); if (k) n = Math.max(n, +k[1]); // bỏ mã trùng có đuôi SĐT (Phuong051004-5179)
   }
@@ -1921,6 +1920,7 @@ async function crmOrderCreate(x, u, d) {
     if (dup) return { ok: false, dupOf: dup.id, error: 'Khách này vừa có đơn ' + dup.id + ' cùng số tiền ' + fmt(sub + ship) + ' lúc ' + fmtDate(Number(dup.time), 'HH:mm') + '. Có thể lần trước đã lưu rồi.' };
   }
   const vtp = /viettel/i.test(String(d.carrier || '')), want = String(d.code || '').trim().replace(/\s+/g, ' ');
+  await fixCodes(x, await crmUsers(x)); // Việt An: đơn đầu tiên ghi cố định mã của mọi người (manv.js); màn hình thường gửi sẵn mã nên phải gọi ở đây, không để trong nextCode
   let id = '';
   if (want) { // mã sale gõ / CRM tự điền: trùng đơn khác → mã tự điền thì lấy số kế tiếp, mã tự gõ thì báo sale sửa
     if (!/^[\p{L}\d][\p{L}\d.\-_ ]{2,29}$/u.test(want)) return { ok: false, error: 'Mã đơn chưa đúng (3–30 ký tự: chữ, số, dấu chấm, gạch).' };
