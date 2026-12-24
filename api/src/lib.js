@@ -54,14 +54,6 @@ export function codePre(n) {
   let t = h + s.slice(-1); if (t.length < 3) t = h + s.slice(-2);
   return t.slice(0, 3);
 }
-/** Tiền tố mã đơn = tên đầy đủ, bỏ dấu, viết liền (24/12/2026, anh Sơn chọn cho CRM Việt An: Thủy và Thùy bỏ dấu, rút gọn đều ra Thy):
- *  Thu Thủy → ThuThuy, Lê Thị Thùy → LeThiThuy. Dài quá 15 chữ (Nguyễn Thị Kiều Trang) thì lấy 2 chữ cuối (KieuTrang) để còn chỗ cho ngày + số thứ tự. */
-export function codeFull(n) {
-  const w = String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').split(/[^A-Za-z0-9]+/).filter(Boolean).map(t => t.charAt(0).toUpperCase() + t.slice(1));
-  const s = w.join(''); return (s.length > 15 ? w.slice(-2).join('') : s).slice(0, 15) || 'NV';
-}
-/** Tiền tố tự đặt của công ty đang chạy: biến CODE_NAME = "full" trong wrangler (chỉ CRM Việt An) → tên đầy đủ; không đặt (Thực Dưỡng Lành) → rút gọn 3 chữ như cũ. */
-export const autoPre = (env, n) => env && env.CODE_NAME === 'full' ? codeFull(n) : codePre(n);
 export function slugName(n) { const s = String(n || 'NV').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').split(/\s+/).pop(); return s.charAt(0).toUpperCase() + s.slice(1); }
 export function isVoid(st) { return /huỷ|hủy|hoàn/i.test(String(st || '')); } // đơn huỷ / hoàn: không tính doanh thu, không tính vào khách
 export function randHex(n) { const b = new Uint8Array(n); crypto.getRandomValues(b); return [...b].map(x => x.toString(16).padStart(2, '0')).join(''); }
