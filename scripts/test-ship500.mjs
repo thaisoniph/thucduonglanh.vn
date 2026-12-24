@@ -1,7 +1,7 @@
 // 🚚 Thử đổi mức miễn phí ship trong chữ đã lưu (api/src/shipmig.js, 24/12/2026). node scripts/test-ship500.mjs — D1 giả (node:sqlite), không gọi dịch vụ thật.
 import { DatabaseSync } from 'node:sqlite';
 import assert from 'node:assert/strict';
-import { shipFix, shipLeft, ship500, ship500Pub } from '../api/src/shipmig.js';
+import { shipFix, shipLeft, ship500, ship500Pub, shipBare } from '../api/src/shipmig.js';
 const doi = [
   ['Miễn phí ship đơn từ 300.000đ · Đổi trả 7 ngày', 'Miễn phí ship đơn từ 500.000đ · Đổi trả 7 ngày'],
   ['đơn từ 300.000đ được miễn phí giao hàng.', 'đơn từ 500.000đ được miễn phí giao hàng.'],
@@ -40,6 +40,8 @@ assert.match(one("SELECT v FROM kv WHERE k = 'ship500_bak_templates'").v, /300k/
 assert.equal(await ship500({ db, env: {} }), null, 'chỉ chạy 1 lần');
 raw.exec("ALTER TABLE zb_posts ADD COLUMN day TEXT; CREATE TABLE fp_posts (id TEXT, day TEXT, topic TEXT, text TEXT, fb_id TEXT, status TEXT); INSERT INTO fp_posts VALUES ('p1', '2026-12-20', 'Trà', 'Đơn từ 300k freeship', '1_2', 'sent'), ('p2', '2026-12-21', 'Quà', 'Đơn từ 300k tặng ruốc', '1_3', 'sent')");
 raw.exec("CREATE TABLE sp_posts (id INTEGER, status TEXT, title TEXT, text TEXT, cmt TEXT, reply TEXT, zmsg TEXT, grp TEXT, znk TEXT); INSERT INTO sp_posts VALUES (5, 'ok', '', 'Gói 349k miễn phí ship', '', '', '', '', '')");
-const pb = Object.fromEntries((await ship500Pub({ db })).map(r => [r[0], r])); assert.equal(pb['Fanpage đã đăng'][1], 1); assert.match(pb['Fanpage đã đăng'][2], /1_2/); assert.equal(pb['Kho bài sale'][1], 1); assert.match(pb['Kho bài sale'][2], /^5 ok "/); assert.equal(pb.kv[2], 'ads_rows');
-assert.match(one("SELECT text FROM fp_posts WHERE id = 'p1'").text, /300k/, 'chỉ đọc'); assert.equal(await ship500Pub({ db }), null); assert.ok(raw.prepare("SELECT MAX(length(note)) n FROM logs WHERE result LIKE 'Soi%'").get().n <= 280);
+for (const [a, b] of [['Set 379.000đ, gửi tận nhà và miễn phí giao hàng. Ai cần nhắn em', 'Set 379.000đ, gửi tận nhà và miễn phí giao hàng đơn từ 500.000đ. Ai cần nhắn em'], ['Set Khỏe (849.000đ, miễn phí giao hàng): gồm', 0], ['Set 379k và 849k đều freeship', 'Set 379k và 849k đều freeship đơn từ 500.000đ'],
+  ['Freeship đơn từ 500K', 0], ['Ngày Đôi: miễn phí ship', 0], ['Gói Thành viên miễn phí giao mọi đợt', 0], ['Chào anh', 0], ['', 0]]) { assert.equal(shipBare(a), b || a); assert.equal(shipBare(shipBare(a)), b || a, 'chạy lại không thêm nữa'); }
+const pb = await ship500Pub({ db }); assert.equal(pb.da_dang_fp_posts, 1); assert.equal(pb.sp_posts, 1); assert.equal(one('SELECT text FROM sp_posts').text, 'Gói 349k miễn phí ship đơn từ 500.000đ'); assert.match(one("SELECT v FROM kv WHERE k = 'ship500_bak2_sp_posts'").v, /349k miễn phí ship"/);
+assert.match(one("SELECT text FROM fp_posts WHERE id = 'p1'").text, /300k/, 'bài đã đăng giữ nguyên'); assert.equal(one("SELECT note FROM logs WHERE result LIKE '%Fanpage 1 bài'").note, '2026-12-20 Trà'); assert.equal(await ship500Pub({ db }), null);
 console.log('✓ đổi mức miễn phí ship trong chữ đã lưu');
