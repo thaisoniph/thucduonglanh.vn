@@ -2307,6 +2307,7 @@ body.buy-vis .bvb{opacity:0;visibility:hidden;pointer-events:none}
 /* gợi ý đổi hộp lẻ sang combo trong giỏ (main.js comboNudge) */
 .cn-box{display:flex;gap:10px;align-items:center;background:#fff8ec;border:1px solid #f1d9a8;border-radius:12px;padding:10px 12px;margin:12px 0;font-size:14.5px;line-height:1.45}
 .cn-box p{margin:0;flex:1}
+small.ab-note{display:block;color:var(--primary);font-weight:600;font-size:13.5px;margin-top:2px}
 .cn-box .btn{flex:0 0 auto;white-space:nowrap}
 
 /* 💬 Trợ lý chat An Lành (26/10/2026): khung chat góc phải (máy tính) / toàn màn hình (điện thoại). main.js initChat */
