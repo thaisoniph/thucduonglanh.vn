@@ -1,7 +1,7 @@
 // 🚚 Thử đổi mức miễn phí ship trong chữ đã lưu (api/src/shipmig.js, 24/12/2026). node scripts/test-ship500.mjs — D1 giả (node:sqlite), không gọi dịch vụ thật.
 import { DatabaseSync } from 'node:sqlite';
 import assert from 'node:assert/strict';
-import { shipFix, shipLeft, ship500 } from '../api/src/shipmig.js';
+import { shipFix, shipLeft, ship500, ship500Pub } from '../api/src/shipmig.js';
 const doi = [
   ['Miễn phí ship đơn từ 300.000đ · Đổi trả 7 ngày', 'Miễn phí ship đơn từ 500.000đ · Đổi trả 7 ngày'],
   ['đơn từ 300.000đ được miễn phí giao hàng.', 'đơn từ 500.000đ được miễn phí giao hàng.'],
@@ -38,4 +38,6 @@ assert.match(one("SELECT v FROM kv WHERE k = 'mkt_doc'").v, /500\.000/); assert.
 assert.equal(one("SELECT v FROM kv WHERE k = 'ads_rows'").v, 'freeship 300k'); assert.deepEqual(s.kv.khac, ['ads_rows']); assert.equal(s.fp_posts.loi, 'chưa có bảng');
 assert.match(one("SELECT v FROM kv WHERE k = 'ship500_bak_templates'").v, /300k/); assert.equal(raw.prepare('SELECT COUNT(*) n FROM logs').get().n, 2);
 assert.equal(await ship500({ db, env: {} }), null, 'chỉ chạy 1 lần');
+raw.exec("ALTER TABLE zb_posts ADD COLUMN day TEXT; CREATE TABLE fp_posts (id TEXT, day TEXT, topic TEXT, text TEXT, fb_id TEXT, status TEXT); INSERT INTO fp_posts VALUES ('p1', '2026-12-20', 'Trà', 'Đơn từ 300k freeship', '1_2', 'sent'), ('p2', '2026-12-21', 'Quà', 'Đơn từ 300k tặng ruốc', '1_3', 'sent')");
+const pb = await ship500Pub({ db }); assert.equal(pb[0][1], 1); assert.match(pb[0][2], /1_2/); assert.equal(pb[3][1], 1); assert.match(one("SELECT text FROM fp_posts WHERE id = 'p1'").text, /300k/, 'chỉ liệt kê'); assert.equal(await ship500Pub({ db }), null);
 console.log('✓ đổi mức miễn phí ship trong chữ đã lưu');
