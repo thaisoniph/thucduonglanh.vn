@@ -4,11 +4,13 @@
 // Cài 1 lần: Quản trị dán mã API Cloudflare (quyền Account Analytics: Read) ở Tổng quan → khối Website; máy chủ tự tìm mã tài khoản
 // và mã site (siteTag) của thucduonglanh.vn, lưu kv cf_wa = {token, acct, site, host}. Kết quả lưu tạm như GA4 (có hôm nay 30 phút, đã qua 12 tiếng).
 // Số liệu Cloudflare giữ 6 tháng; khoảng cũ hơn trả 0.
-import { kvSet, kvDel, kvJson, TZ_MS, DAY } from './lib.js';
+import { kvSet, kvDel, kvJson, first, TZ_MS, DAY } from './lib.js';
+import { wkFetch, wkSum, wkSite, wkRange } from './webtuan.js'; // 📈 7 ngày qua so 7 ngày trước + 1 gợi ý (24/12/2026)
 
 const GQL = 'https://api.cloudflare.com/client/v4/graphql';
 const REST = 'https://api.cloudflare.com/client/v4/';
-const HOST_RE = /(^|\.)thucduonglanh\.vn$/i;
+const HOSTS = ['thucduonglanh.vn', 'www.thucduonglanh.vn']; // chỉ web bán hàng. 24/12/2026: trước đây nhận cả tên miền con (crm., kho.…) nên có thể lẫn lượt nhân sự mở CRM
+const HOST_IN = 'requestHost_in: ' + JSON.stringify(HOSTS);
 const DAY_RE = /^\d{4}-\d\d-\d\d$/;
 
 /** Lỗi cần Quản trị làm thêm 1 bước (step: token | acct | site) → CRM hiện hướng dẫn đúng chỗ. */
@@ -54,11 +56,13 @@ const pick = (data, k) => ((((data.viewer || {}).accounts || [])[0] || {})[k]) |
 
 /** Tìm mã site Web Analytics của thucduonglanh.vn trong tài khoản (30 ngày gần nhất): ưu tiên site có lượt vào từ tên miền web. */
 async function findSite(token, acct) {
+  const hitTag = await wkSite({ token, acct, hosts: HOSTS }).catch(e => { if (e.token) throw setupErr('token', e.message); return ''; }); // đúng tên miền web, nhiều lượt nhất
+  if (hitTag) return { site: hitTag, host: HOSTS[0] };
   const [f, t] = range(vnDay(Date.now() - 30 * DAY), vnDay(Date.now()));
   let rows;
   try { rows = pick(await gql(token, acctQ(acct, 's: ' + node(`{${timeF(f, t)}}`, ', limit: 200', 'dimensions { siteTag requestHost } sum { visits }'))), 's'); }
   catch (e) { rows = pick(await gql(token, acctQ(acct, 's: ' + node(`{${timeF(f, t)}}`, ', limit: 50', 'dimensions { siteTag } sum { visits }'))), 's'); } // bản API không cho xem tên miền → lấy site nhiều lượt nhất
-  const by = {}; rows.forEach(r => { const k = r.dimensions.siteTag; by[k] = by[k] || { v: 0, host: '' }; by[k].v += r.sum.visits; if (HOST_RE.test(r.dimensions.requestHost || '')) by[k].host = r.dimensions.requestHost; });
+  const by = {}; rows.forEach(r => { const k = r.dimensions.siteTag; by[k] = by[k] || { v: 0, host: '' }; by[k].v += r.sum.visits; if (HOSTS.includes(r.dimensions.requestHost || '')) by[k].host = r.dimensions.requestHost; });
   const tags = Object.keys(by).sort((a, b) => by[b].v - by[a].v), hit = tags.filter(k => by[k].host);
   if (hit.length) return { site: hit[0], host: by[hit[0]].host };
   if (tags.length === 1) return { site: tags[0], host: '' };
@@ -69,6 +73,7 @@ async function findSite(token, acct) {
 export async function crmCfToken(x, u, d) {
   if (u.level < 3) return { ok: false, error: 'Chỉ Quản trị làm được việc này.' };
   const cur = (await kvJson(x.db, 'cf_wa', null)) || {};
+  await kvDel(x.db, 'cfwk'); // đổi mã thì tính lại số tuần
   if (d.off) { await kvDel(x.db, 'cf_wa'); return { ok: true }; }
   const token = String(d.cfToken || cur.token || '').trim();
   if (!token) return { ok: false, error: 'Chưa dán mã API Cloudflare.' };
@@ -94,7 +99,7 @@ export async function crmCfToken(x, u, d) {
 }
 
 async function cfReport(c, from, to, pf, pt) {
-  const [f1, t1] = range(from, to), [f2, t2] = range(pf, pt), F = `{siteTag: "${c.site}", ${timeF(f1, t1)}}`, P = `{siteTag: "${c.site}", ${timeF(f2, t2)}}`;
+  const [f1, t1] = range(from, to), [f2, t2] = range(pf, pt), F = `{siteTag: "${c.site}", ${HOST_IN}, ${timeF(f1, t1)}}`, P = `{siteTag: "${c.site}", ${HOST_IN}, ${timeF(f2, t2)}}`;
   const hours = Math.ceil((t1 - f1) / 3600e3), byHour = hours <= 9500; // giới hạn 10.000 dòng / truy vấn; khoảng quá dài thì gom theo ngày UTC
   const data = await gql(c.token, acctQ(c.acct,
     'cur: ' + node(F, ', limit: 1', 'count sum { visits }') +
@@ -115,19 +120,47 @@ async function cfReport(c, from, to, pf, pt) {
   };
 }
 
+/** Cài đặt Cloudflare; mã site tìm từ trước mà trúng tên miền con thì tìm lại đúng web */
+async function cfConf(x) {
+  const c = await kvJson(x.db, 'cf_wa', null);
+  if (!c || !c.token || !c.site || !c.host || HOSTS.includes(c.host)) return c;
+  const site = await wkSite({ token: c.token, acct: c.acct, hosts: HOSTS }).catch(() => ''); if (!site) return c;
+  Object.assign(c, { site, host: HOSTS[0] }); await kvSet(x.db, 'cf_wa', JSON.stringify(c)); return c;
+}
+/** Khách để lại số trên web (form, chat, nhận quà) + đơn đặt trên web trong [a, b) */
+async function webLh(x, a, b) {
+  const [l, o] = await Promise.all([
+    first(x.db, "SELECT COUNT(*) AS n FROM leads WHERE time >= ? AND time < ? AND channel LIKE '%website%'", a, b),
+    first(x.db, "SELECT COUNT(*) AS n FROM orders WHERE time >= ? AND time < ? AND (id GLOB 'TDL[0-9]*' OR note GLOB '*Mã web TDL[0-9]*') AND COALESCE(source, '') NOT LIKE 'nhập tay%' AND COALESCE(source, '') NOT LIKE 'Nhập tay%' AND COALESCE(source, '') NOT LIKE 'tiềm năng%' AND COALESCE(source, '') NOT LIKE 'Tiềm năng%' AND COALESCE(source, '') NOT LIKE 'file %' AND status NOT LIKE '%uỷ%' AND status NOT LIKE '%ủy%' AND status NOT LIKE '%oàn%'", a, b),
+  ]);
+  return { so: (l && l.n) || 0, don: (o && o.n) || 0 };
+}
+/** 📈 Lượt vào web 7 ngày qua so 7 ngày trước (webtuan.js) + khách để lại số + 1 gợi ý. Hiện ở khối 🌐 Website và gửi cho Bàn làm việc anh Sơn (dmtsso.js). Lưu tạm 1 tiếng.
+ *  { off: 1 } = chưa nối mã Cloudflare; { err } = đọc lỗi; { none: 1 } = Cloudflare chưa có lượt nào. Không bao giờ báo 0 khi chưa đo. */
+export async function cfWeek(x, fresh, now = Date.now()) {
+  try {
+    const c = await cfConf(x); if (!c || !c.token || !c.acct || !c.site) return { off: 1 };
+    const R = wkRange(now), k = await kvJson(x.db, 'cfwk', null); if (!fresh && k && k.to === R.to) return k;
+    const [raw, a, b] = await Promise.all([wkFetch({ token: c.token, acct: c.acct, site: c.site, hosts: HOSTS }, now), webLh(x, R.a, R.b), webLh(x, R.pa, R.a)]);
+    const o = wkSum(raw, { hosts: HOSTS, lh: a.so + a.don, lhP: b.so + b.don, now }); o.don = a.don; o.donP = b.don;
+    await kvSet(x.db, 'cfwk', JSON.stringify(o), 3600e3); return o;
+  } catch (e) { console.error('cfWeek', e && e.message); return { err: String(e && e.message || e).slice(0, 160) }; }
+}
+
 /** Phần Cloudflare gắn vào kết quả lệnh 'ga': {cf} hoặc {cf: null, cfSetup: 'token'|'acct'|'site', cfMsg} hoặc {cf: null, cfErr}. */
 export async function cfPart(x, d, todayIso) {
-  const c = await kvJson(x.db, 'cf_wa', null);
+  const c = await cfConf(x);
   if (!c || !c.token) return { cf: null, cfSetup: 'token' };
   if (!c.acct) return { cf: null, cfSetup: 'acct', cfMsg: 'Mã API đã nhận. Chọn tài khoản Cloudflare chứa website, hoặc dán Mã tài khoản (Account ID: Cloudflare → Workers & Pages → cột phải → Account ID).' };
   if (!c.site) return { cf: null, cfSetup: 'site', cfMsg: 'Chưa tìm thấy site Web Analytics của thucduonglanh.vn. Dán mã site bằng tay.' };
   if (![d.from, d.to, d.pf, d.pt].every(s => DAY_RE.test(String(s || '')))) return { cf: null, cfErr: 'Khoảng thời gian chưa đúng.' };
-  const to = d.to > todayIso ? todayIso : d.to, key = 'cfw_' + c.site.slice(0, 8) + '_' + [d.from, to, d.pf, d.pt].join('_');
-  if (!d.fresh) { const k = await kvJson(x.db, key, null); if (k) return { cf: k }; }
+  const to = d.to > todayIso ? todayIso : d.to, key = 'cfx_' + c.site.slice(0, 8) + '_' + [d.from, to, d.pf, d.pt].join('_');
+  const wkP = cfWeek(x, d.fresh); // 📈 7 ngày qua, không theo kỳ đang chọn
+  if (!d.fresh) { const k = await kvJson(x.db, key, null); if (k) return { cf: k, wk: await wkP }; }
   try {
     const cf = await cfReport(c, d.from, to, d.pf, d.pt); cf.at = Date.now();
     await kvSet(x.db, key, JSON.stringify(cf), d.to >= todayIso ? 30 * 60e3 : 12 * 3600e3);
-    return { cf };
+    return { cf, wk: await wkP };
   } catch (e) {
     if (e.setup) return { cf: null, cfSetup: e.setup, cfMsg: e.message };
     return { cf: null, cfErr: e.message };

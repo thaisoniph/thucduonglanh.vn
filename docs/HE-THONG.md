@@ -61,7 +61,7 @@ Nếu CRM web (`crm/`) cần Apps Script bản mới mới chạy được thì 
 
 ## Đo lường
 - GA4 G-X40P3S7FZ8, Clarity yoto1kqbmx và Meta Pixel 2205980853628210 (BM Thucduonglanh1, thay mã cũ 28/10/2026) chỉ tải sau khi khách đồng ý cookie (Luật BVDLCN 91/2025, hiệu lực 01/01/2026). Không bỏ thông báo cookie (anh Sơn chọn 15/10/2026, xem HUONG-DAN.md mục 5).
-- Đếm tổng lượt truy cập không cần đồng ý: Cloudflare Web Analytics (không cookie).
+- Đếm tổng lượt truy cập không cần đồng ý: Cloudflare Web Analytics (không cookie). 📈 7 ngày qua so 7 ngày trước (24/12/2026): `api/src/webtuan.js` (chép y hệt ở repo dinhminhthaison.com `worker/webtuan.js`), `cfweb.js cfWeek` (kv `cfwk`, 1 tiếng) → ô đầu khối 🌐 Website (`wkBox`) và `web` trong `/dmts-so` cho Bàn làm việc anh Sơn (chờ tối đa 2,5 giây). Mọi câu hỏi Cloudflare lọc đúng tên miền web (`HOSTS`), không lẫn crm. / kho. Chưa nối → `off`, chưa có lượt → `none`, không ghi 0. Thử: `node scripts/test-webtuan.mjs`.
 - Chưa có TikTok Pixel, chờ anh Sơn gửi mã.
 
 ## Tên miền
@@ -146,6 +146,7 @@ Chủ dự án: anh Sơn (thaisoniph@gmail.com). Trả lời bằng tiếng Vi�
 ## Website Việt An vietanbio.vn (19/12/2026)
 - Thư mục riêng `vietan-web/` (không dùng build.py của Thực Dưỡng Lành): `python3 vietan-web/build.py` → `vietan-web/dist/`, không cần thư viện ngoài.
 - Quy cách, bậc chiết khấu đọc từ `brands/vietan.json` (CRM Việt An). Giá niêm yết trên web = giá bán lẻ `web_price` trong `vietan-web/data/products.json` (anh Sơn chốt 19/12/2026: 330.000đ/kg Bacillus, Saccharomyces; 140.000đ/kg Beta-glucan); sản phẩm chưa có giá bán lẻ ghi "Liên hệ báo giá". Giá CRM không đổi. Thông tin thêm từng sản phẩm `vietan-web/data/products.json`, 4 nhóm khách (chăn nuôi, thủy sản, trồng trọt, doanh nghiệp & đại lý) `vietan-web/data/segments.json`, hotline / Zalo / công ty `vietan-web/data/site.json` (ô trống thì web tự ẩn).
+- Đo lượt vào: Cloudflare Web Analytics tự gắn sẵn trên vietanbio.vn (không cookie). CRM Việt An tắt tab Marketing nên khối 🌐 Website hiện ngay ở Tổng quan → 📈 Kinh doanh, đo bằng khách để lại số thay cho đơn web, không dùng Google Analytics (`gaOff`). Quản trị dán mã Cloudflare 1 lần ở đó.
 - Form "Nhận báo giá" gửi `type: 'contact'` tới api.vietanbio.vn → khách tiềm năng trong CRM Việt An (chỉ chạy trên vietanbio.vn vì máy chủ chỉ nhận tên miền này).
 - Đăng: `.github/workflows/deploy-vietan-web.yml`. main → Worker `vietan-web` (vietanbio.vn + www); nhánh `claude/vietan-web*` → bản xem thử Worker `vietan-web-xemthu` (*.workers.dev). `deploy.yml` của web Thực Dưỡng Lành bỏ qua `vietan-web/**`.
 - Nội dung: không ghi phòng / trị bệnh; liều là liều tham khảo nhà sản xuất (Hano 11/2026), số kiểm nghiệm từ COA lô 05/2026 (Drive 00_TỔNG HỢP men vi sinh).

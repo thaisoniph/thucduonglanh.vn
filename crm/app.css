@@ -4251,3 +4251,11 @@ details.gv-fold .gv-rh { margin: 0; }
 .jt-set summary { cursor: pointer; font-size: 13px; color: var(--muted); padding: 4px 0; }
 .jt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; margin-top: 8px; }
 @media (max-width: 560px) { .jt-row { grid-template-columns: 1fr auto; } .jt-cod { grid-column: 2; } .jt-grid { grid-template-columns: 1fr; } }
+
+/* 📈 Website 7 ngày qua (wkBox, 24/12/2026) */
+.wk-box .wk-h { margin: 0 0 8px; } .wk-box .wk-h .muted { font-size: 13.5px; }
+.wk-nums { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .wk-nums span { display: block; font-size: 13.5px; color: var(--muted, #6b7280); } .wk-nums b { font-size: 28px; line-height: 1.2; margin-right: 8px; } .wk-nums small { display: block; font-size: 13px; color: var(--muted, #6b7280); }
+.wk-box em { font-style: normal; font-weight: 600; font-size: 14.5px; white-space: nowrap; } .wk-up { color: #15803d; } .wk-dn { color: #b42318; } .wk-eq { color: var(--muted, #6b7280); }
+.wk-bars { display: flex; align-items: flex-end; gap: 2px; height: 64px; margin: 12px 0 4px; border-bottom: 1px solid var(--line, #e5e7eb); } .wk-bars i { flex: 1; height: 100%; display: flex; align-items: flex-end; justify-content: center; } .wk-bars u { display: block; width: 100%; max-width: 22px; border-radius: 4px 4px 0 0; background: #c4c0b8; } .wk-bars .cur u { background: var(--primary); }
+.wk-lg { display: flex; justify-content: space-between; margin: 0 0 10px; font-size: 13px; color: var(--muted, #6b7280); } .wk-lg span::before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: #c4c0b8; margin-right: 6px; } .wk-lg .cur::before { background: var(--primary); }
+.wk-tip { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--primary-soft, #f1f8f1); }
