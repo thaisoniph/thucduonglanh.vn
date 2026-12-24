@@ -43,7 +43,7 @@ const NOTES = {
   san_files: 'Các lần tải file sàn lên CRM.',
   cycles: 'Số ngày dùng hết 1 sản phẩm (name, variant, days).',
   links: 'Link / mã QR theo dõi nguồn khách (code, name, kind, dest).', qr_hits: 'Lượt quét QR / mở link: code, day dạng yyyy-MM-dd, n.',
-  vouchers: 'Mã ưu đãi.', partners: 'CTV / đối tác: code, name, kind, rate % hoa hồng, active.', partner_pay: 'Các lần trả hoa hồng CTV.',
+  vouchers: 'Mã ưu đãi.', partners: 'CTV / đối tác: code, name, kind, rate % hoa hồng, skip món không tính hoa hồng (xi-dau = xì dầu), active.', partner_pay: 'Các lần trả hoa hồng CTV.',
   ref_sale: 'Khách mới do khách cũ giới thiệu (phone khách mới, ref_phone người giới thiệu, sale được thưởng).', ref_pay: 'Sổ thưởng giới thiệu.', ref_tiers: 'Mốc thưởng người giới thiệu.',
   usage: 'Mức dùng CRM của nhân sự: day, name, opens số lần mở, mins số phút, screens màn hình.',
   chats: 'Chat trên web với trợ lý An Lành: start, last, n số câu khách hỏi, page, src nguồn, msgs nội dung (JSON), lead khác rỗng = khách để lại số, prods sản phẩm được gợi ý.'

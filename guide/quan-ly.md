@@ -427,6 +427,7 @@ Mức cho người tự đăng ký sửa ở **⚙️ Cài đặt chung**, dòng
 
 - Khách **mới** đặt qua link hoặc mã của CTV thì khách thuộc CTV.
 - Mọi đơn của khách đó trong **6 tháng** được tính **10% tiền hàng** (không tính phí ship).
+- Đối tác hoa hồng cao thì tích **🚫 Không tính hoa hồng xì dầu** (✏️ Sửa) vì xì dầu lãi mỏng. Món khác trong đơn vẫn tính đủ. Đơn có giảm giá thì máy chia phần giảm theo tiền từng món. Người mới thêm mặc định **chưa tích**. Set quà có xì dầu bên trong vẫn tính.
 - Khách mới gọi điện nói "chị Hương giới thiệu": mở CTV đó → ✏️ Sửa → **＋ Gắn khách cho CTV này**.
 - Chỉ trả cho **1 tầng**. Không trả cho người "giới thiệu ra CTV". Trả nhiều tầng là bán hàng đa cấp, phải có giấy phép.
 
