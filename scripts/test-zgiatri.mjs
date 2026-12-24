@@ -63,4 +63,15 @@ ok([T + '_toi', d1 + '_toi', D.addDay(T, 3) + '_sang'].every(id => txt(id) === '
 ok(JSON.parse(sq.prepare('SELECT v FROM kv WHERE k = ?').get('zgt_bak2_' + d1 + '_sang').v).text === 'bài cũ' && sq.prepare("SELECT count(*) n FROM logs WHERE result LIKE 'Đọc duyệt%(1)'").get().n === 3 && sq.prepare('SELECT max(length(note)) n FROM logs').get().n <= 280, 'giữ bản cũ + ghi nhật ký');
 ok(sq.prepare("SELECT count(*) n FROM logs WHERE result LIKE 'Đọc duyệt bỏ qua%'").get().n === 2, 'ghi rõ bài bỏ qua và lý do, 1 lần');
 ok(await Z.zValueMig(x) === null, 'chỉ chạy 1 lần');
+
+// 4) không bịa trải nghiệm / người quen; sửa 1 lần 3 bài
+ok(/bịa trải nghiệm/.test(M('Mình thử nghiệm và thấy rằng sáng hôm sau nhẹ đầu.' + pad, 'x')) && /bịa trải nghiệm/.test(M('Em có một người quen tuần nào cũng ăn ngoài.' + pad, 'x')) && !/bịa trải nghiệm/.test(M('Em có một chị khách kể lại. Nhà mình có thói quen gì ạ? Em mời cô chú, anh chị.' + pad, 'x')), 'bắt được trải nghiệm bịa, không bắt nhầm cảm nhận khách');
+sq.exec('DELETE FROM zb_posts');
+const S25 = 'Chào cô chú, anh chị! Em có một người quen tuần nào cũng ăn trưa ngoài. Chị bảo thói quen nào cũng "đứt" vài lần, vì chỉ mất một phút.\n\n🙆 **Vươn vai 3 nhịp:** nằm ngửa, kéo dài người cho lưng kêu răng rắc, giữ vài giây rồi thả lỏng.\n\nHết.';
+ins('20261225_sang', 'draft', 'AI'); ins('20261225_toi', 'draft', 'AI'); ins('20261227_toi', 'draft', 'AI', 'Thủy');
+sq.prepare("UPDATE zb_posts SET text = ? WHERE id = '20261225_sang'").run(S25);
+const now0 = Date.now; Date.now = () => Date.UTC(2026, 11, 24, 9);
+await Z.zFix1(x); ok(!/người quen|răng rắc/.test(txt('20261225_sang')) && /Hết\.$/.test(txt('20261225_sang')) && /tờ giấy/.test(txt('20261225_toi')) && txt('20261227_toi') === 'bài cũ', 'sửa đúng đoạn, bài người đã sửa thì giữ');
+ok(await Z.zFix1(x) === null, 'chỉ sửa 1 lần'); Date.now = now0;
+ok(M(txt('20261225_toi'), 'Biết cách ghi ba việc đang nghĩ ra giấy trước khi tắt đèn') === '' && G.valueMiss(txt('20261225_sang'), 'Biết cách vươn vai 3 nhịp trên giường', false).every(v => /quá ngắn/.test(v)), 'bài sửa đạt bước tự kiểm');
 console.log(process.exitCode ? 'CÓ LỖI' : 'Tất cả đều ổn');
