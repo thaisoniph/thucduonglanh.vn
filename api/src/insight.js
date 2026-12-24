@@ -419,7 +419,7 @@ export function insSplit(raw) {
   const parts = raw.split(/\n-{3,}\n/);
   if (parts.length > 1) return [parts[0], parts.slice(1).join('\n---\n')];
   const L = raw.split('\n'); let k = -1;
-  for (let i = 0; i < Math.min(L.length, 20); i++) if (/^\**\s*(CHỦ ĐỀ|NHÓM KHÁCH|ISSUE|TENSION|INSIGHT|IDEA|GÓC KỂ|NGÔN TỪ|SẢN PHẨM|ẢNH)\s*\**\s*:/i.test(L[i])) k = i;
+  for (let i = 0; i < Math.min(L.length, 20); i++) if (/^\**\s*(CHỦ ĐỀ|GIÁ TRỊ|NHÓM KHÁCH|ISSUE|TENSION|INSIGHT|IDEA|GÓC KỂ|NGÔN TỪ|SẢN PHẨM|ẢNH)\s*\**\s*:/i.test(L[i])) k = i;
   return k < 0 ? ['', raw] : [L.slice(0, k + 1).join('\n'), L.slice(k + 1).join('\n').replace(/^\s*-{3,}\s*$/m, '')];
 }
 export const INS_HEAD = 'NHÓM KHÁCH: <tên nhóm khách>\nISSUE: <vấn đề cụ thể trong 1 cảnh, tối đa 20 chữ>\nTENSION: <điều họ mong> ↔ <điều đang cản họ>\nINSIGHT: <1 câu, lời người trong nhóm, ngôi thứ nhất>\nIDEA: <góc tiếp cận gỡ tension, 1 câu>\nGÓC KỂ: <tên góc kể đã dùng, ngắn>\nNGÔN TỪ: <các tầng đã dùng (giác quan / cấu trúc / ý nghĩa / văn hoá) + chữ minh hoạ, vd: giác quan "lục đục"; văn hoá cải biên "Công cha như núi Thái Sơn">';

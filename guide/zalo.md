@@ -319,18 +319,20 @@ Mỗi bài có một nhãn màu cho biết bài đó để làm gì:
 
 Tối Thứ 4 có **đố vui**, sáng Thứ 5 trợ lý **công bố đáp án**. Tối Thứ 5 là bài **cảm nhận khách hàng** (dùng ảnh feedback thật).
 
+**🎁 Mỗi bài có 1 điều người đọc mang về** (24/12/2026, anh Sơn): đọc xong phải **biết thêm** hoặc **làm được thêm** 1 điều cụ thể, viết ngắn để đọc nhanh. Bài sáng 100–180 chữ, bài tối 50–110 chữ. Duyệt bài mà thấy chỉ là lời chúc hay câu nói chung chung thì bấm **🔄 Viết lại**.
+
 **🎯 Mỗi bài nhắm 1 nhóm khách.** Trước khi viết, trợ lý chọn 1 nhóm (mẹ bỉm, dân văn phòng, trung niên, người ăn chay, con cái mua quà cho bố mẹ; xoay vòng nhóm ít được viết nhất) và 1 **tension** của nhóm đó (điều họ mong ↔ điều đang cản họ), rồi viết bài đúng chủ đề hôm nay nhưng chạm đúng nỗi lòng ấy. Thẻ bài có dòng **🎯 nhóm khách · tension**. Bấm **🔄 Viết lại** để chọn nhóm khách khác hoặc ghi ý kiến. Sửa nhóm khách, tension ở tab **🎯 Insight & nội dung** ([xem hướng dẫn](/huong-dan/content/)).
 
 ### 📅 Ngày lễ, rằm, mùng 1
 
 Trợ lý biết lịch âm và các ngày lễ lớn. Hôm đó bài đổi theo dịp, **vẫn chờ duyệt** như bài thường:
 
-- **Mùng 1 âm**: sáng chúc mừng tháng mới.
-- **Rằm**: tối hôm trước gợi ý món chay để đi chợ; sáng chúc ngày rằm; tối mời khoe mâm cơm rằm hoặc kể 1 điều biết ơn.
+- **Mùng 1 âm**: sáng kể 1 điều hay về ngày đầu tháng (vì sao đêm không trăng, vì sao có tháng nhuận…) hoặc 1 việc nên làm, kèm 1 câu chúc.
+- **Rằm**: tối hôm trước 1 mẹo nấu món chay để đi chợ; sáng 1 điều hay về ngày rằm; tối 1 mẹo nhỏ rồi mời khoe mâm cơm hoặc kể 1 điều biết ơn.
 - **Lễ âm lịch**: Tết (từ 30 Tết tới mùng 3), ông Công ông Táo, rằm tháng Giêng, Hàn thực, Giỗ Tổ, Phật đản, Đoan Ngọ, Vu Lan, Trung thu, rằm tháng 10.
 - **Lễ dương lịch**: 1/1, 27/2, 8/3, 30/4, 1/6, 28/6, 27/7, 2/9, 20/10, 20/11, đêm 24/12.
 
-Ngày lễ là bài 🔵 chúc mừng, **không bán hàng**. Vài ngày trước các dịp tặng quà (Tết, 8/3, Vu Lan, Trung thu, 20/10, 20/11) có thêm 1 bài 🟠 **gợi ý quà sức khỏe** (đăng **buổi tối**); Tết và Vu Lan có thêm 1 bài ⚪ kiến thức. Nếu ngày lễ rơi vào sáng Thứ 7 (bài bán), bài bán **dời sang sáng Chủ nhật**. 🎉 **Ngày Đôi** (1/1, 2/2 … 12/12): trợ lý tự đăng 3 bài: **tối hôm trước báo trước**, **11h30 trưa đúng ngày** (bài ngắn, mời xem trên web còn bao nhiêu suất quà) và **tối đúng ngày nhắc lần cuối**, kéo khách vào web tự đặt để được miễn ship + quà (chỉ khi Ngày Đôi đang bật ở /admin → Cài đặt chung). Trùng dịp khác (Tết, tối 31/12…) thì nhường cho bài dịp đó.
+Ngày lễ là bài 🔵 **không bán hàng** và **không chỉ có lời chúc** (từ 24/12/2026): phần chính là sự tích / nguồn gốc của ngày, ý nghĩa, hoặc việc nên làm trong ngày; lời chúc tối đa 1 câu. Sự tích, năm tháng đã được kiểm chứng sẵn, trợ lý chỉ kể trong danh sách đó. Vài ngày trước các dịp tặng quà (Tết, 8/3, Vu Lan, Trung thu, 20/10, 20/11) có thêm 1 bài 🟠 **gợi ý quà sức khỏe** (đăng **buổi tối**); Tết và Vu Lan có thêm 1 bài ⚪ kiến thức. Nếu ngày lễ rơi vào sáng Thứ 7 (bài bán), bài bán **dời sang sáng Chủ nhật**. 🎉 **Ngày Đôi** (1/1, 2/2 … 12/12): trợ lý tự đăng 3 bài: **tối hôm trước báo trước**, **11h30 trưa đúng ngày** (bài ngắn, mời xem trên web còn bao nhiêu suất quà) và **tối đúng ngày nhắc lần cuối**, kéo khách vào web tự đặt để được miễn ship + quà (chỉ khi Ngày Đôi đang bật ở /admin → Cài đặt chung). Trùng dịp khác (Tết, tối 31/12…) thì nhường cho bài dịp đó.
 
 Xem trước các dịp trong 45 ngày tới: tab Zalo → **📅 Ngày lễ sắp tới**. Bài theo dịp có nhãn vàng **📅 tên dịp**. Những ngày này nên có **người thật** góp mặt: ví dụ ngày rằm chụp mâm cơm chay của đội ngũ đăng vào nhóm. Trợ lý cũng trả lời được khi khách hỏi hôm nay là ngày mấy âm lịch.
 

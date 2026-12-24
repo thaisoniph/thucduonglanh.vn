@@ -29,6 +29,7 @@ import { botRef } from './partner.js';
 import { offersLive } from './salemkt.js';
 import { lunar } from './lunar.js';
 import { dayTheme, upcoming, addDay, weekday, isDdDay } from './zday.js';
+import { valueBlock, knowOf } from './zgiatri.js'; // 🎁 bài nào cũng cho người đọc 1 điều mang về (24/12/2026)
 import { snTick, snMorning, snDdAfternoon, snQueue } from './nhacsale.js';
 import { insPick, insBlock, insParse, insLog, insBank, insRisk, insViet, insStyle, INS_HEAD, FUN, spName, insSplit } from './insight.js';
 
@@ -68,20 +69,20 @@ const leadOf = cfg => Math.max(1, Math.min(3, Number(cfg.lead) || 3));
 const THEME = {
   // 11/11/2026 (khoá K133): buổi sáng KHÔNG đăng bài bán (sáng là giờ kiến thức, trend); bài bán chỉ buổi tối Thứ 3 và Thứ 7, không 2 tối bán liền nhau
   sang: [
-    { f: 'TOFU', t: 'Tâm an cuối tuần: lời chúc nhẹ nhàng + 1 suy ngẫm ngắn về sống chậm, biết ơn, gia đình (không bịa chuyện khách hàng)' },
+    { f: 'TOFU', t: 'Tâm an cuối tuần: 1 cách cụ thể để nhẹ đầu, làm được ngay sáng nay (bài tập thở, đi bộ chậm, viết 3 dòng biết ơn, dọn 1 góc nhà…), nói rõ làm thế nào, mất mấy phút (không bịa chuyện khách hàng)' },
     { f: 'MOFU', t: 'Kiến thức dinh dưỡng nền tảng: 1 điều dễ hiểu, áp dụng được ngay trong bữa ăn gia đình' },
     { f: 'MOFU', t: 'Ly sáng có gì: giới thiệu 1–3 nguyên liệu có trong 1 sản phẩm (đúng thành phần trong tài liệu), vị, cách người Việt quen dùng' },
     { f: 'TOFU', t: 'Bếp lành: 1 món ăn / thức uống lành, dễ làm, nguyên liệu dễ mua (có thể là món chay)' },
     { f: 'MOFU', t: 'Mở đầu bằng ĐÁP ÁN câu đố tối qua (giải thích ngắn, cảm ơn mọi người đã trả lời), rồi hỏi đáp: chọn 1 câu khách hay hỏi trong phần hỏi đáp của 1 sản phẩm và trả lời rõ ràng, gần gũi', quiz: 1 },
     { f: 'TOFU', t: 'Thói quen sống lành: ngủ, vận động nhẹ, uống nước, thở, ăn chậm… 1 việc nhỏ làm được hôm nay' },
     // 28/11/2026 (anh Sơn): mâm cơm cả nhà là bữa tối, không phải bữa sáng → chuyển "khoe mâm cơm" sang tối Chủ nhật
-    { f: 'TOFU', t: 'Sáng cuối tuần: rủ cả nhà 1 việc lành hôm nay (đi bộ, đi chợ cùng nhau, cùng con nấu bữa tối), hỏi nhà mình định làm gì; KHÔNG viết về mâm cơm / bàn ăn buổi sáng' }],
+    { f: 'TOFU', t: 'Sáng cuối tuần: rủ cả nhà 1 việc lành hôm nay (đi bộ, đi chợ cùng nhau, cùng con nấu bữa tối) kèm 1 mẹo cụ thể để làm việc đó hay hơn (cách chọn rau củ, chia việc bếp theo tuổi các cháu…), hỏi nhà mình định làm gì; KHÔNG viết về mâm cơm / bàn ăn buổi sáng' }],
   toi: [
-    { f: 'TOFU', t: 'Tối Chủ nhật: mời mọi người khoe mâm cơm tối cuối tuần của nhà mình (ảnh hoặc kể vài món) + chúc cả nhà tuần mới bình an' },
-    { f: 'TOFU', t: 'Câu hỏi tương tác: hỏi thói quen ăn uống / sinh hoạt của mọi người, dễ trả lời 1 dòng' },
+    { f: 'TOFU', t: 'Tối Chủ nhật: 1 mẹo cho mâm cơm tối hoặc để chuẩn bị bữa ăn tuần mới đỡ vất vả (sơ chế sẵn, chia hộp, lên thực đơn), rồi mời mọi người khoe mâm cơm nhà mình (ảnh hoặc kể vài món)' },
+    { f: 'TOFU', t: 'Câu hỏi tương tác: nêu 1 hiểu biết hoặc mẹo nhỏ về 1 thói quen ăn uống / sinh hoạt (1–2 câu), rồi hỏi mọi người đang làm thế nào, dễ trả lời 1 dòng' },
     { f: 'BOFU', t: 'Nhắc nhẹ giữa tuần: ưu đãi đang chạy (nếu có) hoặc hướng dẫn đặt hàng trên web 3 bước (được kiểm hàng trước khi nhận, đơn từ 500k miễn phí ship khi đặt trên web), không thúc ép; để 1 link sản phẩm hợp nhất', link: 1 },
     { f: 'TOFU', q: 1, t: 'Mini đố vui về dinh dưỡng (1 câu, 3 lựa chọn A/B/C, đáp án là kiến thức phổ thông chắc chắn đúng), mời mọi người trả lời bằng 1 chữ cái, hẹn sáng mai công bố đáp án' },
-    { f: 'MOFU', t: 'Câu chuyện khách hàng thật: dựa ĐÚNG vào CẢM NHẬN KHÁCH HÀNG được cung cấp bên dưới (không thêm thắt, không nói về bệnh / công dụng chữa trị), kể ngắn gọn ấm áp, cảm ơn khách đã chia sẻ, mời mọi người kể trải nghiệm của mình', fb: 1 },
+    { f: 'MOFU', t: 'Câu chuyện khách hàng thật: dựa ĐÚNG vào CẢM NHẬN KHÁCH HÀNG được cung cấp bên dưới (không thêm thắt, không nói về bệnh / công dụng chữa trị), kể ngắn gọn ấm áp, rút ra 1 mẹo dùng hoặc kinh nghiệm người khác làm theo được (đúng cảm nhận / TÀI LIỆU), cảm ơn khách đã chia sẻ, mời mọi người kể trải nghiệm của mình', fb: 1 },
     { f: 'TOFU', t: 'Mẹo nhỏ buổi tối: 1 mẹo để ngủ ngon / thư giãn / chuẩn bị bữa sáng mai' },
     { f: 'BOFU', t: 'Góc sản phẩm cuối tuần: giới thiệu nhẹ nhàng 1 sản phẩm (ai hợp, cách dùng, quy cách, giá đúng tài liệu) + ưu đãi đang chạy nếu có; nhắc đặt trên web được kiểm hàng trước khi nhận, đơn từ 500k miễn phí ship; để 1 link sản phẩm', link: 1 }]
 };
@@ -734,10 +735,11 @@ export async function zPlanMake(x, from, n, opt) {
     offers.length ? '\n# ƯU ĐÃI ĐANG CHẠY (chỉ dùng đúng như sau)\n' + offers.map(o => '- ' + [o.title, o.prod ? 'sản phẩm: ' + o.prod : '', o.text, o.until ? 'hạn đến ' + o.until : ''].filter(Boolean).join(' · ')).join('\n') : '\nHiện không có ưu đãi riêng: bài 🟠 không bịa khuyến mãi (chỉ nhắc đặt trên web: được kiểm hàng trước khi nhận, đơn từ 500k miễn phí ship).',
     done.length ? '\n# BÀI ĐÃ ĐĂNG / ĐÃ CHỐT QUANH KỲ NÀY (không lặp chủ đề, món, nguyên liệu, sản phẩm trong 7 ngày)\n' + done.map(d => d.t).join('\n') : '',
     '', '# CÁC BÀI CẦN LẬP (id · ngày · buổi · tầng · khung chủ đề)' + (mix === 'frame' ? '' : ' – 🔒 = giữ nguyên tầng'),
-    ...todo.map(z => { const old = plans[z.id]; return '- ' + z.id + ' · ' + WD[weekday(z.day)] + ' ' + dm(z.day) + ' (âm ' + lunar(z.day).text + ') · ' + (z.slot === 'toi' ? 'tối' : 'sáng') + ' · ' + z.fr.f + (z.lock && mix !== 'frame' ? ' 🔒' : '') + (z.fr.ev ? ' · dịp: ' + z.fr.ev : '') + '\n  khung: ' + cutS(z.fr.t, 400) + (only && old && old.topic ? '\n  chủ đề cũ (cần đổi khác): ' + old.topic : ''); }),
+    ...todo.map(z => { const old = plans[z.id]; return '- ' + z.id + ' · ' + WD[weekday(z.day)] + ' ' + dm(z.day) + ' (âm ' + lunar(z.day).text + ') · ' + (z.slot === 'toi' ? 'tối' : 'sáng') + ' · ' + z.fr.f + (z.lock && mix !== 'frame' ? ' 🔒' : '') + (z.fr.ev ? ' · dịp: ' + z.fr.ev : '') + '\n  khung: ' + cutS(z.fr.t, 400) + (knowOf(z.fr, lunar(z.day).m).length ? '\n  điều đáng biết (chọn 1 làm chủ đề): ' + cutS(knowOf(z.fr, lunar(z.day).m).join(' / '), 700) : '') + (only && old && old.topic ? '\n  chủ đề cũ (cần đổi khác): ' + old.topic : ''); }),
     opt.hint ? '\nYêu cầu của quản lý cho lần lập này: ' + cutS(opt.hint, 300) : '',
     '', 'Yêu cầu:',
     '- Giữ đúng khung của từng bài (ngày lễ, đố vui tối Thứ 4 → đáp án sáng Thứ 5, cảm nhận khách tối Thứ 5, góc sản phẩm cuối tuần…). Chủ đề cụ thể = khung + 1 món / nguyên liệu / mẹo / câu hỏi / sản phẩm cụ thể.',
+    '- 🎁 Chủ đề phải nói rõ người đọc BIẾT THÊM hoặc LÀM ĐƯỢC THÊM điều gì (1 hiểu biết, sự tích, ý nghĩa, 1 mẹo có cách làm). KHÔNG đặt chủ đề chỉ là lời chúc, cảm ơn, hỏi thăm hay mời khoe ảnh; ngày lễ thì chọn sự tích / nguồn gốc, ý nghĩa của ngày hoặc việc nên làm, chỉ dùng năm tháng, tên người có trong "điều đáng biết".',
     '- 🔵 TOFU: giá trị nằm ở nội dung, tên sản phẩm KHÔNG có trong chủ đề. ⚪ MOFU: bằng chứng / kiến thức có thật trong TÀI LIỆU. 🟠 BOFU: đúng 1 sản phẩm (ghi mã ở "sp") gỡ đúng tension.',
     '- Mỗi bài 1 nhóm khách (id trong ngân hàng) + 1 tension của nhóm đó (được diễn đạt lại nhưng đủ 2 cực). Rải đều các nhóm trong kỳ, không 1 nhóm quá 2 bài liền; bài theo dịp lễ chọn nhóm rộng nhất.',
     '- Xen kẽ sản phẩm ở các bài MOFU / BOFU; không lặp món / nguyên liệu / sản phẩm trong 7 ngày.',
@@ -871,6 +873,7 @@ export async function zWrite(x, day, slot, hint, by, grp, other) { // other = �
       (pl.sp ? '\nSản phẩm của bài: ' + ((prods[pl.sp] || {}).name || spName(pl.sp)) : '') + (same ? '\nKhung chủ đề theo thứ / dịp (giữ nhịp nhóm): ' + fr.t : '') + (hint ? '\nYêu cầu thêm của nhân sự: ' + hint : '')
       : 'Chủ đề hôm nay: ' + th.t + ' (tầng phễu: ' + FUNNEL[th.f] + ')' + (hint ? '\nYêu cầu thêm của nhân sự: ' + hint : ''),
     '', insBlock(ip, th.f, { light: !!(th.ev && !th.moved && th.f === 'TOFU') }), plTn ? 'TENSION ĐÃ CHỌN TRONG KẾ HOẠCH (dùng đúng tension này): ' + plTn : '', 'Chủ đề hôm nay là khung bắt buộc: giữ đúng chủ đề, chỉ chọn góc viết (món, mẹo, câu hỏi, sản phẩm) chạm đúng tension của nhóm khách trên.', '',
+    valueBlock(th, lu.m), '', // 🎁 24/12/2026 anh Sơn: mỗi bài 1 điều người đọc mang về
     quiz ? (th.ev ? 'CÂU ĐỐ TỐI QUA (giữ chủ đề hôm nay, công bố ngắn đáp án đúng ở cuối bài, giải thích 1 câu; bài tối qua không phải câu đố thì bỏ phần này):\n' : 'CÂU ĐỐ TỐI QUA (công bố đáp án đúng, giải thích 1–2 câu; bài tối qua không phải câu đố thì bỏ phần đáp án):\n') + String(quiz.text).slice(0, 1200) : th.quiz && !th.ev ? 'Tối qua không có câu đố: bỏ phần đáp án, chỉ làm phần hỏi đáp.' : '',
     th.fb ? (fb ? 'CẢM NHẬN KHÁCH HÀNG (thật, khách đồng ý chia sẻ; chỉ dùng đúng ý này, không thêm chi tiết, không nêu họ tên đầy đủ – gọi "một chị khách", "anh khách quen"…):\n' + fb.note : 'Chưa có cảm nhận khách hàng mới: thay bằng câu hỏi mời mọi người kể trải nghiệm dùng sản phẩm của mình (không bịa cảm nhận).') : '',
     th.f === 'BOFU' ? (offers.length ? 'ƯU ĐÃI ĐANG CHẠY (chỉ nói đúng như sau):\n' + offers.map(o => '- ' + [o.title, o.prod ? 'sản phẩm: ' + o.prod : '', o.text, o.until ? 'hạn đến ' + o.until : ''].filter(Boolean).join(' · ')).join('\n') : 'Hiện không có ưu đãi riêng: không bịa khuyến mãi, chỉ nhắc đặt trên web: được kiểm hàng trước khi nhận, đơn từ 500k miễn phí ship (luôn gắn với "đặt trên web").') : '',
@@ -879,15 +882,15 @@ export async function zWrite(x, day, slot, hint, by, grp, other) { // other = �
     recent.length ? 'Các bài gần đây (KHÔNG lặp lại chủ đề / nguyên liệu / món / sản phẩm đã viết trong 7 ngày):\n' + recent.map(r => '- ' + r.day.slice(6, 8) + '/' + r.day.slice(4, 6) + ' ' + (SLOT_NAME[r.slot] || r.slot) + ': ' + r.topic).join('\n') : '',
     '',
     'Giọng văn: như một người chăm nhóm thật, ấm áp, gần gũi, kính trọng ("cô chú, anh chị"), xưng "Thực Dưỡng Lành" hoặc "em". Không văn quảng cáo, không giật tít, không hù dọa bệnh tật.',
-    sang ? 'Độ dài 120–220 chữ. Mở đầu bằng 1 dòng tiêu đề VIẾT HOA có 1 emoji, bọc trong **…**. Sau đó lời chào buổi sáng ngắn, rồi 2–4 ý, mỗi ý bắt đầu bằng 1 emoji, ý chính in đậm bằng **…**. Kết bằng 1 câu hỏi nhẹ mời mọi người chia sẻ.'
-      : 'Độ dài 40–90 chữ, không tiêu đề, 1–2 emoji, kết bằng câu hỏi / lời chúc để mọi người dễ trả lời.',
-    'Đúng sự thật: thông tin về sản phẩm, thành phần, giá, ưu đãi CHỈ lấy từ TÀI LIỆU. Kiến thức chung chỉ nói điều phổ thông, an toàn, không số liệu nghiên cứu, không trích dẫn chuyên gia, không bịa câu chuyện / cảm nhận khách hàng.',
+    sang ? 'Độ dài 100–180 chữ. Mở đầu bằng 1 dòng tiêu đề VIẾT HOA nói thẳng điều hay của bài, có 1 emoji, bọc trong **…**. Lời chào buổi sáng tối đa nửa câu, rồi 2–3 ý ngắn cùng làm rõ 1 điều chính, mỗi ý 1 dòng bắt đầu bằng 1 emoji, ý chính in đậm bằng **…**. Kết bằng 1 câu hỏi nhẹ mời mọi người chia sẻ.'
+      : 'Độ dài 50–110 chữ, chia 2–3 đoạn rất ngắn (cách nhau 1 dòng trống), không tiêu đề, câu đầu vào thẳng điều hay, 1–2 emoji, kết bằng 1 câu hỏi dễ trả lời hoặc 1 lời chúc ngắn.',
+    'Đúng sự thật: thông tin về sản phẩm, thành phần, giá, ưu đãi CHỈ lấy từ TÀI LIỆU. Kiến thức chung chỉ nói điều phổ thông, an toàn, không số liệu nghiên cứu, không trích dẫn chuyên gia, không bịa câu chuyện / cảm nhận khách hàng. Sự tích, nguồn gốc, năm tháng của ngày lễ chỉ lấy từ mục ĐIỀU ĐÁNG BIẾT (nếu có).',
     'Không dùng các từ "chữa", "điều trị", "khỏi bệnh", "đặc trị", "thay thuốc", "thần dược". Nếu bài nói về sản phẩm: thêm 1 dòng cuối nhỏ "Sản phẩm là thực phẩm, không phải là thuốc và không có tác dụng thay thế thuốc chữa bệnh."',
     'Nếu nhắc tới sản phẩm có trên web thì có thể để link sản phẩm ở cuối bài (1 link). Không để số điện thoại.',
     '',
     lib.length ? 'KHO ẢNH THẬT (số. mô tả ảnh) – nếu bài KHÔNG nói chủ yếu về 1 sản phẩm, chọn 1 ảnh khớp rõ với nội dung bài (đúng món / nguyên liệu / hoạt động); không có ảnh nào khớp thì ghi "không", đừng chọn ảnh chỉ gần giống:\n' + lib.map((i, n) => (n + 1) + '. ' + i.alt).join('\n') : '',
     '',
-    'Trả về đúng định dạng:\nCHỦ ĐỀ: <tóm tắt chủ đề trong 10 chữ, nêu rõ nguyên liệu / món / sản phẩm>\n' + INS_HEAD + '\nSẢN PHẨM: <mã sản phẩm dạng chữ-thường-gạch-ngang nếu bài nói chủ yếu về 1 sản phẩm có ảnh, không thì ghi "không">\nẢNH: <số ảnh trong KHO ẢNH THẬT, hoặc "không">\n---\n<nội dung bài>'
+    'Trả về đúng định dạng:\nCHỦ ĐỀ: <tóm tắt chủ đề trong 10 chữ, nêu rõ nguyên liệu / món / sản phẩm>\nGIÁ TRỊ: <đọc xong bài này người đọc biết thêm hoặc làm được thêm điều gì cụ thể, 1 câu; chỉ là lời chúc thì chưa đạt, viết lại>\n' + INS_HEAD + '\nSẢN PHẨM: <mã sản phẩm dạng chữ-thường-gạch-ngang nếu bài nói chủ yếu về 1 sản phẩm có ảnh, không thì ghi "không">\nẢNH: <số ảnh trong KHO ẢNH THẬT, hoặc "không">\n---\n<nội dung bài>'
   ].filter(s => s !== null).join('\n');
   const req = { model: WRITER, max_tokens: 4000, output_config: { effort: 'medium' },
     system: [{ type: 'text', text: 'Bạn viết bài cho nhóm Zalo cộng đồng của Thực Dưỡng Lành (VitaGreen Nutrition). Tiếng Việt chuẩn, tự nhiên.\n' + TRUTH_RULES + '\n' + AUD_RULE },
@@ -904,7 +907,7 @@ export async function zWrite(x, day, slot, hint, by, grp, other) { // other = �
   const pick = lib[Number((head.match(/ẢNH:\s*(\d+)/) || [])[1]) - 1];
   const img = fb && fb.img ? fb.img : prods[code] && prods[code].img ? prods[code].img : pick ? pick.url : '';
   if (!body) throw new Error('AI chưa viết được bài');
-  const id = day + '_' + slot, now = Date.now(), ins = Object.assign(insParse(head, ip.bank, ip.g), { w: insRisk(body), v: insStyle(body), b: ip.big ? ip.big.t : '' }); if (ip.angle) ins.a = ip.angle;
+  const id = day + '_' + slot, now = Date.now(), ins = Object.assign(insParse(head, ip.bank, ip.g), { w: insRisk(body), v: insStyle(body), b: ip.big ? ip.big.t : '', gt: ((head.match(/GIÁ TRỊ\**\s*:\s*(.+)/i) || [])[1] || '').replace(/\*/g, '').trim().slice(0, 300) }); if (ip.angle) ins.a = ip.angle; // gt = điều người đọc mang về
   // link web trong bài → gắn mã bài để CRM đếm đơn từ bài này (đơn ghi nguồn "zalo / nhom / <mã bài>")
   const tagged = tagLinks(body.replace(/(^|[\s(])_([^_\n]+)_(?=[\s).,!?]|$)/gm, '$1$2').replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,!?]|$)/gm, '$1$2'), id);
   if (fb) { const all = (await kvJson(x.db, 'zb_fb', [])) || []; for (const f of all) if (f.id === fb.id) f.used = now; await kvSet(x.db, 'zb_fb', JSON.stringify(all)); }
@@ -1158,6 +1161,29 @@ export async function crmZbot(x, u, d, crmLog) {
     return { ok: true, n, redo, kept };
   }
   return { ok: false, error: 'Không rõ thao tác: ' + a };
+}
+
+/** 🎁 Chạy 1 lần (24/12/2026): bài AI đã soạn sẵn theo cách cũ (từ ngày mai trở đi, chưa duyệt, chưa ai sửa) → soạn lại theo luật "mỗi bài 1 điều mang về", tối đa 3 bài / lượt cron.
+ * Viết đè tại chỗ nên AI lỗi thì bài cũ còn nguyên; bản cũ giữ ở kv zgt_bak_<id>. Bài hôm nay không đụng (anh Sơn duyệt riêng). Kết quả ghi Nhật ký để đọc lại. */
+export async function zValueMig(x) {
+  const K = 'zgt_mig'; let L = await kvJson(x.db, K, null); const now = Date.now(), today = fmtDate(now, 'yyyyMMdd');
+  if (L && (L.done || now - (L.lock || 0) < 8 * 60e3)) return null; // xong, hoặc lượt trước đang chạy
+  if (!x.env.ANTHROPIC_API_KEY) return null;
+  const COND = "status = 'draft' AND by_name = 'AI' AND COALESCE(ed_by, '') = '' AND slot IN ('sang', 'toi')";
+  if (!L) L = { ids: (await all(x.db, 'SELECT id FROM zb_posts WHERE day > ? AND ' + COND + ' ORDER BY id', today)).map(r => r.id), n: 0, err: {} };
+  L.lock = now; await kvSet(x.db, K, JSON.stringify(L));
+  for (let i = 0; i < 3 && L.ids.length; i++) {
+    const id = L.ids[0], p = await first(x.db, 'SELECT * FROM zb_posts WHERE id = ? AND ' + COND, id);
+    if (p && p.day > today) try {
+      await kvSet(x.db, 'zgt_bak_' + id, JSON.stringify({ topic: p.topic, text: p.text, img: p.img, prod: p.prod, funnel: p.funnel, ins: p.ins }));
+      await zWrite(x, p.day, p.slot, ''); L.n++;
+      const q = await first(x.db, 'SELECT topic, text, ins FROM zb_posts WHERE id = ?', id); let gt = ''; try { gt = JSON.parse(q.ins || '{}').gt || ''; } catch (e) { }
+      await run(x.db, "INSERT INTO logs (time, by_name, what, ref, name, result, note) VALUES (?, 'Hệ thống', 'Bài Zalo', '-', '', ?, ?)", Date.now(), 'Soạn lại cho có điều hữu ích: ' + (SLOT_NAME[p.slot] || p.slot) + ' ' + dm(p.day), ('Chủ đề: ' + q.topic + ' · Người đọc nhận được: ' + (gt || '(không ghi)') + ' · Bài: ' + q.text).slice(0, 3000));
+    } catch (e) { console.error('zValueMig', id, e.message); L.err[id] = (L.err[id] || 0) + 1; if (L.err[id] < 3) break; } // AI lỗi: lượt sau thử lại, tối đa 3 lần rồi giữ bài cũ
+    L.ids.shift();
+  }
+  L.lock = 0; if (!L.ids.length) L.done = Date.now();
+  await kvSet(x.db, K, JSON.stringify(L)); return L;
 }
 
 /** Sửa / viết lại bài tối có câu đố → nhắc bài sáng hôm sau (công bố đáp án, đã soạn sẵn vì soạn trước 2–3 ngày) cần viết lại cho khớp */
