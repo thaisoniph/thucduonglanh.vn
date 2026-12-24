@@ -44,7 +44,8 @@
       "title": "Finished product test report (page 2)",
       "org": "NIFC – Ministry of Health",
       "number": "41424/PKN-VKNQG",
-      "date": "05/06/2026"
+      "date": "05/06/2026",
+      "scope": ""
     },
     {
       "title": "HACCP-certified production facility (TCVN 5603:2023)",
@@ -83,6 +84,17 @@
     }
   ],
   "reviews": [],
+  "videos": [
+    {
+      "title": "3rd Prize ceremony, Vietnam Science & Technology Innovation Award (VIFOTEC) 2025",
+      "caption": "The Soc Son Medicinal Herb Cooperative's 2S soy sauce research team receives the award on stage"
+    },
+    {
+      "title": "The 2S soy sauce project on screen at the award ceremony",
+      "caption": "Presentation of the 3rd-prize project at the Vietnam S&T Innovation Award (VIFOTEC) 2025 ceremony"
+    }
+  ],
+  "guarantee": "",
   "keywords": [
     "soy sauce",
     "tamari",
@@ -163,16 +175,6 @@
     {
       "q": "Why does 2S soy sauce cost more than ordinary soy sauce?",
       "a": "Because of how it is made: **99 days of natural fermentation** from black beans (200g per litre) and burdock root (60g per litre), a process protected by **Utility Solution Patent no. 5263**. Finished-product testing at NIFC – Ministry of Health (no. 41424/PKN-VKNQG): **no 3-MCPD**, Aflatoxin or heavy metals detected."
-    }
-  ],
-  "videos": [
-    {
-      "title": "3rd Prize ceremony, Vietnam Science & Technology Innovation Award (VIFOTEC) 2025",
-      "caption": "The Soc Son Medicinal Herb Cooperative's 2S soy sauce research team receives the award on stage"
-    },
-    {
-      "title": "The 2S soy sauce project on screen at the award ceremony",
-      "caption": "Presentation of the 3rd-prize project at the Vietnam S&T Innovation Award (VIFOTEC) 2025 ceremony"
     }
   ]
 }

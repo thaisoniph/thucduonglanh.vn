@@ -14,22 +14,15 @@
   "variants": [
     {
       "name": "Chai 500ml",
-      "price": 189000,
+      "price": 169000,
       "regular_price": 199000,
       "web_discount": null,
       "servings": null
     },
     {
-      "name": "Combo 2 chai",
-      "price": 349000,
-      "regular_price": 398000,
-      "web_discount": null,
-      "servings": null
-    },
-    {
-      "name": "Combo 3 chai",
-      "price": 499000,
-      "regular_price": 597000,
+      "name": "Combo 6 chai",
+      "price": 990000,
+      "regular_price": null,
       "web_discount": null,
       "servings": null
     }
@@ -129,6 +122,21 @@
     "an-chay-ngon-mieng"
   ],
   "reviews": [],
+  "videos": [
+    {
+      "title": "Lễ trao Giải Ba Giải thưởng Sáng tạo KHCN Việt Nam (VIFOTEC) 2025",
+      "caption": "Công trình nghiên cứu xì dầu 2S của HTX Dược liệu Sóc Sơn lên sân khấu nhận giải",
+      "video": "/assets/video/xi-dau-2s-giai-khcn-trao-giai.mp4",
+      "img": "/assets/img/products/xi-dau-2s-video-trao-giai.webp"
+    },
+    {
+      "title": "Công trình xì dầu 2S trên màn hình lễ trao giải",
+      "caption": "Giới thiệu công trình đạt Giải Ba tại lễ tổng kết Giải thưởng Sáng tạo KHCN Việt Nam (VIFOTEC) 2025",
+      "video": "/assets/video/xi-dau-2s-giai-khcn-man-hinh.mp4",
+      "img": "/assets/img/products/xi-dau-2s-video-man-hinh.webp"
+    }
+  ],
+  "guarantee": "",
   "keywords": [
     "xì dầu",
     "nước tương",
@@ -218,20 +226,6 @@
     {
       "q": "Vì sao xì dầu 2S giá cao hơn chai xì dầu thông thường?",
       "a": "Vì cách làm: **lên men tự nhiên 99 ngày** từ đỗ đen (200g mỗi lít) và củ ngưu bàng (60g mỗi lít), quy trình được cấp **Bằng độc quyền Giải pháp hữu ích số 5263**. Mẫu thành phẩm kiểm nghiệm tại NIFC – Bộ Y tế (số 41424/PKN-VKNQG): **không phát hiện 3-MCPD**, Aflatoxin, kim loại nặng."
-    }
-  ],
-  "videos": [
-    {
-      "title": "Lễ trao Giải Ba Giải thưởng Sáng tạo KHCN Việt Nam (VIFOTEC) 2025",
-      "caption": "Công trình nghiên cứu xì dầu 2S của HTX Dược liệu Sóc Sơn lên sân khấu nhận giải",
-      "video": "/assets/video/xi-dau-2s-giai-khcn-trao-giai.mp4",
-      "img": "/assets/img/products/xi-dau-2s-video-trao-giai.webp"
-    },
-    {
-      "title": "Công trình xì dầu 2S trên màn hình lễ trao giải",
-      "caption": "Giới thiệu công trình đạt Giải Ba tại lễ tổng kết Giải thưởng Sáng tạo KHCN Việt Nam (VIFOTEC) 2025",
-      "video": "/assets/video/xi-dau-2s-giai-khcn-man-hinh.mp4",
-      "img": "/assets/img/products/xi-dau-2s-video-man-hinh.webp"
     }
   ]
 }
