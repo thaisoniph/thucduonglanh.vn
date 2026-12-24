@@ -328,6 +328,8 @@ def variant_units(p):
             u = int(m.group(1)) + int(m.group(2))
         elif c:
             u = int(c.group(1))
+        elif re.search(r"\b\d+\s*(?:hũ|hộp|chai|lon)\b", n):  # "Gói 5 hũ", "5 hộp tiết kiệm"
+            u = int(re.search(r"\b(\d+)\s*(?:hũ|hộp|chai|lon)\b", n).group(1))
         elif s0 and num(v.get("servings")) and num(v["servings"]) % s0 == 0:
             u = int(num(v["servings"]) // s0)
         v["units"] = u
@@ -336,13 +338,16 @@ def variant_units(p):
     p["vdef"] = min(multi)[1] if multi else 0
 
 
-# 🎁 Tự áp giá gói (24/12/2026, anh Sơn duyệt cho Ruốc): khách mua lẻ đủ số của gói "Mua X tặng Y" → giỏ tự tính giá gói (main.js lineCalc). Sản phẩm khác không đổi.
-AUTO_BUNDLE = {"ruoc-rong-bien-vi-suon-non"}
+# 🎁 Tự áp giá gói (24/12/2026, anh Sơn duyệt cho Ruốc): khách mua lẻ đủ số hũ của gói → giỏ tự tính giá gói (main.js lineCalc). Sản phẩm khác không đổi.
+# {slug: số hũ của gói}. Nhận theo SỐ HŨ, giá lấy ở /admin → đổi tên ("Mua 4 tặng 1", "Combo 5 hộp", "Gói 5 hũ") hay đổi giá vẫn chạy; tên gói phải có số.
+AUTO_BUNDLE = {"ruoc-rong-bien-vi-suon-non": 5}
 
 
 for p in PRODUCTS:
     variant_units(p)
-    p["auto"] = next((i for i, v in enumerate(p["variants"]) if i and v.get("units") and v.get("price") and re.search(r"mua\s*\d+\s*tặng", (v.get("name_vi") or "").lower())), 0) if p["slug"] in AUTO_BUNDLE else 0
+    au = [i for i, v in enumerate(p["variants"]) if i and v.get("price") and v.get("units") and v["units"] == AUTO_BUNDLE.get(p["slug"])]
+    p["auto"] = au[0] if au else 0
+    if p["slug"] in AUTO_BUNDLE and not au: print(f"⚠️  {p['slug']}: không thấy gói {AUTO_BUNDLE[p['slug']]} hũ → giỏ không tự áp giá gói")
 _BY_SLUG = {p["slug"]: p for p in PRODUCTS}
 for p in PRODUCTS:
     if not p.get("combo"):

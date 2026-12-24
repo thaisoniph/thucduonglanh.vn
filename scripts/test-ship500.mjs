@@ -1,7 +1,7 @@
 // 🚚 Thử đổi mức miễn phí ship trong chữ đã lưu (api/src/shipmig.js, 24/12/2026). node scripts/test-ship500.mjs — D1 giả (node:sqlite), không gọi dịch vụ thật.
 import { DatabaseSync } from 'node:sqlite';
 import assert from 'node:assert/strict';
-import { shipFix, shipLeft, ship500, ship500Pub, shipBare } from '../api/src/shipmig.js';
+import { shipFix, shipLeft, ship500, ship500Pub, shipBare, ruocFix, ruoc320 } from '../api/src/shipmig.js';
 const doi = [
   ['Miễn phí ship đơn từ 300.000đ · Đổi trả 7 ngày', 'Miễn phí ship đơn từ 500.000đ · Đổi trả 7 ngày'],
   ['đơn từ 300.000đ được miễn phí giao hàng.', 'đơn từ 500.000đ được miễn phí giao hàng.'],
@@ -44,4 +44,6 @@ for (const [a, b] of [['Set 379.000đ, gửi tận nhà và miễn phí giao hà
   ['Freeship đơn từ 500K', 0], ['Ngày Đôi: miễn phí ship', 0], ['Gói Thành viên miễn phí giao mọi đợt', 0], ['Chào anh', 0], ['', 0]]) { assert.equal(shipBare(a), b || a); assert.equal(shipBare(shipBare(a)), b || a, 'chạy lại không thêm nữa'); }
 const pb = await ship500Pub({ db }); assert.equal(pb.da_dang_fp_posts, 1); assert.equal(pb.sp_posts, 1); assert.equal(one('SELECT text FROM sp_posts').text, 'Gói 349k miễn phí ship đơn từ 500.000đ'); assert.match(one("SELECT v FROM kv WHERE k = 'ship500_bak2_sp_posts'").v, /349k miễn phí ship"/);
 assert.match(one("SELECT text FROM fp_posts WHERE id = 'p1'").text, /300k/, 'bài đã đăng giữ nguyên'); assert.equal(one("SELECT note FROM logs WHERE result LIKE '%Fanpage 1 bài'").note, '2026-12-20 Trà'); assert.equal(await ship500Pub({ db }), null);
+for (const [a, b] of [['Ruốc Rong Biển mua 4 tặng 1 giá 300.000đ', 'Ruốc Rong Biển combo 5 hũ giá 320.000đ'], ['Ruốc: Mua 4 tặng 1 (5 hũ): 300k', 'Ruốc: Combo 5 hũ: 320k'], ['Ruốc combo 5 hũ chỉ 300 nghìn', 'Ruốc combo 5 hũ chỉ 320 nghìn'], ['Đơn từ 300k tặng 1 hũ Ruốc', 0], ['Ruốc 75k/hũ, 5 hũ 1.300.000đ', 0], ['Trà 5 hộp 300k', 0], ['Mua 5 hũ ruốc, pha 300ml', 0]]) assert.equal(ruocFix(a), b || a);
+raw.exec("INSERT INTO templates VALUES (9, '', 'Ruốc', 'Ruốc mua 4 tặng 1 300.000đ')"); const rr = await ruoc320({ db }); assert.equal(rr.templates, 1); assert.equal(one('SELECT text FROM templates WHERE rid = 9').text, 'Ruốc combo 5 hũ 320.000đ'); assert.equal(await ruoc320({ db }), null);
 console.log('✓ đổi mức miễn phí ship trong chữ đã lưu');

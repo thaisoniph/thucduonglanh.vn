@@ -122,7 +122,7 @@
     return p.price;
   }
   /* 🎁 tự áp giá gói (24/12/2026, anh Sơn duyệt): mua lẻ (quy cách đầu) đủ số của gói p.auto (build.py AUTO_BUNDLE) → cứ đủ 1 gói tính giá gói, phần dư tính giá lẻ.
-     Ruốc: 5 hũ = 300k, 6 hũ = 300k + 75k. Giỏ vẫn giữ 1 dòng hũ lẻ (khách bấm +/− tự nhiên); lúc gửi đơn placeOrder tách thành dòng gói + dòng lẻ để máy chủ (webgia.js) và CRM khớp. */
+     Ruốc: đủ 5 hũ = giá gói 5, 6 hũ = giá gói 5 + 1 hũ lẻ. Giỏ vẫn giữ 1 dòng hũ lẻ (khách bấm +/− tự nhiên); lúc gửi đơn placeOrder tách thành dòng gói + dòng lẻ để máy chủ (webgia.js) và CRM khớp. */
   function lineCalc(p, vi, qty) {
     var u = vi >= 0 && p.variants && p.variants[vi] ? p.variants[vi].price : p.price, g = vi === 0 && p.auto > 0 ? p.variants[p.auto] : null;
     var k = g && g.units > 1 && g.price != null && g.price < g.units * u ? Math.floor(qty / g.units) : 0;
@@ -518,7 +518,7 @@
   /* dòng ship trong khung giá (khớp ship_hint ở build.py): theo giá quy cách đang chọn và số lượng khách chọn */
   var UNIT_WORDS = ['hộp', 'hũ', 'chai', 'gói', 'túi', 'lọ', 'bịch'];
   function shipHint(p, v, q) {
-    var th = fsTh(), fee = +CFG.shipping_fee || 0, price = v && v.price, sum = price ? lineCalc(p, v === p ? -1 : p.variants.indexOf(v), q || 1).total : 0; // sum: đã áp giá gói (7 hũ ruốc = 450k, chưa đủ 500k)
+    var th = fsTh(), fee = +CFG.shipping_fee || 0, price = v && v.price, sum = price ? lineCalc(p, v === p ? -1 : p.variants.indexOf(v), q || 1).total : 0; // sum: đã áp giá gói (7 hũ ruốc = gói 5 + 2 hũ lẻ, chưa đủ 500k)
     if (ddOn() && CFG.dd.free_ship && LANG === 'vi') return '🎉 <b>' + esc(CFG.dd.name || 'Ngày Đôi') + ' ' + ddOn().label + '</b>: ' + (p.fs || !th || (sum && sum >= th) ? 'được <b>miễn phí vận chuyển</b>' : 'miễn phí vận chuyển đơn từ <b>' + ddK(th) + '</b>') + (CFG.dd.gift && CFG.dd.gift_min ? ', đơn từ ' + ddK(CFG.dd.gift_min) + ' tặng ' + esc(CFG.dd.gift) : '') + (CFG.dd.gift2 && CFG.dd.gift2_min ? ', từ ' + ddK(CFG.dd.gift2_min) + ' tặng ' + esc(CFG.dd.gift2) : '');
     if (p.fs || ddFree()) return T('🚚 Được <b>miễn phí vận chuyển</b>');
     if (!th || !fee || !price) return T('🚚 Giao hàng toàn quốc');
