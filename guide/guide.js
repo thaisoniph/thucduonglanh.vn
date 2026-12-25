@@ -2,6 +2,7 @@
 (function () {
   'use strict';
   var DATA = null, loading = null;
+  var NS = (location.pathname.match(/^\/(viet-an|thuc-duong-lanh)\//) || [])[1] || ''; if (NS) NS += ':'; // ⇄ bản CRM đặt trong ứng dụng của công ty bên kia: đọc đúng phiên của bản đó (như xbStore trong crm/app.js)
   /* 📖 Chỉ hiện hướng dẫn của vai trò mình (15/11/2026): mỗi trang có data-roles (từ `roles:` ở đầu file guide/*.md; trống = mọi người). Vai trò lấy từ CRM
      (action guide_me, cùng mã đăng nhập crm_token). Chưa đăng nhập hoặc chưa biết thì hiện tất cả như trước. Quản trị thấy hết. */
   var ROLEMAP = {}, MY = null, API0 = document.body.getAttribute('data-api') || '';
@@ -46,16 +47,16 @@
     if (msg && h1) { var d = document.createElement('p'); d.id = 'g-me'; d.className = 'g-me'; d.innerHTML = msg; h1.insertAdjacentElement('afterend', d); }
   }
   (function () {
-    var tk = ''; try { tk = localStorage.getItem('crm_token') || ''; } catch (e) {}
+    var tk = ''; try { tk = localStorage.getItem(NS + 'crm_token') || ''; } catch (e) {}
     if (!tk) return;
-    var cached = null; try { cached = JSON.parse(localStorage.getItem('g_me') || 'null'); } catch (e) {}
+    var cached = null; try { cached = JSON.parse(localStorage.getItem(NS + 'g_me') || 'null'); } catch (e) {}
     if (cached && cached.k === tk.slice(0, 16)) applyRole(cached); // hiện ngay theo lần trước, khỏi nháy
     if (!API0) return;
     fetch(API0, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ type: 'crm', action: 'guide_me', token: tk }) })
       .then(function (r) { return r.json(); }).then(function (j) {
         if (!j || !j.ok || !j.me) return;
         var me = { k: tk.slice(0, 16), t: toks(j.me), n: j.me.name, r: j.me.role };
-        try { localStorage.setItem('g_me', JSON.stringify(me)); } catch (e) {}
+        try { localStorage.setItem(NS + 'g_me', JSON.stringify(me)); } catch (e) {}
         applyRole(me);
       }).catch(function () {});
   })();
@@ -281,7 +282,7 @@
   }
   /* ---------------- ✨ hỏi trợ lý An Lành (AI đọc hướng dẫn, trả lời ngắn kèm link) – chỉ nhân sự đã đăng nhập CRM */
   var API = document.body.getAttribute('data-api') || '', hist = [];
-  function token() { try { return localStorage.getItem('crm_token') || ''; } catch (e) { return ''; } }
+  function token() { try { return localStorage.getItem(NS + 'crm_token') || ''; } catch (e) { return ''; } }
   function aiRow(q) {
     if (!API) return '';
     return '<button type="button" class="gs-ai" data-ai><span class="gs-ai-ic">✨</span><span><b>Hỏi trợ lý An Lành:</b> “' + esc(q) + '”' +

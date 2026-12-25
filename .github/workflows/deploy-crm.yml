@@ -13,6 +13,8 @@ on:
       - 'content/combos/**'
       - 'data/**'
       - 'assets/img/brand/**'
+      - 'brands/**'          # ⇄ bản CRM Việt An đặt sẵn ở /viet-an/ (25/12/2026)
+      - 'scripts/brand.py'
       - 'build.py'
       - 'requirements.txt'
       - '.github/workflows/deploy-crm.yml'

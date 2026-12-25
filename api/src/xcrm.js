@@ -6,6 +6,7 @@
  * TỰ HỎI LẠI máy chủ A (địa chỉ cố định trong biến PARTNER_API, HTTPS) xem vé đó của ai. Vé dùng xong là xoá. Không ai đoán / làm giả được vé.
  * Biến môi trường (wrangler [vars], mỗi công ty 1 bộ): PARTNER_API (máy chủ bên kia, …/api), PARTNER_URL (trang CRM bên kia), PARTNER_NAME (chữ trên nút).
  * Thiếu biến → không có nút, mọi lệnh xc_ trả "chưa bật". Bản xem thử (DEMO) không bật.
+ * 25/12/2026: trong ứng dụng điện thoại, bản CRM bên kia nằm sẵn ở thư mục con cùng tên miền (build.py build_crm, crm/app.js XB) → máy chủ này nhận thêm lệnh từ tên miền CRM bên kia (xcOrigin).
  * Lệnh: xc_peer (có nút không), xc_go (lấy link sang), xc_in (bên nhận đổi vé lấy phiên), xc_check / xc_has (2 máy chủ hỏi nhau, không cần đăng nhập). */
 import { first, kvGet, kvSet, randHex } from './lib.js';
 
@@ -73,6 +74,13 @@ export async function xcIn(x, d, loginUser, newSession, pub) {
   // đang đăng nhập sẵn đúng người này ở đây (cùng máy) → giữ phiên cũ, không tạo thêm phiên mỗi lần chuyển
   const keep = tk(d.keep), old = keep ? await first(x.db, 'SELECT email FROM sessions WHERE token = ? AND exp > ?', keep, Date.now()) : null;
   const token = old && String(old.email).toLowerCase() === email ? keep : await newSession(x, email);
-  return { ok: true, token, user: pub(u) };
+  return { ok: true, token, user: pub(u), xc: x.env.PARTNER_NAME || 'CRM bên kia' }; // xc: tên bên vừa rời, để CRM hiện thanh chuyển ngay, không phải hỏi lại
+}
+/** Tên miền CRM của bên kia (crm. quantri. kinhdoanh. kho. ketoan. mkt. hr.) gọi được máy chủ này: bản CRM của mình nằm sẵn trong ứng dụng bên kia (thư mục con, 25/12/2026).
+ *  Chỉ các địa chỉ CRM của đúng công ty khai ở PARTNER_URL, không gồm web bán hàng. Mọi lệnh vẫn cần mã phiên của CRM này như thường. */
+export function xcOrigin(env, origin) {
+  if (!on(env)) return false;
+  const d = (String(env.PARTNER_URL).match(/^https:\/\/crm\.([a-z0-9-]+(?:\.[a-z0-9-]+)+)\/*$/) || [])[1], h = (String(origin || '').match(/^https:\/\/(crm|quantri|kinhdoanh|kho|ketoan|mkt|hr)\.([a-z0-9.-]+)$/) || [])[2];
+  return !!d && h === d;
 }
 export const XC_FREE = { xc_check: 1, xc_has: 1, xc_in: 1 }; // gọi được khi chưa đăng nhập

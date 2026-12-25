@@ -4220,6 +4220,17 @@ details.gv-fold .gv-rh { margin: 0; }
 /* ⇄ nút sang CRM bên kia (Thực Dưỡng Lành ⇄ Việt An, 16/12/2026) */
 .xc-btn { display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 10px; margin: 0 4px; border: 1px solid var(--primary); border-radius: 16px; background: #fff; color: var(--primary); font-size: 15px; font-weight: 700; cursor: pointer; white-space: nowrap; }
 .xc-btn .xc-lbl { font-size: 13px; font-weight: 600; }
+/* ⇄ điện thoại: thanh 2 ô chọn công ty dưới thanh trên (25/12/2026). Ô tô màu thương hiệu = đang ở công ty đó, luôn cùng thứ tự ở cả 2 CRM. Máy tính dùng nút ⇄ */
+.xcb { display: none; }
+.xc-co { display: inline-block; vertical-align: middle; padding: 3px 10px; border-radius: 12px; background: var(--primary); color: #fff; font-size: 13px; font-weight: 700; line-height: 1.3; white-space: nowrap; }
+@media (max-width: 859px) {
+  .top .xc-btn { display: none; }
+  .xcb { display: flex; gap: 3px; margin: 0 12px 8px; padding: 3px; border-radius: 12px; background: rgba(118, 118, 128, .14); }
+  .xcb-i { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 6px; height: 38px; padding: 0 6px; border: 0; border-radius: 10px; background: none; color: var(--muted); font: inherit; font-size: 14.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+  .xcb-i.on { background: var(--primary); color: #fff; font-weight: 700; cursor: default; }
+  .xcb-i img { width: 20px; height: 20px; border-radius: 5px; background: #fff; padding: 1px; flex: none; }
+  .xcb-i.busy { opacity: .75; }
+}
 .xc-btn:hover { background: var(--primary-soft, #f1f8f3); }
 .xc-btn.busy { opacity: .6; cursor: wait; }
 @media (max-width: 859px) { .xc-btn { height: 30px; padding: 0 8px; } .xc-btn .xc-lbl { font-size: 12px; } }

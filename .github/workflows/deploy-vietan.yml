@@ -13,6 +13,9 @@ on:
       - 'scripts/brand.py'
       - 'build.py'
       - 'data/**'
+      - 'content/products/**'   # ⇄ bản CRM Thực Dưỡng Lành đặt sẵn ở /thuc-duong-lanh/ (25/12/2026)
+      - 'content/combos/**'
+      - 'assets/img/brand/**'
       - 'assets/js/qrcode.js'
       - 'requirements.txt'
       - '.github/workflows/deploy-vietan.yml'
