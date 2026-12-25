@@ -6911,7 +6911,7 @@
       '<p class="wk-tip">👉 <b>Nên cải tiến:</b> ' + esc(w.tip) + '</p></div>';
   }
   /** 🌐 Website: lượt vào (Cloudflare), hành vi (Google Analytics), tỷ lệ ra đơn. 26/11/2026 chuyển từ Tổng quan sang Marketing → 🔎 Vì sao → câu 4 (mỗi số 1 chỗ). */
-  function webBlk(R, P) {
+  function webBlk(R, P, ten) { // ten = tên kỳ đang chọn, ghi ở dòng tóm tắt cho khỏi lẫn với hộp 7 ngày qua
     var key = gaKey(R, P), gj = GA.cache[key], g = gj && gj.ga, noGaCmp = R[1] - R[0] <= DAY, b = bizStats(R), bp = bizStats(P);
     if (!gj && !GA.err) setTimeout(function () { gaFetch(key); }, 0);
     var DB = trendBuckets(R), BZ = trendEachMemo('biz', DB, bizStats), sk = function (v, bad) { return v ? sparkSvg(v, DB.partial, bad) : ''; };
@@ -6937,7 +6937,7 @@
       wh += '<details class="dash-webmore"><summary>Xem thêm: khách vào web từ đâu' + (g ? ', phễu mua hàng, trang xem nhiều, video' : ', trang xem nhiều') + '</summary>' + (cf ? cfwBlocks(cf) : '') + (g ? gaBlocks(g, b, noGaCmp) : '') + '</details>';
     } else wh = (gOff ? '' : gaSetupBox(gj)) + cfwSetupBox(gj);
     wh = wk + wh;
-    return { line: cf || g ? vis.toLocaleString('vi-VN') + ' lượt vào · ' + (gOff ? b.webLeads + ' khách để lại số' : b.web + ' đơn web') + (gOff ? '' : conv === null ? '' : ' · ' + oneDec(conv) + '% ra đơn') : gj ? '🔌 chưa kết nối' : GA.err ? '⚠️ chưa tải được' : '⏳ đang tải…', h: wh };
+    return { line: cf || g ? (cf && Date.now() - R[0] > 8 * DAY ? 'Khoảng ' : '') + vis.toLocaleString('vi-VN') + ' lượt vào' + (ten ? ' (' + ten + ')' : '') + ' · ' + (gOff ? b.webLeads + ' khách để lại số' : b.web + ' đơn web') + (gOff ? '' : conv === null ? '' : ' · ' + oneDec(conv) + '% ra đơn') : gj ? '🔌 chưa kết nối' : GA.err ? '⚠️ chưa tải được' : '⏳ đang tải…', h: wh };
   }
   function viewDash() {
     beRatePush(); // ⚖️ gửi tỷ lệ gộp giá vốn + ship + VAT cho khung hoà vốn của sale
@@ -7040,7 +7040,7 @@
       '</div><div class="box"><h3>🏪 Đại lý nhập nhiều nhất</h3>' + barList(dk.top.slice(0, 8), moneyShort, 'Chưa có đơn đại lý trong kỳ.', { below: 1 }) + '</div>' +
       (lvl() >= 2 ? '<p><button class="btn" data-dlyopen="1">🏪 Mở danh sách đại lý</button></p>' : ''));
     // ---- website: chi tiết ở Marketing (26/11/2026), ở đây 1 dòng + nút
-    var WB = webBlk(R, P);
+    var WB = webBlk(R, P, perLabel(f.p).toLowerCase());
     X.web = dashMore('web', '🌐 Website', WB.line, '<p class="small muted">Lượt vào web, tỷ lệ ra đơn, khách mới / cũ đặt web nằm ở tab Marketing.</p><p><a class="btn" href="#marketing" data-gomk="ct" data-gomko="web">🌐 Xem website ở Marketing</a></p>');
     if (!brOn('marketing')) { delete X.mkt; X.web = dashMore('web', '🌐 Website: bao nhiêu người vào, bao nhiêu khách để lại số?', WB.line, WB.h); } // 24/12/2026: công ty không có tab Marketing thì xem số web ngay ở đây // 🏢 công ty tắt Marketing / Sàn (brands/<key>.json): Tổng quan không nhắc
     if (!brOn('san')) delete X.san;
@@ -13777,7 +13777,7 @@
         (wb.fb ? metric('📘 Khách mới từ quảng cáo Facebook', moneyShort(wb.fb) + ' <small>(' + pct(wb.fb, wsum) + '%)</small>', 'Đặt trên web nhưng đến từ quảng cáo Facebook → tính cho kênh Facebook, không tính vào mục tiêu Website.', '') : '') +
         '</div><p class="bar-legend">Mục tiêu Website = tiền khách mới + khách cũ đặt trên web (không gồm phần quảng cáo Facebook). Khách cũ = đã từng mua trước kỳ này. Muốn tăng khách cũ đặt web: gửi link web trong nhóm Zalo, tin nhắn CSKH, thẻ trong đơn sàn.</p>' + mkWebList(wb, S.f.m));
     }
-    var WB = webBlk(R, cmpRange(f.p)); // 🌐 lượt vào, tỷ lệ ra đơn, hành vi web (chuyển từ Tổng quan 26/11/2026)
+    var WB = webBlk(R, cmpRange(f.p), perLabel(f.p).toLowerCase()); // 🌐 lượt vào, tỷ lệ ra đơn, hành vi web (chuyển từ Tổng quan 26/11/2026)
     D.web = D.web ? D.web.replace('<span>', '<span>' + WB.line + ' · ').replace(/<\/div><\/details>$/, WB.h + '</div></details>') : mkMore('web', '🌐 Website: bao nhiêu người vào, bao nhiêu % đặt hàng?', WB.line, WB.h);
     var cm = mj.comm, cmp = mj.commPrev, csp = 0; mj.days.forEach(function (r) { if (r[1] === MK_COMM) csp += r[2]; });
     if (cm && (cm.rev || csp || (mj.cv && mj.cv.n))) D.comm = mkMore('comm', '👥 Khách trong nhóm Zalo mua lại bao nhiêu?', moneyShort(cm.rev) + ' tiền mua lại · ' + cm.buyers + ' khách', '<div class="metrics dash-m3">' +
