@@ -7,9 +7,21 @@
   var DEMO = /^demo\./.test(location.hostname);
   if (DEMO) CFG.endpoint = CFG.demoEndpoint || 'https://api-demo.thucduonglanh.vn/api';
   var DAY = 864e5;
+  /* ⇄ CRM bên kia nằm sẵn trong cùng ứng dụng (25/12/2026, anh Sơn: bấm chuyển không được bật trình duyệt). iPhone không cho ứng dụng web này mở ứng dụng web kia, và link sang
+   * tên miền khác luôn bật khung trình duyệt → build.py đặt thêm 1 bản CRM bên kia vào thư mục con của cùng tên miền: crm.thucduonglanh.vn/viet-an/ · crm.vietanbio.vn/thuc-duong-lanh/.
+   * XB = tên thư mục đang chạy ('' = CRM gốc của ứng dụng). 2 bản chung tên miền nên dữ liệu trên máy phải tách riêng: chỉ dùng LS / SS / XB_DB dưới đây, không gọi thẳng bộ nhớ của trình duyệt. */
+  var XB = (location.pathname.match(/^\/(viet-an|thuc-duong-lanh)\//) || [])[1] || '';
+  function xbStore(kind, ns) {
+    var id = ns === undefined ? XB : ns, p = id ? id + ':' : '', mine = function (k) { return p ? k.indexOf(p) === 0 : !/^(viet-an|thuc-duong-lanh):/.test(k); };
+    return {
+      getItem: function (k) { return window[kind].getItem(p + k); }, setItem: function (k, v) { window[kind].setItem(p + k, v); }, removeItem: function (k) { window[kind].removeItem(p + k); },
+      clear: function () { var st = window[kind]; Object.keys(st).forEach(function (k) { if (mine(k)) st.removeItem(k); }); }
+    };
+  }
+  var LS = xbStore('localStorage'), SS = xbStore('sessionStorage'), XB_DB = 'crm-tdl' + (XB ? '-' + XB : '');
   /* 👁 Xem như (16/11/2026): Quản trị bấm 👁 Xem như → tab mới mở địa chỉ vai trò với #as=<phiên xem thử>. Phiên này chỉ sống trong tab đó (sessionStorage),
    * không đụng phiên đăng nhập / dữ liệu lưu trên máy của anh (localStorage, IndexedDB). Máy chủ chặn mọi thao tác lưu (crmApi → vaOk). Đóng tab là xong. */
-  var VA_TK = (function () { try { var m = location.hash.match(/[#&]as=([a-f0-9]{64})/); if (m) { sessionStorage.setItem('crm_as', m[1]); history.replaceState(null, '', location.pathname + location.search); } return sessionStorage.getItem('crm_as') || ''; } catch (e) { return ''; } })();
+  var VA_TK = (function () { try { var m = location.hash.match(/[#&]as=([a-f0-9]{64})/); if (m) { SS.setItem('crm_as', m[1]); history.replaceState(null, '', location.pathname + location.search); } return SS.getItem('crm_as') || ''; } catch (e) { return ''; } })();
   /* ⇄ Chuyển từ CRM bên kia (Thực Dưỡng Lành ⇄ Việt An, 16/12/2026): link …/#xc=<vé 1 lần, 2 phút>. Lấy vé rồi xoá khỏi thanh địa chỉ ngay; máy chủ đổi vé lấy phiên (api/src/xcrm.js). */
   var XC_T = (function () { try { var m = location.hash.match(/[#&]xc=([a-f0-9]{64})/); if (m) { history.replaceState(null, '', location.pathname + location.search); return m[1]; } } catch (e) { } return ''; })();
   var S = { token: VA_TK || store('crm_token') || (DEMO ? new Array(65).join('d') : null), user: null, d: null, loading: false, loadedAt: 0, who: store('crm_who') || '', f: {}, units: null };
@@ -143,7 +155,7 @@
     el.addEventListener('input', function () { store(k, el.value.trim() ? JSON.stringify({ v: el.value, t: Date.now() }) : null); });
   }
   function store(k, v) {
-    try { var ls = VA_TK ? sessionStorage : localStorage; if (v === undefined) return ls.getItem(k); if (v === null) ls.removeItem(k); else ls.setItem(k, v); } catch (e) { } // 👁 xem như: nhớ tạm trong tab, không ghi đè máy của anh
+    try { var ls = VA_TK ? SS : LS; if (v === undefined) return ls.getItem(k); if (v === null) ls.removeItem(k); else ls.setItem(k, v); } catch (e) { } // 👁 xem như: nhớ tạm trong tab, không ghi đè máy của anh
     return null;
   }
   function money(n) { return (Number(n) || 0).toLocaleString('vi-VN') + 'đ'; }
@@ -251,7 +263,7 @@
       '<p style="text-align:center;margin:10px 0 0"><button type="button" class="link" data-gout>Đăng xuất</button></p></div></div>';
   }
   function hostTip() { // trên crm.: tài khoản có địa chỉ riêng được gợi ý, bấm "Đã biết" là thôi
-    if (HOST || DEMO || !S.user) return ''; // 🧪 bản xem thử: không mời sang địa chỉ CRM thật
+    if (XB || HOST || DEMO || !S.user) return ''; // 🧪 bản xem thử: không mời sang địa chỉ CRM thật
     var u = roleHost(S.user.role); if (u === roleHost('') || store('crm_hosttip') === S.user.role) return '';
     return '<div class="host-tip" id="hostTip"><span>📍 Địa chỉ dành riêng cho <b>' + esc(S.user.role) + '</b>: <a href="' + u + '"><b>' + u.replace('https://', '') + '</b></a> – mở thẳng màn hình của bạn; lưu ra màn hình điện thoại sẽ có tên riêng.</span><span class="grow"></span><a class="btn sm pri" href="' + u + '">Mở</a><button type="button" class="btn sm" data-ht>Đã biết</button></div>';
   }
@@ -268,11 +280,11 @@
   function instName() { return HOST ? HOST.short + ' TDL' : 'CRM TDL'; }
   /** Điện thoại chưa cài, lần đầu vào CRM trên máy này → tự mở hướng dẫn 1 lần (anh Sơn 12/11/2026: lần đầu đăng nhập bằng điện thoại phải thấy nổi bật). */
   function instAuto() {
-    if (DEMO || !INST_OS || isApp() || store('crm_inst_auto') || store('crm_inst') || $('.modal')) return; // 🧪 bản xem thử: không tự bật hướng dẫn cài
+    if (XB || DEMO || !INST_OS || isApp() || store('crm_inst_auto') || store('crm_inst') || $('.modal')) return; // 🧪 bản xem thử: không tự bật hướng dẫn cài
     store('crm_inst_auto', '1'); setTimeout(function () { if (!$('.modal')) openInstall(); }, 800);
   }
   function instTip() {
-    if (DEMO || isApp() || !INST_OS || store('crm_inst')) return '';
+    if (XB || DEMO || isApp() || !INST_OS || store('crm_inst')) return '';
     return '<div class="host-tip inst-tip" id="instTip"><span>📲 <b>Cài CRM ra màn hình điện thoại</b>: có biểu tượng ' + esc(instName()) + ', mở 1 chạm như Zalo, không phải tìm lại link.</span><span class="grow"></span><button type="button" class="btn sm pri" data-inst>Xem cách cài</button><button type="button" class="btn sm" data-inst-x>Để sau</button></div>';
   }
   function bindInstTip() {
@@ -435,6 +447,7 @@
       (INST_INAPP ? '<p class="inst-warn" style="margin:12px 0 0">⚠️ Bạn đang mở trong <b>Zalo / Facebook</b>. Nên bấm <b>' + (INST_OS === 'android' ? '⋮' : '•••') + '</b> góc trên bên phải → <b>Mở bằng trình duyệt</b> rồi đăng nhập, để cài được CRM ra màn hình điện thoại.</p>' : '') +
       (INST_OS && !isApp() ? '<button type="button" class="btn block inst-btn" data-inst>📲 <span class="nw">Cài CRM ra màn hình điện thoại</span> <span class="nw small">(có hình từng bước)</span></button>' : '') +
       '<p class="small" style="text-align:center;margin:14px 0 0"><a href="/huong-dan/' + (HOST ? HOST.guide : '') + '" target="_blank" rel="noopener">Hướng dẫn sử dụng</a>' + (!INST_OS && !isApp() ? ' · <button type="button" class="link" data-inst>📲 Cài ra màn hình điện thoại</button>' : '') + '</p>' +
+      (XB && XC_CFG ? '<p style="text-align:center;margin:14px 0 0"><a class="btn block" href="/">← Về CRM ' + esc(XC_CFG.name) + '</a></p>' : '') +
       '</form></div>';
     $$('[data-inst]').forEach(function (b) { b.onclick = function () { openInstall(); }; });
     var form = $('.login-box'), btn = $('button[type=submit]', form), err = $('.err', form);
@@ -458,9 +471,9 @@
     }
   }
   function logout(expired) {
-    if (VA_TK) { if (!expired) api('logout').catch(function () { }); try { sessionStorage.clear(); } catch (e) { } $('#app').innerHTML = '<div class="login"><div class="login-box"><h1>👁 Đã thoát chế độ xem</h1><p class="sub">' + (expired ? 'Phiên xem thử đã hết (8 tiếng). ' : '') + 'Anh đóng tab này là xong. Tài khoản của anh ở tab kia không bị ảnh hưởng.</p><button class="btn pri block" id="vaCloseTab">Đóng tab</button></div></div>'; var vcb = document.getElementById('vaCloseTab'); if (vcb) vcb.onclick = function () { window.close(); }; try { window.close(); } catch (e) { } return; }
+    if (VA_TK) { if (!expired) api('logout').catch(function () { }); try { SS.clear(); } catch (e) { } $('#app').innerHTML = '<div class="login"><div class="login-box"><h1>👁 Đã thoát chế độ xem</h1><p class="sub">' + (expired ? 'Phiên xem thử đã hết (8 tiếng). ' : '') + 'Anh đóng tab này là xong. Tài khoản của anh ở tab kia không bị ảnh hưởng.</p><button class="btn pri block" id="vaCloseTab">Đóng tab</button></div></div>'; var vcb = document.getElementById('vaCloseTab'); if (vcb) vcb.onclick = function () { window.close(); }; try { window.close(); } catch (e) { } return; }
     if (!expired && S.token) api('logout').catch(function () { });
-    S.token = null; S.user = null; S.d = null; store('crm_token', null); closeModal(true);
+    S.token = null; S.user = null; S.d = null; store('crm_token', null); store('crm_xc', null); S.xc = undefined; S.xcAsk = false; closeModal(true);
     idb('del', 'data'); S.outbox = []; saveOutbox(); // xoá dữ liệu khách lưu trên máy này
     renderLogin('email', '', expired ? 'Phiên đăng nhập đã hết, bạn đăng nhập lại nhé.' : '');
   }
@@ -653,7 +666,7 @@
           rq.onsuccess = function () { ok(op === 'get' ? rq.result : true); }; rq.onerror = function () { ok(null); };
         };
         if (IDB) return go(IDB);
-        var o = indexedDB.open('crm-tdl', 1);
+        var o = indexedDB.open(XB_DB, 1);
         o.onupgradeneeded = function () { o.result.createObjectStore('kv'); };
         o.onsuccess = function () { IDB = o.result; go(IDB); }; o.onerror = function () { ok(null); };
       } catch (e) { ok(null); }
@@ -1079,6 +1092,7 @@
     return '<p class="updated">' + (S.stale ? '⏳ Đang cập nhật… (đang xem dữ liệu lúc ' + fDateTime(S.loadedAt) + ')' : 'Cập nhật lúc ' + fDateTime(S.loadedAt)) + (S.d && S.d.partial ? ' · ⏳ đang tải thêm đơn & nhật ký cũ…' : '') + ' · dữ liệu lưu trên máy chủ CRM (bản sao ở Google Sheet)' + sp + '</p>';
   }
   function shell() {
+    if (XB && !hostOk()) { HOST = null; HOST_KEY = ''; } // ⇄ đang ở CRM bên kia mà bên đó không có vai trò của địa chỉ này → dùng màn hình thường, không chặn
     if (!hostOk()) { $('#app').innerHTML = hostGate(); $('[data-gout]').onclick = function () { logout(); }; return; } // mở nhầm địa chỉ của vai trò khác
     var main = navMain(), tc = $('meta[name="theme-color"]');
     if (tc && window.matchMedia) tc.content = matchMedia('(max-width: 859px)').matches ? '#f7f7f4' : '#1f5f3a'; // điện thoại: thanh trên sáng màu
@@ -1096,7 +1110,7 @@
       '<a class="icon-btn top-set" href="#cai-dat" title="Cài đặt" aria-label="Cài đặt">' + I.gear + '</a>' +
       (isCeo() ? umHTML() : '') + // 17/11/2026 anh Sơn: thanh Quản trị gọn – ❓ 👁 ⚙ ↻ gom vào 1 nút tài khoản
       '<button class="icon-btn" id="refresh" title="Tải lại dữ liệu" aria-label="Tải lại dữ liệu">' + I.refresh + '</button>' +
-      '</div></header>' + vaBar() + hostTip() + instTip() + '<main id="view"></main>';
+      '</div>' + xcBar() + '</header>' + vaBar() + hostTip() + instTip() + '<main id="view"></main>';
     var ht = $('#hostTip'); if (ht) $('[data-ht]', ht).onclick = function () { store('crm_hosttip', S.user.role); ht.remove(); };
     bindInstTip(); instAuto();
     $('#refresh').onclick = function () { load(); };
@@ -1108,35 +1122,70 @@
     navBadges(); pendingBadge(); gvBadge(); xcBind();
   }
   /* ---------- ⇄ nút sang CRM bên kia (Thực Dưỡng Lành ⇄ Việt An, 16/12/2026, anh Sơn): chỉ hiện với người có tài khoản ở cả 2 bên (máy chủ hỏi bên kia, nhớ 12 tiếng).
-   * Bấm → sang bên kia đã đăng nhập sẵn (vé 1 lần), không phải nhập mã email. Người đang 👁 Xem như / bản xem thử không có nút. */
-  function xcKey() { return 'crm_xc_' + String(S.token || '').slice(-8); }
+   * Bấm → sang bên kia đã đăng nhập sẵn (vé 1 lần), không phải nhập mã email. Người đang 👁 Xem như / bản xem thử không có nút.
+   * 25/12/2026 (anh Sơn): đang mở từ biểu tượng ngoài màn hình thì chuyển ngay trong ứng dụng (thư mục con cùng tên miền, xem XB ở đầu file), không bật trình duyệt; mở bằng trình duyệt thì vẫn sang tên miền của bên kia.
+   * Điện thoại: thanh 2 ô (xcBar) luôn đúng thứ tự Thực Dưỡng Lành | Việt An, ô tô màu = đang ở công ty đó. Máy tính: nút ⇄ như cũ. */
+  var XC_ME = 'Thực Dưỡng Lành', XC_CFG = window.CRM_XC || null; // CRM_XC = { path, name, first } do build.py ghi: thư mục và tên của CRM bên kia, first = ô của mình đứng trước
+  /** Nhớ trên máy: người này có CRM bên kia không → mở ứng dụng là thấy thanh chuyển ngay, hỏi lại máy chủ ngầm (1 tiếng nếu có, 10 phút nếu chưa có). */
+  function xcMem(p) {
+    var k = String(S.token || '').slice(-8);
+    if (p !== undefined) { store('crm_xc', JSON.stringify({ k: k, p: p, at: Date.now() })); return null; }
+    try { var c = JSON.parse(store('crm_xc') || 'null'); return c && c.k === k ? c : null; } catch (e) { return null; }
+  }
+  function xcOn() { if (VA_TK || DEMO || !S.token) return null; if (S.xc === undefined) { var c = xcMem(); if (c) S.xc = c.p; } return S.xc && S.xc.name ? S.xc : null; }
+  function xcOther() { return String((S.xc && S.xc.name) || (XC_CFG && XC_CFG.name) || '').replace(/^CRM\s+/, ''); }
   function xcHTML() {
-    var p = S.xc; if (!p || !p.name || VA_TK || DEMO) return '';
-    return '<button type="button" class="xc-btn" id="xcBtn" title="Sang ' + esc(p.name) + ' (không phải đăng nhập lại)" aria-label="Sang ' + esc(p.name) + '">⇄<span class="xc-lbl">' + esc(p.name.replace(/^CRM\s+/, '')) + '</span></button>';
+    var p = xcOn(); if (!p) return '';
+    return '<button type="button" class="xc-btn" data-xcgo title="Sang ' + esc(p.name) + ' (không phải đăng nhập lại)" aria-label="Sang ' + esc(p.name) + '">⇄<span class="xc-lbl">' + esc(xcOther()) + '</span></button>';
+  }
+  function xcBar() {
+    if (!xcOn()) return '';
+    var me = '<span class="xcb-i on" aria-current="true"><img src="/icon-180.png" alt="">' + XC_ME + '</span>', ot = '<button type="button" class="xcb-i" data-xcgo aria-label="Chuyển sang CRM ' + esc(xcOther()) + '">' + esc(xcOther()) + '</button>';
+    return '<div class="xcb" role="group" aria-label="Chọn công ty">' + (!XC_CFG || XC_CFG.first ? me + ot : ot + me) + '</div>';
+  }
+  /** Tên công ty cạnh tiêu đề form lên đơn, chỉ với người làm cả 2 bên: nhìn là biết đơn này ghi vào công ty nào. */
+  function xcTag() { return xcOn() ? ' <span class="xc-co">' + XC_ME + '</span>' : ''; }
+  /** Link sang bên kia: đang ở trong ứng dụng thì đổi sang thư mục cùng tên miền (chỉ lấy vé, không nhận địa chỉ nào khác từ máy chủ). */
+  function xcUrl(u) {
+    var m = String(u || '').match(/#xc=([a-f0-9]{64})$/);
+    return m && XC_CFG && isApp() ? (XB ? '/' : '/' + XC_CFG.path + '/') + '#xc=' + m[1] : u;
+  }
+  /** Máy chủ không tạo được vé (mất mạng, bên này lỗi) nhưng trên máy đã có phiên của đúng người này ở bên kia → vẫn sang được, không bị kẹt lại. */
+  function xcHeld() {
+    if (!XC_CFG || !isApp() || !S.user) return '';
+    try { var o = xbStore('localStorage', XB ? '' : XC_CFG.path), em = String(S.user.email || '').toLowerCase(); return em && o.getItem('crm_token') && String(o.getItem('crm_email') || '').toLowerCase() === em ? (XB ? '/' : '/' + XC_CFG.path + '/') : ''; } catch (e) { return ''; }
+  }
+  function xcGo() {
+    if (S.xcBusy) return; S.xcBusy = true;
+    var bs = $$('[data-xcgo]'), t0 = Date.now(); bs.forEach(function (b) { b.disabled = true; b.classList.add('busy'); }); $$('.xcb [data-xcgo]').forEach(function (b) { b.textContent = 'Đang mở ' + xcOther() + '…'; });
+    var stop = function (e) { S.xcBusy = false; var h = e.j ? '' : xcHeld(); if (h) { location.href = h; return; } if (S.d) { shell(); render(); } toast('Chưa chuyển được: ' + e.message, true); };
+    var go = function () { // việc vừa lưu còn đang gửi thì chờ gửi xong (tối đa 5 giây); quá thì vẫn nằm trong máy, lần sau mở CRM này tự gửi tiếp
+      if (S.outbox.length && Date.now() - t0 < 5000 && navigator.onLine !== false) { flush(); setTimeout(go, 250); return; }
+      api('xc_go').then(function (j) { setTimeout(function () { S.xcBusy = false; }, 4000); location.href = xcUrl(j.url); }, stop);
+    };
+    go();
   }
   function xcBind() {
-    var b = $('#xcBtn');
-    if (b) b.onclick = function () {
-      b.disabled = true; b.classList.add('busy');
-      api('xc_go').then(function (j) { location.href = j.url; }, function (e) { b.disabled = false; b.classList.remove('busy'); toast(e.message, true); });
-    };
-    if (S.xc !== undefined || VA_TK || DEMO || !S.token || S.xcAsk) return;
-    try { var c = JSON.parse(sessionStorage.getItem(xcKey()) || 'null'); if (c && Date.now() - c.at < (c.p ? 3600e3 : 600e3)) { S.xc = c.p; if (c.p && c.p.name && S.d) { shell(); render(); } return; } } catch (e) { }
+    $$('[data-xcgo]').forEach(function (b) { b.onclick = xcGo; });
+    if (VA_TK || DEMO || !S.token || S.xcAsk) return;
+    var c = xcMem(); if (c && Date.now() - c.at < (c.p ? 3600e3 : 600e3)) return;
     S.xcAsk = true;
     api('xc_peer').then(function (j) {
-      var p = j && j.name ? { name: j.name } : null; S.xc = p;
-      try { sessionStorage.setItem(xcKey(), JSON.stringify({ p: p, at: Date.now() })); } catch (e) { }
-      if (p && S.d) { shell(); render(); }
-    }, function () { S.xc = null; }); // máy chủ cũ / bên kia không trả lời: không hiện nút
+      var p = j && j.name ? { name: j.name } : null, had = !!(S.xc && S.xc.name); if (!p && had && XB) return; S.xc = p; xcMem(p); // đang ở thư mục con mà máy chủ kia tạm không trả lời: giữ lối về
+      if (had !== !!p && S.d) { shell(); render(); }
+    }, function () { }); // máy chủ cũ / bên kia không trả lời: giữ như đang nhớ
   }
+  // vuốt quay lại: trình duyệt có thể hiện lại nguyên trang cũ, bỏ trạng thái "Đang mở…"
+  window.addEventListener('pageshow', function (e) { if (e.persisted && S.xcBusy !== undefined) { S.xcBusy = false; if (S.d) { shell(); render(); } } });
   /** Vừa bấm nút ở CRM bên kia: đổi vé lấy phiên. Đang đăng nhập sẵn đúng người ở đây thì giữ phiên cũ (keep). */
   function xcEnter() {
-    $('#app').innerHTML = '<div class="login"><div class="login-box"><h1>⇄ Đang chuyển CRM…</h1><p class="sub">Đợi vài giây, không cần nhập mã.</p></div></div>';
-    var keep = S.token;
+    $('#app').innerHTML = '<div class="login"><div class="login-box"><img src="/logo.webp" alt="Thực Dưỡng Lành"><h1>Đang mở CRM Thực Dưỡng Lành…</h1><p class="sub">Đợi vài giây, không cần nhập mã.</p></div></div>';
+    var keep = S.token, em0 = String(store('crm_email') || '').toLowerCase();
     api('xc_in', { t: XC_T, keep: keep || '' }).then(function (j) {
-      if (j.token !== keep) { if (keep) idb('del', 'data'); S.d = null; }
+      if (j.token !== keep) { if (keep) idb('del', 'data'); S.d = null; if (em0 && j.user && em0 !== String(j.user.email || '').toLowerCase()) { S.outbox = []; saveOutbox(); } } // máy dùng chung, người khác vào: không gửi việc dở của người trước dưới tên mình
       S.token = j.token; S.user = j.user; store('crm_token', j.token); if (j.user && j.user.email) store('crm_email', j.user.email);
-      start();
+      if (j.xc) { S.xc = { name: j.xc }; xcMem(S.xc); } // sang được đây nghĩa là có tài khoản ở cả 2 bên → hiện thanh chuyển ngay
+      start(); toast('Đã sang CRM Thực Dưỡng Lành ✓');
     }, function (e) { if (keep) { start(); setTimeout(function () { toast(e.message, true); }, 300); return; } renderLogin('email', '', e.message); }); // lỗi mà đang có phiên ở đây thì vẫn vào như cũ
   }
   /** Nút tài khoản (Quản trị, 17/11/2026): chữ cái đầu tên + ▾ → Cài đặt, Xem như, Hướng dẫn, Góp ý, Tải lại. Thanh trên chỉ còn 🔍 ✅ và nút này. */
@@ -1185,7 +1234,7 @@
         var w = window.open('', '_blank'); // mở tab ngay lúc bấm (trình duyệt không chặn), có địa chỉ thì chuyển tới
         b.disabled = true;
         api('as_open', { email: b.getAttribute('data-va') }).then(function (j) {
-          b.disabled = false; var url = (/thucduonglanh\.vn$/.test(location.hostname) && !DEMO ? j.url : location.origin) + '/#as=' + j.token; // 🧪 bản xem thử: ở lại địa chỉ demo // bản thử trên máy: mở cùng địa chỉ
+          b.disabled = false; var url = ((XB || /thucduonglanh\.vn$/.test(location.hostname)) && !DEMO ? j.url : location.origin) + '/#as=' + j.token; // 🧪 bản xem thử: ở lại địa chỉ demo // bản thử trên máy: mở cùng địa chỉ
           if (w) w.location.href = url; else location.href = url;
         }, function (e) { b.disabled = false; if (w) w.close(); toast(e.message, true); });
       };
@@ -3865,7 +3914,7 @@
       '<p class="hint" style="margin:10px 0 0">📦 <span id="noShip"></span> · <a href="#" id="noCopy">copy</a>' + (eo ? ' · Mã đơn <b>' + esc(eo.id) + '</b>' : '') + '</p></div>' +
       '<p class="err" id="noErr"></p></form>';
     var saved = false; // mở từ hộp chăm sóc: đóng form mà chưa lưu → quay lại hộp chăm sóc của khách đó
-    var m = modal(eo ? 'Sửa đơn ' + esc(eo.id) : lead ? 'Chốt đơn: ' + esc(lead.name || lead.phone || 'khách hỏi') : 'Lên đơn mới', body, '<button class="btn" data-close>Huỷ</button><button class="btn pri" id="noSave">Lưu đơn</button>', { onClose: function () { if (saved) return; if (opt.back) opt.back(); else if (route().id) render(); } }); // đóng không lưu → quay lại hộp đang xem trước đó (chăm sóc / hồ sơ khách / khách hỏi / đơn)
+    var m = modal((eo ? 'Sửa đơn ' + esc(eo.id) : lead ? 'Chốt đơn: ' + esc(lead.name || lead.phone || 'khách hỏi') : 'Lên đơn mới') + xcTag(), body, '<button class="btn" data-close>Huỷ</button><button class="btn pri" id="noSave">Lưu đơn</button>', { onClose: function () { if (saved) return; if (opt.back) opt.back(); else if (route().id) render(); } }); // đóng không lưu → quay lại hộp đang xem trước đó (chăm sóc / hồ sơ khách / khách hỏi / đơn)
     var form = $('#noForm', m), F = form.elements, items = $('#noItems', m), gifts = $('#noGifts', m), prov = F.province, ward = F.ward, totalEdited = !!eo, curC = c0 && !c0.isLead && !eo ? c0 : null;
     /* ---- 2 địa chỉ. Tự điền (theo chữ địa chỉ / theo bên kia) chỉ đè ô chưa tự tay chọn; xoá chữ địa chỉ → làm lại từ đầu */
     var OU = null, oP = null, oD = null, oW = null, touchN = !!(c0 && (c0.province || c0.ward)), touchO = false;
@@ -8470,7 +8519,7 @@
       '<label class="f"><span>Số tiền khách trả *</span><input type="text" id="ofcTot" inputmode="decimal" autocomplete="off" placeholder="vd 450000 hoặc 450k"></label><p class="hint" id="ofcHint"></p>' +
       '<div class="f"><span class="lbl">Khách trả bằng</span><div class="radios"><label><input type="radio" name="ofcPay" value="cash" checked><span>💵 Tiền mặt</span></label><label><input type="radio" name="ofcPay" value="bank"><span>🏦 Chuyển khoản</span></label></div></div>' +
       '<div class="row2c"><label class="f"><span>Ngày bán</span><input type="date" id="ofcDay" value="' + isoDate(Date.now()) + '" max="' + isoDate(Date.now()) + '"></label><label class="f"><span>Ghi chú <small class="muted">(không bắt buộc)</small></span><input type="text" id="ofcNote" autocomplete="off" placeholder="vd: khách quen của anh Sơn"></label></div><p class="err" id="ofcE"></p>';
-    var m = modal('🏢 Đơn bán tại văn phòng', body, '<button class="btn" data-close>Huỷ</button><button class="btn pri" id="ofcGo">💾 Lưu đơn</button>'), edited = false;
+    var m = modal('🏢 Đơn bán tại văn phòng' + xcTag(), body, '<button class="btn" data-close>Huỷ</button><button class="btn pri" id="ofcGo">💾 Lưu đơn</button>'), edited = false;
     var list = function () { return $$('.ofc-it', m).map(function (r) { var n = $('.iName', r).value.trim(), p = by[norm(n)], q = +$('.iQty', r).value || 0; return n && q > 0 ? { name: p ? p.name : n, variant: p ? p.variant : '', price: p ? p.price || 0 : 0, qty: q } : null; }).filter(Boolean); };
     var calc = function () { var L = list(), s = L.reduce(function (t, i) { return t + i.price * i.qty; }, 0); if (!edited) $('#ofcTot', m).value = s ? String(s) : ''; $('#ofcHint', m).textContent = s ? 'Giá niêm yết: ' + money(s) + (edited && moneyIn($('#ofcTot', m).value) !== s ? ' · đơn ghi theo số tiền khách trả' : '') : ''; };
     var wire = function (r) { $('.iName', r).oninput = calc; $('.iQty', r).oninput = calc; $('.rm', r).onclick = function () { if ($$('.ofc-it', m).length > 1) r.parentNode.removeChild(r); else $('.iName', r).value = ''; calc(); }; };
@@ -10050,7 +10099,7 @@
   }
   function viewIns() {
     if (!IN.d && !IN.err && !IN.busy) setTimeout(inFetch, 0);
-    if (!IN.tab) { try { IN.tab = localStorage.getItem('inTab') || 'tong'; } catch (e) { IN.tab = 'tong'; } }
+    if (!IN.tab) { try { IN.tab = LS.getItem('inTab') || 'tong'; } catch (e) { IN.tab = 'tong'; } }
     if (IN.tab === 'cai') IN.tab = 'dip'; // thẻ ⚙️ Cài đặt cũ (trước 18/11) đã tách thành 📅 Dịp & chuyện nóng + 📗 Tài liệu nền
     IN.tab = IN_OLD[IN.tab] || IN.tab;
     if (!IN_TABS.some(function (x) { return x[0] === IN.tab; })) IN.tab = 'tong';
@@ -11351,10 +11400,10 @@
     var t = e.target.closest('[data-in]'); if (!t || !IN.d && t.getAttribute('data-in') !== 'reload') return;
     var v = t.getAttribute('data-in').split('|'), a = v[0], bank = IN.d ? (IN.d.bank || []).slice() : [], i = Number(v[1]);
     if (a === 'reload') { IN.err = ''; IN.d = null; return render(); }
-    if (a === 'tab') { IN.tab = v[1]; if (v[2]) { IN.acc = IN.acc || {}; IN.acc[v[2]] = true; } try { localStorage.setItem('inTab', v[1]); } catch (er) {} return render(); }
+    if (a === 'tab') { IN.tab = v[1]; if (v[2]) { IN.acc = IN.acc || {}; IN.acc[v[2]] = true; } try { LS.setItem('inTab', v[1]); } catch (er) {} return render(); }
     if (a === 'vfocus') { var vf = $('#inVd'); if (vf) { vf.scrollIntoView({ behavior: 'smooth', block: 'start' }); var sg = $('#inVg'); if (sg) setTimeout(function () { sg.focus(); }, 400); } return; }
     if (/^g(ed|on|del)$/.test(a)) IN.gOpen = i;
-    if (a === 'vgo') { IN.tab = 'tao'; IN.vg = v[1]; try { localStorage.setItem('inTab', 'tao'); } catch (er) {} render(); var vd = $('#inVd'); if (vd) vd.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+    if (a === 'vgo') { IN.tab = 'tao'; IN.vg = v[1]; try { LS.setItem('inTab', 'tao'); } catch (er) {} render(); var vd = $('#inVd'); if (vd) vd.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     if (a === 'gnew') return inGroupForm(null);
     if (a === 'imp') return inImportForm();
     if (a === 'img') return inImgForm();
@@ -16216,7 +16265,7 @@
   }
   function openQcq() {
     var go = function (j) {
-      var last = ''; try { last = localStorage.getItem('qcqTab') || ''; } catch (e) { }
+      var last = ''; try { last = LS.getItem('qcqTab') || ''; } catch (e) { }
       if (j.tabs.indexOf(last) < 0) last = j.tabs[0] || '';
       var users = (S.d.users || []).filter(function (u) { return u.active !== false && u.recv; });
       var body = '<p class="hint" style="margin:0 0 8px">Khách nhắn page để lại số → <b>dán nguyên tin nhắn</b> vào ô dưới, CRM tự tách tên và số. Bấm <b>⚡ Giao ngay</b>: sale có Telegram trong vài giây, CRM tự ghi 1 dòng vào file số quảng cáo (không cần mở file).</p>' +
@@ -16232,7 +16281,7 @@
       $('#qcqTxt', m).addEventListener('input', function () { var p = qcqParse(this.value); if (p.phone) $('#qcqPhone', m).value = p.phone; if (p.name && !typed) $('#qcqName', m).value = p.name; qcqInfo(m); });
       $('#qcqName', m).addEventListener('input', function () { typed = true; });
       $('#qcqPhone', m).addEventListener('input', function () { qcqInfo(m); });
-      m.addEventListener('click', function (e) { var b = e.target.closest('[data-qtab]'); if (!b) return; tab = b.getAttribute('data-qtab'); $$('[data-qtab]', m).forEach(function (x) { x.classList.toggle('on', x === b); }); try { localStorage.setItem('qcqTab', tab); } catch (er) { } });
+      m.addEventListener('click', function (e) { var b = e.target.closest('[data-qtab]'); if (!b) return; tab = b.getAttribute('data-qtab'); $$('[data-qtab]', m).forEach(function (x) { x.classList.toggle('on', x === b); }); try { LS.setItem('qcqTab', tab); } catch (er) { } });
       setTimeout(function () { $('#qcqTxt', m).focus(); }, 50);
       $('#qcqGo', m).onclick = function () {
         var b = this, ph = $('#qcqPhone', m).value.replace(/\D/g, '');
@@ -16983,8 +17032,8 @@
   var JT_DEF = { svc: 'EXPRESS', pay: 'Người gửi cuối tháng trả phí', post: 'Không', part: 'Có', addr: 'old', pack: 7, note: '' };
   var JT_ST = [19, 20, 62, 19, 19, 19, 21, 19, 19, 19, 22, 22, 22, 22, 22, 23, 23, 21, 19]; // kiểu ô cột A–S của dòng đơn trong mẫu J&T
   function jtOn() { return !!CFG.jt_export; }
-  function jtCfg() { var c = {}; try { c = JSON.parse(localStorage.getItem('jt_cfg') || '{}') || {}; } catch (e) { c = {}; } var b = typeof CFG.jt_export === 'object' ? CFG.jt_export : {}, r = {}; Object.keys(JT_DEF).forEach(function (k) { r[k] = c[k] != null ? c[k] : b[k] != null ? b[k] : JT_DEF[k]; }); return r; }
-  function jtDone() { try { return JSON.parse(localStorage.getItem('jt_done') || '{}') || {}; } catch (e) { return {}; } }
+  function jtCfg() { var c = {}; try { c = JSON.parse(LS.getItem('jt_cfg') || '{}') || {}; } catch (e) { c = {}; } var b = typeof CFG.jt_export === 'object' ? CFG.jt_export : {}, r = {}; Object.keys(JT_DEF).forEach(function (k) { r[k] = c[k] != null ? c[k] : b[k] != null ? b[k] : JT_DEF[k]; }); return r; }
+  function jtDone() { try { return JSON.parse(LS.getItem('jt_done') || '{}') || {}; } catch (e) { return {}; } }
   /** Tổng kg hàng của đơn (cả quà). miss = có dòng không đọc được kg → người dùng gõ tay. */
   function jtKg(o) {
     var kg = 0, miss = false, L = parseItems(o.items);
@@ -17113,7 +17162,7 @@
       if (t.id === 'jtAll') { $$('[data-jtid]', m).forEach(function (x) { x.checked = t.checked; }); }
       else if (t.hasAttribute('data-jtc')) {
         var k = t.getAttribute('data-jtc'); c[k] = k === 'pack' ? Math.max(0, Math.min(50, +t.value || 0)) : t.value;
-        var mine = {}; Object.keys(JT_DEF).forEach(function (x) { mine[x] = c[x]; }); try { localStorage.setItem('jt_cfg', JSON.stringify(mine)); } catch (er) { /* máy chặn lưu: vẫn dùng cho lần này */ }
+        var mine = {}; Object.keys(JT_DEF).forEach(function (x) { mine[x] = c[x]; }); try { LS.setItem('jt_cfg', JSON.stringify(mine)); } catch (er) { /* máy chặn lưu: vẫn dùng cho lần này */ }
         if (k === 'pack') L.forEach(function (o) { var i = $('[data-jtkg="' + o.id.replace(/["\\]/g, '\\$&') + '"]', m); if (i && !i.dataset.hand) { W[o.id] = jtW(jtKg(o).kg, c); i.value = W[o.id] ? String(W[o.id]).replace('.', ',') : ''; reck(o); } });
       } else if (t.hasAttribute('data-jtkg')) { t.dataset.hand = '1'; var o1 = findOrder(t.getAttribute('data-jtkg')); W[o1.id] = Math.round((parseFloat(String(t.value).replace(',', '.')) || 0) * 10) / 10; reck(o1); }
       sync();
@@ -17130,7 +17179,7 @@
         var x = vnDate(Date.now()), nm = 'JT_nhap_don_' + x.y + '-' + pad(x.m) + '-' + pad(x.d) + '_' + pad(x.h) + 'h' + pad(x.mi) + '.xlsx';
         var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nm; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
         var D = jtDone(), t = Date.now(), cut = t - 60 * 864e5; C.forEach(function (o) { D[o.id] = t; }); Object.keys(D).forEach(function (k) { if (D[k] < cut) delete D[k]; });
-        try { localStorage.setItem('jt_done', JSON.stringify(D)); } catch (er) { /* bỏ qua */ }
+        try { LS.setItem('jt_done', JSON.stringify(D)); } catch (er) { /* bỏ qua */ }
         closeModal(); toast('Đã tải ' + nm + ' (' + C.length + ' đơn) ✓ Vào J&T → Nhập đơn hàng loạt → tải file này lên');
       }).catch(function (er) { b.disabled = false; sync(); toast(er.message, true); });
     };
@@ -18144,7 +18193,7 @@
   function usSessLine(email) {
     if (!USS.d) return '<p class="small muted usr-w usr-sess">🕒 Đang xem lần cuối vào CRM…</p>';
     var o = USS.d[String(email).toLowerCase()];
-    if (!o || !o.n) return '<p class="small usr-w usr-sess">⚪️ <b>Chưa đăng nhập</b> (hoặc đã quá 30 ngày không vào). Nhắc bạn vào ' + esc(location.host) + ', gõ email để nhận mã.</p>';
+    if (!o || !o.n) return '<p class="small usr-w usr-sess">⚪️ <b>Chưa đăng nhập</b> (hoặc đã quá 30 ngày không vào). Nhắc bạn vào ' + esc(XB ? roleHost('').replace('https://', '') : location.host) + ', gõ email để nhận mã.</p>';
     return '<p class="small usr-w usr-sess">' + (o.seen && Date.now() - o.seen < 3 * DAY ? '🟢' : '🟡') + ' Vào CRM lần cuối: <b>' + (o.seen ? esc(when(o.seen)) : 'chưa rõ (máy đăng nhập trước 16/11)') + '</b> · đang đăng nhập trên <b>' + o.n + ' máy</b>' + (o.dev.length ? ' (' + esc(o.dev.join(', ')) + ')' : '') +
       ' <button class="link" data-sesskill="' + esc(email) + '">Đăng xuất mọi máy</button></p>';
   }
@@ -19933,7 +19982,7 @@
         : '<p class="gv-p" style="margin:6px 0 0">Bạn chưa chọn việc trọng tâm. Bấm <b>⭐ Chọn việc trọng tâm</b> bên dưới, chọn 1–3 việc <b>quan trọng nhất</b> tuần này, mỗi việc có kết quả đếm được.</p>') + '</div>';
   }
   /* 22/11/2026 anh Sơn: "bạn nhỏ lớp 5 nhìn vào cũng hiểu" → 👉 1 việc nên làm bây giờ + nút ❓ Hướng dẫn (tự mở lần đầu, localStorage gv_seen) */
-  function gvLs(k, v) { try { if (v === undefined) return localStorage.getItem(k) || ''; localStorage.setItem(k, v); } catch (e) { } return ''; }
+  function gvLs(k, v) { try { if (v === undefined) return LS.getItem(k) || ''; LS.setItem(k, v); } catch (e) { } return ''; }
   /** 👉 Việc nên làm bây giờ: chọn đúng 1 việc gấp nhất của mình, kèm nút làm ngay. */
   function gvNow(D) {
     var me = D.me, open = D.tasks.filter(function (t) { return gvOpen(t) && gvMine(t); });

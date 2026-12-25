@@ -1,7 +1,7 @@
 // Kiểm ⇄ chuyển qua lại 2 CRM (api/src/xcrm.js, 16/12/2026). Giả 2 máy chủ A (Thực Dưỡng Lành) và B (Việt An), mỗi bên 1 D1 (sqlite trong bộ nhớ). Chạy: node scripts/test-xcrm.mjs
 import assert from 'node:assert';
 import { DatabaseSync } from 'node:sqlite';
-import { xcCheck, xcHas, xcPeer, xcGo, xcIn } from '../api/src/xcrm.js';
+import { xcCheck, xcHas, xcPeer, xcGo, xcIn, xcOrigin } from '../api/src/xcrm.js';
 
 function d1() { // giả D1: prepare().bind().first/run/all
   const db = new DatabaseSync(':memory:');
@@ -27,7 +27,7 @@ p = await xcPeer(A.x, onlyA); assert.ok(!p.name, 'Mai không có tài khoản b�
 assert.equal(A.x.db.raw.prepare("SELECT v FROM kv WHERE k = 'xch_mai@x.vn'").get().v, '0');
 // 2. bấm nút → sang B đăng nhập sẵn
 let g = await xcGo(A.x, both); const t = g.url.split('#xc=')[1]; assert.match(t, /^[a-f0-9]{64}$/);
-let r = await B.api({ action: 'xc_in', t }); assert.ok(r.ok, r.error); assert.equal(r.user.email, 'thu@x.vn'); assert.ok(r.token);
+let r = await B.api({ action: 'xc_in', t }); assert.ok(r.ok, r.error); assert.equal(r.user.email, 'thu@x.vn'); assert.ok(r.token); assert.equal(r.xc, 'CRM B', 'xc_in trả tên bên vừa rời');
 // 3. vé dùng 1 lần
 r = await B.api({ action: 'xc_in', t }); assert.ok(!r.ok);
 // 4. vé bịa / vé kiểu 'p' không đăng nhập được
@@ -50,4 +50,9 @@ const E0 = server('E', '', {}); assert.ok(!(await xcGo(E0.x, both)).ok);
 // 9. bên kia không trả lời → không có nút, không nhớ
 globalThis.fetch = async () => { throw new Error('down'); };
 const F = server('F', 'https://api.B/api', {}); assert.ok(!(await xcPeer(F.x, both)).name); assert.ok(!F.x.db.raw.prepare("SELECT v FROM kv WHERE k = 'xch_thu@x.vn'").get());
-console.log('✅ xcrm: nút chỉ cho người có cả 2 bên, vé 1 lần, hết hạn, giữ phiên cũ, tắt khi xem như / demo');
+// 10. tên miền CRM bên kia được gọi máy chủ này; web bán hàng, tên miền giả, http thì không
+const O = (o, env = { PARTNER_API: 'https://api.vietanbio.vn/api', PARTNER_URL: 'https://crm.vietanbio.vn' }) => xcOrigin(env, o);
+for (const o of ['https://crm.vietanbio.vn', 'https://quantri.vietanbio.vn', 'https://kho.vietanbio.vn', 'https://ketoan.vietanbio.vn', 'https://kinhdoanh.vietanbio.vn']) assert.ok(O(o), o);
+for (const o of ['', null, 'https://vietanbio.vn', 'https://www.vietanbio.vn', 'http://crm.vietanbio.vn', 'https://crm.vietanbio.vn.evil.com', 'https://crm.evilvietanbio.vn', 'https://crm.vietanbio.vn:8443', 'https://xcrm.vietanbio.vn', 'https://crm.x.vietanbio.vn']) assert.ok(!O(o), String(o));
+assert.ok(!O('https://crm.vietanbio.vn', {})); assert.ok(!O('https://crm.vietanbio.vn', { PARTNER_API: 'a', PARTNER_URL: 'https://crm.vietanbio.vn', DEMO: '1' })); assert.ok(!xcOrigin(null, 'https://crm.vietanbio.vn'));
+console.log('✅ xcrm: nút chỉ cho người có cả 2 bên, vé 1 lần, hết hạn, giữ phiên cũ, tắt khi xem như / demo, chỉ nhận tên miền CRM bên kia');

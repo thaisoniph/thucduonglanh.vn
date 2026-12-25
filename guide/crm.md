@@ -36,7 +36,11 @@ Mã chỉ dùng được trong 10 phút. Vào được rồi thì **ngày nào b
 
 > **Anh Sơn xem được màn hình CRM của bạn** (nút 👁 Xem như) để hướng dẫn, sửa chỗ khó dùng mà không cần xin mã email của bạn. Lúc đó anh chỉ **xem**, không lưu hay gửi được gì dưới tên bạn, và mỗi lần xem đều ghi vào Nhật ký.
 
-> **Làm ở cả 2 công ty?** Thanh trên có nút **⇄** kèm tên CRM bên kia. Bấm là sang bên kia, đã đăng nhập sẵn, không phải nhập mã email. Chỉ người có tài khoản ở cả 2 bên mới thấy nút này.
+> **Làm ở cả 2 công ty?** Trên điện thoại, ngay dưới thanh trên có 2 ô **Thực Dưỡng Lành | Việt An**. **Ô tô màu là công ty bạn đang ở.** Bấm ô còn lại là sang bên kia ngay trong ứng dụng, đã đăng nhập sẵn, không phải nhập mã email. Máy tính thì bấm nút **⇄** ở thanh trên.
+>
+> **Trước khi lưu đơn:** nhìn nhãn màu cạnh chữ **Lên đơn mới** để biết đơn ghi vào công ty nào. Đóng ứng dụng rồi mở lại thì luôn về công ty của biểu tượng bạn bấm.
+>
+> Chỉ người có tài khoản ở cả 2 bên mới thấy 2 ô này.
 
 > **Mất điện thoại, hoặc nghi người khác dùng tài khoản của bạn?** Báo anh Sơn ngay. Anh bấm **Đăng xuất mọi máy** ở dòng của bạn (Cài đặt → Nhân sự), mọi máy đang vào bằng email của bạn sẽ bị thoát ra.
 

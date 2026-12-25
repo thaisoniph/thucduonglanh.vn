@@ -4449,13 +4449,63 @@ def crm_gifts():
 
 
 def build_crm():
-    """CRM cho nhân sự tại crm.thucduonglanh.vn: trang tĩnh trong crm/, dữ liệu lấy qua Apps Script. Ra thư mục dist-crm/."""
+    """CRM cho nhân sự tại crm.thucduonglanh.vn (thư mục dist-crm/) + bản CRM của công ty bên kia đặt sẵn trong thư mục con cùng tên miền."""
     sys.path.insert(0, str(ROOT / "scripts"))
     import brand as brandlib  # 🏢 mỗi công ty 1 tệp brands/<key>.json (CRM_BRAND=vietan python3 build.py → dist-crm-vietan/), mặc định tdl không đổi gì
-    B = brandlib.load()
-    src, out = ROOT / "crm", ROOT / ("dist-crm" if B["key"] == "tdl" else "dist-crm-" + B["key"])
-    if not src.exists():
+    if not (ROOT / "crm").exists():
         return
+    B = brandlib.load()
+    out = ROOT / ("dist-crm" if B["key"] == "tdl" else "dist-crm-" + B["key"])
+    build_crm_one(brandlib, B, out)
+    if not B.get("xc"):
+        return
+    # ⇄ Chuyển CRM ngay trong ứng dụng (25/12/2026, anh Sơn): iPhone không mở được ứng dụng web khác, link khác tên miền thì bật khung trình duyệt
+    # → đặt nguyên bản CRM bên kia ở /viet-an/ (trên thucduonglanh.vn) và /thuc-duong-lanh/ (trên vietanbio.vn). Nó vẫn gọi máy chủ của công ty nó, dữ liệu trên máy tách riêng (XB trong crm/app.js).
+    P = brandlib.load(B["xc"])
+    d = P["xc_dir"]
+    sub = out / d
+    build_crm_one(brandlib, P, sub, nested=True)
+    crm_rebase(sub, d)
+    first = B["key"] == "tdl"  # thanh 2 ô luôn xếp Thực Dưỡng Lành trước, ở cả 2 bên
+    for f, xc in ((out / "crm-data.js", {"path": d, "name": P["name"], "first": first}), (sub / "crm-data.js", {"path": "", "name": B["name"], "first": not first})):
+        f.write_text(f.read_text("utf-8") + "window.CRM_XC=" + json.dumps(xc, ensure_ascii=False) + ";\n", "utf-8")
+    # Trang được gọi thêm đúng máy chủ + ảnh của công ty bên kia, không mở gì khác (vẫn không cho đặt trang này vào khung của trang khác)
+    dom, h = P.get("domain") or "thucduonglanh.vn", (out / "_headers").read_text("utf-8")
+    for a, b in (("connect-src 'self'", f"connect-src 'self' https://api.{dom}"), ("img-src 'self' data:", f"img-src 'self' data: https://{dom} https://api.{dom}")):
+        if h.count(a) != 1:
+            raise SystemExit("❌ _headers của CRM đổi dạng, không thêm được máy chủ bên kia: " + a)
+        h = h.replace(a, b)
+    h += f"/{d}/\n  Cache-Control: no-cache\n/{d}/index.html\n  Cache-Control: no-cache\n/{d}/crm-data.js\n  Cache-Control: no-cache\n" \
+         f"/{d}/qrcode.js\n  Cache-Control: public, max-age=86400\n/{d}/app.js\n  Cache-Control: public, max-age=31536000, immutable\n/{d}/app.css\n  Cache-Control: public, max-age=31536000, immutable\n"
+    (out / "_headers").write_text(h, "utf-8")
+    print(f"⇄ Đã đặt CRM {P['name']} vào {sub}")
+
+
+def crm_rebase(d, base):
+    """Đổi link gốc (/app.js, /huong-dan/…, href="/") trong bản CRM đặt ở thư mục con thành /<base>/…; chỉ đổi đường dẫn tới tệp / thư mục có thật trong bản đó."""
+    names = sorted((p.name for p in d.iterdir()), key=len, reverse=True)
+    pat = re.compile(r"""(?<=["'(=])/(?=(?:%s)(?:["'?#/)]|$))""" % "|".join(re.escape(n) for n in names), re.M)
+    home = re.compile(r"""(href=\\?["'])/(?=["'#?])""")
+    for f in d.rglob("*"):
+        if f.is_file() and f.suffix in {".html", ".js", ".css", ".json"}:
+            s = f.read_text("utf-8")
+            t = pat.sub(f"/{base}/", s)
+            if "huong-dan" in f.parts:  # trang hướng dẫn: link "/" = mở CRM. app.js thì "/" là CRM gốc của ứng dụng (nút về bên kia), giữ nguyên
+                t = home.sub(rf"\g<1>/{base}/", t)
+            if t != s:
+                f.write_text(t, "utf-8")
+    left = [f"{f.relative_to(d)}: {m.group(0)}" for f in d.rglob("*") if f.is_file() and f.suffix in {".html", ".js", ".css"}
+            for m in re.finditer(r"""["'(]/(?:%s)\b""" % "|".join(re.escape(n) for n in names), f.read_text("utf-8"))]
+    if left:
+        raise SystemExit("❌ CRM đặt trong thư mục con còn link về gốc: " + "; ".join(left[:5]))
+    ver = hashlib.md5((d / "app.js").read_bytes() + (d / "app.css").read_bytes()).hexdigest()[:8]
+    ix = d / "index.html"
+    ix.write_text(re.sub(r"\?v=[0-9a-f]{8}", "?v=" + ver, ix.read_text("utf-8")), "utf-8")
+
+
+def build_crm_one(brandlib, B, out, nested=False):
+    """1 bản CRM của công ty B ra thư mục out. nested = bản đặt trong thư mục con của CRM công ty kia (không có manifest, _headers, robots riêng)."""
+    src = ROOT / "crm"
     # Trùng tên hàm trong app.js → hàm sau đè hàm trước, cả tab hỏng (10/10/2026: webSrc làm tab Đơn hàng không mở được)
     names = re.findall(r"^  function ([A-Za-z0-9_$]+)\(", (src / "app.js").read_text("utf-8"), re.M)
     dup = sorted({n for n in names if names.count(n) > 1})
@@ -4515,6 +4565,31 @@ def build_crm():
     cfg.update(B.get("cfg") or {})
     (out / "crm-data.js").write_text("window.CRM_CONFIG=" + json.dumps(cfg, ensure_ascii=False) + ";\n" +
                                      ("window.CRM_BRAND=" + json.dumps({"key": B["key"], "name": B["name"], "off": B["off"]}, ensure_ascii=False) + ";\n" if B["key"] != "tdl" else ""), "utf-8")
+    if not nested:
+        crm_shell_files(out)
+    build_guide(out / "huong-dan")
+    if nested:  # không cài riêng được từ thư mục con: biểu tượng ngoài màn hình luôn là ứng dụng của tên miền
+        ix = out / "index.html"
+        ix.write_text(ix.read_text("utf-8").replace('<link rel="manifest" href="/manifest.webmanifest">\n', ""), "utf-8")
+    if B["key"] != "tdl":  # bản công ty khác: thay chữ thương hiệu, màu, logo trên toàn bộ bản build (mã nguồn giữ nguyên)
+        brandlib.apply_tree(out, B)
+        if B.get("css"):
+            (out / "app.css").write_text((out / "app.css").read_text("utf-8") + B["css"], "utf-8")
+        if B.get("theme"):
+            for f in [out / "index.html"] + list(out.glob("*.webmanifest")):
+                f.write_text(f.read_text("utf-8").replace("#1f5f3a", B["theme"]).replace("#24805B", B["theme"]), "utf-8")
+        bd = ROOT / "brands" / B["key"]
+        miss = [f for f in ("logo.webp", "icon-32.png", "icon-180.png", "icon-512.png") if not (bd / f).exists()]
+        for f in ("logo.webp", "icon-32.png", "icon-180.png", "icon-512.png"):
+            if f not in miss:
+                shutil.copy(bd / f, out / f)
+        if miss:
+            print("⚠️  " + B["name"] + ": chưa có " + ", ".join(miss) + " trong brands/" + B["key"] + "/ → tạm dùng logo Thực Dưỡng Lành")
+    print(f"Đã tạo CRM vào {out}")
+
+
+def crm_shell_files(out):
+    """Tệp chỉ có ở gốc tên miền: manifest (tên + biểu tượng ngoài màn hình), robots.txt, _headers."""
     (out / "manifest.webmanifest").write_text(json.dumps({
         "name": "CRM Thực Dưỡng Lành", "short_name": "CRM TDL", "start_url": "/", "display": "standalone",
         "background_color": "#f5f4ef", "theme_color": "#24805B",
@@ -4534,22 +4609,6 @@ def build_crm():
         "/\n  Cache-Control: no-cache\n/index.html\n  Cache-Control: no-cache\n/crm-data.js\n  Cache-Control: no-cache\n"
         "/qrcode.js\n  Cache-Control: public, max-age=86400\n"
         "/app.js\n  Cache-Control: public, max-age=31536000, immutable\n/app.css\n  Cache-Control: public, max-age=31536000, immutable\n", "utf-8")
-    build_guide(out / "huong-dan")
-    if B["key"] != "tdl":  # bản công ty khác: thay chữ thương hiệu, màu, logo trên toàn bộ bản build (mã nguồn giữ nguyên)
-        brandlib.apply_tree(out, B)
-        if B.get("css"):
-            (out / "app.css").write_text((out / "app.css").read_text("utf-8") + B["css"], "utf-8")
-        if B.get("theme"):
-            for f in [out / "index.html"] + list(out.glob("*.webmanifest")):
-                f.write_text(f.read_text("utf-8").replace("#1f5f3a", B["theme"]).replace("#24805B", B["theme"]), "utf-8")
-        bd = ROOT / "brands" / B["key"]
-        miss = [f for f in ("logo.webp", "icon-32.png", "icon-180.png", "icon-512.png") if not (bd / f).exists()]
-        for f in ("logo.webp", "icon-32.png", "icon-180.png", "icon-512.png"):
-            if f not in miss:
-                shutil.copy(bd / f, out / f)
-        if miss:
-            print("⚠️  " + B["name"] + ": chưa có " + ", ".join(miss) + " trong brands/" + B["key"] + "/ → tạm dùng logo Thực Dưỡng Lành")
-    print(f"Đã tạo CRM vào {out}")
 
 
 def _slug_vi(value, separator="-"):
