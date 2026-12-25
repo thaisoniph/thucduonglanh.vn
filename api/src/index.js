@@ -7,7 +7,7 @@ import { pmRoute } from './phongai.js';
 import { crmApi, crmUsers, saveOrder, addLead, telegramUser, vtpWebhook, ensureSchema, adminByToken, userByToken, mainPhone } from './crm.js';
 import { driveVideo } from './score.js';
 import { canIns } from './insight.js';
-import { telegram, sendMail, tgConf, bridge } from './google.js';
+import { telegram, bridge } from './google.js';
 import { SYNC, DUPS } from './sync.js';
 import { migrate } from './migrate.js';
 import { demoGuard, demoDaily } from './demo.js'; // 🧪 bản xem thử demo.thucduonglanh.vn (env.DEMO)
@@ -180,11 +180,10 @@ async function website(x, data) {
     if (isEb && data.mk) x.later(mkSave(x, data.phone, data.pos || book).catch(e => console.error('mkSave', e.message))); // 📇 khách tích ô đồng ý nhận tin → tệp nhắc lại (nhaclai.js)
     if (isEb) x.later(zbotLead(x, { phone: data.phone, name: data.name, lead: ld && ld.id, what: book, announce: !data.again })); // đang trong nhóm Zalo → trợ lý chúc mừng
     const cmsg = isEb ? (data.again ? '🎁 <b>NHẬN THÊM EBOOK</b> (khách đã đăng ký trước) – ' : '🎁 <b>ĐĂNG KÝ EBOOK</b> – ') + esc(book) + '\n👤 ' + esc(data.name) + ' – <b>' + esc(data.phone) + '</b>' + (concern ? '\n🩺 Quan tâm: ' + esc(concern) : '') + (ctx ? '\n' + esc(ctx) : '') + (ask ? '\n💬 ' + esc(ask) : '') + '\n📍 Nguồn: ' + esc(data.source || '') + (data.pos ? ' · bấm từ web: ' + esc(data.pos) : '') + '\n👉 Kết bạn Zalo, mời vào nhóm Sống khỏe'
-      : '✉️ <b>LIÊN HỆ MỚI</b>\n👤 ' + esc(data.name) + ' – <b>' + esc(data.phone) + '</b>\n\n' + esc(data.message);
+      : '✉️ <b>LIÊN HỆ MỚI</b>\n👤 ' + esc(data.name) + ' – <b>' + esc(data.phone) + '</b>' + (data.email ? ' – ' + esc(data.email) : '') + '\n\n' + esc(String(data.message || '').slice(0, 3000));
     x.later((async () => {
       await telegram(x.env, cmsg + (ld && ld.owner ? '\n\n👤 Giao cho: ' + esc(ld.owner) : '\n\n⚠️ Chưa có người phụ trách – vào CRM để giao'));
       if (ld && ld.owner) await telegramUser(x, ld.owner, cmsg + '\n\n👉 Khách tiềm năng mới của bạn: ' + CRM_URL + '/#tiem-nang');
-      const c = await tgConf(x.env); if (c.notify && !isEb) await sendMail(x.env, { to: c.notify, subject: '✉️ Liên hệ mới từ website – ' + data.name, body: data.message + '\n\n' + data.name + ' – ' + data.phone + (data.email ? ' – ' + data.email : '') });
     })());
     return { ok: true };
   }

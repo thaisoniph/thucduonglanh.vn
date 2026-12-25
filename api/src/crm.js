@@ -1521,11 +1521,7 @@ export async function saveOrder(x, data, opt) {
   if (atNote) await run(x.db, "UPDATE orders SET note = CASE WHEN coalesce(note, '') = '' THEN ? ELSE note || ' · ' || ? END WHERE id = ? AND phone = ?", atNote, atNote, String(data.id || ''), phone);
   if (!manual && seller) await wbSafe(() => wbWebOrder(x, seller, data.id)); // 25/11/2026: đơn web → file lên đơn của người bán
   const notify = async () => {
-    const tg = await tgConf(x.env);
-    if (!manual && tg.notify) await sendMail(x.env, { to: tg.notify, subject: '🛒 Đơn hàng mới ' + data.id + ' – ' + c.name + ' – ' + fmt(data.total),
-      body: 'Mã đơn: ' + data.id + '\nKhách: ' + c.name + ' – ' + c.phone + (c.email ? ' – ' + c.email : '') + '\nĐịa chỉ: ' + c.address + ', ' + c.district + ', ' + c.province + '\n\n' + items +
-        '\n\nTạm tính: ' + fmt(data.subtotal) + '\nPhí ship: ' + fmt(data.shipping) + '\nTổng: ' + fmt(data.total) + '\nThanh toán: ' + pay + (c.note ? '\nGhi chú: ' + c.note : '') + '\nNguồn: ' + (data.source || '') + '\n\nXem đơn: ' + CRM_URL + '/#don-hang' }).catch(() => {});
-    let omsg = (manual ? '📝 <b>ĐƠN NHẬP TAY ' + esc(data.id) + '</b> – bởi ' + esc(opt.by) : '🛒 <b>ĐƠN HÀNG MỚI ' + esc(data.id) + '</b>') + '\n👤 ' + esc(c.name) + ' – <b>' + esc(c.phone) + '</b>' +
+    let omsg = (manual ? '📝 <b>ĐƠN NHẬP TAY ' + esc(data.id) + '</b> – bởi ' + esc(opt.by) : '🛒 <b>ĐƠN HÀNG MỚI ' + esc(data.id) + '</b>') + '\n👤 ' + esc(c.name) + ' – <b>' + esc(c.phone) + '</b>' + (c.email ? ' – ' + esc(c.email) : '') +
       '\n📍 ' + esc([c.address, c.district, c.province].filter(Boolean).join(', ')) + '\n\n' + esc(items) + '\n\n💰 <b>Tổng: ' + fmt(data.total) + '</b> (ship ' + fmt(data.shipping) + ') – ' + pay +
       (c.note ? '\n📝 ' + esc(c.note) : '') + (data.source ? '\n🔗 Nguồn: ' + esc(data.source) : '');
     if (atNote) omsg += '\n' + esc(atNote);

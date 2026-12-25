@@ -53,7 +53,7 @@ Nếu CRM web (`crm/`) cần Apps Script bản mới mới chạy được thì 
 
 ## Đơn hàng & CRM
 - Sheet "Đơn hàng website Thực Dưỡng Lành": từ 12/10/2026 chỉ còn "📖 Hướng dẫn" + các tab "CRM · …" (bản sao từ D1, 6 tiếng/lần, sửa trên Sheet không có tác dụng). Dữ liệu thật nằm ở D1.
-- Báo đơn qua email và Telegram (bot @thucduonglanh_donhang_bot, nhóm "Đơn hàng Thực Dưỡng Lành"). Tin "CSKH hôm nay" gửi lúc 8h sáng. **Không bật webhook cho bot này** (nút Kết nối Telegram đọc tin bằng getUpdates).
+- Báo đơn, liên hệ web, hồ sơ ứng tuyển chỉ qua Telegram, không gửi email (25/12/2026, anh Sơn ít đọc email) (bot @thucduonglanh_donhang_bot, nhóm "Đơn hàng Thực Dưỡng Lành"). Tin "CSKH hôm nay" gửi lúc 8h sáng. **Không bật webhook cho bot này** (nút Kết nối Telegram đọc tin bằng getUpdates).
 - ✅ Việc tuần (14–15/11/2026: 3 việc trọng tâm, nhịp T3 9h · T5 21h · CN 21h, minh chứng, báo cáo họp thứ Hai, Notion song song một chiều): bot Telegram RIÊNG, webhook `/gv/tg/<secret>`, code `api/src/giaoviec.js`, tab CRM `giao-viec`, áp dụng mọi nhân sự (HUONG-DAN.md mục 6, "Giao việc qua Telegram"). Thử: `node scripts/test-giaoviec.mjs`.
 - CRM: đăng nhập bằng mã email; quyền lấy từ bảng `users` trong D1, sửa ở CRM → Cài đặt (thaisoniph@gmail.com luôn là Quản trị).
 - 🧭 Gom theo việc, giai đoạn 1 (anh Sơn duyệt 20/12/2026): menu Quản trị 4 mục Tổng quan · Tiền & hàng · Marketing & AI · Đội (`SX_CEO`, `sxList`, `sxNav`, `sxStrip` trong `crm/app.js`); đầu mỗi tab có dải chuyển nhanh sang tab cùng mục; 6 màn trợ lý AI (`AI_VIEWS`) là 1 mục 🤖 Trợ lý AI cho mọi vai trò; ô ✨ hỏi số liệu ở đầu Tổng quan (`dashAskBar`). Chỉ đổi menu, link `#ten-tab` cũ vẫn mở được; CRM Việt An (`BR_OFF`) và menu sale không đổi. Giai đoạn 2–3 (sale, gộp Khách) chờ anh duyệt riêng.
@@ -125,7 +125,7 @@ Chủ dự án: anh Sơn (thaisoniph@gmail.com). Trả lời bằng tiếng Vi�
 
 ## Đơn hàng & CRM
 - Sheet "Đơn hàng website Thực Dưỡng Lành" có các tab Đơn hàng, Khách hàng, Chu kỳ dùng, Mẫu tin nhắn CSKH, Liên hệ.
-- Báo đơn qua email và Telegram (bot @thucduonglanh_donhang_bot, nhóm "Đơn hàng Thực Dưỡng Lành"). Tin "CSKH hôm nay" gửi lúc 8h sáng.
+- Báo đơn, liên hệ web, hồ sơ ứng tuyển chỉ qua Telegram, không gửi email (25/12/2026, anh Sơn ít đọc email) (bot @thucduonglanh_donhang_bot, nhóm "Đơn hàng Thực Dưỡng Lành"). Tin "CSKH hôm nay" gửi lúc 8h sáng.
 - CRM web cho nhân sự: `website/crm/` → crm.thucduonglanh.vn (Cloudflare Pages project `thucduonglanh-crm`). Cùng CRM đó còn có địa chỉ theo vai trò (10/11/2026): quantri. (Quản trị), mkt. (Marketing), kho. (Kho), ketoan. (Kế toán) – bảng `HOSTS` trong `crm/app.js`, workflow deploy-crm.yml tự gắn tên miền. Đăng nhập bằng mã email; quyền lấy từ tab "Nhân sự CRM" trong Sheet (thaisoniph@gmail.com luôn là Quản trị). Thao tác ghi vào tab "Nhật ký CSKH".
 - CRM tab Marketing tự tính ngân sách quảng cáo tối đa (tiền khách mới cần × % chi phí marketing tối đa) và giá trần 1 số điện thoại (đơn đầu × tỷ lệ chốt × %), cảnh báo khi vượt (16/12/2026, `api/src/mkcap.js`).
 - Phí ship 30.000đ, miễn phí từ 500.000đ. Chuyển khoản qua QR VCB. Hotline/Zalo: 0966 326 522.

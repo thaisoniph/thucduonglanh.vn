@@ -3,7 +3,7 @@
 // 23/10/2026: chấm mức phù hợp theo bộ câu hỏi apply-quiz.js (đọc kỹ / tình huống / tự đánh giá / điều kiện) → cột score, quiz.
 import { esc, all, run, normPhone, fmtDate } from './lib.js';
 import QUIZ from './apply-quiz.js';
-import { telegramTo, telegram, sendMail, tgConf } from './google.js';
+import { telegramTo, telegram, tgConf } from './google.js';
 import { crmUsers } from './crm.js';
 import { hrAfterApply } from './hr.js'; // 🧑‍💼 tuyển dụng (15/11/2026): giữ file CV cho AI đọc, mã link trả lời của ứng viên
 
@@ -76,19 +76,14 @@ export async function apply(x, d) {
   const head = (fit.score >= 80 ? '🌟' : '🧑‍💼') + ' <b>ỨNG TUYỂN: ' + esc(a.job) + '</b>\n👤 ' + esc(a.name) + (a.birth ? ' (' + esc(a.birth) + ')' : '') + ' – <b>' + esc(a.phone) + '</b>\n✉️ ' + esc(a.email)
     + '\n\n🎯 <b>Mức phù hợp: ' + fit.score + '% – ' + fit.level + '</b>\n' + esc(fit.detail) + fit.flags.map(f => '\n⚠️ ' + esc(f)).join('') + '\n'
     + line('📍 Nơi ở', a.area) + line('💼 Kinh nghiệm', a.exp) + line('💰 Mong muốn', a.salary) + line('📅 Bắt đầu', a.start) + line('🔗 CV', a.cv_link) + (file ? '\n📎 File CV gửi ngay dưới' : '') + line('📣 Biết tin từ', a.heard);
-  const qa = QS.filter(([k]) => ans[k]).map(([k, q]) => '\n\n<b>' + q + '</b>\n' + esc(ans[k].slice(0, 600))).join('');
-  const msg = (head + qa).slice(0, 3900) + '\n\n👉 Gọi / nhắn Zalo cho ứng viên trong 2 ngày làm việc. AI sẽ đọc CV và báo điểm trong khoảng 10 phút.\nhttps://hr.thucduonglanh.vn/#tuyen-dung';
+  // 25/12/2026 bỏ email: Telegram là bản báo duy nhất → gửi đủ câu trả lời, chia tin theo từng câu (cắt giữa thẻ <b> là Telegram bỏ cả tin)
+  const msgs = [head];
+  for (const [k, q] of QS) { if (!ans[k]) continue; const b = '\n\n<b>' + q + '</b>\n' + esc(ans[k].slice(0, esc(ans[k]).length > 3500 ? 700 : 2000)); if (msgs[msgs.length - 1].length + b.length > 3800) msgs.push(b.trim()); else msgs[msgs.length - 1] += b; }
+  msgs[msgs.length - 1] += '\n\n👉 Gọi / nhắn Zalo cho ứng viên trong 2 ngày làm việc. AI sẽ đọc CV và báo điểm trong khoảng 10 phút.\nhttps://hr.thucduonglanh.vn/#tuyen-dung';
   x.later((async () => {
     const admins = (await crmUsers(x)).filter(u => u.active && u.role === 'Quản trị' && u.tg);
-    for (const u of admins) { await telegramTo(x.env, u.tg, msg); if (file) await telegramFile(x.env, u.tg, file.b64, file.name, 'CV ' + a.name + ' – ' + a.job); }
-    if (!admins.length) await telegram(x.env, '🧑‍💼 Có hồ sơ ứng tuyển mới (' + esc(a.job) + '). Chi tiết đã gửi email cho Quản trị.');
-    const c = await tgConf(x.env);
-    if (c.notify) await sendMail(x.env, { to: c.notify, subject: '🧑‍💼 Ứng tuyển ' + a.job + ' – ' + a.name + ' (' + fit.score + '% phù hợp)', body: [
-      'Mức phù hợp: ' + fit.score + '% – ' + fit.level.replace(/^\S+ /, '') + ' (' + fit.detail + ')', ...fit.flags.map(f => '⚠️ ' + f), '',
-      'Vị trí: ' + a.job, 'Họ tên: ' + a.name + (a.birth ? ' (' + a.birth + ')' : ''), 'Điện thoại: ' + a.phone, 'Email: ' + a.email,
-      'Nơi ở: ' + a.area, 'Kinh nghiệm: ' + a.exp, 'Thu nhập mong muốn: ' + a.salary, 'Có thể bắt đầu: ' + a.start,
-      'Link CV: ' + (a.cv_link || '–') + (file ? '\nFile CV: ' + file.name + ' (đã gửi Telegram cho Quản trị)' : ''), 'Biết tin từ: ' + a.heard,
-      ...QS.map(([k, q]) => '\n' + q + ':\n' + (ans[k] || '–')), '\nGửi lúc ' + fmtDate(now, 'HH:mm dd/MM/yyyy') + ' từ congsu.thucduonglanh.vn'].join('\n') });
+    for (const u of admins) { for (const m of msgs) await telegramTo(x.env, u.tg, m); if (file) await telegramFile(x.env, u.tg, file.b64, file.name, 'CV ' + a.name + ' – ' + a.job); }
+    if (!admins.length) await telegram(x.env, '🧑‍💼 Có hồ sơ ứng tuyển mới (' + esc(a.job) + '). Xem ở https://hr.thucduonglanh.vn/#tuyen-dung');
   })());
   return { ok: true };
 }

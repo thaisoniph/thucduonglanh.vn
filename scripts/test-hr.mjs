@@ -299,5 +299,13 @@ tg.length = 0; await SN.snhTick(x, 1); ok(!tg.length, 'Cùng ngày không báo l
 
 L = await H.crmHr(x, son, { op: 'del', id: r.id }, log); ok(L.rows.length === 0 && !(await DB.prepare('SELECT 1 FROM hr_cv').bind().first()), 'Quản trị xoá hồ sơ + file CV');
 
+// hồ sơ trả lời rất dài: không email, Telegram nhận đủ chữ, mỗi tin dưới hạn 4096
+await DB.prepare("UPDATE users SET tg = '100' WHERE email = ?").bind(son.email).run(); x._users = null;
+tg.length = 0; const dai = k => k + ' ' + 'chữ thường dài & '.repeat(100) + 'HET' + k;
+await AP.apply(x, { job: 'Sale', name: 'Lê Dài', phone: '0987654321', email: 'dai@example.com', consent: 1, why: dai('why'), hard: dai('hard'), rules: dai('rules'), ai: dai('ai'), life: '<'.repeat(2000) });
+await flush();
+ok(!(await DB.prepare("SELECT v FROM kv WHERE k LIKE 'mock_mail_%'").bind().all()).results.some(r => JSON.parse(r.v).to === 'notify@x.vn'), 'Không còn email báo tin nội bộ');
+ok(tg.every(t => t.length <= 4096 + 8) && ['why', 'hard', 'rules', 'ai'].every(k => tg.join('').includes('HET' + k)), 'Telegram nhận đủ câu trả lời dài, mỗi tin trong hạn');
+
 origLog(bad ? '\n❌ ' + bad + ' bước lỗi' : '\n✅ Tất cả đều đúng');
 process.exit(bad ? 1 : 0);
