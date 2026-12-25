@@ -62,7 +62,7 @@ Nếu CRM web (`crm/`) cần Apps Script bản mới mới chạy được thì 
 
 ## Đo lường
 - GA4 G-X40P3S7FZ8, Clarity yoto1kqbmx và Meta Pixel 2205980853628210 (BM Thucduonglanh1, thay mã cũ 28/10/2026) chỉ tải sau khi khách đồng ý cookie (Luật BVDLCN 91/2025, hiệu lực 01/01/2026). Không bỏ thông báo cookie (anh Sơn chọn 15/10/2026, xem HUONG-DAN.md mục 5).
-- Đếm tổng lượt truy cập không cần đồng ý: Cloudflare Web Analytics (không cookie). 📈 7 ngày qua so 7 ngày trước (24/12/2026): `api/src/webtuan.js` (chép y hệt ở repo dinhminhthaison.com `worker/webtuan.js`), `cfweb.js cfWeek` (kv `cfwk`, 1 tiếng) → ô đầu khối 🌐 Website (`wkBox`) và `web` trong `/dmts-so` cho Bàn làm việc anh Sơn (chờ tối đa 2,5 giây). Mọi câu hỏi Cloudflare lọc đúng tên miền web (`HOSTS`), không lẫn crm. / kho. Chưa nối → `off`, chưa có lượt → `none`, không ghi 0. Thử: `node scripts/test-webtuan.mjs`.
+- Đếm tổng lượt truy cập không cần đồng ý: Cloudflare Web Analytics (không cookie). 📈 7 ngày qua so 7 ngày trước (24/12/2026): `api/src/webtuan.js` (chép y hệt ở repo dinhminhthaison.com `worker/webtuan.js`), `cfweb.js cfWeek` (kv `cfwk2`, 1 tiếng; kv `cfwk_ngay` = số đếm đủ từng ngày tự lưu, cron 8h, vì Cloudflare chỉ giữ số đếm đủ 7 ngày, cũ hơn là mẫu ~10%) → ô đầu khối 🌐 Website (`wkBox`) và `web` trong `/dmts-so` cho Bàn làm việc anh Sơn (chờ tối đa 2,5 giây). Mọi câu hỏi Cloudflare lọc đúng tên miền web (`HOSTS`), không lẫn crm. / kho. Chưa nối → `off`, chưa có lượt → `none`, không ghi 0. Thử: `node scripts/test-webtuan.mjs`.
 - Chưa có TikTok Pixel, chờ anh Sơn gửi mã.
 
 ## Tên miền

@@ -1,4 +1,5 @@
 // Việc chạy theo lịch: 8h sáng gửi danh sách chăm sóc + báo mức dùng CRM + tin Marketing sáng nay, 10 phút/lần lấy số quảng cáo, 30 phút/lần tự nhập file sale + Google Sheet báo cáo sàn, 6 tiếng 1 lần chép bản sao dữ liệu sang Google Sheet.
+import { cfWeek } from './cfweb.js';
 import { normPhone, esc, fmtDate, startOfDay, all, kvGet, kvSet, kvDel, kvJson, CRM_URL, DAY } from './lib.js';
 import { telegram, telegramTo, gInfo, sheetMeta, sheetClear, sheetWrite, sheetAddTabs, sheetBatch, a1 } from './google.js';
 import { recalcAll, crmUsers, unifyNames, unifyProducts, autoCloseLeads, fixBestTiepNhan, rulesCfg, careTask, groupOf, leadsData, leadDue, adsCfg, usageAlert, poolTick, ownTick, crmLog, telegramUser } from './crm.js';
@@ -179,6 +180,7 @@ export async function scheduled(x, cron) {
     const rk = 'rsale_' + fmtDate(now, 'yyyyMMddHH');
     if (!await kvGet(x.db, rk)) { await kvSet(x.db, rk, '1', DAY); x.later(refThanks(x, 1).catch(e => console.error('refSale', e.message))); }
   }
+  if (vn.getUTCHours() === 8 && vn.getUTCMinutes() < 10) x.later(cfWeek(x)); // 📈 lưu số lượt vào web của hôm qua: Cloudflare chỉ giữ số đếm đủ 7 ngày (webtuan.js)
   if (vn.getUTCHours() === 8 && vn.getUTCMinutes() < 10) {
     const key = 'care_' + fmtDate(now, 'yyyyMMdd');
     if (!await kvGet(x.db, key)) { await kvSet(x.db, key, '1', 2 * DAY); try { await refThanks(x); } catch (e) { console.error('refAuto', e.message); } try { await dailyCare(x); } catch (e) { console.error('dailyCare', e.message); } }

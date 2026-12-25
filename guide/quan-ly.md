@@ -698,11 +698,11 @@ Số website chỉ đếm khách đã bấm "Đồng ý" cookie, nên thấp hơ
 
 ## Bao nhiêu người vào website (Marketing → 🔎 Vì sao → 🌐 Website)
 
-**Nhìn nhanh (từ 24/12/2026):** ô đầu tiên của mục là **7 ngày qua**: lượt vào web, khách để lại số, so với 7 ngày trước (▲ tăng, ▼ giảm), 14 cột theo ngày và 1 dòng **👉 Nên cải tiến**. Ô này luôn tính 7 ngày trọn tới hết hôm qua, không đổi theo kỳ đang chọn. Web mới đo chưa đủ 2 tuần thì chưa so.
+**Nhìn nhanh (từ 24/12/2026):** ô đầu tiên của mục là **7 ngày qua**: lượt vào web, khách để lại số, so với 7 ngày trước (▲ tăng, ▼ giảm), 14 cột theo ngày và 1 dòng **👉 Nên cải tiến**. Ô này luôn tính 7 ngày trọn tới hết hôm qua, không đổi theo kỳ đang chọn. Cloudflare chỉ giữ số đếm đủ trong 7 ngày, nên CRM tự lưu lại từng ngày; chưa lưu đủ 2 tuần thì ô ghi ngày bắt đầu so được.
 
 Từ 26/11/2026 mọi số về website nằm 1 chỗ: tab **Marketing** → thẻ **🔎 Vì sao** → câu **4** → mục **🌐 Website: bao nhiêu người vào, bán được bao nhiêu?** (Tổng quan → 📈 Kinh doanh chỉ còn 1 dòng + nút sang đây). Có 2 nguồn số:
 
-- **Cloudflare** đếm **lượt vào web**: đếm đủ mọi người vì không dùng cookie. Ô **Lượt vào web** và **Tỷ lệ ra đơn** (đơn web ÷ lượt vào) lấy từ đây.
+- **Cloudflare** đếm **lượt vào web**: đếm mọi người vì không dùng cookie (ngày cũ hơn 7 ngày là số ước tính của Cloudflare, trừ ô **7 ngày qua**). Ô **Lượt vào web** và **Tỷ lệ ra đơn** (đơn web ÷ lượt vào) lấy từ đây.
 - **Google Analytics** chỉ đếm khách đã bấm **Đồng ý** ở thông báo cookie, nên ít hơn số thật. Dùng để xem **hành vi**: khách ở lại xem bao lâu, rơi ở bước nào trong phễu mua hàng, vào từ bài đăng nào (link UTM).
 
 Dưới ô Lượt vào web có dòng *Google Analytics chỉ thấy … lượt (≈ …% khách bấm Đồng ý)*: đó là tỷ lệ khách chịu bấm Đồng ý cookie.

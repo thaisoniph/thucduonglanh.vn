@@ -2,6 +2,8 @@
  * Nguồn: Cloudflare Web Analytics (miễn phí, không cookie, đếm cả khách không bấm Đồng ý cookie; Cloudflare chỉ giữ 6 tháng). Chỉ đọc.
  * File này giống hệt nhau ở 2 kho: dinhminhthaison.com worker/webtuan.js (số nằm trong Solo) và thucduonglanh.vn api/src/webtuan.js (số nằm trong CRM từng công ty). Sửa bên này thì chép sang bên kia.
  * Bẫy: 1 mã site Cloudflare đếm chung mọi tên miền con (toi., crm., viec.…) → luôn lọc đúng tên miền web (hosts), không thì lượt anh tự mở hệ thống lẫn vào lượt khách.
+ * Bẫy (25/12/2026): Cloudflare chỉ giữ số ĐẾM ĐỦ 7 ngày, cũ hơn chỉ còn mẫu ~10% rồi nhân lên (số toàn tròn chục, 134 lượt hiện thành 120). Nên câu hỏi chính chỉ hỏi trong 7 ngày, xong
+ * ngày nào thì hệ thống chủ TỰ LƯU ngày đó (kho = { ngày: [lượt vào, lượt xem, { trang giới thiệu: lượt }] }). Tuần trước chỉ so khi đủ 7 ngày đã lưu, không so với số ước tính.
  * Kỳ = 7 ngày trọn, tới hết hôm qua (giờ VN), để so công bằng; hôm nay chưa hết ngày nên không tính. */
 const DAY = 864e5, VN = 7 * 36e5, GQL = 'https://api.cloudflare.com/client/v4/graphql';
 const iso = t => new Date(t).toISOString().replace(/\.\d{3}Z$/, 'Z');
@@ -24,18 +26,20 @@ export async function wkSite({ token, acct, hosts }, now = Date.now()) {
   return ((a.s || [])[0] || { dimensions: {} }).dimensions.siteTag || '';
 }
 
-/** Đọc Cloudflare → số thô: days [[ngày VN, lượt vào, lượt xem]] 28 ngày; ref, refP nguồn 2 kỳ; pages trang xem nhiều */
-export async function wkFetch({ token, acct, site, hosts }, now = Date.now()) {
-  const t0 = startVN(now), F = (a, b) => `{siteTag: "${site}", requestHost_in: ${JSON.stringify(hosts)}, datetime_geq: "${iso(a)}", datetime_lt: "${iso(b)}"}`, cur = F(t0 - 7 * DAY, t0), prev = F(t0 - 14 * DAY, t0 - 7 * DAY);
+/** Đọc Cloudflare, ghi các ngày đã trọn vào kho (sửa thẳng kho truyền vào; hệ thống chủ lưu lại) → số thô cho wkSum. */
+export async function wkFetch({ token, acct, site, hosts }, kho = {}, now = Date.now()) {
+  const t0 = startVN(now), F = (a, b) => `{siteTag: "${site}", requestHost_in: ${JSON.stringify(hosts)}, datetime_geq: "${iso(a)}", datetime_lt: "${iso(b)}"}`, cur = F(t0 - 7 * DAY, t0);
   const a = await cfGql(token, q(acct, [
-    rum('days', F(t0 - 28 * DAY, t0), 'limit: 1000, orderBy: [datetimeHour_ASC]', 'dimensions { datetimeHour } count sum { visits }'),
-    rum('ref', cur, 'limit: 50, orderBy: [sum_visits_DESC]', 'dimensions { refererHost } sum { visits }'),
-    rum('refP', prev, 'limit: 50, orderBy: [sum_visits_DESC]', 'dimensions { refererHost } sum { visits }'),
+    rum('ngay', cur, 'limit: 8000, orderBy: [datetimeHour_ASC]', 'dimensions { datetimeHour refererHost } count sum { visits }'),
+    rum('cu', F(t0 - 28 * DAY, t0 - 7 * DAY), 'limit: 1, orderBy: [datetimeHour_ASC]', 'dimensions { datetimeHour } count'), // chỉ để biết web đo từ bao giờ
     rum('pages', cur, 'limit: 5, orderBy: [count_DESC]', 'dimensions { requestPath } count'),
   ].join(' ')));
-  const d = {}; for (const r of a.days || []) { const k = vnDay(Date.parse(r.dimensions.datetimeHour)); (d[k] = d[k] || [k, 0, 0]); d[k][1] += r.sum.visits; d[k][2] += r.count; }
-  const rf = L => (L || []).map(r => [r.dimensions.refererHost || '', r.sum.visits]);
-  return { days: Object.values(d).sort((x, y) => x[0] < y[0] ? -1 : 1), ref: rf(a.ref), refP: rf(a.refP), pages: (a.pages || []).map(r => [r.dimensions.requestPath || '/', r.count]) };
+  const d = {}, vn = r => vnDay(Date.parse(r.dimensions.datetimeHour));
+  for (const r of a.ngay || []) { const x = d[vn(r)] = d[vn(r)] || [0, 0, {}], h = r.dimensions.refererHost || ''; x[0] += r.sum.visits; x[1] += r.count; if (r.sum.visits) x[2][h] = (x[2][h] || 0) + r.sum.visits; }
+  const seen = [...(a.cu || []).map(vn), ...Object.keys(d), ...Object.keys(kho)].sort(), since = seen[0] || '';
+  if (since) for (let i = 7; i >= 1; i--) { const k = vnDay(t0 - i * DAY + 1); if (k >= since && !kho[k]) { const x = d[k] || [0, 0, {}]; kho[k] = [x[0], x[1], Object.fromEntries(Object.entries(x[2]).sort((m, n) => n[1] - m[1]).slice(0, 12))]; } } // đã lưu thì giữ: lúc lưu là số đếm đủ
+  for (const k of Object.keys(kho).sort().slice(0, -400)) delete kho[k];
+  return { kho, since, pages: (a.pages || []).map(r => [r.dimensions.requestPath || '/', r.count]) };
 }
 
 /** Các mốc của 2 kỳ (mili giây + ngày VN) để hệ thống chủ đếm khách để lại số cùng kỳ */
@@ -51,15 +55,16 @@ export const pathName = p => !p || p === '/' ? 'trang chủ' : String(p).replace
 /** So 2 kỳ: kỳ trước ít (< 20 lượt) thì nói số chênh, không nói % cho khỏi giật mình; null = chưa đủ 2 tuần để so */
 export function wkCmp(v, p) { if (p == null) return null; const d = v - p; return { d, up: d > 0, eq: !d, txt: !d ? 'bằng tuần trước' : p >= 20 ? Math.round(Math.abs(d) * 100 / p) + '%' : (d > 0 ? '+' : '−') + Math.abs(d) + ' lượt' }; }
 
-/** Số thô + khách để lại số → tóm tắt 1 web. lh / lhP = số khách để lại số (kèm đơn web) 2 kỳ, null = không đếm được */
+/** Số thô + khách để lại số → tóm tắt 1 web. lh / lhP = số khách để lại số (kèm đơn web) 2 kỳ, null = không đếm được. p = null: chưa so được, tu = ngày bắt đầu so được. */
 export function wkSum(raw, { hosts = [], lh = null, lhP = null, now = Date.now() } = {}) {
-  const R = wkRange(now), day = Object.fromEntries((raw.days || []).map(x => [x[0], x])), list = n => Array.from({ length: 7 }, (_, i) => vnDay(n + i * DAY + 1)), add = (L, k) => L.reduce((s, d) => s + (day[d] ? day[d][k] : 0), 0);
-  const D = list(R.a), DP = list(R.pa), since = (raw.days || []).length ? raw.days[0][0] : '', v = add(D, 1);
+  const R = wkRange(now), kho = raw.kho || {}, since = raw.since || '', list = n => Array.from({ length: 7 }, (_, i) => vnDay(n + i * DAY + 1)), add = (L, k) => L.reduce((s, d) => s + (kho[d] ? kho[d][k] : 0), 0);
   if (!since) return { ok: true, none: 1, from: R.from, to: R.to, at: now }; // Cloudflare không có lượt nào 28 ngày: coi là CHƯA ĐO ĐƯỢC, không báo 0
-  const p = since <= R.pfrom ? add(DP, 1) : null; // mới đo chưa đủ 2 tuần → chưa so
-  const g = {}, put = (L, i) => (L || []).forEach(([h, n]) => { const k = refName(h, hosts); (g[k] = g[k] || [k, 0, 0])[i] += n; }); put(raw.ref, 1); put(raw.refP, 2);
+  const D = list(R.a), DP = list(R.pa), v = add(D, 0), p = DP.every(k => kho[k]) ? add(DP, 0) : null;
+  let first = R.to; for (let t = R.b - DAY; kho[vnDay(t + 1)]; t -= DAY) first = vnDay(t + 1); // ngày đầu của chuỗi ngày đã lưu liền nhau
+  const refs = L => { const o = {}; for (const k of L) for (const [h, n] of Object.entries((kho[k] || [])[2] || {})) o[h] = (o[h] || 0) + n; return Object.entries(o); };
+  const g = {}, put = (L, i) => (L || []).forEach(([h, n]) => { const k = refName(h, hosts); (g[k] = g[k] || [k, 0, 0])[i] += n; }); put(refs(D), 1); if (p != null) put(refs(DP), 2);
   const ref = Object.values(g).filter(x => x[0] !== 'trang khác của mình').sort((x, y) => y[1] - x[1] || y[2] - x[2]).slice(0, 5);
-  const o = { ok: true, v, xem: add(D, 2), p, since, from: R.from, to: R.to, d14: [...DP, ...D].map(k => [k, k < since ? null : day[k] ? day[k][1] : 0]), ref, pages: (raw.pages || []).slice(0, 3), lh, lhP: p == null ? null : lhP, at: now };
+  const o = { ok: true, v, xem: add(D, 1), p, since, tu: p == null ? vnDay(Date.parse(first) + 14 * DAY) : '', from: R.from, to: R.to, d14: [...DP, ...D].map(k => [k, kho[k] ? kho[k][0] : null]), ref, pages: (raw.pages || []).slice(0, 3), lh, lhP: since <= R.pfrom ? lhP : null, at: now };
   o.tip = wkTip(o); return o;
 }
 

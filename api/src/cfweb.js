@@ -73,7 +73,7 @@ async function findSite(token, acct) {
 export async function crmCfToken(x, u, d) {
   if (u.level < 3) return { ok: false, error: 'Chỉ Quản trị làm được việc này.' };
   const cur = (await kvJson(x.db, 'cf_wa', null)) || {};
-  await kvDel(x.db, 'cfwk'); // đổi mã thì tính lại số tuần
+  await kvDel(x.db, 'cfwk2'); // đổi mã thì tính lại số tuần
   if (d.off) { await kvDel(x.db, 'cf_wa'); return { ok: true }; }
   const token = String(d.cfToken || cur.token || '').trim();
   if (!token) return { ok: false, error: 'Chưa dán mã API Cloudflare.' };
@@ -140,10 +140,11 @@ async function webLh(x, a, b) {
 export async function cfWeek(x, fresh, now = Date.now()) {
   try {
     const c = await cfConf(x); if (!c || !c.token || !c.acct || !c.site) return { off: 1 };
-    const R = wkRange(now), k = await kvJson(x.db, 'cfwk', null); if (!fresh && k && k.to === R.to) return k;
-    const [raw, a, b] = await Promise.all([wkFetch({ token: c.token, acct: c.acct, site: c.site, hosts: HOSTS }, now), webLh(x, R.a, R.b), webLh(x, R.pa, R.a)]);
-    const o = wkSum(raw, { hosts: HOSTS, lh: a.so + a.don, lhP: b.so + b.don, now }); o.don = a.don; o.donP = b.don;
-    await kvSet(x.db, 'cfwk', JSON.stringify(o), 3600e3); return o;
+    const R = wkRange(now), k = await kvJson(x.db, 'cfwk2', null); if (!fresh && k && k.to === R.to) return k;
+    const kho = (await kvJson(x.db, 'cfwk_ngay', null)) || {}, cu = Object.keys(kho).length; // 📦 số đếm đủ từng ngày, tự lưu (webtuan.js)
+    const [raw, a, b] = await Promise.all([wkFetch({ token: c.token, acct: c.acct, site: c.site, hosts: HOSTS }, kho, now), webLh(x, R.a, R.b), webLh(x, R.pa, R.a)]);
+    const o = wkSum(raw, { hosts: HOSTS, lh: a.so + a.don, lhP: b.so + b.don, now }); o.don = a.don; o.donP = b.don; if (Object.keys(kho).length !== cu || !kho[R.to]) await kvSet(x.db, 'cfwk_ngay', JSON.stringify(kho));
+    await kvSet(x.db, 'cfwk2', JSON.stringify(o), 3600e3); return o;
   } catch (e) { console.error('cfWeek', e && e.message); return { err: String(e && e.message || e).slice(0, 160) }; }
 }
 
