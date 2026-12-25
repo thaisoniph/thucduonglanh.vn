@@ -4,6 +4,8 @@
  * Bẫy: 1 mã site Cloudflare đếm chung mọi tên miền con (toi., crm., viec.…) → luôn lọc đúng tên miền web (hosts), không thì lượt anh tự mở hệ thống lẫn vào lượt khách.
  * Bẫy (25/12/2026): Cloudflare chỉ giữ số ĐẾM ĐỦ 7 ngày, cũ hơn chỉ còn mẫu ~10% rồi nhân lên (số toàn tròn chục, 134 lượt hiện thành 120). Nên câu hỏi chính chỉ hỏi trong 7 ngày, xong
  * ngày nào thì hệ thống chủ TỰ LƯU ngày đó (kho = { ngày: [lượt vào, lượt xem, { trang giới thiệu: lượt }] }). Tuần trước chỉ so khi đủ 7 ngày đã lưu, không so với số ước tính.
+ * Bẫy (25/12/2026, chiều): Cloudflare còn tự đổi độ mịn (100%, 10%, 1%) mỗi lần hỏi, web ít người có thể trả RỖNG → từng lưu nhầm 0 cho cả 7 ngày. Nên hỏi từng ngày, xem sampleInterval,
+ * ngày nào chưa chắc đếm đủ (cờ thứ 4 = 0) thì lần sau đọc lại; cả 7 ngày trống mà trước đó có đo thì báo lỗi, không báo 0.
  * Kỳ = 7 ngày trọn, tới hết hôm qua (giờ VN), để so công bằng; hôm nay chưa hết ngày nên không tính. */
 const DAY = 864e5, VN = 7 * 36e5, GQL = 'https://api.cloudflare.com/client/v4/graphql';
 const iso = t => new Date(t).toISOString().replace(/\.\d{3}Z$/, 'Z');
@@ -26,20 +28,37 @@ export async function wkSite({ token, acct, hosts }, now = Date.now()) {
   return ((a.s || [])[0] || { dimensions: {} }).dimensions.siteTag || '';
 }
 
+/** 1 lượt đọc các ngày ks (mỗi ngày 1 câu riêng, khoảng ngắn thì Cloudflare đỡ lấy mẫu) + thêm câu phụ → { phu, d: { ngày: [lượt vào, lượt xem, { trang giới thiệu: lượt }, 1 nếu chắc chắn đếm đủ] } } */
+async function docNgay({ token, acct }, F, ks, phu = []) {
+  const one = si => cfGql(token, q(acct, [...ks.map((k, i) => rum('n' + i, F(k[1], k[1] + DAY), 'limit: 500, orderBy: [sum_visits_DESC]', 'dimensions { refererHost } count sum { visits }' + (si ? ' avg { sampleInterval }' : ''))), ...phu].join(' ')));
+  let a; try { a = await one(1); } catch (e) { if (e.token || !/sampleInterval|avg|unknown (field|arg)/i.test(e.message)) throw e; a = await one(0); } // Cloudflare bỏ ô sampleInterval thì vẫn đọc được số
+  const d = {};
+  ks.forEach(([k], i) => {
+    const L = a['n' + i] || [], x = d[k] = [0, 0, {}, 0];
+    for (const r of L) { const h = r.dimensions.refererHost || ''; x[0] += r.sum.visits; x[1] += r.count; if (r.sum.visits) x[2][h] = (x[2][h] || 0) + r.sum.visits; }
+    x[2] = Object.fromEntries(Object.entries(x[2]).sort((m, n) => n[1] - m[1]).slice(0, 12));
+    x[3] = L.length && L.every(r => r.avg ? r.avg.sampleInterval <= 1 : r.count % 10) ? 1 : 0; // không có dòng nào: có thể vắng thật, có thể mẫu thưa rơi mất → chưa chắc
+  });
+  return { phu: a, d };
+}
+
 /** Đọc Cloudflare, ghi các ngày đã trọn vào kho (sửa thẳng kho truyền vào; hệ thống chủ lưu lại) → số thô cho wkSum. */
 export async function wkFetch({ token, acct, site, hosts }, kho = {}, now = Date.now()) {
-  const t0 = startVN(now), F = (a, b) => `{siteTag: "${site}", requestHost_in: ${JSON.stringify(hosts)}, datetime_geq: "${iso(a)}", datetime_lt: "${iso(b)}"}`, cur = F(t0 - 7 * DAY, t0);
-  const a = await cfGql(token, q(acct, [
-    rum('ngay', cur, 'limit: 8000, orderBy: [datetimeHour_ASC]', 'dimensions { datetimeHour refererHost } count sum { visits }'),
+  const t0 = startVN(now), F = (a, b) => `{siteTag: "${site}", requestHost_in: ${JSON.stringify(hosts)}, datetime_geq: "${iso(a)}", datetime_lt: "${iso(b)}"}`;
+  const all = Array.from({ length: 7 }, (_, i) => { const t = t0 - (7 - i) * DAY; return [vnDay(t + 1), t]; }), can = () => all.filter(([k]) => !kho[k] || !kho[k][3]);
+  const lay = d => { for (const [k, x] of Object.entries(d)) if (x[3] || !kho[k] || !kho[k][0]) kho[k] = x; }; // số đếm đủ thay số cũ; số chưa chắc chỉ thay chỗ trống hoặc 0
+  const a = await docNgay({ token, acct }, F, can(), [
     rum('cu', F(t0 - 28 * DAY, t0 - 7 * DAY), 'limit: 1, orderBy: [datetimeHour_ASC]', 'dimensions { datetimeHour } count'), // chỉ để biết web đo từ bao giờ
-    rum('pages', cur, 'limit: 5, orderBy: [count_DESC]', 'dimensions { requestPath } count'),
-  ].join(' ')));
-  const d = {}, vn = r => vnDay(Date.parse(r.dimensions.datetimeHour));
-  for (const r of a.ngay || []) { const x = d[vn(r)] = d[vn(r)] || [0, 0, {}], h = r.dimensions.refererHost || ''; x[0] += r.sum.visits; x[1] += r.count; if (r.sum.visits) x[2][h] = (x[2][h] || 0) + r.sum.visits; }
-  const seen = [...(a.cu || []).map(vn), ...Object.keys(d), ...Object.keys(kho)].sort(), since = seen[0] || '';
-  if (since) for (let i = 7; i >= 1; i--) { const k = vnDay(t0 - i * DAY + 1); if (k >= since && !kho[k]) { const x = d[k] || [0, 0, {}]; kho[k] = [x[0], x[1], Object.fromEntries(Object.entries(x[2]).sort((m, n) => n[1] - m[1]).slice(0, 12))]; } } // đã lưu thì giữ: lúc lưu là số đếm đủ
+    rum('pages', F(t0 - 7 * DAY, t0), 'limit: 5, orderBy: [count_DESC]', 'dimensions { requestPath } count'),
+  ]);
+  lay(a.d);
+  for (let i = 0; i < 2 && can().length; i++) try { lay((await docNgay({ token, acct }, F, can())).d); } catch (e) { break; } // Cloudflare tự đổi độ mịn mỗi lần hỏi: ngày chưa chắc thì hỏi lại
+  const co = k => kho[k] && (kho[k][0] || kho[k][1]), cu = (a.phu.cu || []).map(r => vnDay(Date.parse(r.dimensions.datetimeHour)));
+  const since = [...cu, ...Object.keys(kho).filter(co)].sort()[0] || '';
+  for (const k of Object.keys(kho)) if (!since || k < since) delete kho[k]; // trước ngày web bắt đầu đo: để trống, không ghi 0
   for (const k of Object.keys(kho).sort().slice(0, -400)) delete kho[k];
-  return { kho, since, pages: (a.pages || []).map(r => [r.dimensions.requestPath || '/', r.count]) };
+  if (since && !all.some(([k]) => co(k))) throw new Error('Cloudflare chưa trả số của 7 ngày qua. Lát nữa bấm lấy lại.'); // không báo 0 khi chưa chắc
+  return { kho, since, pages: (a.phu.pages || []).map(r => [r.dimensions.requestPath || '/', r.count]) };
 }
 
 /** Các mốc của 2 kỳ (mili giây + ngày VN) để hệ thống chủ đếm khách để lại số cùng kỳ */
