@@ -151,3 +151,10 @@ Chủ dự án: anh Sơn (thaisoniph@gmail.com). Trả lời bằng tiếng Vi�
 - Form "Nhận báo giá" gửi `type: 'contact'` tới api.vietanbio.vn → khách tiềm năng trong CRM Việt An (chỉ chạy trên vietanbio.vn vì máy chủ chỉ nhận tên miền này).
 - Đăng: `.github/workflows/deploy-vietan-web.yml`. main → Worker `vietan-web` (vietanbio.vn + www); nhánh `claude/vietan-web*` → bản xem thử Worker `vietan-web-xemthu` (*.workers.dev). `deploy.yml` của web Thực Dưỡng Lành bỏ qua `vietan-web/**`.
 - Nội dung: không ghi phòng / trị bệnh; liều là liều tham khảo nhà sản xuất (Hano 11/2026), số kiểm nghiệm từ COA lô 05/2026 (Drive 00_TỔNG HỢP men vi sinh).
+
+## 🎄 Hiệu ứng ngày lễ trên web cho khách (25/12/2026)
+- Anh Sơn: "vào giáng sinh thì có bông tuyết rơi, năm mới thì có pháo hoa… để cho website thêm sinh động". File `assets/js/le-hoi.js` (canvas, tự vẽ, không thư viện, không dịch vụ ngoài), gắn ở cuối `layout()` trong `build.py` (`data-z` = lớp, `data-off` = trang không chạy).
+- Dịp: Giáng sinh 22–25/12 tuyết · năm mới 31/12–2/1 pháo hoa · Tết 23 tháng Chạp – mùng 5 hoa đào, hoa mai (giao thừa – mùng 3 thêm pháo hoa) · rằm hằng tháng trăng + cánh sen. Giờ Việt Nam, ngày âm tính ngay trong file. Đổi ngày: hàm `dip()`; đổi mật độ, tốc độ: `KIND`.
+- Chạy khoảng 13 giây sau khi trang tải xong rồi tự gỡ. Trang chủ mỗi lần mở, trang khác 1 lần mỗi lượt vào. Không nhận chạm, nằm dưới menu / giỏ / hộp thoại; dừng khi khách gõ form; bỏ qua máy bật giảm chuyển động, tiết kiệm dữ liệu, mạng 2G; máy yếu tự dừng.
+- Xem thử trên trang thật: thêm `?le=noel`, `?le=nam-moi`, `?le=tet`, `?le=ram` (tắt: `?le=tat`).
+- Web Việt An dùng chung file này (`vietan-web/build.py` chép sang lúc dựng; sửa riêng file này thì web Việt An chỉ nhận ở lần đăng kế tiếp của nó). Bản giống hệt ở repo dinhminhthaison.com, sửa thì sửa cả hai; bài kiểm tra ngày nằm ở repo đó (`worker/lehoi.test.mjs`).

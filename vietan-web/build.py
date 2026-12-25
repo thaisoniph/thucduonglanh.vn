@@ -14,6 +14,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 OUT = HERE / "dist"
+LE_HOI = HERE.parent / "assets" / "js" / "le-hoi.js"
 J = lambda p: json.loads(p.read_text("utf-8"))
 SITE = J(HERE / "data" / "site.json")
 INFO = J(HERE / "data" / "products.json")
@@ -97,7 +98,7 @@ def footer():
 <div><h4>Theo dõi Việt An</h4><ul>{soc}<li><a href="/chinh-sach-bao-mat/">Chính sách bảo mật</a></li></ul><p class="sm" style="margin-top:14px">Sắp tới: dòng sản phẩm cho thú cưng (Pet Lành).</p></div></div>
 <div class="disc">Sản phẩm là nguyên liệu vi sinh và enzyme, không phải thuốc thú y, không thay thuốc khi vật nuôi, cây trồng đang bệnh. Liều trên web là liều tham khảo của nhà sản xuất; hiệu quả phụ thuộc điều kiện nuôi trồng. © {date.today().year} Việt An.</div></div></footer>
 <div class="mbar">{mbar}</div>
-<script>window.VA={json.dumps({"api": SITE["api"], "tiers": TIERS, "zalo": SITE.get("zalo", "")})}</script><script src="/assets/main.js?v={VER}" defer></script></body></html>"""
+<script>window.VA={json.dumps({"api": SITE["api"], "tiers": TIERS, "zalo": SITE.get("zalo", "")})}</script><script src="/assets/main.js?v={VER}" defer></script><script src="/assets/le-hoi.js?v={VER}" data-z="15" data-off="^/chinh-sach" defer></script></body></html>"""
 
 
 def card(p):
@@ -242,9 +243,10 @@ def page_404():
 def main():
     global VER
     import hashlib
-    VER = hashlib.md5(((HERE / "assets" / "style.css").read_bytes() + (HERE / "assets" / "main.js").read_bytes())).hexdigest()[:8]
+    VER = hashlib.md5(((HERE / "assets" / "style.css").read_bytes() + (HERE / "assets" / "main.js").read_bytes() + LE_HOI.read_bytes())).hexdigest()[:8]
     if OUT.exists(): shutil.rmtree(OUT)
     shutil.copytree(HERE / "assets", OUT / "assets")
+    shutil.copy(LE_HOI, OUT / "assets" / "le-hoi.js")  # 🎄 hiệu ứng ngày lễ, dùng chung file với thucduonglanh.vn
     page_home(); page_products(); page_privacy(); page_404()
     for p in PRODUCTS: page_product(p)
     for sg in SEGS: page_seg(sg)

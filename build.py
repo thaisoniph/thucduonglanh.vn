@@ -795,6 +795,7 @@ def layout(path, title, desc, body, og=None, jsonld=None, body_class="", noindex
 {footer()}
 <script src="/assets/js/{DATA_JS}?v={VERSION}"></script>
 <script src="/assets/js/main.js?v={VERSION}" defer></script>
+<script src="/assets/js/le-hoi.js?v={VERSION}" data-z="50" data-off="/(gio-hang|thanh-toan|dat-hang-thanh-cong|cart|checkout|order-success)/" defer></script>
 </body>
 </html>'''
     if IS_VI:
