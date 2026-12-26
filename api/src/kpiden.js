@@ -121,6 +121,10 @@ export function denCalc(cfg, D, P, now) {
     L.forEach((h, i) => { if (!h.due || h.owner !== n) return; const d = C.next(startOfDay(h.due)), end = d + DAY, nx = L[i + 1];
       if (nx && (nx.at - h.at < SKIP || (nx.owner !== n && nx.at < end))) return;
       hen.push({ d, ok: touch(h.phone, h.at + SKIP, end) }); }); });
+  // hẹn đặt từ trước khi có bảng kpi_hen (hoặc ghi lúc thêm khách) mà ngày hẹn vẫn còn trên khách: cũng là 1 lượt hẹn, để phiếu khớp với đèn "hẹn quá 2 ngày"
+  const daCo = {}; D.hen.forEach(h => { if (h.due) daCo[h.phone + startOfDay(h.due)] = 1; });
+  lds.filter(z => OPEN_LD[z.l.status]).map(z => ({ c: z.l, at: z.at })).concat(D.cus.filter(c => c.owner === n).map(c => ({ c, at: 0 }))).forEach(z => { if (!z.c.callback) return; const d0 = startOfDay(z.c.callback), k = z.c.phone + d0; if (daCo[k]) return; daCo[k] = 1;
+    const d = C.next(d0), end = d + DAY; hen.push({ d, ok: touch(z.c.phone, z.at ? z.at + SKIP : d0, end) }); });
   const lsOpen = lds.filter(z => OPEN_LD[z.l.status]);
   const qua24 = lsOpen.filter(z => now > C.plusH(z.at, cfg.goi_qua_gio || 24) && !z.done(now)).length;
   const treHen = lsOpen.map(z => z.l).concat(D.cus.filter(c => c.owner === n)).filter(c => c.callback && C.between(C.next(startOfDay(c.callback)), today) > (cfg.hen_qua_ngay || 2) && !touch(c.phone, startOfDay(c.callback), now)).length;
@@ -186,10 +190,11 @@ export function denCalc(cfg, D, P, now) {
     const rate = (g, k2, t, d, r, m0) => { const e = r[1] >= (m0 || 1); row(g, k2, t, d[0], e ? r[0] * 100 / r[1] * 100 / d[1] : null, d[1], e ? r[0] + '/' + r[1] + ' = ' + pct(r[0], r[1]) + '%' : 'Chưa đủ dữ liệu' + (r[1] ? ' (mới có ' + r[1] + ')' : ''), '%'); };
     // Không ghi thì không phải là chưa đo được: có khách phải gọi / đang tư vấn mà cả kỳ không ghi, không hẹn (đã qua hạn cho phép) → 0 điểm. Khách đã ra đơn thì thôi.
     const cho = cfg.hen_qua_ngay || 2, bo = (g, k2, t, d, txt) => row(g, k2, t, d[0], 0, d[1], txt, '%');
-    const giu = () => lds.some(q => C.between(Math.max(q.d, a - DAY), dEnd) >= cho && !(q.self && q.at >= a && String(q.l.note || '').trim().length >= 4) && (OPEN_LD[q.l.status] || q.l.lastAt >= b) && !(oT[q.l.phone] || []).some(h => h >= q.at - 5 * MIN && h < b));
+    const treLau = l => l.callback && C.between(C.next(startOfDay(l.callback)), dEnd) > cho; // hẹn đã quá hạn mà vẫn chưa ghi gì
+    const giu = () => lds.some(q => C.between(Math.max(q.d, a - DAY), dEnd) >= cho && !(q.self && q.at >= a && String(q.l.note || '').trim().length >= 4 && !treLau(q.l)) && (OPEN_LD[q.l.status] || q.l.lastAt >= b) && !(oT[q.l.phone] || []).some(h => h >= q.at - 5 * MIN && h < b));
     const tuVan = () => D.logs.some(l => l.by === n && l.what === 'Tư vấn' && l.time >= a && /^(Đã tư vấn, khách cân nhắc|Hẹn liên hệ lại)$/.test(l.result) && C.between(l.time, dEnd) >= cho && !D.leads.some(q => q.phone === l.ref && q.owner !== n)
       && !D.logs.some(q => q.ref === l.ref && q.time >= l.time && q.time < b && /^Khách (chốt mua|không mua)$/.test(q.result)) && !(oT[l.ref] || []).some(h => h >= l.time - DAY && h < b));
-    const coHen = D.hen.some(h => h.owner === n && h.due && ((h.at >= a && h.at < b) || (h.due >= a && h.due < b)));
+    const coHen = D.hen.some(h => h.owner === n && h.due && ((h.at >= a && h.at < b) || (h.due >= a && h.due < b))) || lds.some(q => q.l.callback && q.l.callback >= a);
     const q0 = kd && st ? mStart(mAdd(k, -(i % 3))) : a, sv = sales(q0, b), goal = kd ? cfg.kpi.kd : cfg.kpi.tele;
     it.push({ g: 0, k: 'ds', t: kd ? 'Doanh số cộng dồn cả quý' : 'Doanh số trong tháng', w: G.ds, lv: 'na', need: goal ? tr(goal) + ' triệu' : 'chưa đặt', txt: !st ? 'Chưa bắt đầu tính (đã bán ' + tr(sv) + ' triệu)' : goal ? tr(sv) + '/' + tr(goal) + ' triệu' : 'Chưa đặt mức KPI (đã bán ' + tr(sv) + ' triệu)', sc: st && goal ? Math.round(G.ds * Math.min(1, sv / goal) * 10) / 10 : null, na: st && goal ? 0 : 1 });
     if (!kd) {
