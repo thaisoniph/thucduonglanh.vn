@@ -17,7 +17,7 @@
     });
   });
 
-  // máy tính giá: chiết khấu theo tổng số kg 1 đơn (giống CRM Việt An, brands/vietan.json qty_discount)
+  // máy tính giá: chiết khấu theo tổng số kg 1 đơn (brands/vietan.json web_qty_discount, khác bảng của CRM)
   function pctOf(kg) { var p = 0; (D.tiers || []).forEach(function (t) { if (kg >= t[0]) p = t[1]; }); return p; }
   $$('.calc').forEach(function (c) {
     var sel = $('select', c), inp = $('input', c), out = $('.out', c);

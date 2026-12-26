@@ -21,7 +21,7 @@ INFO = J(HERE / "data" / "products.json")
 SEGS = J(HERE / "data" / "segments.json")["list"]
 BRAND = J(ROOT / "brands" / "vietan.json")
 CFG = BRAND.get("cfg", {})
-TIERS = (CFG.get("qty_discount") or {}).get("tiers", [])
+TIERS = (CFG.get("web_qty_discount") or {}).get("tiers", [])  # bảng riêng của web; form CRM dùng qty_discount (26/12/2026)
 DOMAIN = "https://" + SITE["domain"]
 e = lambda s: html.escape(str(s or ""), quote=True)
 vnd = lambda n: "{:,.0f}".format(n).replace(",", ".") + "đ"
