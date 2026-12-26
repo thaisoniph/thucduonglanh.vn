@@ -33,6 +33,7 @@ import { fetchXlsx, crmFin, crmKtChi, finFull } from './fin.js';
 import { crmNcc } from './ncc.js';
 import { crmKpi } from './kpi.js';
 import { crmSaleKpi } from './kpisale.js';
+import { crmSaleDen, denSchema } from './kpiden.js';
 import { crmHr } from './hr.js';
 import { crmHt } from './hrstaff.js'; // 🤝 Hiểu & Thương: mọi nhân sự tự điền 9 câu // 🧑‍💼 tuyển dụng – hr.thucduonglanh.vn đợt 1 (15/11/2026)
 import { crmLuong } from './luong.js';
@@ -2877,6 +2878,8 @@ export async function crmApi(x, d, sync, mgr) {
   if (a === 'kho_ship') return crmKhoShip(x, u, d); // 🚚 kho gửi hàng: đơn chờ gửi → Đang giao, máy trừ kho (12/11/2026)
   if (a === 'kho_part') return crmKhoPart(x, u, d); // ✂️ hàng trả về của đơn ký 1 phần (11/11/2026)
   if (a === 'kho_recv' || a === 'kho_find') return a === 'kho_recv' ? crmKhoRecv(x, u, d) : crmKhoFind(x, u, d); // ↩ hàng hoàn về kho (09/11/2026)
+  if (a === 'sale_den') return crmSaleDen(x, u, d, crmLog, await crmUsers(x)); // 🚦 đèn KPI từng bạn sale, chỉ công ty có KPI_SALE (kpiden.js, 26/12/2026)
+  if (a === 'load' && x.env.KPI_SALE) x.later(denSchema(x).catch(e => console.error('denSchema', e.message))); // giữ lịch hẹn cũ ngay từ lần mở CRM đầu tiên
   if (a === 'load') return crmLoad(x, u, d);
   if (a === 'guide_ask') return guideAsk(x, u, d); // ✨ Hỏi trợ lý An Lành trong trang hướng dẫn (guideask.js)
   if (a === 'guide_ask_list') return guideAskList(x, u, d); // câu nhân sự đã hỏi trợ lý (Quản lý trở lên)

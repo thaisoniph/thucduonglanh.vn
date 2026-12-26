@@ -300,6 +300,17 @@ Doanh số của bạn tính theo **tiền thực thu**. Kế toán xem đơn n�
 
 **Bấm nhầm?** Mở đơn, chọn lại cho đúng. Máy có lưu lịch sử, không sao cả.
 
+### 🤝 Ghi "Đã gặp" và "Đã gửi báo giá" (CRM Việt An)
+
+Chỉ CRM Việt An có 2 nút này, nằm ngay trên các nút kết quả ở hộp **Tư vấn** khách hỏi và hộp **Chăm sóc** khách đã mua.
+
+1. Vừa gặp khách hoặc gọi video xong: bấm **🤝 Đã gặp / gọi video**.
+2. Vừa gửi báo giá: bấm **📄 Đã gửi báo giá**.
+3. Nút hiện dấu ✓ là đã lưu vào nhật ký khách. Bấm nhầm thì bấm lại để bỏ (chỉ bỏ được trong ngày).
+4. Sau đó vẫn bấm kết quả như thường (cân nhắc, hẹn lại, chốt mua…).
+
+**Để được tính đủ việc mỗi ngày:** số mới được giao thì gọi và bấm kết quả ngay trong ngày · khách hẹn hôm nào gọi đúng hôm đó · gõ vài chữ khách nói vào ô **Khách nói gì?** trước khi bấm kết quả (không nghe máy thì không cần ghi).
+
 ### 📤 Gửi nhiều đơn J&T một lần (CRM Việt An)
 
 Chỉ CRM Việt An có nút này. Dùng khi gửi hàng qua J&T Express, khỏi gõ tay từng đơn trên trang J&T.

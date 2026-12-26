@@ -3061,7 +3061,7 @@
       '<label class="f k-note-w"><span>✍️ Khách nói gì? <span class="muted" style="font-weight:400">(không bắt buộc)</span></span><textarea id="kNote" class="k-note" rows="2" placeholder="vd: chị bảo ngủ ngon hơn, còn nửa hộp…"></textarea></label>' +
       '<label class="k-praise"><input type="checkbox" id="kPraise"><span>⭐ Đây là <b>lời khen của khách</b> <span class="muted">(hiện ở 📣 Tin vui cho cả công ty, không hiện số điện thoại)</span></span></label>' +
       '<p class="k-tap" id="kTap"></p>' + // dòng hướng dẫn đổi theo việc đã gõ ghi chú hay chưa → sale biết ghi chú được lưu khi bấm nút
-      quickHtml(type) +
+      denTagBtns(c.phone) + quickHtml(type) +
       '<details class="k-more"><summary>Kết quả khác / tự chọn ngày hẹn</summary><div style="margin-top:10px">' +
       '<label class="f"><span>Việc</span><select id="kTask">' + Object.keys(TASK_LOG).map(function (k) { return '<option value="' + k + '"' + (k === type ? ' selected' : '') + '>' + TASK_LOG[k] + '</option>'; }).join('') + '</select></label>' +
       '<div class="f"><span style="display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:var(--ink)">Kết quả</span><div class="radios">' + RESULTS.map(function (r, i) { return '<label><input type="radio" name="kRes" value="' + esc(r) + '"' + '><span>' + esc(r) + '</span></label>'; }).join('') + '</div></div>' +
@@ -4882,7 +4882,7 @@
       giftBox(giftPerson(l.phone), 'lead', true) +
       '<div class="box"><h3>Bước 2 · Ghi lại kết quả</h3>' +
       '<label class="f k-note-w"><span>✍️ Khách nói gì? <span class="muted" style="font-weight:400">(không bắt buộc)</span></span><textarea id="cNote" class="k-note" rows="2" placeholder="Khách nói gì, băn khoăn gì…"></textarea></label><p class="k-tap" id="cTap"></p>' +
-      '<div class="quick q4">' + [['📵 Không nghe máy', 'Không nghe máy', 'gọi lại sau 1 ngày'], ['🤔 Đang cân nhắc', 'Đã tư vấn, khách cân nhắc', 'hẹn lại sau 2 ngày'], ['🛒 Chốt mua', 'Khách chốt mua', 'mở form lên đơn']].map(function (x) { return '<button type="button" class="btn' + (x[2] === 'mở form lên đơn' ? ' k-q-buy' : '') + '" data-cq="' + esc(x[1]) + '">' + x[0] + '<small>' + x[2] + '</small></button>'; }).join('') +
+      denTagBtns(l.phone) + '<div class="quick q4">' + [['📵 Không nghe máy', 'Không nghe máy', 'gọi lại sau 1 ngày'], ['🤔 Đang cân nhắc', 'Đã tư vấn, khách cân nhắc', 'hẹn lại sau 2 ngày'], ['🛒 Chốt mua', 'Khách chốt mua', 'mở form lên đơn']].map(function (x) { return '<button type="button" class="btn' + (x[2] === 'mở form lên đơn' ? ' k-q-buy' : '') + '" data-cq="' + esc(x[1]) + '">' + x[0] + '<small>' + x[2] + '</small></button>'; }).join('') +
         '<button type="button" class="btn" id="cLostBtn">🚫 Không mua<small>chọn lý do</small></button></div>' +
       '<div class="k-cb" id="cLostQ" hidden><span>Khách không mua vì:</span>' + LOST_REASONS.map(function (r) { return '<button type="button" class="chip" data-cqr="' + esc(r) + '">' + esc(r) + '</button>'; }).join('') + '</div>' + // lý do cất sau nút Không mua cho gọn
       '<div class="k-cb"><span>📅 Khách hẹn liên hệ lại:</span>' + [[1, 'Mai'], [3, '3 ngày'], [7, '1 tuần'], [14, '2 tuần'], [30, '1 tháng']].map(function (x) { return '<button type="button" class="chip" data-cqd="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
@@ -6951,6 +6951,7 @@
     var sn = sj ? sanSum(sj.days, 2) : null, snp = sj ? sanSum(sj.prev, 1) : null;
     var T = { san: sn ? sn.g : 0, paid: b.paid + (sn ? sn.gp || 0 : 0), sanPaid: sn ? sn.gp || 0 : 0, rev: b.rev + (sn ? sn.g + sn.gv : 0), revP: bp.rev + (snp ? snp.g + snp.gv : 0), vRev: b.vRev + (sn ? sn.gv : 0), net: b.rev - b.vRev + (sn ? sn.g : 0), netP: bp.rev - bp.vRev + (snp ? snp.g : 0), sanV: sn ? sn.gv : 0, n: b.n + (sn ? sn.n + sn.c + sn.r : 0), nP: bp.n + (snp ? snp.n + snp.c + snp.r : 0), tr: dashSeries(R, P, sj), vs: voidStats(R), vsp: voidStats(P) };
     var h = '<div class="page-head"><h1>Tổng quan</h1><div class="grow"></div>' + (sxOn() ? '' : askBtn()) + '<button class="btn ghost" data-dash="fresh" title="Lấy số mới nhất (quảng cáo, website)">↻ Cập nhật số</button></div>' + (sxOn() ? dashAskBar() : '') + perChips('g', f.p);
+    h += denBox(); // 🚦 đèn KPI sale (Việt An): mở CRM là thấy
     h += dashNotes(T, b, g, f.p, M, sj, gl); // 👉 Cần anh xử lý hôm nay: đầu trang (anh Sơn 11/11/2026, PA A)
     // 19/11/2026 (anh Sơn: "làm tương tự" Insight / Marketing): 4 số chính + 🩺 vào thẻ 📊 Tình hình; 4 nhóm thu gọn cũ thành thẻ, chia 3 nhóm theo việc
     var dt = dashTab(f);
@@ -6974,7 +6975,7 @@
       var VT = viewTeamX(f.p), nm = VT.rows.map(function (r) { return r.n; });
       X.cmp = VT.rows.length >= 2 ? '<div class="dash-cmp">' + compareBlock(VT.rows, VT.cx) + '</div>' : '';
       X.nsv = dashMore('nsv', '💎 Giá trị nhân sự & đánh giá 3 tháng', nsvLine(), nsvHtml() + ev3Block());
-      X.kpi = dashMore('kpi', '📋 KPI sale', 'Phiếu KPI ' + monthLabel(month) + ' + điểm KPI các kỳ trước', ksTeam(nm, month) + ksTrend(nm, nm));
+      if (!denOn()) X.kpi = dashMore('kpi', '📋 KPI sale', 'Phiếu KPI ' + monthLabel(month) + ' + điểm KPI các kỳ trước', ksTeam(nm, month) + ksTrend(nm, nm));
     }
     // ---- bán hàng văn phòng (đường nhỏ: bizStats từng ngày / tuần / tháng)
     var DB = T.tr.B, BZ = trendEachMemo('biz', DB, bizStats), sk = function (v, bad) { return v ? sparkSvg(v, DB.partial, bad) : ''; };
@@ -7957,6 +7958,123 @@
       go(dn, { op: 'mgr', month: mo, name: name, s: { p: p, n: $('#ksN', m).value }, done: 1, snap: snap, sum: oneDec(r.tot) + ' điểm, ' + KS_GR[r.gr] }, 'Đã chốt ✓');
     };
     var re = $('#ksRe', m); if (re) re.onclick = function () { go(re, { op: 'reopen', month: mo, name: name }, 'Đã mở lại ✓'); };
+  }
+  /* ---------- 🚦 Đèn KPI từng bạn sale (26/12/2026, quy chế lương sale Việt An mục 9). Máy chủ api/src/kpiden.js, lệnh sale_den {op}. Bật bằng cfg.kpi_den (+ "kpi_sale") trong brands/<key>.json.
+   * Mỗi bạn 1 dòng, 2 đèn: việc hằng ngày · doanh số theo mốc tuần. Bạn đỏ nằm trên cùng, bấm vào mới thấy từng dòng KPI và việc quản lý cần làm. Chỉ Quản lý, Quản trị.
+   * Có đèn này thì ẩn Phiếu KPI và KPI theo thời gian kiểu cũ (thang điểm của Thực Dưỡng Lành, chấm tay 2 mục). */
+  var DEN = { d: undefined, at: 0, busy: 0, mo: 0, all: 0 }, DEN_IC = { ok: '🟢', mid: '🟡', bad: '🔴', na: '⚪' }, DEN_TX = { ok: 'Xanh', mid: 'Vàng', bad: 'Đỏ', na: 'Chưa tính' };
+  var DEN_G = ['💰 Doanh số', '📞 Khách và chuyển đổi', '💚 Chất lượng', '📋 Quy trình', '🤝 Phối hợp'];
+  function denOn() { return !!CFG.kpi_den; }
+  function denGet(force) {
+    if (!DEN.busy && (force || Date.now() - DEN.at > 120e3)) {
+      DEN.busy = 1;
+      api('sale_den', { op: 'list' }).then(function (j) { DEN.d = j; DEN.err = ''; }, function (e) { DEN.err = e.message || 'Không tải được'; })
+        .then(function () { DEN.busy = 0; DEN.at = Date.now(); if (route().view === 'bao-cao' || route().view === 'tong-quan') softRender(true); });
+    }
+    return DEN.d;
+  }
+  function denFind(em) { return ((DEN.d && DEN.d.rows) || []).filter(function (r) { return r.email === em; })[0]; }
+  /** Khung đèn cả nhóm. */
+  function denBox() {
+    if (!denOn() || lvl() < 2 || isMkt() || isKt()) return '';
+    var j = denGet(), h = '<section class="box den-box"><div class="den-h"><h3>🚦 Đèn KPI sale</h3>';
+    if (!j) return h + '</div><p class="muted small">' + (DEN.err ? '⚠️ ' + esc(DEN.err) + ' <button type="button" class="link" data-den="again">Thử lại</button>' : '⏳ Đang tính…') + '</p></section>';
+    var red = j.rows.filter(function (r) { return r.d1.lv === 'bad' || r.d2.lv === 'bad'; }).length, mid = j.rows.filter(function (r) { return r.d1.lv === 'mid' || r.d2.lv === 'mid'; }).length;
+    h += '<span class="den-sum">' + (red ? '<b class="den-red">' + red + ' bạn cần kèm ngay</b>' : mid ? 'Không ai đỏ' : j.rows.length ? 'Cả nhóm ổn' : '') + '</span></div>';
+    if (j.noCfg && j.rows.some(function (r) { return r.start; })) h += '<p class="notice small">Chưa đặt mức KPI doanh số nên đèn doanh số chưa chạy.' + (j.can.set ? ' <button type="button" class="link" data-den="cfg">Đặt mức KPI</button>' : '') + '</p>';
+    if (!j.rows.length) h += '<p class="muted small">Chưa có bạn nào bán hàng trong 30 ngày qua.</p>';
+    else h += '<div class="den-t"><div class="den-r den-th" aria-hidden="true"><span></span><span>Việc ngày ' + fDate(j.day).slice(0, 5) + '</span><span>Doanh số</span></div>' + j.rows.map(function (r) {
+      var c = function (x, l) { return '<span class="den-c den-' + x.lv + '" aria-label="' + l + ': ' + DEN_TX[x.lv] + '"><i>' + DEN_IC[x.lv] + '</i><small>' + esc(x.t) + '</small></span>'; };
+      return '<button type="button" class="den-r" data-den="open|' + esc(r.email) + '"><b>' + esc(r.name) + '<small>' + (r.grp === 'kd' ? 'Kinh doanh' : 'Telesale') + '</small></b>' + c(r.d1, 'Việc hằng ngày') + c(r.d2, 'Doanh số') + '</button>';
+    }).join('') + '</div>';
+    h += '<p class="small muted den-ft">Bấm tên để xem từng dòng KPI và việc cần làm.' + (j.can.set && j.idle.length ? ' <button type="button" class="link small" data-den="idle">Chưa theo dõi: ' + j.idle.length + ' bạn</button>' : '') + (j.can.set ? ' <button type="button" class="link small" data-den="cfg">⚙️ Mức KPI</button>' : '') + (DEN.err ? ' <span class="den-red">Chưa cập nhật được: ' + esc(DEN.err) + '</span>' : '') + '</p>';
+    return h + '</section>';
+  }
+  function denIt(ic, t, txt, right) { return '<div class="ks-it"><span>' + (ic ? ic + ' ' : '') + esc(t) + '<small>' + esc(txt) + '</small></span><b>' + (right || '') + '</b></div>'; }
+  /** Chi tiết 1 bạn: việc quản lý cần làm → 2 đèn → từng dòng KPI (tháng này / tháng trước) → cài đặt. */
+  function denDetail(r) {
+    var j = DEN.d, K = r.kpi[DEN.mo] || r.kpi[0], h = '';
+    h += '<div class="den-act' + (r.act.length ? '' : ' ok') + '"><b>👉 Quản lý cần làm</b>' + (r.act.length ? r.act.map(function (a) { return '<p>' + esc(a) + '</p>'; }).join('') : '<p>Chưa có việc gì, bạn đang ổn.</p>') + '</div>';
+    h += '<div class="ks-sec"><h4>' + DEN_IC[r.d1.lv] + ' Việc ngày ' + fDate(r.d1.day).slice(0, 5) + '</h4>' + r.d1.items.map(function (x) { return denIt(DEN_IC[x.lv], x.t, x.txt); }).join('') + '</div>';
+    h += '<div class="ks-sec"><h4>' + DEN_IC[r.d2.lv] + ' Doanh số theo tuần</h4><p class="den-p">' + esc(r.d2.d) + '</p></div>';
+    h += '<div class="ks-sec"><h4>📋 Phiếu KPI ' + (K.tot === null ? '' : '<span class="kpt-w">' + oneDec(K.tot) + ' / 100 điểm</span>') + '</h4><div class="chips">' + r.kpi.map(function (k, i) { return '<button type="button" class="chip' + (i === DEN.mo ? ' on' : '') + '" data-den="mo|' + i + '|' + esc(r.email) + '">Tháng ' + (+k.m.slice(5)) + (i ? '' : ', tới nay') + '</button>'; }).join('') + '</div>' +
+      DEN_G.map(function (g, i) { var L = K.items.filter(function (x) { return x.g === i; }); return '<p class="den-g">' + g + '</p>' + L.map(function (x) { return denIt(x.k === 'ds' ? '' : DEN_IC[x.lv], x.t, x.txt + (/%$/.test(x.need) ? ' · mức đạt ' + x.need : ''), x.sc === null ? '–' : oneDec(x.sc) + ' / ' + x.w + (x.na ? ' <small>tính trọn</small>' : '')); }).join(''); }).join('') +
+      '<p class="small muted">' + (K.tot === null ? 'Chưa cộng điểm vì ' + (r.start ? 'tháng này chưa tới tháng bắt đầu.' : 'chưa đặt tháng bắt đầu.') : 'Đạt là từ 70 điểm.' + (DEN.mo ? '' : ' Tháng đang chạy nên điểm doanh số còn tăng.')) + (K.na ? ' Dòng chưa đủ dữ liệu được tính trọn điểm theo quy chế.' : '') + '</p></div>';
+    var offs = (r.off || []).slice(-6);
+    if (j.can.set || r.email !== j.can.me) h += '<details class="den-set"><summary>⚙️ Nhóm, tháng bắt đầu, ngày nghỉ</summary>' +
+      (j.can.set ? '<div class="den-f"><label class="f"><span>Nhóm</span><select id="denG"><option value="tele">Telesale</option><option value="kd"' + (r.grp === 'kd' ? ' selected' : '') + '>Kinh doanh</option></select></label><label class="f"><span>Tháng bắt đầu tính KPI</span><input type="month" id="denS" value="' + esc(r.start) + '" placeholder="2027-01"></label></div>' +
+        '<p class="small muted">Tháng đầu tiên bạn làm hẳn cho công ty, đã đủ hàng và đủ số khách. Để trống thì đèn doanh số ghi “Chưa bắt đầu”.</p><div class="den-f"><button type="button" class="btn pri" data-den="save|' + esc(r.email) + '">Lưu</button><button type="button" class="btn" data-den="hide|' + esc(r.email) + '">Không theo dõi bạn này</button></div>' : '') +
+      '<div class="den-f den-off"><label class="f"><span>Ngày nghỉ phép, ốm</span><input type="date" id="denD"></label><button type="button" class="btn" data-den="off|' + esc(r.email) + '">Ghi ngày nghỉ</button></div>' +
+      (offs.length ? '<div class="chips wrap">' + offs.map(function (d) { return '<button type="button" class="chip" data-den="off|' + esc(r.email) + '|' + d + '">' + d.slice(8) + '/' + d.slice(5, 7) + ' ×</button>'; }).join('') + '</div>' : '') + '<p class="err" id="denErr" role="alert"></p></details>';
+    return h;
+  }
+  function denOpen(em, keep) {
+    var r = denFind(em); if (!r) return; if (!keep) DEN.mo = 0;
+    var m = $('.modal.den-m'), op = keep && m && $('.den-set', m) && $('.den-set', m).open;
+    if (keep && m) { $('.sheet-b', m).innerHTML = denDetail(r); if (op) $('.den-set', m).open = true; return; }
+    m = modal('🚦 ' + esc(r.name) + ' <small class="muted">' + (r.grp === 'kd' ? 'Kinh doanh' : 'Telesale') + '</small>', denDetail(r), '<button class="btn" data-close>Đóng</button>'); m.classList.add('den-m');
+  }
+  function denIdle() {
+    var L = (DEN.d && DEN.d.idle) || [];
+    modal('Chưa theo dõi', '<p class="small muted">Các bạn chưa bán gì trên CRM này trong 30 ngày qua, hoặc đã chọn không theo dõi. Bấm để đưa vào khung đèn.</p>' + L.map(function (x) { return '<div class="ks-it"><span>' + esc(x.name) + '</span><button type="button" class="btn sm" data-den="show|' + esc(x.email) + '">Theo dõi</button></div>'; }).join('') + '<p class="err" id="denErr" role="alert"></p>', '<button class="btn" data-close>Đóng</button>');
+  }
+  /** ⚙️ Mức KPI (Quản trị): mọi ngưỡng của đèn và phiếu KPI, lưu trong CRM. [đường dẫn, nhãn, đơn vị: tr = triệu]. */
+  var DEN_CF = [
+    ['💰 Doanh số telesale', [['kpi.tele', 'KPI một tháng', 'tr'], ['muc.tele.0', 'Mức tháng đầu', 'tr'], ['muc.tele.1', 'Mức tháng thứ hai', 'tr'], ['muc.tele.2', 'Mức từ tháng thứ ba', 'tr']], 1],
+    ['🙋 Số khách phải chia đủ (chia ít hơn thì mức giảm theo tỷ lệ)', [['muc.so.0', 'Tháng đầu', 'số'], ['muc.so.1', 'Tháng thứ hai', 'số'], ['muc.so.2', 'Từ tháng thứ ba', 'số']], 1],
+    ['💼 Doanh số kinh doanh', [['kpi.kd', 'KPI một quý', 'tr'], ['muc.kd_dau.1', 'Cộng dồn hết tháng hai', 'tr'], ['muc.kd_dau.2', 'Cộng dồn hết quý đầu', 'tr'], ['muc.kd_quy', 'Mức một quý, từ quý hai', 'tr']], 1],
+    ['🚦 Ngưỡng đèn (xanh từ, vàng từ)', [['den.goi.0', 'Gọi số mới: xanh', '%'], ['den.goi.1', 'Gọi số mới: vàng', '%'], ['den.hen.0', 'Gọi đúng hẹn: xanh', '%'], ['den.hen.1', 'Gọi đúng hẹn: vàng', '%'], ['den.ghi.0', 'Ghi CRM: xanh', '%'], ['den.ghi.1', 'Ghi CRM: vàng', '%'], ['den.ds.0', 'Doanh số: xanh', '%'], ['den.ds.1', 'Doanh số: vàng', '%'], ['goi_qua_gio', 'Đỏ khi số mới quá', 'giờ'], ['hen_qua_ngay', 'Đỏ khi hẹn quá', 'ngày']]],
+    ['🎯 Mức đạt trọn điểm', [['diem.tele.goi.1', 'Gọi số mới trong ngày', '%'], ['diem.tele.hen.1', 'Gọi lại đúng hẹn', '%'], ['diem.tele.chot.1', 'Tỷ lệ chốt', '%'], ['diem.kd.moi.1', 'Khách tự thêm mỗi tháng', 'khách'], ['diem.kd.gap.1', 'Khách đã gặp mỗi tháng', 'khách'], ['diem.kd.bao.1', 'Báo giá mỗi tháng', 'khách'], ['diem.kd.don.1', 'Đơn mỗi tháng', 'đơn'], ['diem.giao.1', 'Giao thành công', '%'], ['diem.mua.1', 'Khách mới mua lại', '%'], ['diem.ghi.1', 'Ghi CRM đủ', '%'], ['diem.viec.1', 'Việc tuần đúng hạn', '%']]]
+  ];
+  function denCfgOpen() {
+    var c = DEN.d && DEN.d.cfg; if (!c) return;
+    var get = function (p) { return p.split('.').reduce(function (o, k) { return o == null ? o : o[k]; }, c); };
+    var m = modal('⚙️ Mức KPI sale', DEN_CF.map(function (g) {
+      var body = '<div class="den-cf">' + g[1].map(function (f) { var x = get(f[0]); return '<label class="f"><span>' + f[1] + ' <small class="muted">' + (f[2] === 'tr' ? 'triệu' : f[2]) + '</small></span><input type="number" inputmode="decimal" min="0" step="any" data-dcf="' + f[0] + '" value="' + (f[2] === 'tr' ? x ? x / 1e6 : '' : x || '') + '"></label>'; }).join('') + '</div>';
+      return g[2] ? '<p class="den-g">' + g[0] + '</p>' + body : '<details class="den-set"><summary>' + g[0] + '</summary>' + body + '</details>';
+    }).join('') + '<p class="err" id="denErr" role="alert"></p>', '<button class="btn" data-close>Đóng</button><button class="btn pri" id="denCfOk">Lưu mức KPI</button>');
+    m.classList.add('den-m');
+    $('#denCfOk', m).onclick = function () {
+      var b = this, o = JSON.parse(JSON.stringify(c)), bad = '';
+      DEN_CF.forEach(function (g) { g[1].forEach(function (f) { var x = $('[data-dcf="' + f[0] + '"]', m).value.trim(), n = Number(x), ks = f[0].split('.'), l = ks.pop(); if (x === '' || !isFinite(n) || n < 0) { bad = bad || f[1]; return; } ks.reduce(function (q, k) { return q[k]; }, o)[l] = f[2] === 'tr' ? Math.round(n * 1e6) : n; }); });
+      if (bad) { $('#denErr', m).textContent = 'Điền số cho ô “' + bad + '”.'; return; }
+      b.disabled = true; b.textContent = '⏳ Đang lưu…'; $('#denErr', m).textContent = '';
+      api('sale_den', { op: 'cfg', cfg: o }).then(function (j) { DEN.d = j; DEN.at = Date.now(); toast('Đã lưu mức KPI ✓'); closeModal(); render(); }, function (x) { b.disabled = false; b.textContent = 'Lưu mức KPI'; $('#denErr', m).textContent = 'Chưa lưu được: ' + x.message; });
+    };
+  }
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest && e.target.closest('[data-den]'); if (!el) return;
+    var a = el.getAttribute('data-den').split('|'), k = a[0], v = function (id) { return ($(id) || {}).value || ''; };
+    if (k === 'again') { denGet(true); return render(); }
+    if (k === 'open') return denOpen(a[1]);
+    if (k === 'idle') return denIdle();
+    if (k === 'cfg') return denCfgOpen();
+    if (k === 'mo') { DEN.mo = +a[1]; return denOpen(a[2], true); }
+    if (k === 'tag') return denTag(el, a[1], a[2]);
+    var r = denFind(a[1]) || ((DEN.d && DEN.d.idle) || []).filter(function (x) { return x.email === a[1]; })[0]; if (!r) return;
+    var p, msg, er = $('#denErr');
+    if (k === 'save') { p = { op: 'set', email: a[1], grp: v('#denG'), start: v('#denS'), shown: 1 }; msg = 'Đã lưu cho ' + r.name; }
+    else if (k === 'hide') { if (!confirm('Không theo dõi đèn KPI của ' + r.name + ' nữa? Bật lại ở dòng “Chưa theo dõi”.')) return; p = { op: 'set', email: a[1], grp: r.grp, start: r.start, shown: 0 }; msg = 'Đã bỏ ' + r.name + ' khỏi khung đèn'; }
+    else if (k === 'show') { p = { op: 'set', email: a[1], grp: r.grp, start: r.start, shown: 1 }; msg = 'Đã đưa ' + r.name + ' vào khung đèn'; }
+    else if (k === 'off') { p = { op: 'off', email: a[1], day: a[2] || v('#denD') }; if (!p.day) { if (er) er.textContent = 'Chọn ngày nghỉ trước.'; return; } msg = (a[2] ? 'Đã bỏ ngày nghỉ ' : 'Đã ghi ngày nghỉ ') + p.day.split('-').reverse().slice(0, 2).join('/'); }
+    else return;
+    var t = el.textContent; el.disabled = true; el.textContent = '⏳ Đang lưu…'; if (er) er.textContent = '';
+    api('sale_den', p).then(function (j) { DEN.d = j; DEN.at = Date.now(); toast(msg + ' ✓'); if (k === 'hide' || k === 'show') closeModal(); else denOpen(a[1], true); render(); }, function (x) { el.disabled = false; el.textContent = t; if (er) er.textContent = 'Chưa lưu được: ' + x.message; else toast('Chưa lưu được: ' + x.message, true); });
+  });
+  /** 🤝 Đã gặp · 📄 Đã báo giá: 1 chạm là ghi vào nhật ký khách (tính KPI), bấm lại để bỏ lượt hôm nay. Có ở hộp Tư vấn khách hỏi và hộp Chăm sóc. */
+  var DEN_TAG = [['gap', 'Gặp khách', '🤝 Đã gặp / gọi video'], ['bao', 'Báo giá', '📄 Đã gửi báo giá']];
+  function denTagHas(ph, w) { return S.d.log.some(function (l) { return l.what === w && l.by === S.user.name && l.time >= today() && String(l.ref).replace(/^'/, '') === ph; }); }
+  function denTagBtns(phone) {
+    if (!denOn()) return ''; var ph = normPhone(phone);
+    return '<div class="k-cb den-tags"><span>Hôm nay có thêm việc nào? <span class="muted" style="font-weight:400">(bấm là lưu ngay)</span></span>' + DEN_TAG.map(function (t) { var on = denTagHas(ph, t[1]); return '<button type="button" class="chip' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-den="tag|' + t[0] + '|' + ph + '">' + (on ? '✓ ' : '') + t[2] + '</button>'; }).join('') + '</div>';
+  }
+  function denTag(el, k, ph) {
+    var t = DEN_TAG.filter(function (x) { return x[0] === k; })[0]; el.disabled = true;
+    api('sale_den', { op: 'tag', k: k, phone: ph }).then(function (j) {
+      if (j.on) addLog({ loc: 1, time: j.at, by: S.user.name, what: t[1], ref: ph, name: '', result: k === 'gap' ? 'Đã gặp / gọi video' : 'Đã gửi báo giá' });
+      else { S.d.log = S.d.log.filter(function (l) { return !(l.what === t[1] && l.by === S.user.name && l.time >= today() && String(l.ref).replace(/^'/, '') === ph); }); if (S.d.logByRef && S.d.logByRef[ph]) S.d.logByRef[ph] = S.d.logByRef[ph].filter(function (l) { return !(l.what === t[1] && l.by === S.user.name && l.time >= today()); }); }
+      el.disabled = false; el.classList.toggle('on', !!j.on); el.setAttribute('aria-pressed', !!j.on); el.textContent = (j.on ? '✓ ' : '') + t[2]; toast(j.on ? 'Đã ghi: ' + t[2].replace(/^\S+ /, '').toLowerCase() + ' ✓' : 'Đã bỏ lượt ghi hôm nay');
+    }, function (x) { el.disabled = false; toast('Chưa lưu được: ' + x.message, true); });
   }
   /* ---------- 📈 KPI theo thời gian (20/11/2026, anh Sơn: "xem từng nhân sự và mức trung bình của cả nhóm, xu hướng tăng / giảm / đi ngang qua tuần, tháng, quý").
    * Mỗi sale 1 dòng, mỗi kỳ 1 ô (8 tuần / 6 tháng / 4 quý), dòng cuối = trung bình nhóm, cột cuối = đường xu hướng (trendVerdict, bỏ kỳ đang chạy).
@@ -15700,7 +15818,8 @@
     var h = (lvl() >= 2 && !me ? '<button class="btn ghost" data-who="team" style="margin-bottom:10px">← Quay lại cả nhóm</button>' : '') +
       (me && lvl() < 2 && month === monthOf(Date.now()) ? goalLinkLine(name, month, ms) : targetBlock(name, month, ms, me || lvl() >= 2, c.avg || p.avg)) + repMoneyLine(c, p, cx);
     h += '<section class="dash-hero">' + repTodo(c, p, me, mb) + repSteps(c, p, mk, mb, T) + repFix(c, p, mb, T, mk && mk.best) + '</section>';
-    if (lvl() >= 2) h += ksCard(name, month) + (me ? '' : ksTrend(ksSaleNames().concat(ksSaleNames().indexOf(name) < 0 ? [name] : []), ksSaleNames().concat(ksSaleNames().indexOf(name) < 0 ? [name] : []), name)); // 📋 Phiếu KPI tháng (19/11/2026); 20/11 anh Sơn: tạm chỉ Quản lý / Quản trị xem, sale chưa thấy
+    if (denOn() && lvl() >= 2) { var dr = ((denGet() || {}).rows || []).filter(function (r) { return r.name === name; })[0]; if (dr) h += '<div class="box den-box"><div class="den-h"><h3>🚦 Đèn KPI</h3><button class="btn sm" data-den="open|' + esc(dr.email) + '">Xem chi tiết</button></div><p class="den-p">' + DEN_IC[dr.d1.lv] + ' Việc ngày: ' + esc(dr.d1.t) + '<br>' + DEN_IC[dr.d2.lv] + ' Doanh số: ' + esc(dr.d2.t) + '</p></div>'; }
+    else if (lvl() >= 2) h += ksCard(name, month) + (me ? '' : ksTrend(ksSaleNames().concat(ksSaleNames().indexOf(name) < 0 ? [name] : []), ksSaleNames().concat(ksSaleNames().indexOf(name) < 0 ? [name] : []), name)); // 📋 Phiếu KPI tháng (19/11/2026); 20/11 anh Sơn: tạm chỉ Quản lý / Quản trị xem, sale chưa thấy
     // 19/11/2026 (anh Sơn: "làm tương tự" Tổng quan / Kế toán): mục tiêu + việc cần làm + 6 bước ở thẻ đầu, chi tiết chia thẻ
     var TQ = h, RSB = refSaleBox(name, month); h = '';
     h += repMore('rtrend', '📈 Bán hàng theo ngày', 'Doanh số, số đơn, lượt chăm sóc từng ngày, so với ' + (CMP_LABEL || 'kỳ trước'), repTrend(name, cx));
@@ -15829,15 +15948,15 @@
     all.name = null; all.cx = cx;
     var csN = coSales(), csD = 0, csW = 0; rows.forEach(function (r) { if (csN.indexOf(r.n) >= 0) { csD += r.data; csW += r.won; } });
     all.closeRef = csD ? pct(csW, csD) : all.closePct; // mốc so từng người: chỉ sale văn phòng nhận số quảng cáo (giống 📊 So sánh, Phiếu KPI)
-    var h = targetBlockTeam(ms, tt, month, all.avg || prev.avg) + (lvl() === 2 && !isMkt() ? beCoBlock((beGet() || {}).co) : '') + repMoneyLine(all, prev, cx); // 🏢 cả văn phòng cần bán / ngày: Quản lý xem ở đây (26/11/2026, trước đây không hiện ở đâu)
+    var h = denBox() + targetBlockTeam(ms, tt, month, all.avg || prev.avg) + (lvl() === 2 && !isMkt() ? beCoBlock((beGet() || {}).co) : '') + repMoneyLine(all, prev, cx); // 🏢 cả văn phòng cần bán / ngày: Quản lý xem ở đây (26/11/2026, trước đây không hiện ở đâu)
     // 29/10/2026: cùng thứ tự màn hình 1 người: mục tiêu → việc cần làm → 6 bước → khâu cần sửa nhất → từng người → chi tiết → công cụ
     h += '<section class="dash-hero">' + repMgrTodo(rows, all, cx, noSeller) + repSteps(all, prev, mk, mk && mk.team, mk && mk.team) + repFix(all, prev, mk && mk.team, mk && mk.team, mk && mk.best) + '</section>';
     // 19/11/2026: tiến độ hôm nay + thi đua + bảng từng người sang thẻ 👥 Từng người
     var TQ = h, NG = '<section class="dash-hero">' + teamBlock() /* tiến độ hôm nay (việc trễ, đơn chưa xác nhận…) ngay trong Hiệu quả, quản lý không phải sang tab Hôm nay */ + raceBlock() /* 14/11/2026: Quản trị xem bảng thi đua ngay ở Hiệu quả (Hôm nay nằm trong Thêm) */ + repPeople(rows, all, cx) + '</section>'; h = '';
     var RSB = refSaleBox(null, month);
     NG += repMore('ev3', '🧭 Đánh giá 3 tháng để ra quyết định', 'Mỗi sale 1 dòng: doanh số, chốt, tiền quảng cáo, khách cũ, điểm KPI' + (lvl() >= 3 ? ', lãi cho công ty sau lương' : '') + ' + việc nên làm', ev3Block());
-    NG += ksTeam(rows.map(function (r) { return r.n; }), month); // 📋 Phiếu KPI tháng từng sale (19/11/2026)
-    NG += ksTrend(rows.map(function (r) { return r.n; }), rows.map(function (r) { return r.n; })); // 📈 KPI theo thời gian (20/11/2026)
+    if (!denOn()) NG += ksTeam(rows.map(function (r) { return r.n; }), month); // 📋 Phiếu KPI tháng từng sale (19/11/2026)
+    if (!denOn()) NG += ksTrend(rows.map(function (r) { return r.n; }), rows.map(function (r) { return r.n; })); // 📈 KPI theo thời gian (20/11/2026)
     var lead = rows[0] && rows[0].sales ? rows[0] : null;
     NG += rows.length >= 2 ? repMore('cmp', '📊 So sánh nhân viên', 'Bảng tổng hợp từng người, tô màu so với cả nhóm: doanh số, % mục tiêu, tỷ lệ chốt…' + (lead ? ' · dẫn đầu: ' + esc(lead.n) : ''), compareBlock(rows, cx)) : '';
     h += repMore('rtrend', '📈 Bán hàng theo ngày', 'Doanh số, số đơn, lượt chăm sóc từng ngày, so với ' + (CMP_LABEL || 'kỳ trước'), repTrend(null, cx));
