@@ -170,6 +170,30 @@ Tài khoản Quản trị không nằm trong bảng so sánh nhân sự. Doanh s
 - Quản lý / Quản trị đặt hộ người khác được phép đặt thấp hơn mức tối thiểu (CRM hỏi lại một lần).
 - **Bảng thi đua đầy đủ** (mọi người, mọi hạng mục, cả số tiền) xem ở tab **Hiệu quả** → thẻ **👥 Từng người**. Tab Hôm nay của quản lý cũng có.
 
+## 🚦 Đèn KPI từng bạn sale (CRM Việt An, từ 26/12/2026)
+
+**Một câu dễ nhớ:** Mở CRM Việt An là thấy khung **🚦 Đèn KPI sale**, bạn đỏ nằm trên cùng. Bấm tên để biết cần làm gì.
+
+Chỉ CRM Việt An có khung này, ở đầu tab **Tổng quan** và **Hiệu quả**. Chỉ Quản lý và Quản trị thấy. CRM tự đo hết, không ai chấm tay.
+
+| Đèn | Xem gì | Khi nào đổi |
+|---|---|---|
+| **Việc ngày** | Gọi số mới trong ngày, gọi lại đúng hẹn, ghi kết quả vào CRM. Đèn theo dòng kém nhất | Mỗi ngày, sau giờ làm (17:30). Trước giờ đó CRM xét ngày làm việc gần nhất |
+| **Doanh số** | Tiền bán cộng dồn (đã trừ huỷ, hoàn) so với mốc tuần gần nhất: ngày 7, 14, 21, hết tháng | Mỗi khi có đơn hoặc qua mốc mới |
+
+- 🟢 đạt · 🟡 hơi thiếu · 🔴 cần kèm ngay · ⚪ chưa tính (chưa bắt đầu, hoặc không có việc đến hạn).
+- **Số quá 24 giờ chưa liên hệ** hoặc **hẹn quá 2 ngày** thì đỏ luôn. Chủ nhật và ngày lễ không tính.
+- Số giao sau 17:30 hoặc ngày nghỉ thì tính là việc của ngày làm việc kế tiếp.
+
+**Ai làm gì:**
+
+1. **Quản trị** bấm **⚙️ Mức KPI** đặt mức doanh số (đặt 1 lần).
+2. **Quản trị** bấm tên từng bạn → **⚙️ Nhóm, tháng bắt đầu, ngày nghỉ** → chọn Telesale hoặc Kinh doanh, chọn **tháng bắt đầu** (tháng đầu tiên bạn làm hẳn, đủ hàng, đủ số). Chưa đặt thì đèn doanh số ghi *Chưa bắt đầu*, không báo đỏ.
+3. **Quản lý** ghi **ngày nghỉ** phép, ốm của các bạn ở cùng chỗ đó để đèn không báo oan.
+4. Mỗi sáng mở khung đèn, bấm bạn đỏ, làm theo khung **👉 Quản lý cần làm**.
+
+**Phiếu KPI** nằm trong chi tiết từng bạn, xem được tháng này và tháng trước. Dòng ghi *Chưa đủ dữ liệu* được tính trọn điểm. Phiếu KPI và KPI theo thời gian kiểu cũ (mục dưới) không hiện ở CRM Việt An.
+
 ## 📋 Phiếu KPI tháng của sale (chạy thử từ 19/11/2026)
 
 **Một câu dễ nhớ:** Cuối tháng mở **Hiệu quả → 👥 Từng người → 📋 Phiếu KPI**, bấm từng tên, chấm 2 mục quy trình rồi **✅ Chốt tháng**.

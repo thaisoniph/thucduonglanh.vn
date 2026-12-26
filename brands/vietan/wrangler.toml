@@ -18,6 +18,7 @@ binding = "AI"
 
 [vars]
 OFF = "__OFF__"
+KPI_SALE = "1" # 🚦 bật đèn KPI từng bạn sale (api/src/kpiden.js, 26/12/2026). Mức tiền đặt trong CRM (kv kpi_den_cfg), không ghi ở đây vì repo công khai
 MAIL_FROM = "crm@vietanbio.vn"
 CODE_NAME = "tat" # mã đơn = mã 3 chữ cố định của từng người (Lng241226-03), không ai trùng ai: api/src/manv.js, 24/12/2026. Xoá dòng này = rút gọn 3 chữ, không chặn trùng
 CODE_PIN = "Thu Thủy=TTy" # chọn trước: Thủy lấy TTy, để chị Thùy giữ Thy như bên Thực Dưỡng Lành

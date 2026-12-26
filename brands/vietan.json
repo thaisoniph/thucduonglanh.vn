@@ -51,6 +51,7 @@
     ]
   ],
   "cfg": {
+    "kpi_den": 1,
     "products": [
       {
         "name": "Bacillus subtilis",
