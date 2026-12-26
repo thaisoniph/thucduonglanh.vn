@@ -2,7 +2,7 @@
 """Website vietanbio.vn (Việt An – men vi sinh, enzyme cho chăn nuôi, thủy sản, trồng trọt). 19/12/2026.
 
 Site tĩnh, không thư viện ngoài: python3 vietan-web/build.py → vietan-web/dist/.
-Quy cách, bậc chiết khấu đọc từ brands/vietan.json (CRM Việt An). Giá niêm yết trên web = giá bán lẻ (products.json web_price, anh Sơn chốt 19/12/2026); không có thì "Liên hệ báo giá".
+Quy cách, bậc chiết khấu đọc từ brands/vietan.json (CRM Việt An). Giá niêm yết, quy cách, bậc chiết khấu dùng chung với CRM, chỉ sửa ở một chỗ (anh Sơn chốt 26/12/2026). Sản phẩm không bật show_price trong data/products.json thì ghi "Liên hệ báo giá".
 Thông tin thêm từng sản phẩm: data/products.json. Nhóm khách: data/segments.json. Hotline, Zalo, công ty: data/site.json.
 Form báo giá gửi về api.vietanbio.vn (type 'contact') → khách tiềm năng trong CRM Việt An.
 Học từ 10 web mẫu (Pivot Bio, Indigo Ag, Novonesis, dsm-firmenich, Purina, ARBICO, INVE, Vemedim, Dobio, Fugreen).
@@ -21,7 +21,7 @@ INFO = J(HERE / "data" / "products.json")
 SEGS = J(HERE / "data" / "segments.json")["list"]
 BRAND = J(ROOT / "brands" / "vietan.json")
 CFG = BRAND.get("cfg", {})
-TIERS = (CFG.get("web_qty_discount") or {}).get("tiers", [])  # bảng riêng của web; form CRM dùng qty_discount (26/12/2026)
+TIERS = (CFG.get("qty_discount") or {}).get("tiers", [])  # cùng bảng với form lên đơn CRM
 DOMAIN = "https://" + SITE["domain"]
 e = lambda s: html.escape(str(s or ""), quote=True)
 vnd = lambda n: "{:,.0f}".format(n).replace(",", ".") + "đ"
@@ -44,8 +44,8 @@ ICON = {
 
 
 def price_from(p):
-    """Giá niêm yết trên web = giá bán lẻ anh Sơn chốt (products.json web_price). Không có thì 0 = 'Liên hệ báo giá'."""
-    return p.get("web_price") or 0 if SITE.get("show_prices") else 0
+    """Giá niêm yết trên web = giá niêm yết CRM (brands/vietan.json price). Không bật show_price thì 0 = 'Liên hệ báo giá'."""
+    return p.get("price") or 0 if SITE.get("show_prices") and p.get("show_price") else 0
 
 
 def head(title, desc, path, extra=""):
@@ -142,8 +142,8 @@ def write(path, s):
 
 FAQ = [
     ("Men vi sinh của Việt An có phải thuốc thú y không?", "Không. Đây là nguyên liệu vi sinh và enzyme dùng trộn thức ăn, xử lý nước ao, ủ phân và pha tưới. Khi vật nuôi hoặc cây đang bệnh, anh chị vẫn cần thuốc đặc trị theo hướng dẫn của bác sĩ thú y, kỹ sư nông nghiệp."),
-    ("Mua ít có được không?", "Được. Việt An chia lẻ từ 1 kg cho hộ nuôi nhỏ. Mua theo thùng, bao thì giá tốt hơn."),
-    ("Giảm giá theo số lượng tính thế nào?", "Tính theo tổng số kg trong 1 đơn, cộng gộp tất cả sản phẩm. Ví dụ 5 kg Bacillus và 5 kg Saccharomyces là 10 kg, được mức giảm của 10 kg."),
+    ("Mua ít có được không?", "Được. Việt An chia lẻ từ 1 kg cho hộ nuôi nhỏ." + (f" Đơn từ {TIERS[0][0]} kg trở lên được giảm giá." if TIERS else "")),
+    ("Giảm giá theo số lượng tính thế nào?", "Tính theo tổng số kg trong 1 đơn, cộng gộp tất cả sản phẩm. " + ", ".join(f"từ {t[0]} kg giảm {t[1]}%" for t in TIERS).capitalize() + (f". Ví dụ 10 kg Bacillus và {TIERS[0][0] - 10} kg Saccharomyces là {TIERS[0][0]} kg, được giảm {TIERS[0][1]}%." if TIERS else "")),
     ("Có giấy kiểm nghiệm không?", "Có. Mỗi lô có phiếu kiểm nghiệm (COA) của nhà sản xuất ghi mật độ vi sinh, kim loại nặng, Salmonella. Việt An gửi bản đầy đủ khi báo giá hoặc giao hàng."),
     ("Liều trên web có dùng ngay được không?", "Đó là liều tham khảo của nhà sản xuất. Ao, trại mỗi nơi một khác, nên kỹ thuật Việt An sẽ tính lại liều theo diện tích, độ sâu nước hoặc lượng thức ăn của anh chị trước khi dùng."),
 ]

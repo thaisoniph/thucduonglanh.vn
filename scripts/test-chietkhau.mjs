@@ -17,5 +17,7 @@ const q = V.qdOf(bao(4)), want = 18400000;
 assert.equal(V.qdLow(q, want, want), '', 'đúng mức thì không nhắc');
 assert.match(V.qdLow(q, want, 17000000), /quản lý duyệt/);
 assert.equal(make({}).qdOf(kg1(100)), null, 'CRM Thực Dưỡng Lành không có bảng này');
-assert.deepStrictEqual(cfg.web_qty_discount.tiers[0], [5, 10], 'web vietanbio.vn giữ bảng riêng');
+assert.equal(cfg.web_qty_discount, undefined, 'web và CRM dùng chung 1 bảng');
+const web = readFileSync(new URL('../vietan-web/build.py', import.meta.url), 'utf8');
+assert.ok(web.includes('CFG.get("qty_discount")') && !/web_price|web_qty_discount/.test(web), 'web đọc giá và bậc từ brands/vietan.json');
 console.log('OK chiết khấu theo số kg');

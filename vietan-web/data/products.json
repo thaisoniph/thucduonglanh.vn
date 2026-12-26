@@ -1,5 +1,5 @@
 {
-  "_note": "Thông tin thêm cho từng sản phẩm (tên, giá, quy cách lấy từ brands/vietan.json theo slug). Nguồn: Drive 04_VIỆT AN / 00_TỔNG HỢP men vi sinh (đọc trước) — tài liệu Hano 11/2026 và phiếu kiểm nghiệm lô 05/2026. Không ghi công dụng phòng / trị bệnh. Liều là liều tham khảo của nhà sản xuất; kỹ thuật Việt An xác nhận theo trại / ao trước khi dùng. Sản phẩm nào chưa có tài liệu thì để trống, web ghi 'liên hệ kỹ thuật'. Giá trên web (web_price) = giá bán lẻ trong tài liệu nhà cung cấp, anh Sơn chốt 19/12/2026 (330.000đ/kg các chủng Bacillus và Saccharomyces, 140.000đ/kg Beta-glucan). Sản phẩm không có web_price thì web ghi 'Liên hệ báo giá'. Giá CRM (brands/vietan.json) không đổi.",
+  "_note": "Thông tin thêm cho từng sản phẩm (tên, giá, quy cách lấy từ brands/vietan.json theo slug). Nguồn: Drive 04_VIỆT AN / 00_TỔNG HỢP men vi sinh (đọc trước) — tài liệu Hano 11/2026 và phiếu kiểm nghiệm lô 05/2026. Không ghi công dụng phòng / trị bệnh. Liều là liều tham khảo của nhà sản xuất; kỹ thuật Việt An xác nhận theo trại / ao trước khi dùng. Sản phẩm nào chưa có tài liệu thì để trống, web ghi 'liên hệ kỹ thuật'. show_price = true thì web hiện giá niêm yết của brands/vietan.json (chung với CRM, anh Sơn chốt 26/12/2026); không có thì web ghi 'Liên hệ báo giá'.",
   "groups": [
     {
       "key": "bacillus",
@@ -45,7 +45,7 @@
         "Thủy sản, tạt ao: 1 kg Bacillus cho 8.000–10.000 m³ nước, khoảng 7 ngày một lần"
       ],
       "pack": "Thùng 20 kg (10 túi × 2 kg), chia lẻ 1 kg",
-      "web_price": 330000
+      "show_price": true
     },
     "bacillus-licheniformis": {
       "group": "bacillus",
@@ -68,7 +68,7 @@
         "Chăn nuôi: 20–40 g / tấn thức ăn"
       ],
       "pack": "Thùng 20 kg (10 túi × 2 kg), chia lẻ 1 kg",
-      "web_price": 330000
+      "show_price": true
     },
     "bacillus-amyloliquefaciens": {
       "group": "bacillus",
@@ -87,7 +87,7 @@
         "Hỗn hợp 4 chủng xử lý nước ao tôm (mỗi chủng 25%): 0,1–0,3 g/m³ khi đang nuôi, 3–7 ngày một lần"
       ],
       "pack": "Bao 25 kg, chia lẻ 1 kg",
-      "web_price": 330000
+      "show_price": true
     },
     "saccharomyces-cerevisiae": {
       "group": "yeast",
@@ -112,7 +112,7 @@
         "Heo nái 750 g / tấn"
       ],
       "pack": "Túi 10 kg (2 × 5 kg hút chân không), chia lẻ 1 kg",
-      "web_price": 330000
+      "show_price": true
     },
     "lactobacillus-acidophilus": {
       "group": "lactic",
@@ -232,7 +232,7 @@
         "Tôm cá: 1–2 kg / tấn thức ăn theo đợt"
       ],
       "pack": "Bao 25 kg, chia lẻ 1 kg",
-      "web_price": 140000
+      "show_price": true
     }
   }
 }
