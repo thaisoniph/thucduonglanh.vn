@@ -1,6 +1,6 @@
 // 🚦 Đèn KPI từng bạn sale (26/12/2026, anh Sơn: "Làm cả hai", quy chế lương sale Việt An mục 9). Lệnh CRM: sale_den {op}.
 // - Chỉ chạy khi máy chủ có biến KPI_SALE (brands/vietan/wrangler.toml) và giao diện có cfg.kpi_den. Thực Dưỡng Lành không có → mọi thứ như cũ.
-// - Mọi số đo từ dữ liệu CRM, không chấm tay. Không đủ dữ liệu thì ghi "Chưa đủ dữ liệu", điểm dòng đó tính trọn (đúng quy chế).
+// - Mọi số đo từ dữ liệu CRM, không chấm tay. Dòng chưa đo được thì bỏ khỏi phiếu, điểm việc quy về đủ thang 40 từ các dòng đo được (26/12/2026 chiều, anh Sơn "Sửa CRM đi em"; trước đó cho trọn điểm).
 // - Lớp 1 (mỗi ngày): gọi số mới trong ngày · gọi lại đúng hẹn · ghi CRM đủ. Đèn = dòng kém nhất. Xét ngày làm việc gần nhất đã hết.
 // - Lớp 2 (mỗi tuần): doanh số cộng dồn so với mốc tuần gần nhất đã qua (ngày 7, 14, 21, hết tháng).
 // - Bảng riêng, tự tạo: kpi_nguoi (nhóm, tháng bắt đầu, ngày nghỉ của từng người), kpi_hen (lịch hẹn cũ, trigger tự ghi). Không sửa dữ liệu đơn / khách.
@@ -13,6 +13,7 @@ export const DEN_DEF = {
   muc: { tele: [0, 0, 0], so: [0, 0, 0], kd_dau: [0, 0, 0], kd_quy: 0 }, // tele: mức bán tháng 1, 2, từ tháng 3 · so: số khách phải chia đủ để tính trọn mức · kd_dau: cộng dồn hết tháng 1, 2, 3 (tháng 1 chỉ xem việc) · kd_quy: một quý từ quý hai
   tuan: [0.25, 0.5, 0.75, 1],
   den: { goi: [90, 70], hen: [90, 70], ghi: [95, 75], ds: [100, 70] }, // [xanh từ %, vàng từ %], dưới nữa là đỏ
+  viec_it_nhat: 20, // điểm việc = điểm làm được ÷ số điểm đo được × 40; số điểm đo được lấy ít nhất ngần này, để một hai dòng dễ không thành trọn điểm
   goi_qua_gio: 24, hen_qua_ngay: 2, giam_so: [15, 10], it_nhat: 5, // giam_so: chốt dưới % này với ít nhất ngần ấy số trong 14 ngày → gợi ý giảm số
   het_ngay: '17:30', nghi: [0],
   ngay_le: ['2027-01-01', '2027-02-05', '2027-02-06', '2027-02-07', '2027-02-08', '2027-02-09', '2027-04-16', '2027-04-30', '2027-05-01', '2027-09-02', '2027-09-03'],
@@ -181,13 +182,20 @@ export function denCalc(cfg, D, P, now) {
   const phieu = k => {
     const a = mStart(k), z = mStart(mAdd(k, 1)), b = Math.min(z, now), dEnd = Math.min(z - DAY, day), i = P.start ? mDiff(P.start, k) : null, st = i !== null && i >= 0, it = [];
     const fr = b < z ? Math.max(0.05, C.count(a, today + DAY) / Math.max(1, C.count(a, z))) : 1; // tháng đang chạy: màu của dòng đếm số so với tiến độ tới hôm nay, điểm vẫn tính thật
-    const row = (g, k2, t, w, v, need, txt, u, f) => it.push({ g, k: k2, t, w, lv: v === null ? 'na' : lvOf(v / (f || 1), T.ds), txt, sc: v === null ? w : Math.round(w * Math.max(0, Math.min(1, v / 100)) * 10) / 10, na: v === null ? 1 : 0, need: need + (u || '') });
+    const row = (g, k2, t, w, v, need, txt, u, f) => it.push({ g, k: k2, t, w, lv: v === null ? 'na' : lvOf(v / (f || 1), T.ds), txt, sc: v === null ? null : Math.round(w * Math.max(0, Math.min(1, v / 100)) * 10) / 10, na: v === null ? 1 : 0, need: need + (u || '') });
     const rate = (g, k2, t, d, r, m0) => { const e = r[1] >= (m0 || 1); row(g, k2, t, d[0], e ? r[0] * 100 / r[1] * 100 / d[1] : null, d[1], e ? r[0] + '/' + r[1] + ' = ' + pct(r[0], r[1]) + '%' : 'Chưa đủ dữ liệu' + (r[1] ? ' (mới có ' + r[1] + ')' : ''), '%'); };
+    // Không ghi thì không phải là chưa đo được: có khách phải gọi / đang tư vấn mà cả kỳ không ghi, không hẹn (đã qua hạn cho phép) → 0 điểm. Khách đã ra đơn thì thôi.
+    const cho = cfg.hen_qua_ngay || 2, bo = (g, k2, t, d, txt) => row(g, k2, t, d[0], 0, d[1], txt, '%');
+    const giu = () => lds.some(q => C.between(Math.max(q.d, a - DAY), dEnd) >= cho && !(q.self && q.at >= a && String(q.l.note || '').trim().length >= 4) && (OPEN_LD[q.l.status] || q.l.lastAt >= b) && !(oT[q.l.phone] || []).some(h => h >= q.at - 5 * MIN && h < b));
+    const tuVan = () => D.logs.some(l => l.by === n && l.what === 'Tư vấn' && l.time >= a && /^(Đã tư vấn, khách cân nhắc|Hẹn liên hệ lại)$/.test(l.result) && C.between(l.time, dEnd) >= cho && !D.leads.some(q => q.phone === l.ref && q.owner !== n)
+      && !D.logs.some(q => q.ref === l.ref && q.time >= l.time && q.time < b && /^Khách (chốt mua|không mua)$/.test(q.result)) && !(oT[l.ref] || []).some(h => h >= l.time - DAY && h < b));
+    const coHen = D.hen.some(h => h.owner === n && h.due && ((h.at >= a && h.at < b) || (h.due >= a && h.due < b)));
     const q0 = kd && st ? mStart(mAdd(k, -(i % 3))) : a, sv = sales(q0, b), goal = kd ? cfg.kpi.kd : cfg.kpi.tele;
     it.push({ g: 0, k: 'ds', t: kd ? 'Doanh số cộng dồn cả quý' : 'Doanh số trong tháng', w: G.ds, lv: 'na', need: goal ? tr(goal) + ' triệu' : 'chưa đặt', txt: !st ? 'Chưa bắt đầu tính (đã bán ' + tr(sv) + ' triệu)' : goal ? tr(sv) + '/' + tr(goal) + ' triệu' : 'Chưa đặt mức KPI (đã bán ' + tr(sv) + ' triệu)', sc: st && goal ? Math.round(G.ds * Math.min(1, sv / goal) * 10) / 10 : null, na: st && goal ? 0 : 1 });
     if (!kd) {
       rate(1, 'goi', 'Gọi số mới trong ngày', G.tele.goi, dEnd >= a ? goi(a, dEnd) : [0, 0]);
-      rate(1, 'hen', 'Gọi lại đúng hẹn', G.tele.hen, dEnd >= a ? henR(a, dEnd) : [0, 0]);
+      const hr = dEnd >= a ? henR(a, dEnd) : [0, 0];
+      if (!hr[1] && !coHen && tuVan()) bo(1, 'hen', 'Gọi lại đúng hẹn', G.tele.hen, 'Đang có khách tư vấn mà chưa đặt lịch hẹn nào'); else rate(1, 'hen', 'Gọi lại đúng hẹn', G.tele.hen, hr);
       const L = {}, seen = lds.filter(q => q.at >= a && q.at < b && !(D.first[q.l.phone] && D.first[q.l.phone] < q.at - DAY)).filter(q => L[q.l.phone] ? 0 : (L[q.l.phone] = 1));
       rate(1, 'chot', 'Tỷ lệ chốt trong 30 ngày', G.tele.chot, [seen.filter(q => D.orders.some(o => o.phone === q.l.phone && !isVoid(o.status) && o.time >= q.at - DAY && o.time < q.at + 30 * DAY)).length, seen.length], min);
     } else {
@@ -199,9 +207,12 @@ export function denCalc(cfg, D, P, now) {
     row(2, 'giao', 'Giao thành công', S[0], sent.length >= min ? (sp - S[2]) * 100 / (S[1] - S[2]) : null, S[1], sent.length >= min ? okN + '/' + sent.length + ' = ' + pct(okN, sent.length) + '%' : 'Chưa đủ dữ liệu' + (sent.length ? ' (mới có ' + sent.length + ' đơn đã gửi)' : ''), '%');
     const lo = b - 180 * DAY, hi = b - 90 * DAY, f = {}; good.slice().sort((p, q) => p.time - q.time).forEach(o => { if (!f[o.phone] && D.first[o.phone] && Math.abs(o.time - D.first[o.phone]) < DAY && o.time >= lo && o.time < hi) f[o.phone] = o.time; });
     const fk = Object.keys(f); rate(2, 'mua', 'Khách mới mua lại trong 90 ngày', G.mua, [fk.filter(ph => D.orders.some(o => o.phone === ph && !isVoid(o.status) && o.time > f[ph] + 36e5 && o.time <= f[ph] + 90 * DAY)).length, fk.length], min);
-    rate(3, 'ghi', 'Ghi CRM đủ kết quả và ghi chú', G.ghi, ghi(a, b));
+    const gr = ghi(a, b); if (!gr[1] && giu()) bo(3, 'ghi', 'Ghi CRM đủ kết quả và ghi chú', G.ghi, 'Đang có khách phải gọi mà chưa ghi lượt liên hệ nào'); else rate(3, 'ghi', 'Ghi CRM đủ kết quả và ghi chú', G.ghi, gr);
     const tk = D.tasks.filter(t => t.email === P.email && t.due >= a && t.due < b); rate(4, 'viec', 'Việc tuần xong đúng hạn', G.viec, [tk.filter(t => t.done).length, tk.length]);
-    return { m: k, on: st, tot: st && goal ? Math.round(it.reduce((s, r) => s + (r.sc || 0), 0) * 10) / 10 : null, na: it.filter(r => r.na).length, items: it };
+    // Điểm việc: chỉ cộng dòng đo được rồi quy về đủ thang (40). Không dòng nào đo được → 0, không tự cho điểm.
+    const r1 = q => Math.round(q * 10 + 1e-9) / 10, V = it.slice(1), M = V.filter(q => !q.na), of = V.reduce((s, q) => s + q.w, 0), w = M.reduce((s, q) => s + q.w, 0), got = r1(M.reduce((s, q) => s + q.sc, 0)), san = Math.min(of, cfg.viec_it_nhat || 0);
+    const viec = { got, w, of, base: Math.max(w, san), sc: w ? r1(got / Math.max(w, san) * of) : 0 };
+    return { m: k, on: st, tot: st && goal ? r1(it[0].sc + viec.sc) : null, viec, na: V.length - M.length, items: it };
   };
 
   // ================ quản lý cần làm gì
