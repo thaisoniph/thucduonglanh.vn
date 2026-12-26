@@ -3995,7 +3995,7 @@
       if (lo) $('#noRepeat', m).onclick = function () {
         var its = parseItems(lo.items), ps = its.filter(function (i) { return !i.gift; }), gs = its.filter(function (i) { return i.gift; });
         items.innerHTML = ps.map(function (i) { return row('prod', i); }).join('') || row('prod'); gifts.innerHTML = gs.map(function (i) { return row('gift', i); }).join('');
-        F.total.value = lo.total; totalEdited = true; setShipMode(lo.shipping > 0, lo.shipping);
+        F.total.value = lo.total; totalEdited = !CFG.qty_discount; /* 📦 Việt An: đơn đặt lại tính theo bảng chiết khấu hiện tại, không lấy giá đơn cũ (26/12/2026) */ setShipMode(lo.shipping > 0, lo.shipping);
         var pb = $('input[name=payment][value=' + (isBank(lo) ? 'bank' : 'cod') + ']', form); if (pb) pb.checked = true;
         calc(); toast('Đã điền như đơn ' + fDate(lo.time) + ' – sửa chỗ nào khác rồi lưu');
         var nq = String(lo.note || '').split(/\s*[,;\n]\s*/).filter(function (t) { return NOTE_QUICK.some(function (q) { return norm(q) === norm(t); }); });
@@ -4150,6 +4150,8 @@
       t.forEach(function (r) { if (kg >= r[0]) pct = r[1]; else if (!next) next = [r[0], r[1], Math.round((r[0] - kg) * 10) / 10]; });
       return { kg: Math.round(kg * 10) / 10, pct: pct, next: next };
     }
+    /** 📦 Việt An (26/12/2026): thu thấp hơn mức chiết khấu theo số kg → câu nhắc quản lý duyệt. Chỉ nhắc, không chặn lưu. */
+    function qdLow(qd, want, paid) { return qd && paid > 0 && paid < want - 1000 ? '⚠️ Giảm sâu hơn quy chế ' + money(want - paid) + '. Cần quản lý duyệt trước khi chốt với khách.' : ''; }
     function sumSync() {
       var pay = $('input[name=payment]:checked', form), car = $('input[name=carrier]:checked', form), ship = +F.shipping.value || 0;
       $('#noSumT', m).innerHTML = [pay && pay.value === 'bank' ? '💳 Chuyển khoản' : '💵 COD', car ? '🚚 ' + esc(car.value) : '', ship ? 'Ship ' + money(ship) : 'Miễn phí ship', F.code.value.trim() ? 'Mã <b>' + esc(F.code.value.trim()) + '</b>' : ''].filter(Boolean).join(' · ');
@@ -4168,7 +4170,7 @@
       dlySync(dly, base, dlyWant, tot - ship);
       if (dly) $('#noTotalHint', m).innerHTML = (tot ? '= <b>' + money(tot) + '</b>' : '') + (base ? ' · giá đại lý ' + money(dlyWant) + (tot && tot - ship !== dlyWant ? ' (bạn đang thu ' + (tot - ship > dlyWant ? 'cao' : 'thấp') + ' hơn ' + money(Math.abs(tot - ship - dlyWant)) + ')' : '') : '');
       else if (qd && base) $('#noTotalHint', m).innerHTML = (tot ? '= <b>' + money(tot) + '</b>' : '') + ' · giá niêm yết ' + money(base) + (qd.pct ? ' − chiết khấu ' + qd.pct + '% (' + qd.kg + ' kg) = <b>' + money(qdWant) + '</b>' : ' (' + qd.kg + ' kg, chưa đủ mức chiết khấu)') +
-        (tot && tot - ship !== qdWant ? ' (bạn đang thu ' + (tot - ship > qdWant ? 'cao' : 'thấp') + ' hơn ' + money(Math.abs(tot - ship - qdWant)) + ')' : '') + (qd.next ? '<br><span class="muted">Lấy thêm ' + qd.next[2] + ' kg được giảm ' + qd.next[1] + '%</span>' : '');
+        (tot && tot - ship !== qdWant ? ' (bạn đang thu ' + (tot - ship > qdWant ? 'cao' : 'thấp') + ' hơn ' + money(Math.abs(tot - ship - qdWant)) + ')' : '') + (qd.next ? '<br><span class="muted">Lấy thêm ' + qd.next[2] + ' kg được giảm ' + qd.next[1] + '%</span>' : '') + (!eo && qdLow(qd, qdWant, tot - ship) ? '<br><b class="warn-line">' + qdLow(qd, qdWant, tot - ship) + '</b>' : '');
       else $('#noTotalHint', m).innerHTML = (tot ? '= <b>' + money(tot) + '</b>' : F.total.value.trim() ? '= <b>0đ</b> (gửi bù / tặng quà)' : '') + (base ? ' · giá niêm yết ' + money(base) + (tot && tot - ship !== base ? ' (bạn đang bán ' + (tot - ship > base ? 'cao' : 'thấp') + ' hơn ' + money(Math.abs(tot - ship - base)) + ')' : '') : '');
       $('#noShip', m).textContent = shipLine(ls, gs) || 'chưa có sản phẩm';
       var kh = $('#noKho', m), kt = khoSaleHint(ls.concat(gs)); if (kh) { kh.innerHTML = kt; kh.hidden = !kt; } // 📦 nhắc hết / sắp hết hàng (16/11/2026)

@@ -278,7 +278,20 @@
       }
     ],
     "qty_discount": {
-      "note": "Chiết khấu theo tổng số kg một đơn, theo tài liệu 00_TỔNG HỢP men vi sinh (Drive 04_VIỆT AN, 16/12/2026). [từ kg, % giảm]",
+      "note": "Chiết khấu trên form lên đơn CRM, tính trên giá niêm yết CRM (230.000đ/kg), theo quy chế bán hàng 26/12/2026: dưới 25 kg 0%, từ 25 kg 10%, từ 100 kg 20%. Giảm sâu hơn phải được quản lý duyệt. Web dùng bảng riêng web_qty_discount. [từ kg, % giảm]",
+      "tiers": [
+        [
+          25,
+          10
+        ],
+        [
+          100,
+          20
+        ]
+      ]
+    },
+    "web_qty_discount": {
+      "note": "Chỉ dùng cho web vietanbio.vn (tính trên giá web 330.000đ). Chiết khấu theo tổng số kg một đơn, theo tài liệu 00_TỔNG HỢP men vi sinh (Drive 04_VIỆT AN, 16/12/2026). [từ kg, % giảm]",
       "tiers": [
         [
           5,
