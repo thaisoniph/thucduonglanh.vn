@@ -192,7 +192,15 @@ Chỉ CRM Việt An có khung này, ở đầu tab **Tổng quan** và **Hiệu 
 3. **Quản lý** ghi **ngày nghỉ** phép, ốm của các bạn ở cùng chỗ đó để đèn không báo oan.
 4. Mỗi sáng mở khung đèn, bấm bạn đỏ, làm theo khung **👉 Quản lý cần làm**.
 
-**Phiếu KPI** nằm trong chi tiết từng bạn, xem được tháng này và tháng trước. Dòng ghi *Chưa đủ dữ liệu* được tính trọn điểm. Phiếu KPI và KPI theo thời gian kiểu cũ (mục dưới) không hiện ở CRM Việt An.
+**Phiếu KPI** nằm trong chi tiết từng bạn, xem được tháng này và tháng trước. Cách cộng điểm (từ chiều 26/12/2026):
+
+- **Doanh số:** 60 điểm, tính theo mức KPI.
+- **Điểm việc:** 40 điểm. Chỉ chấm dòng đo được rồi quy về thang 40. Ví dụ đo được 25 điểm, làm được 17 thì điểm việc là 17 ÷ 25 × 40 = 27,2.
+- **Dòng ghi *chưa tính điểm*:** CRM chưa đủ số liệu nên không cộng cũng không trừ.
+- **Đo được dưới 20 điểm** thì chia cho 20, để một hai dòng dễ không thành trọn điểm. Chưa dòng nào đo được thì điểm việc là 0.
+- **Không ghi thì vẫn bị 0 điểm:** đang có khách phải gọi mà không ghi liên hệ, đang tư vấn mà không đặt lịch hẹn (quá 2 ngày làm việc).
+
+Phiếu KPI và KPI theo thời gian kiểu cũ (mục dưới) không hiện ở CRM Việt An.
 
 ## 📋 Phiếu KPI tháng của sale (chạy thử từ 19/11/2026)
 

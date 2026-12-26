@@ -7990,7 +7990,13 @@
     h += '<p class="small muted den-ft">Bấm tên để xem từng dòng KPI và việc cần làm.' + (j.can.set && j.idle.length ? ' <button type="button" class="link small" data-den="idle">Chưa theo dõi: ' + j.idle.length + ' bạn</button>' : '') + (j.can.set ? ' <button type="button" class="link small" data-den="cfg">⚙️ Mức KPI</button>' : '') + (DEN.err ? ' <span class="den-red">Chưa cập nhật được: ' + esc(DEN.err) + '</span>' : '') + '</p>';
     return h + '</section>';
   }
-  function denIt(ic, t, txt, right) { return '<div class="ks-it"><span>' + (ic ? ic + ' ' : '') + esc(t) + '<small>' + esc(txt) + '</small></span><b>' + (right || '') + '</b></div>'; }
+  function denIt(ic, t, txt, right, na) { return '<div class="ks-it' + (na ? ' ks-na' : '') + '"><span>' + (ic ? ic + ' ' : '') + esc(t) + '<small>' + esc(txt) + '</small></span><b>' + (right || '') + '</b></div>'; }
+  /** Dòng cộng điểm việc: dòng chưa đo được bỏ ra, điểm các dòng đo được quy về thang 40 (kpiden.js phieu). */
+  function denViec(v) {
+    if (!v) return '';
+    var t = !v.w ? 'Chưa có dòng nào đo được nên chưa có điểm việc.' : v.w >= v.of ? 'Đủ mọi dòng đều đo được.' : 'Làm được ' + oneDec(v.got) + ' trên ' + v.w + ' điểm đo được, quy về thang ' + v.of + (v.base > v.w ? ' (tính trên ít nhất ' + v.base + ' điểm vì còn ít dòng đo được)' : '') + '. Dòng ghi “chưa tính điểm” không cộng cũng không trừ.';
+    return '<p class="den-g">🧮 Điểm việc</p>' + denIt('', 'Cộng các dòng ngoài doanh số', t, oneDec(v.sc) + ' / ' + v.of);
+  }
   /** Chi tiết 1 bạn: việc quản lý cần làm → 2 đèn → từng dòng KPI (tháng này / tháng trước) → cài đặt. */
   function denDetail(r) {
     var j = DEN.d, K = r.kpi[DEN.mo] || r.kpi[0], h = '';
@@ -7998,8 +8004,8 @@
     h += '<div class="ks-sec"><h4>' + DEN_IC[r.d1.lv] + ' Việc ngày ' + fDate(r.d1.day).slice(0, 5) + '</h4>' + r.d1.items.map(function (x) { return denIt(DEN_IC[x.lv], x.t, x.txt); }).join('') + '</div>';
     h += '<div class="ks-sec"><h4>' + DEN_IC[r.d2.lv] + ' Doanh số theo tuần</h4><p class="den-p">' + esc(r.d2.d) + '</p></div>';
     h += '<div class="ks-sec"><h4>📋 Phiếu KPI ' + (K.tot === null ? '' : '<span class="kpt-w">' + oneDec(K.tot) + ' / 100 điểm</span>') + '</h4><div class="chips">' + r.kpi.map(function (k, i) { return '<button type="button" class="chip' + (i === DEN.mo ? ' on' : '') + '" data-den="mo|' + i + '|' + esc(r.email) + '">Tháng ' + (+k.m.slice(5)) + (i ? '' : ', tới nay') + '</button>'; }).join('') + '</div>' +
-      DEN_G.map(function (g, i) { var L = K.items.filter(function (x) { return x.g === i; }); return '<p class="den-g">' + g + '</p>' + L.map(function (x) { return denIt(x.k === 'ds' ? '' : DEN_IC[x.lv], x.t, x.txt + (/%$/.test(x.need) ? ' · mức đạt ' + x.need : ''), x.sc === null ? '–' : oneDec(x.sc) + ' / ' + x.w + (x.na ? ' <small>tính trọn</small>' : '')); }).join(''); }).join('') +
-      '<p class="small muted">' + (K.tot === null ? 'Chưa cộng điểm vì ' + (r.start ? 'tháng này chưa tới tháng bắt đầu.' : 'chưa đặt tháng bắt đầu.') : 'Đạt là từ 70 điểm.' + (DEN.mo ? '' : ' Tháng đang chạy nên điểm doanh số còn tăng.')) + (K.na ? ' Dòng chưa đủ dữ liệu được tính trọn điểm theo quy chế.' : '') + '</p></div>';
+      DEN_G.map(function (g, i) { var L = K.items.filter(function (x) { return x.g === i; }); return '<p class="den-g">' + g + '</p>' + L.map(function (x) { return denIt(x.k === 'ds' ? '' : DEN_IC[x.lv], x.t, x.txt + (/%$/.test(x.need) ? ' · mức đạt ' + x.need : ''), x.sc === null ? (x.k === 'ds' ? '–' : 'chưa tính điểm') : oneDec(x.sc) + ' / ' + x.w, x.na && x.k !== 'ds'); }).join(''); }).join('') + denViec(K.viec) +
+      '<p class="small muted">' + (K.tot === null ? 'Chưa cộng điểm vì ' + (r.start ? 'tháng này chưa tới tháng bắt đầu.' : 'chưa đặt tháng bắt đầu.') : 'Đạt là từ 70 điểm.' + (DEN.mo ? '' : ' Tháng đang chạy nên điểm doanh số còn tăng.')) + '</p></div>';
     var offs = (r.off || []).slice(-6);
     if (j.can.set || r.email !== j.can.me) h += '<details class="den-set"><summary>⚙️ Nhóm, tháng bắt đầu, ngày nghỉ</summary>' +
       (j.can.set ? '<div class="den-f"><label class="f"><span>Nhóm</span><select id="denG"><option value="tele">Telesale</option><option value="kd"' + (r.grp === 'kd' ? ' selected' : '') + '>Kinh doanh</option></select></label><label class="f"><span>Tháng bắt đầu tính KPI</span><input type="month" id="denS" value="' + esc(r.start) + '" placeholder="2027-01"></label></div>' +
@@ -15954,7 +15960,7 @@
     // 19/11/2026: tiến độ hôm nay + thi đua + bảng từng người sang thẻ 👥 Từng người
     var TQ = h, NG = '<section class="dash-hero">' + teamBlock() /* tiến độ hôm nay (việc trễ, đơn chưa xác nhận…) ngay trong Hiệu quả, quản lý không phải sang tab Hôm nay */ + raceBlock() /* 14/11/2026: Quản trị xem bảng thi đua ngay ở Hiệu quả (Hôm nay nằm trong Thêm) */ + repPeople(rows, all, cx) + '</section>'; h = '';
     var RSB = refSaleBox(null, month);
-    NG += repMore('ev3', '🧭 Đánh giá 3 tháng để ra quyết định', 'Mỗi sale 1 dòng: doanh số, chốt, tiền quảng cáo, khách cũ, điểm KPI' + (lvl() >= 3 ? ', lãi cho công ty sau lương' : '') + ' + việc nên làm', ev3Block());
+    NG += repMore('ev3', '🧭 Đánh giá 3 tháng để ra quyết định', 'Mỗi sale 1 dòng: doanh số, chốt, tiền quảng cáo, khách cũ' + (denOn() ? '' : ', điểm KPI') + (lvl() >= 3 ? ', lãi cho công ty sau lương' : '') + ' + việc nên làm', ev3Block());
     if (!denOn()) NG += ksTeam(rows.map(function (r) { return r.n; }), month); // 📋 Phiếu KPI tháng từng sale (19/11/2026)
     if (!denOn()) NG += ksTrend(rows.map(function (r) { return r.n; }), rows.map(function (r) { return r.n; })); // 📈 KPI theo thời gian (20/11/2026)
     var lead = rows[0] && rows[0].sales ? rows[0] : null;
@@ -15983,7 +15989,7 @@
     if (adm) { nsvLoad(); if (NSV.d) { try { NV = {}; nsvData(3).sales.forEach(function (p) { NV[p.name] = p; }); } catch (e) { NV = null; } } }
     var rows = names.map(function (n) {
       var p = perf(n, R), tg = 0, tms = 0, mo = ms.map(function (m) { var s0 = perf(n, monthRange(m)).sales, t = targetOf(n, m); if (t && t.amount) { tg += t.amount; tms += s0; } return s0; });
-      var mb = mk && mk.people ? mk.people[n] || null : mk === undefined ? undefined : null, ks = ksCalcR(n, R, mb, T, null);
+      var mb = mk && mk.people ? mk.people[n] || null : mk === undefined ? undefined : null, ks = denOn() ? null : ksCalcR(n, R, mb, T, null); // có 🚦 đèn KPI thì chỉ 1 điểm KPI (phiếu trong đèn), bỏ cột thang điểm cũ
       return { n: n, p: p, mo: mo, sm: p.sales / 3, tg: tg, tms: tms, tp: tg ? tms * 100 / tg : null, cl: p.data >= 5 ? p.closePct : null, clN: p.data, won: p.won,
         roi: mb && mb.cost && mb.n >= 5 ? mb.rev / mb.cost : null, mb: mb, old: p.sales ? p.oldPct : null, an: p.nNew >= 3 ? p.avgNew : null, ks: ks, nv: NV ? NV[n] || null : null };
     });
@@ -16008,7 +16014,7 @@
       return '👍 Giữ nhịp, khen kịp thời';
     };
     rows.sort(function (a, b) { return (b.nv ? b.nv.net : b.sm) - (a.nv ? a.nv.net : a.sm); });
-    var th = '<tr><th>Nhân viên</th><th>Doanh số / tháng</th><th>% mục tiêu</th><th>Tỷ lệ chốt</th><th>TB đơn khách mới</th><th>1đ quảng cáo ra</th><th>Từ khách cũ</th><th>Điểm KPI</th>' + (adm ? '<th>Lãi cho công ty / tháng</th>' : '') + '</tr>';
+    var th = '<tr><th>Nhân viên</th><th>Doanh số / tháng</th><th>% mục tiêu</th><th>Tỷ lệ chốt</th><th>TB đơn khách mới</th><th>1đ quảng cáo ra</th><th>Từ khách cũ</th>' + (denOn() ? '' : '<th>Điểm KPI</th>') + (adm ? '<th>Lãi cho công ty / tháng</th>' : '') + '</tr>';
     var tr = rows.map(function (r) {
       var up = r.mo[0] ? Math.round((r.mo[2] - r.mo[0]) * 100 / r.mo[0]) : null, nv = r.nv;
       return '<tr data-who="' + esc(r.n) + '" title="Bấm để xem chi tiết ' + esc(r.n) + '"><td>' + esc(r.n) + '</td>' +
@@ -16018,16 +16024,16 @@
         cell(r.an, ref.an, moneyShort(r.an || 0), r.p.nNew + ' đơn đầu của khách mới' + (r.p.nOld ? ' · đơn khách cũ TB ' + moneyShort(r.p.avgOld) : '')) +
         (mk === undefined ? '<td class="lv-low">⏳</td>' : cell(r.roi, ref.roi, oneDec(r.roi || 0) + 'đ', r.mb && r.mb.cost ? 'công ty chi ' + moneyShort(r.mb.cost) + ' → mang về ' + moneyShort(r.mb.rev) : 'chưa đủ 5 số quảng cáo')) +
         cell(r.old, ref.old, r.old + '%' + (r.p.nOld ? '<small>TB ' + moneyShort(r.p.avgOld) + ' / đơn</small>' : ''), moneyShort(r.p.oldRev) + ' từ ' + r.p.nOld + ' đơn khách đã từng mua') +
-        '<td class="' + (r.ks && r.ks.W ? 'lv-' + ksLvC(r.ks.gr) : 'lv-low') + '" title="' + esc(r.ks && r.ks.why || 'Điểm CRM tự chấm 3 tháng (chưa có phần quản lý chấm)') + '">' + (r.ks && r.ks.W ? oneDec(r.ks.tot) + '<small>' + (KS_GR[r.ks.gr] || '') + '</small>' : '–') + '</td>' +
+        (denOn() ? '' : '<td class="' + (r.ks && r.ks.W ? 'lv-' + ksLvC(r.ks.gr) : 'lv-low') + '" title="' + esc(r.ks && r.ks.why || 'Điểm CRM tự chấm 3 tháng (chưa có phần quản lý chấm)') + '">' + (r.ks && r.ks.W ? oneDec(r.ks.tot) + '<small>' + (KS_GR[r.ks.gr] || '') + '</small>' : '–') + '</td>') +
         (adm ? '<td class="' + (nv && NVL[nv.lv] ? 'lv-' + NVL[nv.lv] : 'lv-low') + '" title="' + esc(nv ? nv.why || '' : NSV.d ? 'Chưa có lương / số liệu' : '⏳ Đang tính') + '">' + (nv && !nv.isNew && nv.cost ? nsvSign(nv.net) + '<small>' + (NSV_TXT[nv.lv] || '') + '</small>' : nv && nv.isNew ? '🌱' : NSV.d ? '–' : '⏳') + '</td>' : '') +
         '</tr>';
     }).join('');
     var todo = '<div class="ev3-todo"><h4>👉 Nên làm với từng người <small class="muted">máy gợi ý theo chỗ yếu nhất, quản lý quyết định</small></h4>' + rows.map(function (r) { return '<p><button class="link" data-who="' + esc(r.n) + '">' + esc(r.n) + '</button>: ' + dec(r) + '</p>'; }).join('') + '</div>';
-    tr += '<tr class="tot"><td>5 sale</td><td>' + moneyShort(ref.sm) + '</td><td>' + (ref.tp === null ? '–' : Math.round(ref.tp) + '%') + '</td><td>' + (ref.cl === null ? '–' : Math.round(ref.cl) + '%') + '</td><td>' + (ref.an === null ? '–' : moneyShort(ref.an)) + '</td><td>' + (ref.roi === null ? '–' : oneDec(ref.roi) + 'đ') + '</td><td>' + (ref.old === null ? '–' : Math.round(ref.old) + '%') + '</td><td></td>' + (adm ? '<td></td>' : '') + '</tr>';
+    tr += '<tr class="tot"><td>5 sale</td><td>' + moneyShort(ref.sm) + '</td><td>' + (ref.tp === null ? '–' : Math.round(ref.tp) + '%') + '</td><td>' + (ref.cl === null ? '–' : Math.round(ref.cl) + '%') + '</td><td>' + (ref.an === null ? '–' : moneyShort(ref.an)) + '</td><td>' + (ref.roi === null ? '–' : oneDec(ref.roi) + 'đ') + '</td><td>' + (ref.old === null ? '–' : Math.round(ref.old) + '%') + '</td>' + (denOn() ? '' : '<td></td>') + (adm ? '<td></td>' : '') + '</tr>';
     var lbl = rpmTh(ms[0]) + ' – ' + rpmTh(ms[2]);
     return '<div class="box"><p class="small muted" style="margin:0 0 8px">' + esc(lbl) + ' (3 tháng trọn gần nhất, tháng này chưa hết nên chưa tính) · 5 sale văn phòng nhận số quảng cáo · mỗi ô so với cả 5 người: <span class="cmp-d ok">xanh</span> bằng hoặc hơn · <span class="cmp-d mid">cam</span> thấp hơn chút · <span class="cmp-d bad">đỏ</span> thấp hơn nhiều. Bấm tên để xem chi tiết.</p>' +
       '<div class="cmp-sum-w"><table class="cmp-sum ev3">' + th + tr + '</table></div>' + todo +
-      '<p class="bar-legend"><b>Doanh số / tháng</b>: trung bình 3 tháng, dòng nhỏ là từng tháng (↗ tăng, ↘ giảm). <b>Tỷ lệ chốt</b>: số quảng cáo của khách chưa từng mua, ra đơn trong 30 ngày. <b>TB đơn khách mới</b>: đơn đầu tiên của khách mới (kỹ năng tư vấn), dòng nhỏ ở cột khách cũ là TB đơn khách cũ mua lại. <b>1đ quảng cáo ra</b>: khoảng 2đ mới đủ bù chi phí. <b>Điểm KPI</b>: CRM tự chấm cả 3 tháng (A ≥ 90, B ≥ 75, C ≥ 60), chưa gồm phần quản lý chấm.' +
+      '<p class="bar-legend"><b>Doanh số / tháng</b>: trung bình 3 tháng, dòng nhỏ là từng tháng (↗ tăng, ↘ giảm). <b>Tỷ lệ chốt</b>: số quảng cáo của khách chưa từng mua, ra đơn trong 30 ngày. <b>TB đơn khách mới</b>: đơn đầu tiên của khách mới (kỹ năng tư vấn), dòng nhỏ ở cột khách cũ là TB đơn khách cũ mua lại. <b>1đ quảng cáo ra</b>: khoảng 2đ mới đủ bù chi phí.' + (denOn() ? '' : ' <b>Điểm KPI</b>: CRM tự chấm cả 3 tháng (A ≥ 90, B ≥ 75, C ≥ 60), chưa gồm phần quản lý chấm.') +
       (adm ? ' <b>Lãi cho công ty</b>: doanh số trừ thuế, giá vốn, ship, tiền data quảng cáo, lương + hoa hồng' + (NSV.d ? ' và chi phí chung đang tích ở 💎 Giá trị từng nhân sự (Tổng quan)' : '') + ', trung bình mỗi tháng.' : '') +
       ' Số quảng cáo chỉ lưu 100 ngày gần nhất nên tháng đầu có thể thiếu một phần.</p></div>';
   }
