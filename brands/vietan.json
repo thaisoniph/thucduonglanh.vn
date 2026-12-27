@@ -52,6 +52,34 @@
   ],
   "cfg": {
     "kpi_den": 1,
+    "cham_khach": {
+      "_ghi_chu": "🌱 Lịch chăm khách hỏi chưa mua (27/12/2026, api/src/chamkhach.js). sau = số ngày sau lần chăm trước, trúng Chủ nhật thì dời. k: goi | zalo. Hết 6 lần thì chăm mỗi moi_thang ngày (≤ 30 để không bị thu về Kho chung). Nội dung tin sửa ở CRM → Cài đặt → Mẫu tin.",
+      "nhom": [
+        ["Chăn nuôi", "🐷", "Heo, gà, bò"],
+        ["Thủy sản", "🦐", "Tôm, cá"],
+        ["Trồng trọt", "🌱", "Cây trồng"],
+        ["Đại lý, nhà máy", "🏭", "Đại lý, nhà máy"]
+      ],
+      "buoc": [
+        { "sau": 0, "k": "goi", "t": "Gọi làm quen", "hoi": "Đang nuôi hay trồng gì, quy mô bao nhiêu? Đang dùng men nào chưa? Vướng nhất chuyện gì?" },
+        { "sau": 2, "k": "zalo", "t": "Gửi phiếu kiểm nghiệm", "hoi": "Kèm ảnh phiếu kiểm nghiệm của loại khách đang hỏi." },
+        { "sau": 3, "k": "goi", "t": "Gỡ băn khoăn", "hoi": "Đã xem liều dùng và phiếu chưa? Còn lăn tăn về giá, cách dùng hay hiệu quả?" },
+        { "sau": 4, "k": "zalo", "t": "Mời thử lượng nhỏ", "hoi": "Gợi ý thử ở một ao hoặc một ô chuồng rồi so hai bên." },
+        { "sau": 5, "k": "goi", "t": "Hỏi đợt tới, báo giá", "hoi": "Đợt nuôi hay vụ tới bắt đầu ngày nào? Cần khoảng bao nhiêu kg? Ai là người quyết?" },
+        { "sau": 7, "k": "zalo", "t": "Hỏi thăm nhẹ", "hoi": "Chỉ hỏi thăm, không giục mua." }
+      ],
+      "moi_thang": 30
+    },
+    "zalo_sale": {
+      "_ghi_chu": "📲 Sale quét QR nối Zalo (27/12/2026, api/src/zsale.js). {kia} = tên công ty bên kia, ghép từ kia[] để không bị đổi chữ khi dựng. cai = phần cuối lệnh cài. off có zalo-ai = chưa dùng gợi ý AI.",
+      "cai": "tdl-vps vietan",
+      "kia": ["Thực", "Dưỡng Lành"],
+      "luu_y": [
+        "Mỗi Zalo chỉ nối được một CRM. Zalo đang nối bên CRM {kia} thì đừng nối ở đây, bên kia sẽ bị ngắt.",
+        "Đây không phải cách nối chính thức của Zalo nên có rủi ro Zalo khoá tài khoản. Nên dùng Zalo số công ty."
+      ],
+      "hoi": "Zalo này chưa nối ở CRM {kia}, và tôi đã biết rủi ro trên."
+    },
     "products": [
       {
         "name": "Bacillus subtilis",
@@ -315,7 +343,7 @@
   },
   "off": [
     "tro-ly-zalo",
-    "zalo-sale",
+    "zalo-ai",
     "youtube",
     "tiktok",
     "fanpage",

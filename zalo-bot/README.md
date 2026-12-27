@@ -85,6 +85,8 @@ Tạo dịch vụ systemd `tdl-zalo-sale` (dir `/opt/tdl-zalo-sale`, user `tdlbo
 - ✕ cạnh tên sale = **ngắt** (chương trình tự xoá phiên đăng nhập của sale đó).
 - Bật/tắt chung + số phút nhắc "khách chờ lâu": ⚙️ Cài đặt (Quản trị).
 
+**CRM Việt An** (27/12/2026): dịch vụ riêng `vietan-zalo-sale`, khoá riêng. Lấy lệnh cài ở CRM Việt An → 👀 Zalo của sale → 🔑 Lấy lệnh cài. Cập nhật code: lấy lệnh mới rồi chạy lại.
+
 Không cần SSH để kết nối/ngắt từng sale. Cập nhật code sau này: chạy lại `bash zalo-bot/cai-zalo-sale.sh tdl-vps`.
 
 - Nhật ký: `ssh tdl-vps journalctl -u tdl-zalo-sale -f` · Khởi động lại: `ssh tdl-vps systemctl restart tdl-zalo-sale`.

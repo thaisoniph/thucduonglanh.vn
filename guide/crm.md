@@ -468,6 +468,30 @@ Khách **bạn tự tìm** (bạn tự thêm vào CRM, không từ số quảng 
 
 Ví dụ: chị Hoa do bạn tự tìm, mua 350.000đ mỗi tháng trong 6 tháng = 2.100.000đ → bạn được **126.000đ** hoa hồng + **50.000đ** thưởng = **176.000đ**, gấp khoảng 3–4 lần tiền % của một khách từ quảng cáo (2–3%). Thêm khách tự tìm là thêm thu nhập đều mỗi tháng.
 
+### 🌱 Chăm khách chưa mua qua Zalo (chỉ CRM Việt An, từ 27/12/2026)
+
+**Nhớ 1 câu:** Khách nào chưa mua cũng có **ngày chăm tiếp**. Mở tab **Hôm nay** là thấy cần chăm ai, khách quá hẹn nằm trên cùng.
+
+1. Bấm **▶ Bắt đầu**. CRM mở từng khách, ghi rõ đây là lần chăm thứ mấy và nên hỏi gì.
+2. Bấm **📞 Gọi**. Gọi xong bấm 1 kết quả: *Không nghe máy*, *Đang cân nhắc*, *Chốt mua* hoặc *Không mua*. Ngày chăm tiếp CRM tự đặt.
+3. Bấm **📋 Copy tin & mở Zalo của khách**. Dán tin, xem lại, bấm gửi trong Zalo, rồi quay lại bấm **✅ Đã gửi**.
+4. Bấm **▶ Khách tiếp**.
+
+Lịch chăm: gọi làm quen → 2 ngày sau gửi phiếu kiểm nghiệm → 3 ngày gọi gỡ băn khoăn → 4 ngày mời thử lượng nhỏ → 5 ngày hỏi đợt tới, báo giá → 7 ngày hỏi thăm. Sau đó mỗi tháng một lần.
+
+- Khách hẹn ngày khác thì bấm chip ngày hoặc **📅 Chọn ngày**.
+- Chọn **Khách nuôi, trồng gì** để tin có đúng liều cho khách đó.
+- Khách không dùng Zalo thì bấm **Khách không có Zalo**, các lần sau CRM nhắc gọi.
+- CRM **không gửi tin thay bạn**, và chỉ đọc Zalo của bạn khi bạn tự quét QR để nối.
+
+**📲 Quét QR nối Zalo** (không bắt buộc): tab **Hôm nay** → thẻ **💬 Zalo của tôi** → tích 2 ô → **📲 Nối Zalo của tôi** → quét bằng Zalo trên điện thoại. Nên mở CRM trên máy tính để quét.
+
+- Khách nhắn mà bạn chưa trả lời hiện ngay ở khung đầu tab **Hôm nay**, ghi rõ chờ bao lâu.
+- Mở hộp chăm khách là đọc lại được tin Zalo với khách đó. Chỉ bạn xem được nội dung, Quản lý và Quản trị chỉ thấy con số.
+- **Mỗi Zalo chỉ nối được một CRM.** Zalo đang nối ở CRM bên kia thì đừng nối thêm ở đây.
+- Đây không phải cách nối chính thức của Zalo, có rủi ro Zalo khoá tài khoản. Nên dùng Zalo số công ty.
+- CRM Việt An chưa có gợi ý trả lời bằng AI và chưa nhắc qua Telegram, nên nhớ mở CRM.
+
 ## Việc 5: Cuối ngày gửi báo cáo
 
 1. Vào tab **Hôm nay**, kéo xuống cuối trang (thẻ nào cũng có nút này).
