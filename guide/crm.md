@@ -143,7 +143,9 @@ Trên màn hình:
 | Mốc 1 tuần: khách chấm 9–10 điểm | **😍 Chấm 9–10** | không, CRM mở luôn mã giới thiệu để mời khách làm Đại sứ |
 | Mốc 1 tuần: khách chấm 7–8 điểm | **🙂 Chấm 7–8** | không |
 | Mốc 1 tuần: khách chấm 0–6 điểm | **😟 Chấm 0–6** | mai, và báo quản lý qua Telegram để gọi lại |
-| Còn nhiều hàng | **📦 Còn hàng** | sau 14 ngày |
+| Còn hàng, dùng đều | **📦 Còn hàng** → **✅ Dùng đều** | 3 ngày trước khi hết hàng (không đoán được thì 14 ngày) |
+| Còn hàng, để dành, dùng ít hoặc chưa mở | **📦 Còn hàng** → **🥄 Dùng ít, chưa mở** | sau 3 ngày |
+| Còn hàng, đang dùng loại khác | **📦 Còn hàng** → **🔄 Đang dùng loại khác** | sau 14 ngày |
 | Chưa có tiền | **💸 Hết tiền** | sau 30 ngày |
 | Muốn mua thêm | **🛒 Lên đơn ngay** (trên cùng) hoặc **🛒 Khách mua** | mở form tạo đơn điền sẵn như đơn trước |
 | Không dùng nữa | **🚫 Không dùng nữa** | không gọi nữa |

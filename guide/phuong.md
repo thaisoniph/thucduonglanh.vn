@@ -67,7 +67,9 @@ Bấm **▶ Bắt đầu gọi lần lượt**, CRM mở **từng khách một**
 | 📴 **Thuê bao** | thuê bao | sau 3 ngày |
 | 🙅 **Từ chối nghe** | từ chối nghe | sau 7 ngày |
 | 👍 **Dùng ok** | kh dùng ok | không hẹn |
-| 📦 **Còn hàng** | kh còn nhiều | sau 14 ngày |
+| 📦 **Còn hàng** → ✅ **Dùng đều** | kh còn nhiều, đang dùng đều | 3 ngày trước khi hết |
+| 📦 **Còn hàng** → 🥄 **Dùng ít, chưa mở** | kh còn nhiều, dùng ít hoặc chưa mở | sau 3 ngày |
+| 📦 **Còn hàng** → 🔄 **Đang dùng loại khác** | kh còn nhiều, đang dùng loại khác | sau 14 ngày |
 | 💸 **Hết tiền** | kh hết tiền, hẹn tháng sau | sau 30 ngày |
 | 🛒 **Khách mua** (hoặc nút xanh **🛒 Lên đơn ngay** trên cùng) | mở form tạo đơn điền sẵn như đơn trước; lưu đơn xong mới ghi “kh đặt lại, đơn …” rồi sang khách tiếp | không hẹn |
 | 🚫 **Không dùng nữa** | kh không dùng nữa | không hẹn; 6 tháng sau chào lại 1 lần |

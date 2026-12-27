@@ -28,7 +28,7 @@ Bạn **không cần học thuộc**. Mở ra, đọc theo, nói bằng giọng 
 | Mốc | Gọi để làm gì |
 | --- | --- |
 | 📦 Hỏi nhận hàng | Hỏi khách nhận hàng chưa, **hướng dẫn cách dùng**, xin kết bạn Zalo |
-| 🤝 Hỏi thăm sau 1 tuần | Khách dùng có quen không, dùng đúng cách chưa, rồi hỏi **chấm 0–10 điểm** (9–10 mời làm Đại sứ, 0–6 quản lý gọi lại) |
+| 🤝 Hỏi thăm sau 1 tuần | Hỏi **mở tới hộp thứ mấy, mỗi ngày dùng mấy lần** và **điều gì chưa ưng**, rồi hỏi **chấm 0–10 điểm** (9–10 mời làm Đại sứ, 0–6 quản lý gọi lại) |
 | 💬 Xin cảm nhận (14 ngày) | Xin khách 1–2 câu cảm nhận, khách khen thì mời giới thiệu bạn bè |
 | 🌿 Giới thiệu sản phẩm (30 ngày) | Hỏi nhu cầu cả nhà, gợi **1** sản phẩm hợp nhất |
 | ⏰ Sắp hết hàng | Nhắc đặt sớm để không bị đứt, gợi số lượng |
