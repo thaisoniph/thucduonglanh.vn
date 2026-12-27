@@ -20,12 +20,13 @@
  *   trong CRM → thêm / gắn số, lịch sử Zalo tự vào hồ sơ khách, 🔒 Không phải khách (người thân, bạn bè) → xoá + không lưu nữa.
  *   Nhóm Telegram chỉ nhận con số; tên khách chỉ nhắn riêng cho đúng sale đó. Ô Zalo của sale = tên nhân sự CRM (slug(u.name)). */
 import Anthropic from '@anthropic-ai/sdk';
-import { esc, run, all, first, kvGet, kvSet, kvJson, normPhone, fmtDate, CRM_URL, TZ_MS, DAY } from './lib.js';
+import { esc, run, all, first, kvGet, kvSet, kvJson, normPhone, fmtDate, CRM_URL, TZ_MS, DAY, randHex } from './lib.js';
 import { aiFetch } from './airelay.js';
 import { edAdd, edNorm } from './edlearn.js';
 import { kb, safe, CARE_RULES } from './chat.js';
 import { telegram } from './google.js';
 import { telegramUser, crmUsers } from './crm.js';
+import { ckOn } from './chamkhach.js';
 
 const CFG0 = { on: true, replyMins: 30, readUntil: 0 };
 const READ_MS = 24 * 3600e3; // 👁 Quản trị bật xem nội dung → tự tắt sau 24 giờ (18/11/2026 anh Sơn: chỉ bật khi cần, chị em yên tâm)
@@ -39,6 +40,12 @@ const workNow = t => { const h = vnHour(t); return h >= 8 && h < 21; };
 const dayStartVn = t => Math.floor((t + TZ_MS) / DAY) * DAY - TZ_MS;
 const PHONE_RE = /(?:\+?84|0)(?:[\s.\-]?\d){9}(?!\d)/;
 // mã ngắn của sale từ tên (bỏ dấu, chỉ chữ thường + số) – chỉ để đặt tên slot, không phải định danh Zalo
+/* 🏢 Công ty dùng chung code (CRM Việt An, 27/12/2026). Mỗi công ty 1 chương trình giữ Zalo + 1 khoá riêng, tin nhắn không đi qua máy chủ công ty kia.
+ * ZS_KEY_CRM = 1: khoá tạo trong CRM (Quản trị → 👀 Zalo của sale → Lấy lệnh cài, lệnh zs_key), kv zs_key_h chỉ giữ dấu băm SHA-256.
+ * ZS_STAFF: chữ trong tên Zalo của đồng nghiệp (bỏ dấu, cách nhau bằng |). OFF có "zalo-ai": không gửi tin nhắn cho AI, giao diện ẩn nút ✨. */
+const keyCrm = env => !!(env && env.ZS_KEY_CRM);
+const sha = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(s))))].map(b => b.toString(16).padStart(2, '0')).join('');
+const aiOff = env => String((env && env.OFF) || '').split(',').includes('zalo-ai');
 const slug = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]/g, '').slice(0, 24);
 
 export async function zsaleSchema(db) {
@@ -71,18 +78,18 @@ const BUY_RE = /(đặt|lấy|mua|giá|bao nhiêu|bn tiền|ship|còn hàng|ch�
 const COMPLAIN_RE = /(chưa (nhận|thấy) (được )?hàng|chưa thấy giao|giao chậm|lâu quá|sao lâu|hỏng|bị vỡ|\bvỡ\b|móp|bị lỗi|sai hàng|giao sai|thiếu hàng|bị thiếu|hết hạn|bị mốc|bực|thất vọng|không hài lòng|trả hàng|trả lại hàng|hoàn tiền|đổi hàng|dị ứng|đau bụng|tiêu chảy|nổi mẩn)/i;
 // đồng nghiệp trong danh sách Zalo của sale (thật 20/11: "Thu Thuỷ Thực Dưỡng Lành" bị tính là khách chờ) → không tính là khách
 const STAFF_RE = /thuc duong lanh|vitagreen|vita green|vtg/;
-async function staffSet(x) { const s = new Set(); for (const z of await crmUsers(x)) { const k = normName(z.name); if (k.length >= 4) s.add(k); } return s; }
-const isStaff = (zname, ss) => { const k = normName(zname); return !!k && (STAFF_RE.test(k) || ss.has(k)); };
+async function staffSet(x) { const s = new Set(); for (const z of await crmUsers(x)) { const k = normName(z.name); if (k.length >= 4) s.add(k); } if (x.env.ZS_STAFF) s.re = new RegExp(x.env.ZS_STAFF); return s; }
+const isStaff = (zname, ss) => { const k = normName(zname); return !!k && (STAFF_RE.test(k) || (ss.re && ss.re.test(k)) || ss.has(k)); };
 const firstProd = p => String(p || '').split(/[,;\n|]/)[0].replace(/\s+\d+\s*(g|gr|gói|hộp|ml)\b.*$/i, '').trim().slice(0, 32);
 /** 🏷 Loại khách + việc nên làm (không tốn AI). prof: hồ sơ khách trong CRM (customers) nếu có. */
-function zsTag(r, prof, isLead, complain, now) {
+function zsTag(r, prof, isLead, complain, now, ck) { // ck = công ty bật 🌱 chăm khách chưa mua (chamkhach.js): khách nuôi trồng, hỏi khác khách thực phẩm
   if (complain) return { k: 'warn', t: '😟 Khách đang không vui', do: 'Gọi điện ngay, xin lỗi trước rồi hỏi rõ. Cần thì báo quản lý' };
   if (prof && prof.orders > 0) {
     if (prof.runout && prof.runout - now < 7 * DAY) return { k: 'out', t: '🔁 Khách cũ ' + (prof.runout < now ? 'đã hết ' : 'sắp hết ') + (firstProd(prof.products) || 'hàng'), do: 'Hỏi thăm dùng thấy thế nào, rồi mời đặt lại' };
     return { k: 'old', t: '💚 Khách cũ · ' + prof.orders + ' đơn', do: 'Hỏi thăm việc dùng trước, sau mới giới thiệu thêm' };
   }
-  if (isLead) return { k: 'lead', t: '🙋 Đã hỏi trước, chưa mua', do: 'Hỏi lại điều khách còn lo, nhắc ưu đãi đang có' };
-  if (r.buy || r.ask) return { k: 'new', t: '🌱 Khách mới hỏi mua', do: 'Hỏi dùng cho ai, đang lo gì, rồi báo giá + quà, xin số để lên đơn' };
+  if (isLead) return { k: 'lead', t: '🙋 Đã hỏi trước, chưa mua', do: ck ? 'Hỏi lại điều khách còn lo: giá, liều dùng hay hiệu quả' : 'Hỏi lại điều khách còn lo, nhắc ưu đãi đang có' };
+  if (r.buy || r.ask) return { k: 'new', t: '🌱 Khách mới hỏi mua', do: ck ? 'Hỏi nuôi hay trồng gì, quy mô bao nhiêu, xin số điện thoại rồi báo giá' : 'Hỏi dùng cho ai, đang lo gì, rồi báo giá + quà, xin số để lên đơn' };
   if (!r.phone) return { k: 'unk', t: '❓ Chưa biết là ai', do: 'Bấm đúng tên khách bên dưới, hoặc xin số điện thoại' };
   return null;
 }
@@ -92,7 +99,8 @@ async function slotUser(x, sale) { return (await crmUsers(x)).find(z => z.active
 /* ---------------------------------------------------------------- điều phối (index.js gọi khi type === 'zsale') */
 export async function zsale(x, d) {
   const key = x.env.ZSALE_KEY || x.env.ZBOT_KEY; // dùng lại ZBOT_KEY để khỏi đặt secret mới
-  if (!key || d.key !== key) return { ok: false, error: 'key' };
+  if (keyCrm(x.env)) { const h = await kvGet(x.db, 'zs_key_h'); if (!h || !d.key || await sha(d.key) !== h) return { ok: false, error: 'key' }; }
+  else if (!key || d.key !== key) return { ok: false, error: 'key' };
   const h = { poll: zsPoll, qr: zsQr, connected: zsConnected, msg: zsMsg, gone: zsGone, login: zsLogin }[d.ev];
   return h ? await h(x, d) : { ok: false, error: 'ev' };
 }
@@ -139,6 +147,10 @@ async function zsGone(x, d) {
   const sale = slug(d.sale); if (!sale) return { ok: false, error: 'sale' };
   await run(x.db, 'UPDATE zs_sale SET live = 0, down = 1 WHERE sale = ?', sale);
   await kvSet(x.db, 'zs_qr_' + sale, '', 1); // xoá mã QR cũ
+  if (d.reason === 'dup') { // Zalo này vừa được đọc / mở Zalo Web ở nơi khác → dừng hẳn, không giành lại (tránh 2 nơi đá nhau liên tục); sale bấm nối lại khi muốn
+    const a = await zsAccounts(x); if (a[sale]) { a[sale].want = 0; a[sale].on = 0; a[sale].dup = Date.now(); await zsAccountsSet(x, a); }
+    await run(x.db, 'UPDATE zs_sale SET down = 0 WHERE sale = ?', sale); return { ok: true };
+  }
   if (d.reason === 'logout') { const a = await zsAccounts(x); if (a[sale]) { delete a[sale]; await zsAccountsSet(x, a); } await run(x.db, 'DELETE FROM zs_sale WHERE sale = ?', sale); }
   return { ok: true };
 }
@@ -292,6 +304,13 @@ export async function crmZsale(x, u, d, crmLog) {
     if (u.level >= 2 && !full) return { ok: false, error: admin ? OFF_MSG : 'Gợi ý trả lời dành cho sale có Zalo đó.' };
     return zsAi(x, u, d, full ? slug(d.sale) : mySlot);
   }
+  if (a === 'zs_key') { // 🔑 khoá cho chương trình giữ Zalo của công ty này: hiện đúng 1 lần, bấm lại là khoá cũ hết dùng
+    if (u.level < 3 || u.viewAs) return { ok: false, error: 'Chỉ Quản trị lấy được lệnh cài.' };
+    if (!keyCrm(x.env)) return { ok: false, error: 'Công ty này dùng khoá đặt sẵn trên máy chủ.' };
+    const k = randHex(32); await kvSet(x.db, 'zs_key_h', await sha(k));
+    if (crmLog) await crmLog(x, u, 'Lấy lệnh cài Zalo sale', '-', '', 'khoá mới', '');
+    return { ok: true, key: k };
+  }
   if (u.level < 2) return { ok: false, error: 'Mục này dành cho Quản lý và Quản trị. Zalo của bạn xem ở tab Hôm nay → 💬 Zalo của tôi.' };
   if (a === 'zs_view') return zsView(x, u);
   if (a === 'zs_qr') { const sale = slug(d.sale); return { ok: true, qr: await kvGet(x.db, 'zs_qr_' + sale) || '', on: !!((await zsAccounts(x))[sale] || {}).on }; }
@@ -386,7 +405,7 @@ async function zsView(x, u) {
   const hostAt = Number(await kvGet(x.db, 'zs_host_at')) || 0;
   const hostOn = now - hostAt < 5 * 60e3 || Object.keys(accounts).length > 0;
   const read = readOn(cfg);
-  const out = { ok: true, admin, canRead: READ_ALLOWED, read, readUntil: read ? cfg.readUntil : 0, hostOn, cfg: { on: cfg.on !== false, replyMins: cfg.replyMins }, sales, perSale, tips };
+  const out = { ok: true, admin, keyCrm: keyCrm(x.env), hostAt, canRead: READ_ALLOWED, read, readUntil: read ? cfg.readUntil : 0, hostOn, cfg: { on: cfg.on !== false, replyMins: cfg.replyMins }, sales, perSale, tips };
   if (!admin || !read) return out; // Quản lý, và Quản trị khi tắt 👁: chỉ con số + gợi ý (17–18/11/2026)
   const waiting = [];
   for (const w of waitRows) { const who = await custNameOwner(x, w.phone); waiting.push({ sale: w.sale, saleName: saleNm[w.sale] || w.sale, uid: w.uid, phone: w.phone, name: who.name || w.zname || 'Khách', owner: who.owner || '', mins: Math.round((now - w.last_cust) / 60e3) }); }
@@ -404,7 +423,7 @@ async function zsMine(x, u) {
   const sale = slug(u.name), acc = (await zsAccounts(x))[sale];
   if (!acc || !acc.want || !acc.on) { // chưa kết nối → CRM hiện thẻ 📲 Kết nối Zalo của tôi (khi tính năng đang bật + chương trình trên máy chủ đang chạy)
     const cfg = await zsCfg(x), hostAt = Number(await kvGet(x.db, 'zs_host_at')) || 0;
-    return { ok: true, on: false, sale, read: readOn(cfg), can: cfg.on !== false && Date.now() - hostAt < 10 * 60e3, pending: !!(acc && acc.want), agreed: !!(await kvJson(x.db, 'zs_consent', {}))[sale] };
+    return { ok: true, on: false, sale, read: readOn(cfg), can: cfg.on !== false && Date.now() - hostAt < 10 * 60e3, pending: !!(acc && acc.want), dup: acc && !acc.want && acc.dup || 0, agreed: !!(await kvJson(x.db, 'zs_consent', {}))[sale] };
   }
   const now = Date.now(), cfg = await zsCfg(x), s = await first(x.db, 'SELECT at, down, live FROM zs_sale WHERE sale = ?', sale) || {};
   const online = !!(s.live && s.at && now - s.at < 5 * 60e3 && !s.down), ss = await staffSet(x);
@@ -452,7 +471,7 @@ async function zsMine(x, u) {
     if (dn[t.uid] && dn[t.uid] >= t.last_cust) { wait = r.wait = false; r.done = 1; delete r.buy; delete r.silent; } // ✓ sale đã bấm Xong sau tin cuối của khách
     if (wait) r.mins = Math.round((now - t.last_cust) / 60e3);
     if (!t.phone) { const cs = cands(t.zname); if (cs.length) { r.cands = cs; if (cs.length === 1) r.guess = cs[0]; } }
-    r.tag = zsTag(r, prof, !!lead, complain, now);
+    r.tag = zsTag(r, prof, !!lead, complain, now, ckOn(x.env));
     if (r.tag && r.silent) r.tag.do = r.nudge > 1 ? 'Nhắn lần cuối thật nhẹ: chúc khách khoẻ, cần thì nhắn em' : 'Nhắn nhắc nhẹ 1 câu: hỏi khách còn phân vân gì, đừng giục';
     if (complain) r.hot = 1;
     list.push(r);
@@ -549,7 +568,7 @@ async function zsLearnBlock(x, sale) {
 
 async function zsAi(x, u, d, sale) {
   const uid = String(d.uid || ''); if (!sale || !uid) return { ok: false, error: 'Thiếu cuộc trò chuyện.' };
-  if (!x.env.ANTHROPIC_API_KEY) return { ok: false, error: 'Trợ lý AI chưa bật.' };
+  if (aiOff(x.env) || !x.env.ANTHROPIC_API_KEY) return { ok: false, error: 'Trợ lý AI chưa bật.' };
   const k = 'zsai_' + slug(u.name) + '_' + fmtDate(Date.now(), 'yyMMdd'), n = Number(await kvGet(x.db, k) || 0);
   if (n >= ZS_AI_MAX) return { ok: false, error: 'Hôm nay bạn đã dùng ' + ZS_AI_MAX + ' lượt gợi ý. Mai dùng tiếp nhé.' };
   const msgs = (await all(x.db, 'SELECT self, text, ts FROM zs_msgs WHERE sale = ? AND uid = ? ORDER BY id DESC LIMIT 20', sale, uid)).reverse();
@@ -604,7 +623,7 @@ async function zsOrder(x, u, d, sale) {
   if (!phone) for (const m of [...msgs].reverse()) { if (m.self) continue; const g = String(m.text).match(PHONE_RE); if (g) { phone = normPhone(g[0]); break; } }
   const out = { ok: true, phone, name: '', address: '', items: [], ask: '', zname: th.zname || '' };
   const prods = (Array.isArray(d.prods) ? d.prods : []).map(p => String(p).slice(0, 80)).slice(0, 80);
-  if (x.env.ANTHROPIC_API_KEY) {
+  if (x.env.ANTHROPIC_API_KEY && !aiOff(x.env)) {
     const k = 'zsai_' + slug(u.name) + '_' + fmtDate(Date.now(), 'yyMMdd'), n = Number(await kvGet(x.db, k) || 0);
     if (n < ZS_AI_MAX) {
       try {

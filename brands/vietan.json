@@ -70,6 +70,16 @@
       ],
       "moi_thang": 30
     },
+    "zalo_sale": {
+      "_ghi_chu": "📲 Sale quét QR nối Zalo (27/12/2026, api/src/zsale.js). {kia} = tên công ty bên kia, ghép từ kia[] để không bị đổi chữ khi dựng. cai = phần cuối lệnh cài. off có zalo-ai = chưa dùng gợi ý AI.",
+      "cai": "tdl-vps vietan",
+      "kia": ["Thực", "Dưỡng Lành"],
+      "luu_y": [
+        "Mỗi Zalo chỉ nối được một CRM. Zalo đang nối bên CRM {kia} thì đừng nối ở đây, bên kia sẽ bị ngắt.",
+        "Đây không phải cách nối chính thức của Zalo nên có rủi ro Zalo khoá tài khoản. Nên dùng Zalo số công ty."
+      ],
+      "hoi": "Zalo này chưa nối ở CRM {kia}, và tôi đã biết rủi ro trên."
+    },
     "products": [
       {
         "name": "Bacillus subtilis",
@@ -333,7 +343,7 @@
   },
   "off": [
     "tro-ly-zalo",
-    "zalo-sale",
+    "zalo-ai",
     "youtube",
     "tiktok",
     "fanpage",

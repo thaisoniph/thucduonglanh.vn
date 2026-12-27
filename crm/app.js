@@ -2160,7 +2160,7 @@
     var tb = tdTab('td_stab', TD_SG, 'goi');
     h = TOP + grpMenu(TD_SG, tb, function (k) { return 'data-tdt="td_stab|' + k + '"'; });
     if (tb === 'goi') h += inTabi('Tất cả khách cần gọi hôm nay, lịch làm việc gợi ý, chuyển khoản chưa thấy tiền, dịp chúc khách.', ['Bấm <b>▶ Bắt đầu gọi</b> trên cùng là gọi lần lượt', 'Hoặc chọn khách ngay ở danh sách bên dưới, bấm <b>📞 Gọi</b>']) + (S_GOI || '<div class="box"><p>🎉 Hôm nay không còn khách cần gọi.</p></div>');
-    if (tb === 'zalo') h += (S_ZALO || '<div class="box"><p class="muted">Chưa có tin Zalo nào cần trả lời.</p></div>');
+    if (tb === 'zalo') h += (S_ZALO || '<div class="box"><p class="muted">' + (ckOn() && ZSM.d && !ZSM.d.on ? (ZSM.d.can ? 'Bạn chưa nối Zalo với CRM. <button type="button" class="zs-linkbtn" data-zsj="mo">📲 Nối bây giờ</button>' : 'Phần quét Zalo đang chờ quản trị cài trên máy chủ. Khung 🌱 Chăm khách ở trên vẫn dùng bình thường.') : 'Chưa có tin Zalo nào cần trả lời.') + '</p></div>');
     if (tb === 'kho') h += inTabi('Hàng nào còn nhiều, sắp hết, đã hết; hàng kho cần đẩy bán.', ['Tư vấn ưu tiên sản phẩm 💚 / ⭐', 'Hàng 🔴 hết: báo khách ngày có hàng']) + (S_KHO || '<div class="box"><p class="muted">Kho chưa có số hôm nay.</p></div>');
     if (tb === 'grow') h += inTabi('Xong việc gọi thì làm 5 việc nhỏ để có thêm khách không tốn quảng cáo: mời giới thiệu, gọi lại khách cũ, Kho chung.', ['Làm lần lượt từng việc', 'Đủ 5 / 5 là xong']) + (S_GROW || '<div class="box"><p class="muted">Hôm nay chưa có việc mở rộng khách.</p></div>');
     if (tb === 'goal') h += inTabi('Mục tiêu tháng của bạn, số quảng cáo đã đủ hoà vốn chưa, bảng thi đua.', ['Xem mình đang ở đâu so với mục tiêu']) + S_GOAL;
@@ -4998,6 +4998,7 @@
       h += '<button type="button" class="btn pri lg block tds-go" data-consult="' + esc(x.l.id) + '"><span>▶ ' + (done ? 'Chăm tiếp' : 'Bắt đầu') + ': ' + esc(x.l.name || 'Khách') + '</span><small>' + esc(x.s.t) + ' · ' + (z ? 'nhắn Zalo' : 'gọi điện') + '</small></button>' +
         '<div class="rows ck-rows">' + capRows(T, ckRow, 5) + '</div>';
     }
+    var zw = zsWaitN(); if (zw.length) h += '<button type="button" class="btn zalo block ck-zw" data-tdt="td_stab|zalo">💬 ' + zw.length + ' khách nhắn Zalo đang chờ bạn<small>chờ lâu nhất: ' + esc(zw.slice().sort(function (a, b) { return b.mins - a.mins; })[0].name) + '</small></button>';
     return h + (wait ? '<a class="ck-all" href="#tiem-nang">Xem ' + wait + ' khách chờ tới ngày ›</a>' : '') + '</section>';
   }
 
@@ -5017,9 +5018,9 @@
     var g = ckNhom(l), n0 = lastNote(l), s = ckCur(l), z = s.k === 'zalo' && !!l.lastAt, reopen = l.status === 'Không mua', c = cust(l.phone);
     var top = function (saved) { var st = ckState(l); return '<div class="ck-who"><b>' + cp(l.name) + '</b>' + (isOpenLead(l) ? tdTag(CK_CLS[st.k], saved && st.k === 'wait' ? '✓ Đã chăm hôm nay' : st.t) : leadTag(l)) + '<span class="muted">' + cpPhone(l.phone) + '</span></div>' +
       '<div class="small muted">' + (l.interest ? 'Hỏi: ' + esc(intLabel(l.interest)) + ' · ' : '') + daysAgo(l.time) + ' · ' + esc(chLabel(l.channel)) + (c ? ' · 👤 đã mua ' + c.orders + ' đơn' : '') + '</div>' + ckTrack(l, saved) + (n0 && !saved ? '<p class="ck-note">📝 Lần trước: ' + esc(n0) + '</p>' : ''); };
-    var body = '<div class="box ck-top"><div id="ckTop">' + top() + '</div><div class="ck-nhom" id="ckNhom"></div></div><div id="ckBody"></div>';
+    var body = '<div class="box ck-top"><div id="ckTop">' + top() + '</div><div class="ck-nhom" id="ckNhom"></div>' + zsCustBox({ phone: l.phone }) + '</div><div id="ckBody"></div>';
     var m = modal('Chăm khách: ' + esc(l.name || 'Khách'), body, '<button class="btn" data-close>Để sau</button><button class="btn" data-lead="' + esc(l.id) + '">Hồ sơ</button>', { onClose: function () { render(); } });
-    m.classList.add('ck-m');
+    m.classList.add('ck-m'); zsCustBind(m, { phone: l.phone }); // 💬 đã nối Zalo thì đọc lại tin với khách ngay trong hộp chăm
     var box = $('#ckBody', m), busy = false, nhomMo = false, noteKey = 'draft_l_' + l.id;
     var drawNhom = function () { $('#ckNhom', m).innerHTML = (l.nhom && !nhomMo ? '' : '<span>' + (l.nhom ? '' : '❓ ') + 'Khách nuôi, trồng gì?</span>') + CK.nhom.filter(function (q) { return nhomMo || !l.nhom || q[0] === l.nhom; }).map(function (q) { return '<button type="button" class="chip' + (q[0] === l.nhom ? ' on' : '') + '" data-ckn="' + esc(q[0]) + '" aria-pressed="' + (q[0] === l.nhom) + '">' + q[1] + ' ' + esc(q[2]) + '</button>'; }).join('') + (l.nhom && !nhomMo ? '<button type="button" class="link small" id="ckNhomDoi">Đổi</button>' : '');
       if ($('#ckNhomDoi', m)) $('#ckNhomDoi', m).onclick = function () { nhomMo = true; drawNhom(); };
@@ -19779,6 +19780,9 @@
     if (ZS.err && !ZS.d) return h + '<div class="box"><p class="err">' + esc(ZS.err) + '</p><button class="btn" data-zs="re">🔄 Thử lại</button></div></div>';
     if (!ZS.d) return h + '<div class="box">Đang tải…</div></div>';
     var D = ZS.d;
+    // 🏢 công ty có khoá riêng (CRM Việt An 27/12/2026): lấy lệnh cài ngay tại đây
+    var zsOld = D.keyCrm && Date.now() - (D.hostAt || 0) > 10 * 60e3;
+    if (zsOld && !(D.sales && D.sales.length)) return h + zsSetupBox(D) + '</div>';
     // chưa cài chương trình giữ Zalo trên máy chủ
     if (!D.hostOn && !(D.sales && D.sales.length)) {
       return h + '<div class="box zs-empty"><p><b>Chưa bật tính năng này.</b> Cần cài <b>1 lần</b> chương trình giữ Zalo lên máy chủ (người kỹ thuật, 1 lệnh):</p>' +
@@ -19791,6 +19795,7 @@
     if (D.admin && D.canRead) h += '<label class="zs-read' + (D.read ? ' on' : '') + '"><input type="checkbox" id="zsRead"' + (D.read ? ' checked' : '') + '><span><b>👁 Xem nội dung tin nhắn</b>' +
       (D.read ? ' – đang bật, tự tắt lúc <b>' + esc(fDateTime(D.readUntil)) + '</b>. Bỏ tích để tắt ngay.' : ' – đang tắt. Tích khi cần (khách khiếu nại, tìm câu trả lời hay), tự tắt sau 24 giờ.') +
       '<small>Chị em sale thấy trên màn hình của mình lúc nào đang bật / tắt.</small></span></label>';
+    if (zsOld) h += zsSetupBox(D);
     if (D.admin) h += '<div class="zs-top"><button class="btn pri" data-zs="add">➕ Kết nối Zalo của 1 sale</button>' +
       '<span class="small muted">Chỉ kết nối sale đã đồng ý (đã ký). Chạy thử 1–2 tuần trước khi mở rộng.</span></div>';
     // trạng thái từng tài khoản đã kết nối
@@ -19826,7 +19831,7 @@
     if (D.admin) h += '<details class="zs-sec zs-cfg" open><summary>⚙️ Cài đặt</summary><div class="box">' +
       '<label class="zs-ck"><input type="checkbox" id="zsOn"' + (D.cfg.on ? ' checked' : '') + '> Bật Zalo của sale</label>' +
       '<label class="f"><span>Nhắc sale (Telegram riêng) khi khách chờ quá (phút)</span><input type="number" id="zsMins" min="5" max="240" value="' + (D.cfg.replyMins || 30) + '"></label>' +
-      '<button class="btn pri" data-zs="save">Lưu cài đặt</button></div></details>';
+      '<button class="btn pri" data-zs="save">Lưu cài đặt</button>' + (D.keyCrm && !zsOld ? '<p class="small muted">🟢 Chương trình trên máy chủ đang chạy. Chuyển máy chủ thì <button type="button" class="zs-linkbtn" data-zs="key">lấy lệnh cài mới</button> (lệnh cũ hết dùng).</p><div class="zs-keybox"></div>' : '') + '</div></details>';
     var CFG = h, it = { tips: ['💡', 'Gợi ý hỗ trợ', (D.tips || []).length ? D.tips.length + ' gợi ý' : 'không có'], nums: ['📊', 'Con số từng sale', 'hôm nay, 7 ngày'] };
     if (WAIT) it.wait = ['💬', 'Khách đang chờ', D.waiting.length + ' khách'];
     if (REC) it.rec = ['🕐', 'Trò chuyện gần đây', 'chỉ Quản trị'];
@@ -19840,10 +19845,28 @@
     if (zt === 'cfg') h += CFG;
     h += '<p class="zs-foot"><button class="btn" data-zs="re">🔄 Tải lại</button> <small>Cập nhật ' + esc(when(ZS.at)) + '</small></p></div>';
     return h;
-  }  /** gắn nút trang 👀 Zalo của sale (khôi phục 19/11/2026: lần sửa 17/11 lỡ xoá hàm này, render() lỗi, các nút không chạy) */
+  }
+  /** 🔑 Cài chương trình giữ Zalo (1 lần, chỉ Quản trị): bấm nút → máy chủ tạo khoá → chép 1 dòng lệnh dán vào máy Mac. Khoá chỉ hiện lần này. */
+  function zsSetupBox(D) {
+    return '<div class="box zs-empty"><p><b>' + (D.hostAt ? '🔴 Chương trình đọc Zalo trên máy chủ đang tắt.' : 'Còn 1 bước cài trên máy chủ') + '</b></p>' +
+      (D.admin ? '<p>' + (D.hostAt ? 'Khởi động lại máy chủ trước. Vẫn đỏ thì cài lại:' : 'Làm 1 lần trên máy Mac của anh Sơn. Xong thì chị em tự quét QR trong CRM.') + '</p><button type="button" class="btn pri" data-zs="key">🔑 Lấy lệnh cài</button><div class="zs-keybox"></div>' : '<p class="muted">Quản trị cài xong thì chị em nối được Zalo ở tab Hôm nay.</p>') +
+      '<p><button class="btn" data-zs="re">🔄 Tải lại</button></p></div>';
+  }
+  function zsKeyGo(b) {
+    if (ZS.d && ZS.d.hostAt && !confirm('Lấy lệnh cài mới? Lệnh cũ hết dùng ngay, chương trình đang chạy sẽ dừng tới khi cài lại.')) return;
+    b.disabled = true;
+    api('zs_key', {}).then(function (j) {
+      var cmd = 'cd ~/Documents/"Website ' + 'TDL"/website && git pull --ff-only && ZSALE_KEY=' + j.key + ' bash zalo-bot/cai-zalo-sale.sh ' + ((CFG.zalo_sale || {}).cai || '');
+      var bx = $('.zs-keybox'); if (!bx) return;
+      bx.innerHTML = '<ol class="zs-step"><li>Trên máy Mac, mở <b>Terminal</b></li><li>Bấm chép, dán vào Terminal, bấm Enter</li><li>Thấy chữ <b>✅ Xong</b> thì về đây bấm <b>Tải lại</b></li></ol><p class="zs-cmd"><code>' + esc(cmd) + '</code></p><button type="button" class="btn pri" id="zsKeyCp">📋 Chép lệnh</button><p class="small muted">Lệnh có khoá riêng, đừng gửi cho người khác.</p>';
+      $('#zsKeyCp').onclick = function () { copy(cmd).then(function () { toast('Đã chép ✓ Dán vào Terminal trên Mac'); }, function () { toast('Giữ tay vào dòng lệnh để chép', true); }); };
+    }, function (e) { b.disabled = false; toast(e.message, true); });
+  }
+  /** gắn nút trang 👀 Zalo của sale (khôi phục 19/11/2026: lần sửa 17/11 lỡ xoá hàm này, render() lỗi, các nút không chạy) */
   function bindZsale() {
     $$('[data-zs="re"]').forEach(function (b) { b.onclick = function () { ZS.at = 0; zsFetch(); }; });
     $$('[data-zst]').forEach(function (b) { b.onclick = function () { var p = b.getAttribute('data-zst').split('|'); zsOpen(p[0], p[1], p[2], p[3]); }; });
+    $$('[data-zs="key"]').forEach(function (b) { b.onclick = function () { zsKeyGo(b); }; });
     var add = $('[data-zs="add"]'); if (add) add.onclick = zsAddOpen;
     $$('[data-zsqr]').forEach(function (b) { b.onclick = function () { var p = b.getAttribute('data-zsqr').split('|'); zsQrOpen(p[0], p[1]); }; });
     $$('[data-zsoff]').forEach(function (b) { b.onclick = function () { var p = b.getAttribute('data-zsoff').split('|');
@@ -19874,8 +19897,9 @@
     var el = $('#zsActs', m); if (!el) return;
     var row = !j.phone && ZSM.d && ZSM.d.list ? (ZSM.d.list.filter(function (r) { return r.uid === j.uid; })[0] || {}) : {};
     var c = j.phone ? cust(j.phone) : null, me = lvl() < 2, gu = row.guess || null, cs = row.cands || [];
-    var h = '<div class="zs-actrow zs-main"><button type="button" class="btn zs-aibtn" data-zsa="ai">✨ Gợi ý trả lời</button><button type="button" class="btn pri" data-zsa="buy">🛒 Lên đơn</button></div>';
+    var h = '<div class="zs-actrow zs-main">' + (brOn('zalo-ai') ? '<button type="button" class="btn zs-aibtn" data-zsa="ai">✨ Gợi ý trả lời</button>' : j.phone ? '<a class="btn zs-aibtn" href="' + zalo(j.phone) + '" target="_blank" rel="noopener">💬 Mở Zalo</a>' : '') + (zsLead(j.phone) ? '<button type="button" class="btn" data-zsa="ck">🌱 Chăm khách</button>' : '') + '<button type="button" class="btn pri" data-zsa="buy">🛒 Lên đơn</button></div>';
     h += '<p class="zs-who">' + (c ? '📇 Khách trong CRM: <b>' + esc(c.name || j.phone) + '</b> · ' + esc(j.phone) + ' <button type="button" class="zs-linkbtn" data-zsa="prof">Mở hồ sơ</button>'
+      : zsLead(j.phone) ? '🌱 Khách hỏi chưa mua: <b>' + esc(zsLead(j.phone).name || j.phone) + '</b> · ' + esc(j.phone)
       : j.phone ? '📞 ' + esc(j.phone) + ' · chưa có trong CRM <button type="button" class="zs-linkbtn" data-zsa="lead">➕ Thêm vào CRM</button>'
       : cs.length > 1 ? '❓ Có phải 1 trong các khách này của bạn? ' + cs.map(function (k, i) { return '<button type="button" class="zs-linkbtn" data-zsa="pick" data-zsi="' + i + '">' + esc(k.name) + ' · ' + esc(k.phone) + (k.info ? ' (' + esc(k.info) + ')' : '') + '</button>'; }).join(' ') + ' <button type="button" class="zs-linkbtn zs-mute" data-zsa="nolink">Không phải, gõ số</button>'
       : gu ? '❓ Có phải khách <b>' + esc(gu.name) + '</b> · ' + esc(gu.phone) + ' của bạn? <button type="button" class="zs-linkbtn" data-zsa="yes">✓ Đúng, gắn số</button> <button type="button" class="zs-linkbtn zs-mute" data-zsa="nolink">Không phải</button>'
@@ -19897,6 +19921,7 @@
           $$('[data-zsrep]', ab).forEach(function (c2) { c2.onclick = function () { copy(r.replies[+c2.getAttribute('data-zsrep')]).then(function () { toast('Đã chép ✓ Dán vào Zalo để gửi'); }); }; });
         }, function (er) { b.disabled = false; b.textContent = '✨ Gợi ý trả lời'; toast(er.message, true); }); }
       if (k === 'buy') zsOrderGo(j.sale, j.uid, j.phone, title);
+      if (k === 'ck') { var l0 = zsLead(j.phone); if (l0) { closeModal(true); ckOpen(l0.id); } }
       if (k === 'prof') { closeModal(true); openCustomer(j.phone); }
       if (k === 'lead') { closeModal(true); openLeadForm(null); setTimeout(function () { var f = $('#lfForm'); if (!f) return; f.phone.value = j.phone; f.name.value = j.zname || ''; f.phone.dispatchEvent(new Event('input', { bubbles: true })); var z = $('[data-lfch="Zalo"]'); if (z) z.click(); }, 50); }
       if (k === 'yes' && gu) link(gu.phone, b);
@@ -19941,9 +19966,18 @@
    * Chỉ có lợi cho sale: không bỏ quên khách nhắn, khách muốn mua → Lên đơn 1 chạm, khách mới chưa có trong CRM → thêm 1 chạm,
    * tin Zalo tự vào hồ sơ khách (khỏi chép lại), 🔒 người thân / bạn bè thì xoá hẳn. Ẩn hoàn toàn nếu Zalo của bạn chưa kết nối. */
   var ZSM = { d: null, at: 0, busy: 0 };
-  function zsMineFetch() {
+  /** Khách hỏi chưa mua có số này (🌱 chăm khách, chỉ công ty bật) → mở được hộp chăm khách từ tin Zalo. */
+  function zsLead(ph) { return ph && ckOn() ? (S.d.leads || []).filter(function (l) { return l.phone === ph && isOpenLead(l); })[0] || null : null; }
+  /** Khách nhắn Zalo đang chờ sale trả lời (hiện ở khung đầu tab Hôm nay). */
+  function zsWaitN() { return ZSM.d && ZSM.d.on ? ZSM.d.list.filter(function (r) { return r.wait; }) : []; }
+  if (ckOn()) setInterval(function () { // tab đang mở thì 1 phút hỏi lại 1 lần, có gì mới mới vẽ lại (công ty chưa có Telegram nên màn hình phải tự báo)
+    if (document.hidden || !S.user || !S.d || route().view !== 'hom-nay' || lvl() >= 2 || !ZSM.d || !ZSM.d.on || $('.modal')) return;
+    zsMineFetch(1);
+  }, 60e3);
+  function zsMineFetch(quiet) {
     if (ZSM.busy) return; ZSM.busy = 1;
-    api('zs_mine', {}).then(function (j) { ZSM.busy = 0; ZSM.d = j; ZSM.at = Date.now(); if ((j.on || j.can || j.pending) && route().view === 'hom-nay') render(); },
+    var sig = function (D) { return D && D.on ? D.online + '|' + D.list.map(function (r) { return r.uid + (r.wait ? 'w' : '') + r.n; }).join() : ''; }, old = quiet === 1 && sig(ZSM.d);
+    api('zs_mine', {}).then(function (j) { ZSM.busy = 0; ZSM.d = j; ZSM.at = Date.now(); if (quiet === 1 && (sig(j) === old || $('.modal'))) return; if ((j.on || j.can || j.pending) && route().view === 'hom-nay') render(); },
       function () { ZSM.busy = 0; ZSM.at = Date.now(); });
   }
   /** 🔒 / 👁 dòng trạng thái cho sale: hiện có ai khác đang được xem nội dung tin nhắn không (công tắc của Quản trị, 18/11/2026). */
@@ -19955,21 +19989,25 @@
   function zsJoinCard(D) {
     if (!D.can && !D.pending) return '';
     if (!D.pending && Number(store('zs_later') || 0) > Date.now()) return '';
+    var ZN = CFG.zalo_sale || {}, kia = function (t) { return String(t).replace('{kia}', (ZN.kia || []).join(' ')); }, dup = D.dup ? '<p class="zs-warn">Zalo của bạn vừa được mở ở nơi khác (Zalo Web, hoặc CRM kia) nên CRM này đã ngắt. Muốn dùng ở đây thì nối lại.</p>' : '';
     if (D.pending) return '<section class="section zs-mine zs-join"><div class="section-h"><h2>📲 Nối Zalo của bạn với CRM</h2></div><p>Còn 1 bước: <b>quét mã QR</b> bằng Zalo trên điện thoại của bạn.</p>' +
       '<div class="zs-actrow"><button type="button" class="btn pri" data-zsj="qr">📲 Hiện mã QR</button><button type="button" class="btn" data-zsj="off">Huỷ</button></div></section>';
-    return '<section class="section zs-mine zs-join"><div class="section-h"><h2>📲 Nối Zalo của bạn với CRM</h2><span class="tip">1 lần, mất 1 phút</span></div>' +
-      '<div class="zs-jg"><div><h3>Bạn được gì</h3><ul><li>⏰ CRM <b>nhắc khi khách nhắn mà bạn chưa trả lời</b>, không bỏ sót khách nào</li><li>🛒 Khách hỏi giá, hỏi ship → hiện ngay để <b>lên đơn 1 chạm</b></li><li>✨ <b>Gợi ý câu trả lời và cách chăm sóc</b> từng khách, dựa trên khách đã mua gì</li><li>📇 Tin Zalo <b>tự vào hồ sơ khách</b>, không cần chép lại</li></ul></div>' +
+    return '<section class="section zs-mine zs-join"><div class="section-h"><h2>📲 Nối Zalo của bạn với CRM</h2><span class="tip">1 lần, mất 1 phút</span></div>' + dup +
+      '<div class="zs-jg"><div><h3>Bạn được gì</h3><ul><li>⏰ CRM <b>nhắc khi khách nhắn mà bạn chưa trả lời</b>, không bỏ sót khách nào</li><li>🛒 Khách hỏi giá, hỏi ship → hiện ngay để <b>lên đơn 1 chạm</b></li>' + (brOn('zalo-ai') ? '<li>✨ <b>Gợi ý câu trả lời và cách chăm sóc</b> từng khách, dựa trên khách đã mua gì</li>' : '') + '<li>📇 Tin Zalo <b>tự vào hồ sơ khách</b>, không cần chép lại</li></ul></div>' +
       '<div><h3>Bạn yên tâm</h3><ul><li>CRM <b>chỉ đọc</b>, không bao giờ gửi tin thay bạn. Bạn vẫn dùng Zalo như cũ</li><li>Chỉ lưu tin chữ nhắn riêng với khách. Không lưu nhóm, ảnh, cuộc gọi</li><li>Người thân, bạn bè: bấm 🔒 là xoá hẳn</li><li><b>Nội dung tin nhắn chỉ bạn xem.</b> Quản lý và Quản trị chỉ thấy con số (bao nhiêu khách nhắn, trả lời sau bao lâu)</li><li><b>Bạn tự ngắt được</b> bất cứ lúc nào</li></ul></div></div>' +
+      (ZN.luu_y || []).map(function (t) { return '<p class="zs-warn">⚠️ ' + esc(kia(t)) + '</p>'; }).join('') +
+      (ZN.hoi ? '<label class="zs-agree"><input type="checkbox" id="zsOnly"> ' + esc(kia(ZN.hoi)) + '</label>' : '') +
       '<label class="zs-agree"><input type="checkbox" id="zsAgree"' + (D.agreed ? ' checked' : '') + '> Tôi đồng ý cho CRM lưu tin nhắn công việc trên Zalo công ty cấp để chăm sóc khách (tự xoá sau 12 tháng).</label>' +
       '<div class="zs-actrow"><button type="button" class="btn pri" data-zsj="go">📲 Nối Zalo của tôi</button><button type="button" class="btn" data-zsj="later">Để sau</button></div>' +
-      '<p class="zs-mfoot">Nên mở CRM trên <b>máy tính</b> để hiện mã, rồi quét bằng Zalo trên điện thoại. <a href="/huong-dan/zalo-sale/" target="_blank" rel="noopener">Xem hướng dẫn</a></p></section>';
+      '<p class="zs-mfoot">Nên mở CRM trên <b>máy tính</b> để hiện mã, rồi quét bằng Zalo trên điện thoại. <a href="/huong-dan/' + (brOn('zalo-ai') ? 'zalo-sale' : 'crm') + '/" target="_blank" rel="noopener">Xem hướng dẫn</a></p></section>';
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-zsj]'); if (!b) return;
     var k = b.getAttribute('data-zsj'), sale = ZSM.d && ZSM.d.sale, me = S.user && S.user.name;
+    if (k === 'mo') { store('zs_later', null); render(); return; }
     if (k === 'later') { store('zs_later', String(Date.now() + 7 * DAY)); render(); return; }
     if (k === 'qr') { zsQrOpen(sale, me, 1); return; }
-    if (k === 'go') { var ag = $('#zsAgree'); if (!ag || !ag.checked) { toast('Bạn tích ô đồng ý trước nhé', true); return; } b.disabled = true;
+    if (k === 'go') { var ag = $('#zsAgree'); if (!ag || !ag.checked) { toast('Bạn tích ô đồng ý trước nhé', true); return; } var on1 = $('#zsOnly'); if (on1 && !on1.checked) { toast('Bạn tích cả ô xác nhận Zalo này chưa nối ở CRM kia nhé', true); return; } b.disabled = true;
       api('zs_self', { op: 'connect', agree: 1 }).then(function (j) { ZSM.at = 0; zsMineFetch(); zsQrOpen(j.sale, me, 1); }, function (er) { b.disabled = false; toast(er.message, true); }); return; }
     if (k === 'off') { var why = prompt('Tạm ngắt Zalo với CRM? CRM sẽ không nhắc khách chờ cho bạn nữa.\nLý do (không bắt buộc):', ''); if (why === null) return;
       api('zs_self', { op: 'off', why: why }).then(function () { toast('Đã ngắt. Bạn nối lại bất cứ lúc nào ✓'); ZSM.at = 0; ZSM.d = null; zsMineFetch(); render(); }, function (er) { toast(er.message, true); }); }
@@ -19998,7 +20036,8 @@
    *  bên phải 1 nút việc chính + 💬 Mở Zalo (biết số) + ✓ Xong (không cần trả lời / đã gọi: ẩn tới khi khách nhắn tin mới). Bấm cả dòng = đọc trò chuyện. */
   function zsMineRow(r, kind) {
     var key = esc(r.uid) + '|' + esc(r.phone || '') + '|' + esc(r.name), uid = esc(r.uid);
-    var btn = kind === 'wait' ? '<button type="button" class="zr-btn" data-zsgo="ai|' + key + '">✨ Gợi ý trả lời</button>'
+    var noAi = !brOn('zalo-ai'), goZ = r.phone ? '<a class="zr-btn" href="' + zalo(r.phone) + '" target="_blank" rel="noopener">💬 Trả lời</a>' : '<button type="button" class="zr-btn" data-zsm="' + key + '">Đọc tin</button>';
+    var btn = noAi && (kind === 'wait' || kind === 'sil') ? goZ : kind === 'wait' ? '<button type="button" class="zr-btn" data-zsgo="ai|' + key + '">✨ Gợi ý trả lời</button>'
       : kind === 'buy' ? '<button type="button" class="zr-btn buy" data-zsgo="buy|' + key + '">🛒 Lên đơn</button>'
       : kind === 'sil' ? '<button type="button" class="zr-btn" data-zsgo="ai|' + key + '">✨ Gợi ý nhắn lại</button>' : '';
     var t = kind === 'wait' ? 'chờ ' + (r.mins < 60 ? r.mins + ' phút' : r.mins < 1440 ? Math.round(r.mins / 60) + ' giờ' : Math.round(r.mins / 1440) + ' ngày')
@@ -20011,7 +20050,7 @@
       line = '<span class="zr-ask">' + (gu && !more ? '❓ Là <b>' + esc(gu.name) + '</b>' + (gu.info ? ' (' + esc(gu.info) + ')' : '') + '? <button type="button" class="zr-cb" data-zslk="' + uid + '|' + esc(gu.phone) + '|' + esc(gu.name) + '">✓ Đúng</button><button type="button" class="zr-cb mute" data-zsno="' + uid + '">Không</button>'
         : (cs.length > 1 && more ? 'Là ai? ' + cs.slice(1).map(lk).join('') : '❓ Chưa biết là ai') + '<button type="button" class="zr-cb" data-zsph="' + uid + '">📇 Gõ số khách</button><button type="button" class="zr-cb mute" data-zsnot="' + uid + '">Không phải khách</button>') + '</span>';
     } else if (kind && r.tag) line = '<span class="zr-tag zt-' + esc(r.tag.k) + '">' + esc(r.tag.t) + ' <i>👉 ' + esc(r.tag.do) + '</i></span>';
-    var side = kind ? btn + '<span class="zr-sub">' + (r.phone ? '<a class="zr-mini" href="' + zalo(r.phone) + '" target="_blank" rel="noopener">💬 Mở Zalo</a>' : '') + '<button type="button" class="zr-mini" data-zsdone="' + uid + '" title="Không cần trả lời, hoặc đã gọi điện: ẩn tới khi khách nhắn tin mới">✓ Xong</button></span>' : '';
+    var side = kind ? btn + '<span class="zr-sub">' + (r.phone && !(noAi && kind !== 'buy') ? '<a class="zr-mini" href="' + zalo(r.phone) + '" target="_blank" rel="noopener">💬 Mở Zalo</a>' : '') + '<button type="button" class="zr-mini" data-zsdone="' + uid + '" title="Không cần trả lời, hoặc đã gọi điện: ẩn tới khi khách nhắn tin mới">✓ Xong</button></span>' : '';
     return '<div class="zr' + (kind ? ' zr-' + kind : '') + (late || r.hot ? ' zr-late' : '') + '" role="button" tabindex="0" data-zsm="' + key + '">' +
       '<span class="zr-m"><span class="zr-top"><b>' + esc(r.name) + (r.crm ? ' <i title="Khách trong CRM">📇</i>' : '') + '</b><em' + (kind === 'wait' || kind === 'sil' ? ' class="late"' : kind === 'buy' ? ' class="buy"' : '') + '>' + t + '</em></span>' +
       '<small>' + (quote ? '“' + esc(quote) + '”' : r.n + ' tin nhắn') + '</small>' + line + '</span>' +
@@ -20037,7 +20076,7 @@
       (todo.length > 12 ? '<p class="small muted">Còn ' + (todo.length - 12) + ' khách, làm xong ở trên sẽ hiện tiếp.</p>' : '');
     else h += '<p class="zs-allok">✅ Bạn đã nhắn hết khách cần nhắn trên Zalo. Tuyệt vời!</p>';
     if (D.list.length) h += '<details class="zm-all" data-grp="zsall"' + (S.f.gopen && S.f.gopen.zsall ? ' open' : '') + '><summary>📜 Tất cả trò chuyện 30 ngày <span class="zm-n">' + D.list.length + '</span></summary><div class="zm-list">' + D.list.slice(0, 40).map(function (r) { return zsMineRow(r, ''); }).join('') + '</div></details>';
-    h += '<p class="zm-foot">' + zsReadLine(D) + ' · <a href="/huong-dan/zalo-sale/" target="_blank" rel="noopener">Cách dùng</a> · <button type="button" class="zs-linkbtn" data-zsj="off">⏸ Tạm ngắt</button></p></section>';
+    h += '<p class="zm-foot">' + zsReadLine(D) + ' · <a href="/huong-dan/' + (brOn('zalo-ai') ? 'zalo-sale' : 'crm') + '/" target="_blank" rel="noopener">Cách dùng</a> · <button type="button" class="zs-linkbtn" data-zsj="off">⏸ Tạm ngắt</button></p></section>';
     return h;
   }
   /** ➕ Chọn 1 sale để kết nối: gõ tên (gợi ý từ danh sách sale) → tạo slot → mở cửa sổ QR. */

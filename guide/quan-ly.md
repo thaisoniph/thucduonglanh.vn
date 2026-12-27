@@ -210,6 +210,7 @@ Phiếu KPI và KPI theo thời gian kiểu cũ (mục dưới) không hiện �
 - **Quá hẹn** gồm: qua ngày hẹn chưa chăm, số giao từ hôm trước chưa gọi, khách đã gọi mà không có ngày chăm tiếp.
 - **Khách mua ở lần chăm thứ mấy** cho biết chăm tiếp có ra đơn không. Đủ 5 khách mua trong 90 ngày thì hiện.
 - Nhắn Zalo đúng ngày hẹn được tính là **gọi lại đúng hẹn** ở đèn KPI. Số mới thì vẫn phải gọi.
+- Bạn sale nào đã quét QR nối Zalo thì vào **••• Thêm → 👀 Zalo của sale** xem số khách đang chờ, trả lời sau bao lâu. Không xem được nội dung tin.
 - Sửa nội dung tin: **Cài đặt → Mẫu tin**, các dòng *Chưa mua*. Giữ nguyên tên dòng (*lần 1*, *lần 2*…) để CRM lấy đúng tin.
 
 ## 📋 Phiếu KPI tháng của sale (chạy thử từ 19/11/2026)

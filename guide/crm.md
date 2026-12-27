@@ -482,7 +482,15 @@ Lịch chăm: gọi làm quen → 2 ngày sau gửi phiếu kiểm nghiệm → 
 - Khách hẹn ngày khác thì bấm chip ngày hoặc **📅 Chọn ngày**.
 - Chọn **Khách nuôi, trồng gì** để tin có đúng liều cho khách đó.
 - Khách không dùng Zalo thì bấm **Khách không có Zalo**, các lần sau CRM nhắc gọi.
-- CRM **không gửi tin thay bạn** và không đọc Zalo của bạn.
+- CRM **không gửi tin thay bạn**, và chỉ đọc Zalo của bạn khi bạn tự quét QR để nối.
+
+**📲 Quét QR nối Zalo** (không bắt buộc): tab **Hôm nay** → thẻ **💬 Zalo của tôi** → tích 2 ô → **📲 Nối Zalo của tôi** → quét bằng Zalo trên điện thoại. Nên mở CRM trên máy tính để quét.
+
+- Khách nhắn mà bạn chưa trả lời hiện ngay ở khung đầu tab **Hôm nay**, ghi rõ chờ bao lâu.
+- Mở hộp chăm khách là đọc lại được tin Zalo với khách đó. Chỉ bạn xem được nội dung, Quản lý và Quản trị chỉ thấy con số.
+- **Mỗi Zalo chỉ nối được một CRM.** Zalo đang nối ở CRM bên kia thì đừng nối thêm ở đây.
+- Đây không phải cách nối chính thức của Zalo, có rủi ro Zalo khoá tài khoản. Nên dùng Zalo số công ty.
+- CRM Việt An chưa có gợi ý trả lời bằng AI và chưa nhắc qua Telegram, nên nhớ mở CRM.
 
 ## Việc 5: Cuối ngày gửi báo cáo
 

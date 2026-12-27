@@ -2,7 +2,7 @@
 import { cfWeek } from './cfweb.js';
 import { normPhone, esc, fmtDate, startOfDay, all, kvGet, kvSet, kvDel, kvJson, CRM_URL, DAY } from './lib.js';
 import { telegram, telegramTo, gInfo, sheetMeta, sheetClear, sheetWrite, sheetAddTabs, sheetBatch, a1 } from './google.js';
-import { recalcAll, crmUsers, unifyNames, unifyProducts, autoCloseLeads, fixBestTiepNhan, rulesCfg, careTask, groupOf, leadsData, leadDue, adsCfg, usageAlert, poolTick, ownTick, crmLog, telegramUser } from './crm.js';
+import { ensureSchema, recalcAll, crmUsers, unifyNames, unifyProducts, autoCloseLeads, fixBestTiepNhan, rulesCfg, careTask, groupOf, leadsData, leadDue, adsCfg, usageAlert, poolTick, ownTick, crmLog, telegramUser } from './crm.js';
 import { adsSync, srcAutoTick, fixAdsLeads, qcRetryTick } from './sync.js';
 import { sanSheetTick } from './san.js';
 import { sanAiMorning, sanAiEvening } from './sanai.js';
@@ -163,7 +163,7 @@ export async function adsFast(x) {
 export async function scheduled(x, cron) {
   const on = f => !(x.env.OFF || '').split(',').includes(f); // 🏢 tính năng tắt theo công ty: biến OFF trong wrangler (CRM Việt An 10/12/2026), Thực Dưỡng Lành để trống = chạy hết
   if (cron === '* * * * *') { if (on('tiktok')) try { await ttmTick(x); } catch (e) { console.error('ttmTick', e.message); } return on('marketing') ? adsFast(x) : undefined; } // 💬 tin nhắn TikTok mỗi phút, cả đêm (ttm.js)
-  if (!await kvGet(x.db, 'migrated')) return;
+  if (!await kvGet(x.db, 'migrated')) { if (x.env.ZS_KEY_CRM && on('zalo-sale')) try { await ensureSchema(x.db); await zsaleTick(x); } catch (e) { console.error('zsaleTick', e.message); } return; } // 🏢 CRM Việt An chưa bật lịch chung: riêng Zalo của sale vẫn cần dọn tin quá 12 tháng, báo khách chờ (27/12/2026)
   if (!x.env.OFF && !x.env.DEMO) try { await ship500(x); await ship500Pub(x); await ruoc320(x); await dd500(x); } catch (e) { console.error('ship500', e.message); } // 🚚 24/12/2026: chỉ Thực Dưỡng Lành, chạy 1 lần
   if (!x.env.OFF && !x.env.DEMO) try { await stTuVan(x); } catch (e) { console.error('stTuVan', e.message); } // 🗣 24/12/2026: Sổ tay đồng nhất xưng hô + câu hỏi dạ dày, chạy 1 lần
   const now = Date.now(), vn = new Date(now + 7 * 3600e3);
