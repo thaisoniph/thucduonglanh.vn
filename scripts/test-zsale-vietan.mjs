@@ -48,6 +48,15 @@ let KEY = '';
   await bot('gone', { sale: 'an', reason: 'dup' }); assert.deepEqual((await bot('poll', { sales: [] })).want, []); let j = await crm('a', 'zs_mine'); assert.equal(j.on, false); assert.ok(j.dup);
   await crm('a', 'zs_self', { op: 'connect', agree: 1 }); assert.equal((await crm('a', 'zs_qr', { sale: 'an' })).on, false); assert.equal((await bot('poll', { sales: [] })).want.length, 1); j = await crm('a', 'zs_mine'); assert.ok(!j.dup);
 }
+{ // 4b. Quản lý (CRM Việt An) tự nối Zalo của mình, đọc đúng tin của mình, không đọc được tin của sale; Thực Dưỡng Lành thì quản lý vẫn chỉ xem con số
+  assert.ok((await crm('q', 'zs_self', { op: 'connect', agree: 1 })).ok); assert.ok((await bot('poll', { sales: [] })).want.some(w => w.sale === 'quan')); await bot('qr', { sale: 'quan', img: 'data:image/png;base64,BBBB' }); assert.match((await crm('q', 'zs_qr', { sale: 'quan' })).qr, /^data:image/);
+  await bot('connected', { sale: 'quan', name: 'Quân VA', uid: '2' }); await bot('poll', { sales: [{ sale: 'quan', name: 'Quân VA', uid: '2' }] });
+  await bot('msg', { sale: 'quan', uid: 'k1', zname: 'Bác Tư', phone: '0123010002', self: 0, text: 'Cho bác hỏi men ủ phân', msgId: '9', ts: Date.now() - 20 * 60e3 });
+  const j = await crm('q', 'zs_mine'); assert.ok(j.on); assert.equal(j.list.length, 1); assert.ok(j.list[0].wait); assert.match(JSON.stringify((await crm('q', 'zs_thread', { sale: '', uid: 'k1' })).msgs), /men ủ phân/);
+  assert.equal((await crm('q', 'zs_thread', { sale: 'an', uid: 'u1' })).ok, false); assert.ok(!JSON.stringify(await crm('q', 'zs_thread', { phone: '0123010001' })).includes('Men tạt ao')); assert.equal((await crm('q', 'zs_link', { sale: 'an', uid: 'u1', phone: '0123010009' })).ok, false); assert.equal((await crm('q', 'zs_private', { sale: 'an', uid: 'u1' })).ok, false);
+  assert.ok((await crm('q', 'zs_order', { uid: 'k1' })).ok); assert.ok((await crm('q', 'zs_view')).ok, 'vẫn xem được con số cả nhóm'); assert.equal((await crm('s', 'zs_thread', { sale: 'quan', uid: 'k1' })).ok, false, 'Quản trị không đọc'); assert.equal((await crm('a', 'zs_thread', { uid: 'k1' })).msgs.length, 0);
+  for (const a of ['zs_thread', 'zs_order', 'zs_link']) assert.equal((await crm('q', a, { uid: 'k1', phone: '0123010002' }, TDL)).ok, false, a);
+}
 { // 5. dọn tin quá 12 tháng vẫn chạy khi lịch chung của công ty chưa bật; Thực Dưỡng Lành dùng khoá chung như cũ
   const src = readFileSync(ROOT + '/api/src/cron.js', 'utf8'); assert.match(src, /ZS_KEY_CRM && on\('zalo-sale'\)/);
   assert.ok((await bot('poll', { sales: [] }, 'khoa-chung', TDL)).ok); assert.equal((await bot('poll', {}, KEY, TDL)).error, 'key');

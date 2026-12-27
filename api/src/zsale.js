@@ -257,6 +257,7 @@ async function custNameOwner(x, phone) {
  * Quyền (17/11/2026): Quản trị (level 3) xem hết · Quản lý (level 2) chỉ con số + gợi ý · Sale (level 1) chỉ cuộc trò chuyện trên Zalo của chính mình. */
 export async function crmZsale(x, u, d, crmLog) {
   const a = d.action, now = Date.now(), admin = u.level >= 3, mySlot = slug(u.name);
+  const view = u.level >= 2 && !(u.level === 2 && ckOn(x.env)); // 27/12/2026 CRM Việt An (anh Sơn): Quản lý cũng trực tiếp bán → dùng 💬 Zalo của tôi trên đúng Zalo của mình (mySlot). Zalo người khác vẫn chỉ thấy con số
   // 👁 Quản trị chỉ đọc nội dung khi đã bật công tắc (tự tắt sau 24 giờ). Tắt = Quản trị thấy như Quản lý: con số + gợi ý.
   const full = admin && readOn(await zsCfg(x)), OFF_MSG = READ_ALLOWED ? 'Đang tắt xem nội dung tin nhắn. Bật ở đầu tab 👀 Zalo của sale (tự tắt sau 24 giờ).' : 'Nội dung tin nhắn chỉ sale đó xem. Quản trị và Quản lý xem con số + gợi ý ở tab 👀 Zalo của sale.';
   // 👁 Quản trị đang "Xem như" 1 nhân sự: KHÔNG lộ Zalo của bạn ấy (18/11/2026 – đã hứa với chị em: không ai đọc, kể cả Quản trị)
@@ -264,13 +265,14 @@ export async function crmZsale(x, u, d, crmLog) {
   // ----- sale: 💬 Zalo của tôi
   if (a === 'zs_mine') return zsMine(x, u);
   if (a === 'zs_thread') {
-    if (u.level >= 2 && !full) return { ok: false, error: admin ? OFF_MSG : 'Quản lý xem con số và gợi ý hỗ trợ ở tab 👀 Zalo của sale. Nội dung tin nhắn chỉ sale đó xem.' };
+    if (view && !full) return { ok: false, error: admin ? OFF_MSG : 'Quản lý xem con số và gợi ý hỗ trợ ở tab 👀 Zalo của sale. Nội dung tin nhắn chỉ sale đó xem.' };
+    if (u.level === 2 && !full && d.sale && slug(d.sale) !== mySlot) return { ok: false, error: 'Nội dung tin nhắn chỉ người có Zalo đó xem.' };
     return zsThread(x, d, full ? '' : mySlot);
   }
   if (a === 'zs_private' || a === 'zs_link') {
     const sale = admin ? slug(d.sale) : mySlot, uid = String(d.uid || '');
     if (!sale || !uid) return { ok: false, error: 'Thiếu cuộc trò chuyện.' };
-    if (u.level >= 2 && !full) return { ok: false, error: admin ? OFF_MSG : 'Chỉ sale có Zalo đó làm được.' };
+    if (view && !full) return { ok: false, error: admin ? OFF_MSG : 'Chỉ sale có Zalo đó làm được.' };
     const th = await first(x.db, 'SELECT phone, zname FROM zs_threads WHERE sale = ? AND uid = ?', sale, uid);
     if (!th) return { ok: false, error: 'Không tìm thấy cuộc trò chuyện (có thể đã xoá).' };
     if (a === 'zs_link') { // 📇 gắn số điện thoại cho cuộc trò chuyện chưa nhận ra khách → tin Zalo vào hồ sơ khách
@@ -297,11 +299,11 @@ export async function crmZsale(x, u, d, crmLog) {
   if (a === 'zs_self') return zsSelf(x, u, d, crmLog); // 📲 sale tự kết nối / tự ngắt Zalo của mình (17/11/2026)
   if (a === 'zs_qr' && slug(d.sale) === mySlot) { const acc = (await zsAccounts(x))[mySlot] || {}; return { ok: true, qr: await kvGet(x.db, 'zs_qr_' + mySlot) || '', on: !!acc.on }; }
   if (a === 'zs_order') { // 🛒 đọc tin nhắn → số điện thoại, địa chỉ, món khách muốn mua để điền sẵn form lên đơn (18/11/2026)
-    if (u.level >= 2 && !full) return { ok: false, error: admin ? OFF_MSG : 'Lên đơn từ Zalo dành cho sale có Zalo đó.' };
+    if (view && !full) return { ok: false, error: admin ? OFF_MSG : 'Lên đơn từ Zalo dành cho sale có Zalo đó.' };
     return zsOrder(x, u, d, full ? slug(d.sale) : mySlot);
   }
   if (a === 'zs_ai') { // ✨ gợi ý trả lời + cách chăm sóc 1 khách (sale: Zalo của mình; Quản trị: mọi sale)
-    if (u.level >= 2 && !full) return { ok: false, error: admin ? OFF_MSG : 'Gợi ý trả lời dành cho sale có Zalo đó.' };
+    if (view && !full) return { ok: false, error: admin ? OFF_MSG : 'Gợi ý trả lời dành cho sale có Zalo đó.' };
     return zsAi(x, u, d, full ? slug(d.sale) : mySlot);
   }
   if (a === 'zs_key') { // 🔑 khoá cho chương trình giữ Zalo của công ty này: hiện đúng 1 lần, bấm lại là khoá cũ hết dùng
