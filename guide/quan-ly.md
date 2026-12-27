@@ -202,13 +202,22 @@ Chỉ CRM Việt An có khung này, ở đầu tab **Tổng quan** và **Hiệu 
 
 Phiếu KPI và KPI theo thời gian kiểu cũ (mục dưới) không hiện ở CRM Việt An.
 
-## 🌱 Khách chưa mua đang chăm (CRM Việt An, từ 27/12/2026)
+## 🌱 Chăm khách ra đơn (CRM Việt An, từ 27/12/2026)
 
-**Một câu dễ nhớ:** Phần **đỏ** là khách quá hẹn. Bấm tên bạn đó để xem từng khách.
+**Một câu dễ nhớ:** Bạn cần kèm nhất nằm **trên cùng**. Ô **đỏ** là chỗ cần sửa. Bấm tên để xem từng khách.
 
-- Khung ở đầu tab **Tổng quan** và **Hôm nay**, chỉ Quản lý và Quản trị thấy. Bạn có nhiều khách quá hẹn nhất nằm trên cùng.
-- **Quá hẹn** gồm: qua ngày hẹn chưa chăm, số giao từ hôm trước chưa gọi, khách đã gọi mà không có ngày chăm tiếp.
-- **Khách mua ở lần chăm thứ mấy** cho biết chăm tiếp có ra đơn không. Đủ 5 khách mua trong 90 ngày thì hiện.
+Khung ở đầu tab **Tổng quan** (Quản trị) và trong tab **Hôm nay** (Quản lý, Quản trị). Mỗi bạn 4 số:
+
+| Số | Cách tính | Lấy từ đâu |
+|---|---|---|
+| **Đang chăm** | Khách hỏi chưa mua bạn đó đang giữ. Đỏ khi có khách quá hẹn: qua ngày hẹn chưa chăm, số giao từ hôm trước chưa gọi, đã gọi mà không có ngày chăm tiếp | Sale ghi trên CRM |
+| **Đúng hẹn** | Hẹn trong tháng được gọi hoặc nhắn Zalo đúng ngày. Cùng số với dòng *Gọi lại đúng hẹn* ở phiếu KPI | Sale bấm kết quả gọi, bấm *Đã gửi* |
+| **Trả lời Zalo** | Trung bình 7 ngày, tính tin khách nhắn từ 8h đến 21h. Kèm số khách đang chờ | Thẳng từ Zalo, khi bạn đó đã quét QR |
+| **Mua trong 30 ngày** | Khách có đơn trong 30 ngày kể từ lúc nhận, chia cho khách đã nhận đủ 30 ngày. Khách mới nhận chưa tính là không mua | Đơn hàng |
+
+- Ít dữ liệu (dưới 5) thì hiện dạng *3/4*, chưa chấm màu.
+- **Phiếu KPI** tính tỷ lệ chốt trên mọi khách nhận trong tháng, kể cả khách mới nhận hôm qua, nên trong tháng thường thấp hơn ô này.
+- Dòng **% khách mua nhờ được chăm tiếp**: bấm ra biểu đồ khách mua ở lần chăm thứ mấy. Đủ 5 khách mua trong 90 ngày thì hiện.
 - Nhắn Zalo đúng ngày hẹn được tính là **gọi lại đúng hẹn** ở đèn KPI. Số mới thì vẫn phải gọi.
 - Quản lý tự bán hàng thì ở **Hôm nay** có thêm khung **Khách chưa mua của riêng bạn**, làm như sale. Chưa có khách nào của mình thì khung này không hiện.
 - Quản lý nối Zalo của mình: **Hôm nay** → thẻ **💬 Zalo của tôi** → tích 2 ô → **📲 Nối Zalo của tôi** → quét bằng Zalo trên điện thoại. Chỉ bạn đọc được tin của bạn.

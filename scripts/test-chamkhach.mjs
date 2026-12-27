@@ -60,5 +60,26 @@ const day = t => Math.floor((t + TZ) / DAY);
   D.leads = [{ time: T('2026-12-08'), ownAt: T('2026-12-08'), phone: '0912000008', channel: 'Facebook', status: 'Mới hỏi', owner: 'An', by: 'File QC', lastAt: null, callback: null, note: '' }]; D.logs.push(zl('0912000008', T('2026-12-08') + 36e5));
   r = K.denCalc(cfg, D, P, T('2026-12-09')); assert.equal(r.d1.items.find(i => i.k === 'goi').lv, 'bad');
 }
+{ // 5. khung Chăm khách ra đơn: % mua chỉ chia trên khách đã đủ 30 ngày, ít hơn 5 khách thì chưa ra %; khách trả về Kho chung vẫn tính; đơn huỷ, khách cũ, File cũ không tính
+  const cfg = K.denMerge(K.DEN_DEF, {}), now = Date.parse('2027-03-01T10:00+07:00'), ago = n => now - n * DAY, ph = i => '09130000' + String(i).padStart(2, '0'), L = (i, n, o) => Object.assign({ time: ago(n), phone: ph(i), channel: 'Facebook', status: 'Đang tư vấn', owner: 'An', ownAt: ago(n) }, o), od = (i, n, o) => Object.assign({ phone: ph(i), time: ago(n), seller: 'An', status: 'Đã giao', total: 1 }, o);
+  const D = { first: {}, zl: {}, back: [], leads: [L(1, 5), L(2, 10), L(3, 29)], orders: [od(1, 1)] };
+  let m = K.chamMua(cfg, D, 'An', now); assert.equal(m.p, null, 'toàn khách mới thì chưa có %'); assert.equal(m.moi, 3); assert.equal(m.moiOk, 1); assert.equal(m.con, 2); assert.equal(m.lv, 'na'); assert.equal(m.tu, null);
+  D.leads.push(L(4, 40), L(5, 41), L(6, 42)); m = K.chamMua(cfg, D, 'An', now); assert.equal(m.p, null); assert.equal(m.tu, ago(10) + 30 * DAY, 'ngày khách thứ 5 đủ 30 ngày');
+  D.leads.push(L(7, 43), L(8, 44), L(9, 95), L(10, 50, { channel: 'File cũ' }), L(11, 50, { owner: 'Bình' }), L(12, 50)); D.first[ph(12)] = ago(200);
+  D.orders.push(od(4, 20), od(5, 5), od(6, 30, { status: 'Đã huỷ' })); D.zl[ph(4)] = [ago(30)]; // 4 mua sau 20 ngày · 5 mua sau 36 ngày: quá hạn · 6 huỷ
+  m = K.chamMua(cfg, D, 'An', now); assert.equal(m.n, 5); assert.equal(m.ok, 1); assert.equal(m.p, 20); assert.equal(m.lv, 'bad'); assert.equal(m.zl, 1);
+  D.leads.push(L(13, 12, { time: ago(60), owner: '', status: 'Đang tư vấn' })); D.back.push({ phone: ph(13), by: 'An', time: ago(12) }); D.orders.push(od(13, 3, { seller: 'Bình' })); // An trả về kho, Bình chốt
+  m = K.chamMua(cfg, D, 'An', now); assert.equal(m.n, 6); assert.equal(m.ok, 1);
+}
+{ // 6. số Zalo: chưa ai nối, chưa ai nhắn thì không báo là tốt; đúng hẹn trong khung = đúng dòng của phiếu KPI
+  const T = await mk(true); T.db.s.exec("UPDATE users SET role = 'Quản lý' WHERE email = 'b@x.vn'"); const C2 = await import('file://' + ROOT + '/api/src/crm.js?' + lan), env = { CHAM_KHACH: '1', KPI_SALE: '1', ZS_KEY_CRM: '1' };
+  const q = (a, d) => C2.crmApi({ db: T.db, env, later: () => {} }, Object.assign({ action: a, token: 'b'.repeat(64) }, d), {}, {}); await q('load', {});
+  let v = await q('zs_view', {}); assert.ok(v.ok, v.error); assert.match(v.tips[0].t, /Chưa bạn nào nối Zalo/); assert.ok(!/được trả lời trong/.test(JSON.stringify(v.tips)));
+  T.db.s.prepare("INSERT INTO kv (k, v) VALUES ('zs_accounts', ?)").run(JSON.stringify({ an: { name: 'An', want: 1, on: 1 } })); T.db.s.prepare("INSERT INTO zs_sale (sale, name, at, live, down) VALUES ('an', 'An', ?, 1, 0)").run(Date.now());
+  v = await q('zs_view', {}); assert.match(v.tips[0].t, /Chưa có khách nào nhắn/);
+  const t = Date.now() - 2 * DAY; T.db.s.prepare("INSERT INTO zs_threads (sale, uid, zname, last_cust, last_sale, n, cust_n, at) VALUES ('an', 'u1', 'Khách A', ?, 0, 1, 1, ?)").run(t, t); T.db.s.prepare("INSERT INTO zs_msgs (mid, sale, uid, self, text, ts, at) VALUES ('m1', 'an', 'u1', 0, 'Giá bao nhiêu em', ?, ?)").run(t, t);
+  T.add('L1'); const j = await q('sale_den', { op: 'list' }); assert.ok(j.ok, j.error); assert.equal(j.cham.An.zl.cho, 1, 'khách chờ 2 ngày vẫn là đang chờ'); assert.ok(j.cham.An.zl.choMax >= 2880); assert.equal(j.cham.An.zl.phut, null); assert.equal(j.cham['Bình'].zl.on, 0);
+  const r = j.rows.find(z => z.name === 'An'), h = r && r.kpi[0].items.find(z => z.k === 'hen'); if (h && j.cham.An.hen.n) assert.ok(h.txt.startsWith(j.cham.An.hen.ok + '/' + j.cham.An.hen.n));
+}
 console.log('✅ Chăm khách chưa mua: luôn có ngày chăm tiếp, đếm đúng lần, không đụng công ty không bật, mẫu tin sạch, đèn KPI khớp. Đạt.');
 process.exit(0);

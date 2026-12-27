@@ -8,7 +8,7 @@ import { skipOff, crmPartner, partnerSchema, partnerCfg, orderAttrib, refClaim, 
 import { crmDaily, dlMap, dlCaps, dlOrderCheck, dlOrderSave, dlAppsNew, DL_SELLER } from './daily.js'; // 🏪 kênh đại lý (23/11/2026)
 import { chatSchema } from './chat.js';
 import { zbotSchema, crmZbot } from './zbot.js';
-import { zsaleSchema, crmZsale } from './zsale.js'; // 👀 giám sát Zalo của sale
+import { zsaleSchema, crmZsale, zsCham } from './zsale.js'; // 👀 giám sát Zalo của sale
 import { fbSchema, crmFp } from './fb.js';
 import { crmYtc } from './ytc.js';
 import { crmTtc } from './ttc.js';
@@ -2881,7 +2881,7 @@ export async function crmApi(x, d, sync, mgr) {
   if (a === 'kho_ship') return crmKhoShip(x, u, d); // 🚚 kho gửi hàng: đơn chờ gửi → Đang giao, máy trừ kho (12/11/2026)
   if (a === 'kho_part') return crmKhoPart(x, u, d); // ✂️ hàng trả về của đơn ký 1 phần (11/11/2026)
   if (a === 'kho_recv' || a === 'kho_find') return a === 'kho_recv' ? crmKhoRecv(x, u, d) : crmKhoFind(x, u, d); // ↩ hàng hoàn về kho (09/11/2026)
-  if (a === 'sale_den') return crmSaleDen(x, u, d, crmLog, await crmUsers(x)); // 🚦 đèn KPI từng bạn sale, chỉ công ty có KPI_SALE (kpiden.js, 26/12/2026)
+  if (a === 'sale_den') return crmSaleDen(x, u, d, crmLog, await crmUsers(x), zsCham); // 🚦 đèn KPI từng bạn sale, chỉ công ty có KPI_SALE (kpiden.js, 26/12/2026)
   if (a === 'load' && x.env.KPI_SALE) x.later(denSchema(x).catch(e => console.error('denSchema', e.message))); // giữ lịch hẹn cũ ngay từ lần mở CRM đầu tiên
   if (ckOn(x.env)) await ckSchema(x); // 🌱 cột + mẫu tin chăm khách chưa mua, 1 lần
   if (a === 'load') return crmLoad(x, u, d);
