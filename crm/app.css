@@ -1545,6 +1545,9 @@ table.dy-tbl tbody tr:nth-child(even):not(.tot) td.dy-sum { background: var(--pr
 .quick .btn .nw { white-space: nowrap; }
 .qg .quick .btn.k-q-buy { background: var(--primary); border-color: var(--primary); color: #fff; } .qg .quick .btn.k-q-buy small { color: rgba(255, 255, 255, .85); } /* Khách mua: nút chính, nổi nhất */
 .qg .k-cb { margin: 8px 0 0; }
+.k-con { margin: 8px 0 0; padding: 10px; border: 1px solid var(--primary); border-radius: 12px; } .k-con[hidden] { display: none; } /* 📦 Còn hàng → chọn lý do (27/12/2026) */
+.k-con > b { display: block; font-size: 14px; margin-bottom: 6px; } .k-con input { width: 100%; box-sizing: border-box; margin-bottom: 8px; font-size: 16px; }
+.k-con-t { margin: 6px 0 0; color: var(--red); } .k-con-t:empty { display: none; } .quick .btn.k-on { border-color: var(--primary); color: var(--primary); }
 .qg-stop { margin-top: 6px; padding-top: 12px; border-top: 1px dashed #d6d9de; }
 .qg-stop .quick .btn { min-height: 40px; font-size: 13px; }
 .qg-stop .quick .btn:not(.k-q-stop) { color: #4b5563; }

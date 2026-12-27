@@ -73,21 +73,32 @@
     { k: 'np7', l: '🙂 Chấm 7–8', r: 'Đã hỏi thăm', n: 'kh chấm 7–8 điểm', d: 0, only: 'd7', s: 'không hẹn', g: 'talk', nps: 'mid' },
     { k: 'np0', l: '😟 Chấm 0–6', r: 'Hẹn gọi lại', n: 'kh chấm 0–6 điểm, cần quản lý gọi lại', d: 1, only: 'd7', g: 'talk', nps: 'lo' },
     { k: 'con', l: '📦 Còn hàng', r: 'Hẹn gọi lại', n: 'kh còn nhiều', d: 14, g: 'talk' },
+    // 27/12/2026 (anh Sơn duyệt mẫu gọi khách mới): "kh còn nhiều" chưa nói lên gì → bấm 📦 Còn hàng thì chọn tiếp 1 trong 3 lý do (sub: 'con', chỉ hiện trong khung conHtml)
+    { k: 'con1', l: '✅ Dùng đều', r: 'Hẹn gọi lại', n: 'kh còn nhiều, đang dùng đều', d: 14, sub: 'con', g: 'talk', s: 'gọi lại trước khi hết' },
+    { k: 'con2', l: '🥄 Dùng ít, chưa mở', r: 'Hẹn gọi lại', n: 'kh còn nhiều, dùng ít hoặc chưa mở', d: 3, sub: 'con', g: 'talk' },
+    { k: 'con3', l: '🔄 Đang dùng loại khác', r: 'Hẹn gọi lại', n: 'kh còn nhiều, đang dùng loại khác', d: 14, sub: 'con', g: 'talk' },
     { k: 'tien', l: '💸 Hết tiền', r: 'Hẹn gọi lại', n: 'kh hết tiền, hẹn tháng sau', d: 30, g: 'talk' },
     { k: 'thoi', l: '🚫 Không dùng nữa', r: 'Không có nhu cầu', n: 'kh không dùng nữa', d: 0, s: '6 tháng sau chào lại', g: 'stop' }
   ];
+  var CON_SUB = !window.CRM_BRAND; // hỏi tiếp lý do còn hàng: chỉ CRM Thực Dưỡng Lành, công ty khác giữ 1 nút 📦 Còn hàng như cũ
+  /** Khung chọn lý do sau khi bấm 📦 Còn hàng: 1 ô ghi (hộp thứ mấy + câu khách nói) và 3 nút. Bấm nút là lưu luôn. */
+  function conHtml() {
+    return '<div class="k-con" id="kCon" hidden><b>📦 Khách còn hàng vì sao?</b><input type="text" id="kConSay" maxlength="200" autocomplete="off" placeholder="vd: mới mở hộp 1, “cô để dành”" aria-label="Khách mở tới hộp thứ mấy, nói câu gì">' +
+      '<div class="quick">' + QUICK.filter(function (q) { return q.sub === 'con'; }).map(function (q) { return '<button type="button" class="btn" data-q="' + q.k + '">' + qLabel(q.l) + '<small>' + esc(q.s || 'gọi lại sau ' + q.d + ' ngày') + '</small></button>'; }).join('') + '</div><p class="small k-con-t" id="kConT"></p></div>';
+  }
   var QUICK_G = [['miss', '☎️ Chưa nói chuyện được'], ['talk', '💬 Đã nói chuyện với khách'], ['stop', '🚫 Không gọi nữa']];
   /** Chữ trên nút: chỉ xuống dòng ở chỗ " / " hoặc ", " (không ngắt giữa cụm như "Không nghe / máy"). */
   function qLabel(t) { return String(t).replace(/(\/ |, )/g, '$1\n').split('\n').map(function (x) { return '<span class="nw">' + esc(x.trim()) + '</span>'; }).join(' '); }
   /** Nút kết quả chăm sóc theo 3 nhóm. Nhóm "Không gọi nữa" để cuối, tách xa, có thêm nút 🕊️ Khách đã mất / bỏ số (hỏi lại trước khi lưu). */
   function quickHtml(type) {
-    var qs = QUICK.filter(function (q) { return !q.only || q.only === type; });
+    var qs = QUICK.filter(function (q) { return !q.sub && (!q.only || q.only === type); });
     return '<div class="qgroups">' + QUICK_G.map(function (g) {
       var bs = qs.filter(function (q) { return q.g === g[0]; }).map(function (q) {
+        if (q.k === 'con' && CON_SUB) return '<button type="button" class="btn" id="kConB" aria-expanded="false" aria-controls="kCon">' + qLabel(q.l) + '<small>chọn tiếp lý do</small></button>';
         return '<button class="btn' + (q.order ? ' k-q-buy' : '') + '" data-q="' + q.k + '" title="' + esc(q.r + (q.d ? ', ' + q.d + ' ngày sau tự nhắc gọi lại' : '')) + '">' + qLabel(q.l) + '<small>' + (q.d ? 'gọi lại sau ' + q.d + ' ngày' : esc(q.s || '')) + '</small></button>';
       });
       if (g[0] === 'stop') bs.push('<button class="btn k-q-stop" id="kStop" title="Khách đã mất hoặc bỏ số: không hiện ở chăm sóc nữa (có hỏi lại trước khi lưu)">' + qLabel('🕊️ Khách đã mất / bỏ số') + '<small>hỏi lại trước khi lưu</small></button>');
-      return '<div class="qg qg-' + g[0] + '"><div class="qg-h">' + g[1] + '</div><div class="quick">' + bs.join('') + '</div>' +
+      return '<div class="qg qg-' + g[0] + '"><div class="qg-h">' + g[1] + '</div><div class="quick">' + bs.join('') + '</div>' + (g[0] === 'talk' && CON_SUB ? conHtml() : '') +
         (g[0] === 'talk' ? '<div class="k-cb"><span>📅 Khách hẹn gọi lại:</span>' + [[1, 'Mai'], [3, '3 ngày'], [7, '1 tuần'], [14, '2 tuần']].map(function (x) { return '<button type="button" class="chip" data-kcb="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' : '') + '</div>';
     }).join('') + '</div>';
   }
@@ -2994,6 +3005,19 @@
     ] }
   };
   CARE_SCRIPT.old = CARE_SCRIPT.winback;
+  // 27/12/2026: mẫu gọi khách mới (anh Sơn duyệt). 2 câu bắt buộc ở mốc 1 tuần + cách đáp khi khách còn hàng. Công ty khác giữ kịch bản cũ.
+  if (CON_SUB) (function () {
+    var con = [
+      ['Khách dùng đều, còn hàng', 'Dạ tốt quá ạ. Mình còn dùng được khoảng mấy hôm nữa ạ? Em gọi trước vài hôm để mình không bị ngắt quãng nhé.', 'Bấm <b>📦 Còn hàng</b> → <b>✅ Dùng đều</b>.'],
+      ['“Để dành / chưa mở / dùng ít thôi”', 'Dạ mình thử dùng đều mỗi sáng 1 lần trong 3 hôm nhé ạ, rồi em gọi lại hỏi thăm [Tên].', 'Bấm <b>📦 Còn hàng</b> → <b>🥄 Dùng ít, chưa mở</b> (3 ngày sau tự nhắc).'],
+      ['“Đang dùng loại khác”', 'Dạ mình cứ dùng hết loại đó ạ. [Tên] ưng nhất điều gì ở loại đó ạ?', 'Không chê loại khác. Ghi tên loại và điều khách ưng, bấm <b>📦 Còn hàng</b> → <b>🔄 Đang dùng loại khác</b>.']
+    ], d7 = CARE_SCRIPT.d7, ro = CARE_SCRIPT.runout;
+    d7.s[0] = ['1. ⭐ Hỏi mở tới [Hộp] mấy, dùng mấy lần', 'Dạ em chào anh/chị [Tên], mình nhận [Sản phẩm] được khoảng 1 tuần rồi ạ. Mình mở tới [Hộp] thứ mấy rồi, mỗi ngày mình dùng mấy lần ạ?', 'Câu bắt buộc. Có câu này mới biết khách dùng đều hay đang để dành.'];
+    d7.s[2] = ['3. ⭐ Hỏi điều chưa ưng', 'Có điều gì mình chưa ưng, hay làm mình chưa dùng đều không ạ?', 'Câu bắt buộc. Để khách nói hết, ghi <b>nguyên câu</b> vào ô <b>Khách nói gì</b>.'];
+    d7.s[4] = ['5. Ghi kết quả', '', 'Khách còn hàng thì bấm <b>📦 Còn hàng</b> rồi chọn lý do. Khách không muốn chấm điểm thì bấm <b>👍 Dùng ok</b>.'];
+    d7.c = con.concat(d7.c);
+    ro.c = [['“Chị còn nhiều lắm”', 'Dạ vâng ạ. Mình đang mở tới [Hộp] thứ mấy, mỗi ngày mình dùng mấy lần ạ?', 'Nghe khách trả lời rồi chọn 1 trong 3 cách đáp ngay dưới.']].concat(con, ro.c.slice(1));
+  })();
   /** 📚 Chuyện khách giống mình (11/12/2026, sách Bán hàng bằng câu chuyện): chỉ mục Sổ tay đã xác nhận (api st_story), tải 1 lần mỗi phiên. */
   function csStories() {
     if (!S.stories) { S.stories = []; api('st_story', {}).then(function (j) { S.stories = (j && j.list) || []; var al = $('.modal .k-scr .cs-alert'); if (al && S.stories.length) al.insertAdjacentHTML('beforebegin', csStories()); }, function () { }); return ''; } // lần đầu: tải xong thì chèn vào hộp đang mở
@@ -3002,17 +3026,19 @@
       S.stories.slice(0, 12).map(function (v) { return '<div class="cs-case"><p class="cs-q">🗣 ' + esc(v.t) + '</p><p class="rs-say">' + esc(String(v.b).split(/\n\s*Lời thật đã dùng/)[0].trim()).replace(/\n/g, '<br>') + '</p></div>'; }).join('') +
       '<p class="rs-tip">👉 Kể bằng giọng mình, không thêm chi tiết không có trong chuyện, không gắn tên khách thật.</p></details>';
   }
+  /** Sản phẩm khách mua gần nhất đóng hộp, hũ hay chai (chữ [Hộp] trong kịch bản). */
+  function unitOf(c) { var p = norm((c.products || []).slice(-1)[0] || ''); return /ruoc|\bhu\b/.test(p) ? 'hũ' : /xi dau|nuoc tuong|\bchai\b/.test(p) ? 'chai' : 'hộp'; }
   /** Khung 💬 Kịch bản gọi trong hộp chăm sóc. Mở / đóng lần trước thì lần sau giữ nguyên (nhân sự mới mở sẵn). */
   function careScript(c, type) {
     var k = CARE_SCRIPT[type]; if (!k) return '';
     var nv = (S.user && S.user.name || '').trim().split(/\s+/).pop() || '…', sg = suggestFor(c), uses = k.use ? useLines(c) : [];
-    var f = function (t) { return fillTpl(String(t).replace(/\[NV\]/g, nv).replace(/\[Gợi ý\]/g, sg || 'sản phẩm phù hợp'), c).replace(/\[SĐT\]/g, c.phone); };
+    var f = function (t) { return fillTpl(String(t).replace(/\[NV\]/g, nv).replace(/\[Gợi ý\]/g, sg || 'sản phẩm phù hợp').replace(/\[Hộp\]/g, unitOf(c)), c).replace(/\[SĐT\]/g, c.phone); };
     var say = function (t) { return t ? '<p class="rs-say">“' + esc(f(t)) + '”</p>' : ''; };
     var row = function (x) { return '<div class="cs-case"><p class="cs-q">🗣 ' + esc(f(x[0])) + '</p>' + say(x[1]) + (x[2] ? '<p class="rs-tip">👉 ' + f(x[2]) + '</p>' : '') + '</div>'; };
     return '<details class="rf-script k-scr"' + (store('care_scr') === '0' ? '' : ' open') + '><summary>💬 Kịch bản gọi: ' + esc(k.t) + ' <small>(bấm để ' + (store('care_scr') === '0' ? 'mở' : 'đóng') + ')</small></summary>' +
       (k.use ? '<div class="cs-use"><b>📋 Cách dùng</b>' + (uses.length ? uses.map(function (u) { return '<p><b>' + esc(u.n) + ':</b> ' + esc(u.u) + '</p>'; }).join('') : '<p class="muted">Chưa nhận ra sản phẩm. Xem cách dùng in trên hộp hoặc trang sản phẩm trên thucduonglanh.vn.</p>') + '</div>' : '') +
       '<p class="rs-tip">👉 Chỗ có tên khách, nhớ thêm <b>cô / chú / anh / chị</b> cho đúng tuổi khách (vd “chị Lan”, “cô Hoa”). Đọc tự nhiên theo giọng mình, không cần đọc y nguyên.</p>' +
-      k.s.map(function (x) { return '<div class="rs-step"><b>' + x[0] + '</b>' + say(x[1]) + (x[2] ? '<p class="rs-tip">👉 ' + f(x[2]) + '</p>' : '') + '</div>'; }).join('') +
+      k.s.map(function (x) { return '<div class="rs-step"><b>' + f(x[0]) + '</b>' + say(x[1]) + (x[2] ? '<p class="rs-tip">👉 ' + f(x[2]) + '</p>' : '') + '</div>'; }).join('') +
       '<div class="rs-step"><b>Khách nói gì thì làm gì</b>' + k.c.concat(CS_COMMON).map(row).join('') + '</div>' + csStories() +
       '<div class="cs-alert"><b>🚨 Báo quản lý ngay khi</b><ul>' + CS_ALERT.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul><p>Nói với khách: “Dạ em ghi lại đầy đủ và báo quản lý gọi lại cho ' + esc(f('[Tên]')) + ' trong hôm nay ạ.” Ghi vào ô <b>Khách nói gì</b>, bấm <b>📅 Mai</b>.</p></div>' +
       '<p class="rs-note">⚠️ Không nói sản phẩm chữa / điều trị / khỏi bệnh. Sản phẩm là thực phẩm, không phải là thuốc. Đổi “anh/chị” cho đúng khách.</p></details>';
@@ -3107,7 +3133,13 @@
     $('#kBuy', m).onclick = buy;
     $('#kLink', m).onclick = function () { openRelink(c.phone, function () { openCare(c.phone, type, opt); }); }; // đóng hộp link → quay lại khách đang gọi
     $('#kStop', m).onclick = function () { var nt = kn.value.trim(); openStop(c, nt, function () { openCare(c.phone, type, opt); }, function () { store(dk, null); if (S.flow) setTimeout(nextFlow, 200); }); };
-    $$('[data-q]', m).forEach(function (b) { b.onclick = b.getAttribute('data-q') === 'mua' ? buy : function () { quickCare(c, b.getAttribute('data-q'), $('#kTask', m).value, kn.value.trim(), b, $('#kErr', m)); }; });
+    var conB = $('#kConB', m), conSay = $('#kConSay', m);
+    if (conB) conB.onclick = function () { var bx = $('#kCon', m); bx.hidden = !bx.hidden; conB.classList.toggle('k-on', !bx.hidden); conB.setAttribute('aria-expanded', String(!bx.hidden)); if (!bx.hidden) bx.scrollIntoView({ block: 'nearest' }); };
+    $$('[data-q]', m).forEach(function (b) { b.onclick = b.getAttribute('data-q') === 'mua' ? buy : function () {
+      var key = b.getAttribute('data-q'), sub = /^con[1-3]$/.test(key), say = sub && conSay ? conSay.value.trim() : '', nt = [say, kn.value.trim()].filter(Boolean).join(', ');
+      if (sub && !nt && (c.orders || 0) <= 1 && !conSay._ask) { conSay._ask = 1; $('#kConT', m).textContent = 'Khách mới: ghi giúp 1 câu khách nói rồi bấm lại. Khách không nói gì thì bấm lại nút là lưu.'; conSay.focus(); return; }
+      quickCare(c, key, $('#kTask', m).value, nt, b, $('#kErr', m));
+    }; });
     $$('[data-kcb]', m).forEach(function (b) { b.onclick = function () { // hẹn nhanh 1 chạm (Đợt 2): lưu "Hẹn gọi lại" + ngày
       var n = +b.getAttribute('data-kcb'), p = { phone: c.phone, task: $('#kTask', m).value, result: 'Hẹn gọi lại', note: kn.value.trim(), callback: isoDate(Date.now() + n * DAY) };
       $$('[data-kcb]', m).forEach(function (x) { x.disabled = true; });
@@ -3203,9 +3235,12 @@
     var n = S.d.customers.filter(function (c) { return isStopped(c) && !c.stopOk && whoOk(c.owner); }).length;
     return n ? '<div class="notice click" data-stopgo="1" style="margin:12px 0">🕊️ <b>' + n + ' khách</b> sale báo ngừng liên hệ (đã mất / bỏ số), chờ bạn xem lại để tránh bỏ phí số khách. <u>Xem danh sách</u></div>' : '';
   }
+  /** Khách dùng đều mà còn hàng: gọi lại trước ngày dự kiến hết 3 ngày (từ 5 đến 45 ngày nữa); không đoán được thì 14 ngày. */
+  function conDays(runout) { var n = runout ? Math.round((runout - Date.now()) / DAY) - 3 : 0; return n >= 5 && n <= 45 ? n : 14; }
   /** Ghi nhanh 1 chạm: KNM, thuê bao, dùng ok… (thêm ghi chú đang gõ nếu có). */
   function quickCare(c, key, task, extra, btn, errEl) {
     var q = QUICK.filter(function (x) { return x.k === key; })[0]; if (!q) return;
+    if (key === 'con1') q = Object.assign({}, q, { d: conDays(c.runout) });
     var p = { phone: c.phone, task: task && TASK_LOG[task] ? task : 'other', result: q.r, note: q.n + (extra ? ', ' + extra : ''), callback: q.d ? isoDate(Date.now() + q.d * DAY) : '' };
     if (q.received) p.received = 1;
     if (q.nps) p.nps = q.nps;
