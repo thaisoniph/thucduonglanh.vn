@@ -5,6 +5,7 @@
 // - Lớp 2 (mỗi tuần): doanh số cộng dồn so với mốc tuần gần nhất đã qua (ngày 7, 14, 21, hết tháng).
 // - Bảng riêng, tự tạo: kpi_nguoi (nhóm, tháng bắt đầu, ngày nghỉ của từng người), kpi_hen (lịch hẹn cũ, trigger tự ghi). Không sửa dữ liệu đơn / khách.
 import { all, run, first, kvJson, kvSet, DAY, TZ_MS, startOfDay, fmtDate, normPhone, isVoid } from './lib.js';
+import { ckOn } from './chamkhach.js';
 
 export const denOn = env => !!(env && env.KPI_SALE);
 /** Mặc định: chỉ tỷ lệ, điểm, lịch. Mức TIỀN và số khách (muc, kpi) để trống: Quản trị đặt trong CRM (kv kpi_den_cfg), KHÔNG ghi vào mã nguồn vì repo công khai. */
@@ -232,10 +233,41 @@ export function denCalc(cfg, D, P, now) {
   else if (day2.lv === 'mid') act.push('Trong 2 ngày làm việc: nghe 5 cuộc gọi, thống nhất một việc cần sửa.');
   if (on && !kd && c14 !== null && c14 < (cfg.giam_so ? cfg.giam_so[0] : 15)) act.push('Hai tuần gần nhất chỉ chốt ' + c14 + '% (' + l14.length + ' số): giảm một nửa số khách chia.');
   if (idx === 0 && now >= mStart(cur) + 21 * DAY) act.push('Trước ngày 30: quyết định ký tiếp hay dừng, vì tháng đầu là tháng thử việc.');
-  return { name: n, email: P.email, grp: P.grp, start: P.start || '', off: P.off || [], d1: day1, d2: day2, act, kpi: [phieu(cur), phieu(mAdd(cur, -1))], new7: lds.filter(q => q.at >= now - 7 * DAY).length };
+  // 🌱 Khung Chăm khách ra đơn: % chăm đúng hẹn = đúng dòng "Gọi lại đúng hẹn" của phiếu KPI tháng này (đầu tháng chưa có hẹn nào thì lấy tháng trước)
+  const chamHen = k => { const a = mStart(k), e = Math.min(mStart(mAdd(k, 1)) - DAY, day), r = e >= a ? henR(a, e) : [0, 0], q = kd ? null : phieu(k).items.find(z => z.k === 'hen');
+    return { m: k, ok: r[0], n: r[1], p: pct(r[0], r[1]), lv: q ? q.lv : r[1] ? lvOf(r[0] * 100 / r[1] * 100 / G.tele.hen[1], T.ds) : 'na', bo: q && !r[1] && !q.na ? 1 : 0 }; };
+  const h0 = chamHen(cur), h1 = h0.n || h0.bo ? h0 : chamHen(mAdd(cur, -1)), hen0 = h1.n ? h1 : h0;
+  return { name: n, email: P.email, grp: P.grp, start: P.start || '', off: P.off || [], hen: hen0, d1: day1, d2: day2, act, kpi: [phieu(cur), phieu(mAdd(cur, -1))], new7: lds.filter(q => q.at >= now - 7 * DAY).length };
 }
 /** Bạn đỏ lên đầu, rồi vàng; cùng màu thì đèn doanh số đỏ trước. */
 export const denSort = L => L.sort((a, b) => Math.max(RANK[b.d1.lv], RANK[b.d2.lv]) - Math.max(RANK[a.d1.lv], RANK[a.d2.lv]) || (RANK[b.d1.lv] + RANK[b.d2.lv]) - (RANK[a.d1.lv] + RANK[a.d2.lv]) || RANK[b.d2.lv] - RANK[a.d2.lv] || (a.name < b.name ? -1 : 1));
+
+/* ================================================================ 🌱 Chăm khách ra đơn (27/12/2026, anh Sơn: khách men vi sinh mua sau khi được chăm, cần thấy bạn nào chăm ra đơn) */
+/**
+ * % khách mua trong 30 ngày của 1 bạn. Chỉ tính % trên khách ĐÃ đủ 30 ngày kể từ lúc nhận (nhận cách đây 30–90 ngày); khách mới nhận thì đếm riêng, không coi là chưa đạt.
+ * Khách mới, khớp đơn, bỏ đơn huỷ / hoàn: cùng luật với dòng "Tỷ lệ chốt trong 30 ngày" ở phiếu KPI. Khác 1 chỗ: khách bạn này trả về Kho chung vẫn là khách bạn đã nhận.
+ * D: { orders, first, leads, back [{phone, by, time}] lần về Kho chung, zl {phone: [lúc nhắn]} }
+ */
+export function chamMua(cfg, D, n, now) {
+  const min = cfg.it_nhat || 5, need = cfg.diem.tele.chot[1], L = {};
+  const add = (phone, at, het, mo) => { if (at < now - 90 * DAY || at > now || (D.first[phone] && D.first[phone] < at - DAY) || (L[phone] && L[phone].at <= at)) return; L[phone] = { phone, at, het, mo }; };
+  D.leads.filter(l => l.owner === n && !/^File cũ/i.test(l.channel || '')).forEach(l => add(l.phone, l.ownAt || l.time, 0, OPEN_LD[l.status]));
+  D.back.filter(b => b.by === n).forEach(b => { const l = D.leads.find(q => q.phone === b.phone); if (!l || /^File cũ/i.test(l.channel || '')) return;
+    add(b.phone, Math.max(l.time, ...D.back.filter(q => q.phone === b.phone && q.time < b.time).map(q => q.time)), b.time); }); // nhận lúc: khách hỏi, hoặc lần về kho trước đó
+  const K = Object.values(L).map(z => { const o = D.orders.filter(q => q.phone === z.phone && !isVoid(q.status) && q.time >= z.at - DAY && q.time < z.at + 30 * DAY && (!z.het || q.time < z.het || q.seller === n)).sort((a, b) => a.time - b.time)[0];
+    return { at: z.at, ok: !!o, zl: !!o && (D.zl[z.phone] || []).some(t => t >= z.at && t < o.time), cu: z.at < now - 30 * DAY, con: !o && !!z.mo && z.at >= now - 30 * DAY }; });
+  const cu = K.filter(k => k.cu), moi = K.filter(k => !k.cu).sort((a, b) => a.at - b.at), mua = K.filter(k => k.ok), ok = cu.filter(k => k.ok).length, thieu = min - cu.length;
+  const out = { n: cu.length, ok, moi: moi.length, moiOk: moi.filter(k => k.ok).length, con: moi.filter(k => k.con).length, zl: mua.filter(k => k.zl).length, need, p: null, lv: 'na', tu: thieu > 0 && moi.length >= thieu ? moi[thieu - 1].at + 30 * DAY : null };
+  if (cu.length >= min) { out.p = pct(ok, cu.length); out.lv = lvOf(ok * 100 / cu.length * 100 / need, cfg.den.ds); }
+  return out;
+}
+async function chamLoad(x, D, now) {
+  const from = now - 91 * DAY, [ls, lg] = await Promise.all([
+    all(x.db, 'SELECT time, phone, channel, status, owner, own_at FROM leads WHERE coalesce(own_at, time) >= ?', from),
+    all(x.db, "SELECT time, what, replace(ref, '''', '') AS ref, result FROM logs WHERE time >= ? AND (what = 'Về kho chung' OR (what = ? AND result = ?))", from, ZL, ZL_OK)]), zl = {}, back = [];
+  lg.forEach(l => { const p = normPhone(l.ref); if (l.what === ZL) (zl[p] = zl[p] || []).push(Number(l.time)); else back.push({ phone: p, by: l.result || '', time: Number(l.time) }); });
+  return { orders: D.orders, first: D.first, leads: ls.map(l => ({ time: Number(l.time) || 0, phone: normPhone(l.phone), channel: l.channel || '', status: l.status, owner: l.owner || '', ownAt: l.own_at ? Number(l.own_at) : null })), back, zl };
+}
 
 /* ================================================================ đọc dữ liệu, lệnh CRM */
 async function denLoad(x, now) {
@@ -262,7 +294,7 @@ async function denLoad(x, now) {
 const offs = s => String(s || '').split(',').filter(d => /^20\d\d-\d\d-\d\d$/.test(d));
 
 /** sale_den {op}: list (Quản lý, Quản trị) · cfg {cfg} mức KPI (Quản trị) · set {email, grp, start, shown} (Quản trị) · off {email, day} bật / tắt ngày nghỉ (Quản lý, không tự ghi cho mình) · tag {phone, k: gap | bao} (mọi người bán, bấm lại = bỏ). */
-export async function crmSaleDen(x, u, d, log, users) {
+export async function crmSaleDen(x, u, d, log, users, zsCham) { // zsCham: con số Zalo từng người (zsale.js), crm.js đưa vào để khỏi vòng import
   if (!denOn(x.env)) return { ok: false, error: 'Tính năng này chưa bật cho công ty mình.' };
   await denSchema(x); let cfg = denMerge(DEN_DEF, await kvJson(x.db, 'kpi_den_cfg', null)); const op = String(d.op || 'list'), now = Date.now();
   if (op === 'tag') {
@@ -302,11 +334,16 @@ export async function crmSaleDen(x, u, d, log, users) {
     await kvSet(x.db, 'kpi_den_cfg', JSON.stringify(cfg)); await log(x, u, 'Cài đặt', '-', '', 'Đổi mức KPI sale (đèn KPI)', '');
   } else if (op !== 'list') return { ok: false, error: 'Không rõ thao tác: ' + op };
   const D = await denLoad(x, now), rows = [], idle = [], from = now - 30 * DAY;
+  let cham; if (ckOn(x.env) && zsCham) { // 🌱 mỗi người đang bán hoặc đang giữ khách: % đúng hẹn, trả lời Zalo, % mua trong 30 ngày
+    const M = await chamLoad(x, D, now), Z = await zsCham(x); cham = {};
+    users.filter(v => v.active && (v.level === 1 || v.level === 2 || M.leads.some(l => l.owner === v.name))).forEach(v => { const c = cf[v.email] || {};
+      cham[v.name] = { hen: denCalc(cfg, D, { name: v.name, email: v.email, grp: c.grp || 'tele', start: c.start || '', off: offs(c.off) }, now).hen, mua: chamMua(cfg, M, v.name, now), zl: Z(v.name) }; });
+  }
   users.filter(v => v.active && (v.level === 1 || v.level === 2 || (cf[v.email] && cf[v.email].shown === 1))).forEach(v => {
     const c = cf[v.email] || {}, n = v.name;
     const act = D.leads.some(l => l.owner === n && (l.ownAt || l.time) >= from) || D.orders.some(o => o.seller === n && o.time >= from) || D.logs.some(l => l.by === n && l.time >= from);
     if (c.shown === 0 || (c.shown == null && !act)) { idle.push({ name: n, email: v.email, grp: c.grp || 'tele', start: c.start || '' }); return; }
     rows.push(denCalc(cfg, D, { name: n, email: v.email, grp: c.grp || 'tele', start: c.start || '', off: offs(c.off) }, now));
   });
-  return { ok: true, at: now, today: startOfDay(now), day: lich(cfg).last(now), rows: denSort(rows), idle, can: { set: u.level >= 3, me: u.email }, cfg: u.level >= 3 ? cfg : undefined, noCfg: !cfg.kpi.tele || !cfg.muc.tele[2] ? 1 : 0 };
+  return { ok: true, at: now, today: startOfDay(now), day: lich(cfg).last(now), rows: denSort(rows), idle, cham, can: { set: u.level >= 3, me: u.email }, cfg: u.level >= 3 ? cfg : undefined, noCfg: !cfg.kpi.tele || !cfg.muc.tele[2] ? 1 : 0 };
 }

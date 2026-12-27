@@ -354,22 +354,25 @@ export async function crmZsale(x, u, d, crmLog) {
 /** Thống kê tin nhắn từ mốc `from`: mỗi sale → số khách nhắn, số lần trả lời, thời gian trả lời trung bình, số lần trả lời chậm (> 60 phút, trong giờ làm). */
 async function zsStats(x, from) {
   const rows = await all(x.db, 'SELECT sale, uid, self, ts FROM zs_msgs WHERE ts >= ? ORDER BY ts LIMIT 40000', from);
-  const st = {}, seq = {};
+  const st = {}, seq = {}, nv = {};
+  if (ckOn(x.env)) { const ss = await staffSet(x); for (const t of await all(x.db, "SELECT sale, uid, zname FROM zs_threads WHERE zname != ''")) if (isStaff(t.zname, ss)) nv[t.sale + '|' + t.uid] = 1; } // CRM Việt An: tin với đồng nghiệp không phải tin khách
   for (const m of rows) {
+    if (nv[m.sale + '|' + m.uid]) continue;
     const s = st[m.sale] || (st[m.sale] = { th: {}, cust: 0, reply: 0, gaps: [], slow: 0 }), k = m.sale + '|' + m.uid; s.th[m.uid] = 1;
     if (m.self) { s.reply++; if (seq[k]) { const g = m.ts - seq[k]; if (workNow(seq[k])) { s.gaps.push(g); if (g > 3600e3) s.slow++; } seq[k] = 0; } }
     else { s.cust++; if (!seq[k]) seq[k] = m.ts; }
   }
   const out = {};
-  for (const [sale, s] of Object.entries(st)) out[sale] = { threads: Object.keys(s.th).length, cust: s.cust, reply: s.reply, slow: s.slow,
+  for (const [sale, s] of Object.entries(st)) out[sale] = { threads: Object.keys(s.th).length, cust: s.cust, reply: s.reply, slow: s.slow, gapN: s.gaps.length,
     avgMin: s.gaps.length ? Math.round(s.gaps.reduce((a, b) => a + b, 0) / s.gaps.length / 60e3) : null };
   return out;
 }
 const EMPTY_ST = { threads: 0, cust: 0, reply: 0, slow: 0, avgMin: null };
 
 /** 💡 Gợi ý hỗ trợ cho Quản lý: chỉ từ con số, giọng hỗ trợ (không bắt lỗi). */
-function zsTips(per, replyMins) {
+function zsTips(per, replyMins, ck) {
   const tips = [];
+  if (ck && !per.some(p => p.week.cust)) tips.push({ k: 'info', t: per.length ? 'Chưa có khách nào nhắn trong 7 ngày qua nên chưa đo được thời gian trả lời.' : 'Chưa bạn nào nối Zalo nên chưa có con số nào để xem.' }); // CRM Việt An: chưa có số thì nói chưa có, không báo là tốt
   for (const p of per) {
     const n = p.name, t = p.today, w = p.week;
     if (p.on && !p.online) tips.push({ k: 'tech', t: 'Zalo của ' + n + ' đang mất kết nối với CRM → nhắc bạn mở Zalo trên điện thoại 1 lần, hoặc báo anh Sơn kết nối lại. Trong lúc này bạn không nhận được lời nhắc khách chờ.' });
@@ -380,6 +383,7 @@ function zsTips(per, replyMins) {
     if (t.avgMin != null && t.avgMin <= 10 && t.threads >= 5) tips.push({ k: 'good', t: '👏 ' + n + ' hôm nay trả lời rất nhanh (trung bình ' + t.avgMin + ' phút, ' + t.threads + ' khách) → khen bạn trong buổi họp hoặc bấm 👏 trên CRM.' });
     else if (w.threads >= 30) tips.push({ k: 'good', t: '👏 ' + n + ' 7 ngày qua chăm ' + w.threads + ' khách qua Zalo → ghi nhận công sức của bạn.' });
   }
+  if (!tips.length && ck) { const m = Math.max(...per.map(p => p.week.avgMin || 0)); tips.push({ k: 'good', t: '✅ Chưa thấy gì cần hỗ trợ.' + (m ? ' 7 ngày qua các bạn trả lời khách trung bình trong ' + m + ' phút trở lại.' : '') }); }
   if (!tips.length) tips.push({ k: 'good', t: '✅ Chưa thấy gì cần hỗ trợ. Khách nhắn đều được trả lời trong ' + replyMins + ' phút.' });
   const ord = { help: 0, tech: 1, info: 2, good: 3 }; return tips.sort((a, b) => ord[a.k] - ord[b.k]);
 }
@@ -394,15 +398,15 @@ async function zsView(x, u) {
   });
   const saleNm = {}; sales.forEach(s => saleNm[s.sale] = s.name);
   // khách đang chờ trả lời
-  const waitRows = await all(x.db, 'SELECT sale, uid, phone, zname, last_cust, last_sale FROM zs_threads WHERE last_cust > last_sale AND last_cust > ? ORDER BY last_cust LIMIT 60', now - DAY);
+  const waitRows = await all(x.db, 'SELECT sale, uid, phone, zname, last_cust, last_sale FROM zs_threads WHERE last_cust > last_sale AND last_cust > ? ORDER BY last_cust LIMIT 60', now - (ckOn(x.env) ? 7 : 1) * DAY); // CRM Việt An: khách chờ quá 1 ngày vẫn là đang chờ
   const ss = await staffSet(x);
   for (let i = waitRows.length - 1; i >= 0; i--) { if (isStaff(waitRows[i].zname, ss)) { waitRows.splice(i, 1); continue; } const lt = await first(x.db, 'SELECT text FROM zs_msgs WHERE sale = ? AND uid = ? AND self = 0 ORDER BY id DESC LIMIT 1', waitRows[i].sale, waitRows[i].uid); if (lt && isClosing(lt.text)) waitRows.splice(i, 1); }
   const dnAll = await kvJson(x.db, 'zs_done', {}); // ✓ sale đã bấm Xong thì không tính là khách chờ
-  const waitN = {}; for (const w of waitRows) if (!((dnAll[w.sale] || {})[w.uid] >= w.last_cust)) waitN[w.sale] = (waitN[w.sale] || 0) + 1;
+  const waitN = {}, waitM = {}; for (const w of waitRows) if (!((dnAll[w.sale] || {})[w.uid] >= w.last_cust)) { waitN[w.sale] = (waitN[w.sale] || 0) + 1; waitM[w.sale] = Math.max(waitM[w.sale] || 0, Math.round((now - w.last_cust) / 60e3)); }
   const stT = await zsStats(x, day0), stW = await zsStats(x, now - 7 * DAY);
   const aiuse = await kvJson(x.db, 'zs_aiuse', {}); // ✨ gợi ý: bấm / có gửi / gửi y nguyên (20/11/2026 – đo để cải tiến)
-  const perSale = sales.map(s => ({ sale: s.sale, name: s.name, on: s.on, online: s.online, waiting: waitN[s.sale] || 0, today: stT[s.sale] || EMPTY_ST, week: stW[s.sale] || EMPTY_ST, ai: aiuse[s.sale] || null }));
-  const tips = zsTips(perSale.filter(p => p.on), cfg.replyMins);
+  const perSale = sales.map(s => ({ sale: s.sale, name: s.name, on: s.on, online: s.online, waiting: waitN[s.sale] || 0, waitMax: waitM[s.sale] || 0, today: stT[s.sale] || EMPTY_ST, week: stW[s.sale] || EMPTY_ST, ai: aiuse[s.sale] || null }));
+  const tips = zsTips(perSale.filter(p => p.on), cfg.replyMins, ckOn(x.env));
   // chương trình giữ Zalo đã cài & đang chạy chưa (poll gần đây) → để CRM biết hiện nút Kết nối hay hướng dẫn cài 1 lần
   const hostAt = Number(await kvGet(x.db, 'zs_host_at')) || 0;
   const hostOn = now - hostAt < 5 * 60e3 || Object.keys(accounts).length > 0;
@@ -416,6 +420,13 @@ async function zsView(x, u) {
   for (const r of recent) { const who = await custNameOwner(x, r.phone); recentOut.push({ sale: r.sale, saleName: saleNm[r.sale] || r.sale, uid: r.uid, phone: r.phone, name: who.name || r.zname || 'Khách', owner: who.owner || '', n: r.n, last: Math.max(r.last_cust, r.last_sale), wait: r.last_cust > r.last_sale, crm: !!who.name }); }
   const pv = await zsPriv(x), priv = {}; for (const [sale, m] of Object.entries(pv)) priv[sale] = Object.keys(m).length;
   return Object.assign(out, { waiting, recent: recentOut, priv });
+}
+
+/** 🌱 Khung Chăm khách ra đơn (kpiden.js): con số Zalo của 1 người, đúng số ở tab 👀 Zalo của sale. on 0 = chưa nối. */
+export async function zsCham(x) {
+  const v = await zsView(x, { level: 2 }), by = {}; v.perSale.forEach(p => { by[p.sale] = p; });
+  return name => { const p = by[slug(name)]; if (!p || !p.on) return { on: 0 };
+    const w = p.week, a = w.avgMin; return { on: 1, online: p.online ? 1 : 0, cho: p.waiting, choMax: p.waitMax, khach: w.threads, phut: a, lan: w.gapN || 0, cham: w.slow, lv: a == null ? 'na' : a <= v.cfg.replyMins ? 'ok' : a <= 60 ? 'mid' : 'bad', muc: v.cfg.replyMins }; };
 }
 
 /** 💬 Zalo của tôi (sale): chỉ cuộc trò chuyện trên Zalo của chính mình. Ô Zalo = tên nhân sự (slug).

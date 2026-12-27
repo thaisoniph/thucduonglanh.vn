@@ -5111,28 +5111,69 @@
     var a = e.target.closest && e.target.closest('[data-ckgoi]'); if (!a) return; e.stopPropagation(); var id = a.getAttribute('data-ckgoi'); setTimeout(function () { ckOpen(id); }, 250);
   }, true);
 
-  /* ---------- quản lý: khách nào đang bị bỏ quên, của bạn nào */
+  /* ---------- 🌱 Chăm khách ra đơn (27/12/2026, anh Sơn: khách men vi sinh mua sau khi được chăm → anh và anh Hiếu cần thấy ngay bạn nào chăm tốt, chăm có ra đơn không).
+   * Mỗi bạn 1 dòng, 4 ô: đang chăm · đúng hẹn · trả lời Zalo · mua trong 30 ngày. Bạn cần kèm nhất ở trên cùng; bấm tên mới ra chi tiết và từng khách.
+   * Ô 1 đếm ngay tại máy (ckList); ô 2–4 máy chủ tính (kpiden.js: hen, chamMua · zsale.js: zsCham), về cùng lượt với đèn KPI (sale_den list → cham). */
+  var CR_H = ['Đang chăm', 'Đúng hẹn', 'Trả lời Zalo', 'Mua trong 30\u00a0ngày'];
+  function crMin(m) { return m < 60 ? m + ' phút' : m < 1440 ? oneDec(Math.round(m / 6) / 10) + ' giờ' : Math.round(m / 1440) + ' ngày'; }
+  /** 4 ô của 1 bạn: [mức màu, số to, dòng nhỏ, 1 = dòng nhỏ báo đỏ]. Ít dữ liệu thì hiện phân số, không chấm màu. */
+  function crCells(r) {
+    var c = r.c, w = c ? '' : '…', h = c && c.hen, z = c && c.zl, m = c && c.mua, no = ['na', w || '–', ''];
+    return [r.late ? ['bad', r.n, r.late + ' quá hẹn', 1] : r.n ? ['ok', r.n, 'không sót ai'] : ['na', 0, ''],
+      !h ? no : h.bo ? ['bad', '–', 'chưa đặt hẹn', 1] : !h.n ? ['na', '–', 'chưa có hẹn'] : h.n < 5 ? ['na', h.ok + '/' + h.n, 'mới ít hẹn'] : [h.lv, h.p + '%', h.ok + '/' + h.n + ' hẹn'],
+      !z ? no : !z.on ? ['na', '–', 'chưa nối'] : !z.online ? ['bad', z.phut == null ? '–' : crMin(z.phut), 'mất kết nối', 1] : z.cho ? [z.choMax > 60 ? 'bad' : 'mid', z.phut == null ? '–' : crMin(z.phut), z.cho + ' đang chờ', 1] : z.phut == null ? ['na', '–', 'chưa ai nhắn'] : [z.lan < 5 ? 'na' : z.lv, crMin(z.phut), z.lan + ' lần trả lời'],
+      !m ? no : m.p !== null ? [m.lv, m.p + '%', m.ok + '/' + m.n + ' khách'] : m.n + m.moi ? ['na', (m.ok + m.moiOk) + '/' + (m.n + m.moi), 'đã mua'] : ['na', '–', 'chưa có khách']];
+  }
+  function crRows() {
+    var one = whoName() || '', by = {}, C = ckOn() && denOn() && (denGet() || {}).cham;
+    var get = function (o) { return by[o] = by[o] || { o: o, late: 0, due: 0, hot: 0, wait: 0, n: 0, c: C && C[o] || (C && !o ? {} : null) }; };
+    ckList(one).forEach(function (x) { var r = get(x.l.owner || ''); r[x.s.k]++; r.n++; });
+    Object.keys(C || {}).forEach(function (n) { var c = C[n]; if ((!one || one === n) && (c.hen.n || c.mua.n + c.mua.moi || c.zl.on)) get(n); });
+    return Object.keys(by).map(function (k) { var r = by[k]; r.x = crCells(r); r.bad = r.x.filter(function (c) { return c[0] === 'bad'; }).length; r.mid = r.x.filter(function (c) { return c[0] === 'mid'; }).length; return r; })
+      .sort(function (a, b) { return b.bad - a.bad || b.late - a.late || b.mid - a.mid || b.n - a.n; });
+  }
+  /** 1 câu: kèm ai trước, vì sao. */
+  function crTop(R) {
+    var r = R[0]; if (!r || !r.bad) return '';
+    if (!r.o) return '<b>' + r.n + ' khách chưa giao ai</b>, giao ngay để có người gọi.';
+    var z = r.c && r.c.zl || {}, h = r.c && r.c.hen || {}, m = r.c && r.c.mua || {}, w = [];
+    if (r.late) w.push(r.late + ' khách quá hẹn'); if (z.cho && r.x[2][0] === 'bad') w.push(z.cho + ' khách chờ Zalo, lâu nhất ' + crMin(z.choMax)); else if (r.x[2][0] === 'bad') w.push(z.online ? 'trả lời Zalo chậm' : 'Zalo mất kết nối');
+    if (w.length < 2 && r.x[1][0] === 'bad') w.push(h.bo ? 'chưa đặt lịch hẹn nào' : 'chỉ ' + h.p + '% đúng hẹn'); if (w.length < 2 && r.x[3][0] === 'bad') w.push('chỉ ' + m.p + '% khách mua');
+    return 'Kèm trước: <b>' + esc(r.o) + '</b>, ' + w.join(', ') + '.';
+  }
   function ckTeam() {
     if (!ckOn() || lvl() < 2 || isMkt() || isKt()) return '';
-    var L = ckList(whoName() || ''), by = {}, sum = { late: 0, due: 0, hot: 0, wait: 0 };
-    L.forEach(function (x) { var o = x.l.owner || ''; (by[o] = by[o] || { o: o, late: 0, due: 0, hot: 0, wait: 0, n: 0, max: 0 }); by[o][x.s.k]++; by[o].n++; if (x.s.k === 'late') by[o].max = Math.max(by[o].max, x.s.d); sum[x.s.k]++; });
-    var R = Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return b.late - a.late || b.n - a.n; }), top = R.reduce(function (t, r) { return Math.max(t, r.n); }, 1);
-    var h = '<section class="box ck-team"><div class="den-h"><h3>🌱 Khách chưa mua đang chăm</h3><span class="den-sum">' + (sum.late ? '<b class="den-red">' + sum.late + ' khách quá hẹn</b>' : L.length ? 'Không sót ai' : '') + '</span></div>';
-    if (!L.length) h += '<p class="muted small">Chưa có khách nào đang chăm.</p>';
-    else h += '<div class="ck-key"><span><i class="late"></i>Quá hẹn</span><span><i class="due"></i>Hôm nay</span><span><i class="wait"></i>Chờ tới ngày</span></div>' + R.map(function (r) {
-      var w = function (n) { return n * 100 / top; }, d = r.due + r.hot;
-      return '<button type="button" class="ck-p" data-ckteam="' + esc(r.o || '-') + '"><span class="ck-p-n">' + esc(r.o || 'Chưa giao ai') + '</span><span class="ck-p-b"><i class="late" style="width:' + w(r.late) + '%"></i><i class="due" style="width:' + w(d) + '%"></i><i class="wait" style="width:' + w(r.wait) + '%"></i></span><span class="ck-p-t">' + (r.late ? '<b class="den-red">' + r.late + ' quá hẹn</b>' : '<b class="ck-good">đủ</b>') + ' / ' + r.n + '</span></button>'; }).join('');
-    return h + ckWhen() + '</section>';
+    var R = crRows(), top = crTop(R), h = '<section class="box ck-team"><div class="den-h"><h3>🌱 Chăm khách ra đơn</h3></div>';
+    if (!R.length) return h + '<p class="muted small">Chưa có khách nào đang chăm.</p></section>';
+    h += (top ? '<p class="cr-top">👉 ' + top + '</p>' : '') + '<div class="cr-t"><div class="cr-r cr-th" aria-hidden="true"><span class="cr-n"></span><span class="cr-g">' + CR_H.map(function (t) { return '<span>' + t + '</span>'; }).join('') + '</span></div>' + R.map(function (r) {
+      return '<button type="button" class="cr-r" data-ckteam="' + esc(r.o || '-') + '"><b class="cr-n">' + esc(r.o || 'Chưa giao ai') + ' <i>›</i></b><span class="cr-g">' + r.x.map(function (c, i) { return '<span class="cr-c cr-' + c[0] + '" aria-label="' + CR_H[i] + ': ' + esc(c[1] + ' ' + c[2]) + '"><b>' + esc(c[1]) + '</b><small' + (c[3] ? ' class="cr-do"' : '') + '>' + esc(c[2]) + '</small></span>'; }).join('') + '</span></button>'; }).join('') + '</div>';
+    if (denOn() && !DEN.d && DEN.err) h += '<p class="small den-red">Chưa tải được 3 ô sau: ' + esc(DEN.err) + ' <button type="button" class="link" data-den="again">Thử lại</button></p>';
+    return h + ckWhen() + crHow() + '</section>';
+  }
+  function crHow() {
+    return '<details class="den-set cr-how"><summary>Cách tính 4 số</summary><p><b>Đang chăm:</b> khách hỏi chưa mua bạn đó đang giữ. Đỏ khi có khách quá ngày hẹn.</p><p><b>Đúng hẹn:</b> hẹn trong tháng được gọi hoặc nhắn Zalo đúng ngày, gồm cả hẹn với khách đã mua. Cùng số với phiếu KPI. Đếm theo nút sale bấm sau khi gọi, sau khi nhắn.</p>' +
+      '<p><b>Trả lời Zalo:</b> trung bình 7 ngày qua, chỉ tính tin khách nhắn từ 8h đến 21h. Số này lấy thẳng từ Zalo.</p><p><b>Mua trong 30 ngày:</b> chỉ chia % trên khách đã nhận đủ 30 ngày. Chưa đủ 5 khách như vậy thì hiện số đã mua trên số đã nhận, chưa chấm màu. Lấy từ đơn hàng.</p></details>';
+  }
+  /** Chi tiết 1 bạn: vì sao ra 4 số đó + thanh khách mua. */
+  function crDetail(o) {
+    var r = crRows().filter(function (q) { return (q.o || '-') === o; })[0], c = r && r.c, h = ''; if (!c || !c.hen) return '';
+    var it = function (i, txt) { return denIt(DEN_IC[r.x[i][0]], CR_H[i], txt, esc(r.x[i][1])); }, H = c.hen, z = c.zl, m = c.mua, all = m.n + m.moi, mua = m.ok + m.moiOk, het = all - mua - m.con;
+    h += it(1, H.n ? H.ok + ' trên ' + H.n + ' hẹn tháng ' + +H.m.slice(5) + ' được gọi hoặc nhắn Zalo đúng ngày. Cùng số với phiếu KPI.' : H.bo ? 'Đang có khách tư vấn mà chưa đặt lịch hẹn nào.' : 'Tháng này chưa có hẹn nào tới ngày.');
+    h += it(2, !z.on ? 'Bạn này chưa nối Zalo với CRM nên chưa đo được.' : (z.online ? '' : 'Zalo đang mất kết nối, số có thể thiếu. ') + (z.khach ? '7 ngày qua: trò chuyện với ' + z.khach + ' khách, trả lời ' + z.lan + ' lần' + (z.cham ? ', ' + z.cham + ' lần khách chờ hơn 1 giờ' : '') + '.' : '7 ngày qua chưa có khách nhắn.') + (z.cho ? ' Đang chờ ' + z.cho + ' khách, lâu nhất ' + crMin(z.choMax) + '.' : ''));
+    h += it(3, m.p !== null ? m.ok + ' trên ' + m.n + ' khách đã nhận đủ 30 ngày có mua. Mức đạt ' + m.need + '%.' : m.tu ? 'Chưa đủ 5 khách nhận đủ 30 ngày. Có % từ ' + fDate(m.tu).slice(0, 5) + '.' : 'Chưa đủ 5 khách để tính %.');
+    if (all) { var seg = [['mua', mua, 'đã mua'], ['con', m.con, 'còn trong 30 ngày'], ['het', het, 'chưa mua']].filter(function (g) { return g[1]; });
+      h += '<div class="cr-bar" role="img" aria-label="' + seg.map(function (g) { return g[1] + ' ' + g[2]; }).join(', ') + '">' + seg.map(function (g) { return '<i class="' + g[0] + '" style="flex:' + g[1] + '"></i>'; }).join('') + '</div><p class="cr-key">' + seg.map(function (g) { return '<span><i class="' + g[0] + '"></i><b>' + g[1] + '</b> ' + g[2] + '</span>'; }).join('') + '</p><p class="small muted">' + all + ' khách nhận trong 90 ngày qua.' + (mua ? ' ' + m.zl + ' trong ' + mua + ' khách mua đã được nhắn Zalo trước đó.' : '') + '</p>'; }
+    return '<div class="ks-sec">' + h + '</div>';
   }
   /** Khách mua ở lần chăm thứ mấy (khách hỏi đã chốt, 90 ngày): cho thấy chăm tiếp có ra đơn không. */
   function ckWhen() {
-    var W = (S.d.leads || []).filter(function (l) { return l.status === 'Đã chốt' && (l.lastAt || l.time) > Date.now() - 90 * DAY && l.careN > 0; }), b = [0, 0, 0, 0, 0]; if (W.length < 5) return '<p class="small muted ck-ft">Bấm tên để xem khách nào quá hẹn.' + (W.length ? ' Đủ 5 khách mua sẽ hiện biểu đồ khách mua ở lần chăm thứ mấy.' : '') + '</p>';
+    var W = (S.d.leads || []).filter(function (l) { return l.status === 'Đã chốt' && (l.lastAt || l.time) > Date.now() - 90 * DAY && l.careN > 0; }), b = [0, 0, 0, 0, 0]; if (W.length < 5) return '<p class="small muted ck-ft">Bấm tên để xem từng khách.</p>';
     W.forEach(function (l) { b[Math.min(4, l.careN - 1)]++; }); var mx = Math.max.apply(null, b), p1 = Math.round(b[0] * 100 / W.length);
-    return '<div class="ck-when"><p><b>Khách mua ở lần chăm thứ mấy?</b> <span class="muted small">' + W.length + ' khách, 90 ngày</span></p><div class="ck-bars" role="img" aria-label="' + b.map(function (n, i) { return 'lần ' + (i + 1) + (i === 4 ? ' trở đi' : '') + ': ' + n + ' khách'; }).join(', ') + '">' + b.map(function (n, i) { return '<div class="' + (i ? 'sau' : '') + '"><em>' + n + '</em><i style="height:' + Math.max(3, n * 64 / mx) + 'px"></i><span>Lần ' + (i + 1) + (i === 4 ? '+' : '') + '</span></div>'; }).join('') + '</div><p class="small">' + p1 + '% mua ngay lần đầu, <b>' + (100 - p1) + '% mua nhờ chăm tiếp</b>.</p></div>';
+    return '<details class="den-set ck-when"><summary>' + (100 - p1) + '% khách mua nhờ được chăm tiếp</summary><p><b>Khách mua ở lần chăm thứ mấy?</b> <span class="muted small">' + W.length + ' khách, 90 ngày</span></p><div class="ck-bars" role="img" aria-label="' + b.map(function (n, i) { return 'lần ' + (i + 1) + (i === 4 ? ' trở đi' : '') + ': ' + n + ' khách'; }).join(', ') + '">' + b.map(function (n, i) { return '<div class="' + (i ? 'sau' : '') + '"><em>' + n + '</em><i style="height:' + Math.max(3, n * 64 / mx) + 'px"></i><span>Lần ' + (i + 1) + (i === 4 ? '+' : '') + '</span></div>'; }).join('') + '</div><p class="small">' + p1 + '% mua ngay lần đầu, <b>' + (100 - p1) + '% mua nhờ chăm tiếp</b>.</p></details>';
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-ckteam]'); if (!b) return; var o = b.getAttribute('data-ckteam'), L = ckList('').filter(function (x) { return (x.l.owner || '-') === o; }), late = L.filter(function (x) { return x.s.k === 'late'; });
-    modal('🌱 ' + (o === '-' ? 'Chưa giao ai' : esc(o)) + ': ' + L.length + ' khách đang chăm', (late.length ? '<p class="den-g">🔴 Quá hẹn, gọi ngay · ' + late.length + '</p><div class="rows">' + late.map(function (x) { return ckRow(x, 0, 1); }).join('') + '</div>' : '<p class="cheer-t cheer-ok">✅ Không có khách nào quá hẹn.</p>') +
+    modal('🌱 ' + (o === '-' ? 'Chưa giao ai' : esc(o)) + ': ' + L.length + ' khách đang chăm', crDetail(o) + (late.length ? '<p class="den-g">🔴 Quá hẹn, gọi ngay · ' + late.length + '</p><div class="rows">' + late.map(function (x) { return ckRow(x, 0, 1); }).join('') + '</div>' : '<p class="cheer-t cheer-ok">✅ Không có khách nào quá hẹn.</p>') +
       [['due', '🟠 Chăm hôm nay'], ['hot', '🔥 Vừa hỏi'], ['wait', '🟢 Chờ tới ngày']].map(function (g) { var Q = L.filter(function (x) { return x.s.k === g[0]; }); return Q.length ? '<details class="den-set"><summary>' + g[1] + ' · ' + Q.length + '</summary><div class="rows">' + Q.map(function (x) { return ckRow(x, 0, 1); }).join('') + '</div></details>' : ''; }).join(''), '<button class="btn" data-close>Đóng</button>');
   });
 
@@ -7148,7 +7189,7 @@
     var sn = sj ? sanSum(sj.days, 2) : null, snp = sj ? sanSum(sj.prev, 1) : null;
     var T = { san: sn ? sn.g : 0, paid: b.paid + (sn ? sn.gp || 0 : 0), sanPaid: sn ? sn.gp || 0 : 0, rev: b.rev + (sn ? sn.g + sn.gv : 0), revP: bp.rev + (snp ? snp.g + snp.gv : 0), vRev: b.vRev + (sn ? sn.gv : 0), net: b.rev - b.vRev + (sn ? sn.g : 0), netP: bp.rev - bp.vRev + (snp ? snp.g : 0), sanV: sn ? sn.gv : 0, n: b.n + (sn ? sn.n + sn.c + sn.r : 0), nP: bp.n + (snp ? snp.n + snp.c + snp.r : 0), tr: dashSeries(R, P, sj), vs: voidStats(R), vsp: voidStats(P) };
     var h = '<div class="page-head"><h1>Tổng quan</h1><div class="grow"></div>' + (sxOn() ? '' : askBtn()) + '<button class="btn ghost" data-dash="fresh" title="Lấy số mới nhất (quảng cáo, website)">↻ Cập nhật số</button></div>' + (sxOn() ? dashAskBar() : '') + perChips('g', f.p);
-    h += ckTeam(); // 🌱 khách chưa mua đang bị bỏ quên (Việt An)
+    h += ckTeam(); // 🌱 Chăm khách ra đơn (Việt An)
     h += denBox(); // 🚦 đèn KPI sale (Việt An): mở CRM là thấy
     h += dashNotes(T, b, g, f.p, M, sj, gl); // 👉 Cần anh xử lý hôm nay: đầu trang (anh Sơn 11/11/2026, PA A)
     // 19/11/2026 (anh Sơn: "làm tương tự" Insight / Marketing): 4 số chính + 🩺 vào thẻ 📊 Tình hình; 4 nhóm thu gọn cũ thành thẻ, chia 3 nhóm theo việc
@@ -8167,7 +8208,7 @@
     if (!DEN.busy && (force || Date.now() - DEN.at > 120e3)) {
       DEN.busy = 1;
       api('sale_den', { op: 'list' }).then(function (j) { DEN.d = j; DEN.err = ''; }, function (e) { DEN.err = e.message || 'Không tải được'; })
-        .then(function () { DEN.busy = 0; DEN.at = Date.now(); if (route().view === 'bao-cao' || route().view === 'tong-quan') softRender(true); });
+        .then(function () { DEN.busy = 0; DEN.at = Date.now(); if (route().view === 'bao-cao' || route().view === 'tong-quan' || (ckOn() && route().view === 'hom-nay')) softRender(true); });
     }
     return DEN.d;
   }
