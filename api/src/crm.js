@@ -34,6 +34,7 @@ import { crmNcc } from './ncc.js';
 import { crmKpi } from './kpi.js';
 import { crmSaleKpi } from './kpisale.js';
 import { crmSaleDen, denSchema } from './kpiden.js';
+import { ckOn, ckSchema, ckOut, ckNext, ckZalo } from './chamkhach.js'; // 🌱 chăm khách hỏi chưa mua (Việt An, 27/12/2026)
 import { crmHr } from './hr.js';
 import { crmHt } from './hrstaff.js'; // 🤝 Hiểu & Thương: mọi nhân sự tự điền 9 câu // 🧑‍💼 tuyển dụng – hr.thucduonglanh.vn đợt 1 (15/11/2026)
 import { crmLuong } from './luong.js';
@@ -568,7 +569,7 @@ export function leadDue(l, today) {
 }
 
 /* ================================================================ đọc dữ liệu cho giao diện */
-const leadOut = r => ({ id: r.id, time: r.time, name: r.name || '', phone: r.phone || '', channel: r.channel || '', interest: r.interest || '', status: r.status || 'Mới hỏi', owner: r.owner || '', lastAt: r.last_at, callback: r.callback, reason: r.reason || '', note: r.note || '', orderId: r.order_id || '', by: r.by_name || '', refPhone: r.ref_phone || '', refName: r.ref_name || '', ownAt: r.own_at || r.time, poolN: r.pool_n || 0, poolFrom: r.pool_from || '', how: r.how || '', pf: Number(r.own_pf) || 0 });
+const leadOut = r => ({ id: r.id, time: r.time, name: r.name || '', phone: r.phone || '', channel: r.channel || '', interest: r.interest || '', status: r.status || 'Mới hỏi', owner: r.owner || '', lastAt: r.last_at, callback: r.callback, reason: r.reason || '', note: r.note || '', orderId: r.order_id || '', by: r.by_name || '', refPhone: r.ref_phone || '', refName: r.ref_name || '', ownAt: r.own_at || r.time, poolN: r.pool_n || 0, poolFrom: r.pool_from || '', how: r.how || '', pf: Number(r.own_pf) || 0, ...ckOut(r) });
 /** 📎 khách hỏi kênh giới thiệu đã có ảnh tin nhắn chưa (own_proof, 21/12/2026) */
 const LEAD_PF = "CASE WHEN coalesce(ref_phone, '') != '' OR coalesce(ref_name, '') != '' THEN EXISTS (SELECT 1 FROM own_proof p WHERE p.phone = leads.phone) ELSE 0 END AS own_pf";
 /** ✏️ Điều chỉnh tiền đơn (11/11/2026): sale ghi Hạ COD / Ký 1 phần / Đổi hàng → total = tiền thực thu, adj_from = tiền ban đầu. */
@@ -2341,7 +2342,7 @@ async function crmTarget(x, u, d) {
 
 /* ================================================================ khách tiềm năng */
 async function leadGet(x, id) { return first(x.db, 'SELECT * FROM leads WHERE id = ?', String(id)); }
-const LEAD_FIELDS = ['time', 'name', 'phone', 'channel', 'interest', 'status', 'owner', 'last_at', 'callback', 'reason', 'note', 'order_id', 'by_name', 'ref_phone', 'ref_name', 'own_at', 'pool_n', 'pool_from', 'pool_warn', 'how'];
+const LEAD_FIELDS = ['time', 'name', 'phone', 'channel', 'interest', 'status', 'owner', 'last_at', 'callback', 'reason', 'note', 'order_id', 'by_name', 'ref_phone', 'ref_name', 'own_at', 'pool_n', 'pool_from', 'pool_warn', 'how', 'care_n', 'nhom', 'zalo'];
 export async function leadUpdate(x, id, f) {
   if (f.owner !== undefined && f.own_at === undefined) f.own_at = Date.now(); // 🧺 đổi người phụ trách = tính lại ngày giao (đếm N ngày về Kho chung từ đây)
   const ks = Object.keys(f).filter(k => LEAD_FIELDS.indexOf(k) >= 0); if (!ks.length) return false;
@@ -2400,6 +2401,7 @@ async function crmLeadSave(x, u, d) {
     const ld1 = await leadGet(x, d.id);
     if (ld1 && ld1.status !== 'Đã chốt' && !ld1.order_id) return { ok: false, error: 'Muốn chuyển “Đã chốt” thì bấm 🛒 Chốt đơn và lưu đơn cho khách, khách tự chuyển sang Đã chốt.' };
   }
+  if (ckOn(x.env) && !f.callback && (f.status || 'Đang tư vấn') === 'Đang tư vấn') { const l3 = await leadGet(x, d.id); if (l3 && l3.last_at && (f.status || l3.status) === 'Đang tư vấn') f.callback = l3.callback || ckNext(Date.now(), 2); } // 🌱 sửa khách mà xoá mất ngày hẹn → giữ ngày cũ
   if (d.reason !== undefined) f.reason = d.reason;
   if (!await leadUpdate(x, d.id, f)) return { ok: false, error: 'Không tìm thấy khách tiềm năng.' };
   return { ok: true, id: d.id, refTo };
@@ -2410,6 +2412,7 @@ async function crmLeadContact(x, u, d) {
   const st = LEAD_STATUS.indexOf(d.status) >= 0 ? d.status : (ld.status === 'Mới hỏi' ? 'Đang tư vấn' : ld.status);
   if (st === 'Không mua' && !String(d.reason || '').trim()) return { ok: false, error: 'Ghi lý do khách không mua giúp em nhé.' };
   const now = Date.now(), f = { status: st, last_at: now, callback: st === 'Không mua' ? null : dateOrBlank(d.callback) };
+  if (ckOn(x.env) && st === 'Đang tư vấn') { if (d.result !== 'Không nghe máy') f.care_n = (Number(ld.care_n) || 0) + 1; if (!f.callback && d.result !== 'Khách chốt mua') f.callback = ckNext(now, 2); } // 🌱 khách chưa mua luôn có ngày chăm tiếp
   if (!ld.owner) f.owner = u.name;
   if (st === 'Không mua') f.reason = String(d.reason).trim();
   const note = String(d.note || '').trim();
@@ -2418,7 +2421,7 @@ async function crmLeadContact(x, u, d) {
   await wbSafe(() => wbQueue(x, f.owner || ld.owner, normPhone(ld.phone), ld.name, [note || WB_SHORT[d.result] || d.result || st, st === 'Không mua' && d.reason ? 'không mua: ' + d.reason : ''].filter(String).join(', ') + cbTxt(st === 'Không mua' ? '' : d.callback)));
   if (ld.status === 'Không mua') await crmLog(x, u, 'Gọi lại khách cũ', ld.phone, ld.name, d.result || st, ''); // 13/11/2026: 1 việc mở rộng khách (thi đua, báo cáo ngày)
   await crmLog(x, u, 'Tư vấn', ld.phone, ld.name, d.result || st, [note, st === 'Không mua' ? 'Lý do: ' + d.reason : '', d.callback ? 'hẹn ' + String(d.callback).split('-').reverse().join('/') : ''].filter(String).join(' – '));
-  return { ok: true, status: st, at: now, owner: f.owner || ld.owner };
+  return Object.assign({ ok: true, status: st, at: now, owner: f.owner || ld.owner }, ckOn(x.env) ? { callback: f.callback, careN: f.care_n === undefined ? Number(ld.care_n) || 0 : f.care_n } : null);
 }
 
 /* ================================================================ Viettel Post Webhook */
@@ -2880,6 +2883,7 @@ export async function crmApi(x, d, sync, mgr) {
   if (a === 'kho_recv' || a === 'kho_find') return a === 'kho_recv' ? crmKhoRecv(x, u, d) : crmKhoFind(x, u, d); // ↩ hàng hoàn về kho (09/11/2026)
   if (a === 'sale_den') return crmSaleDen(x, u, d, crmLog, await crmUsers(x)); // 🚦 đèn KPI từng bạn sale, chỉ công ty có KPI_SALE (kpiden.js, 26/12/2026)
   if (a === 'load' && x.env.KPI_SALE) x.later(denSchema(x).catch(e => console.error('denSchema', e.message))); // giữ lịch hẹn cũ ngay từ lần mở CRM đầu tiên
+  if (ckOn(x.env)) await ckSchema(x); // 🌱 cột + mẫu tin chăm khách chưa mua, 1 lần
   if (a === 'load') return crmLoad(x, u, d);
   if (a === 'guide_ask') return guideAsk(x, u, d); // ✨ Hỏi trợ lý An Lành trong trang hướng dẫn (guideask.js)
   if (a === 'guide_ask_list') return guideAskList(x, u, d); // câu nhân sự đã hỏi trợ lý (Quản lý trở lên)
@@ -3011,7 +3015,7 @@ export async function crmApi(x, d, sync, mgr) {
   const opKey = d.opId ? 'op_' + String(d.opId).slice(0, 40) : ''; // CRM gửi lại việc khi mạng chập chờn: việc đã làm rồi thì trả kết quả cũ, không ghi trùng
   if (opKey) { const done = await kvGet(x.db, opKey); if (done) return JSON.parse(done); }
   const h = { care: crmCare, customer: crmCustomer, order_status: crmOrderStatus, recon_apply: crmReconApply, contact: crmContact, settings: crmSettings, users: crmSaveUsers, order_edit: crmOrderEdit, order_adj: crmOrderAdj,
-    lead_save: crmLeadSave, lead_contact: crmLeadContact, target: crmTarget, assign: crmAssign, bulk: crmBulk, recv: crmRecv, claim: crmClaim, pool_give: crmPoolGive,
+    lead_save: crmLeadSave, lead_contact: crmLeadContact, lead_zalo: (x, u, d) => ckZalo(x, u, d, { leadGet, guardLead, leadUpdate, crmLog, dateOrBlank }), target: crmTarget, assign: crmAssign, bulk: crmBulk, recv: crmRecv, claim: crmClaim, pool_give: crmPoolGive,
     order_delete: crmOrderDelete, customer_delete: crmCustomerDelete, lead_delete: crmLeadDelete, gift: crmGift, greet: crmGreet, stop: crmStop, own: crmOwn }[a];
   if (h) {
     const res = await h(x, u, d);

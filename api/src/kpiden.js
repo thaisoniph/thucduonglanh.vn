@@ -30,6 +30,7 @@ const NOW_MS = "CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER)";
 const CARE = ['Gọi lại theo hẹn', 'Hỏi nhận hàng', 'Nhắc đặt lại', 'Hỏi thăm sau 1 tuần', 'Xin cảm nhận', 'Giới thiệu sản phẩm', 'Mời quay lại', 'Gọi khách cũ', 'Chăm sóc', 'Ghi nhanh', 'Tư vấn']; // lượt liên hệ phải ghi đủ kết quả + ghi chú (TASK_LOG trong crm/app.js + Tư vấn)
 const TAG = { gap: 'Gặp khách', bao: 'Báo giá' };
 const TOUCH = CARE.concat(['Trả lời liên hệ', 'Gọi xác minh', TAG.gap, TAG.bao]); // tính là đã liên hệ
+const ZL = 'Nhắn Zalo', ZL_OK = 'Đã gửi'; // 🌱 lần chăm bằng Zalo (chamkhach.js, 27/12/2026): tính là giữ đúng hẹn, KHÔNG tính là đã gọi số mới, không tính vào dòng ghi CRM đủ
 const OPEN_LD = { 'Mới hỏi': 1, 'Đang tư vấn': 1 };
 const MIN = 6e4, SKIP = 10 * MIN; // hẹn sửa lại trong 10 phút = gõ nhầm, không tính
 const inList = a => a.map(s => "'" + s.replace(/'/g, "''") + "'").join(', ');
@@ -108,8 +109,10 @@ export function denCalc(cfg, D, P, now) {
   const sales = (a, b) => good.reduce((s, o) => s + (o.time >= a && o.time < b ? o.total : 0), 0);
   // ---- khách hỏi đang giữ: ngày giao, lần liên hệ đầu
   const tch = {}; D.logs.forEach(l => { if (l.by === n && TOUCH.indexOf(l.what) >= 0) (tch[l.ref] = tch[l.ref] || []).push(l.time); });
+  const zT = {}; D.logs.forEach(l => { if (l.by === n && l.what === ZL && l.result === ZL_OK) (zT[l.ref] = zT[l.ref] || []).push(l.time); });
   const oT = {}; ords.forEach(o => { (oT[o.phone] = oT[o.phone] || []).push(o.time); });
   const touch = (ph, a, b) => (tch[ph] || []).concat(oT[ph] || []).some(t => t >= a && t < b);
+  const touchH = (ph, a, b) => touch(ph, a, b) || (zT[ph] || []).some(t => t >= a && t < b); // giữ hẹn: gọi hoặc nhắn Zalo
   const lds = D.leads.filter(l => l.owner === n && !/^File cũ/i.test(l.channel || '')).map(l => {
     const at = l.ownAt || l.time, self = l.by === n && Math.abs(at - l.time) < 5 * MIN;
     const noted = self && (String(l.note || '').trim().length >= 4 || !!l.callback); // tự thêm kèm ghi chú / ngày hẹn = vừa nói chuyện xong
@@ -120,14 +123,14 @@ export function denCalc(cfg, D, P, now) {
   const hen = []; Object.keys(by).forEach(k => { const L = by[k].sort((a, b) => a.at - b.at || (a.id || 0) - (b.id || 0));
     L.forEach((h, i) => { if (!h.due || h.owner !== n) return; const d = C.next(startOfDay(h.due)), end = d + DAY, nx = L[i + 1];
       if (nx && (nx.at - h.at < SKIP || (nx.owner !== n && nx.at < end))) return;
-      hen.push({ d, ok: touch(h.phone, h.at + SKIP, end) }); }); });
+      hen.push({ d, ok: touchH(h.phone, h.at + SKIP, end) }); }); });
   // hẹn đặt từ trước khi có bảng kpi_hen (hoặc ghi lúc thêm khách) mà ngày hẹn vẫn còn trên khách: cũng là 1 lượt hẹn, để phiếu khớp với đèn "hẹn quá 2 ngày"
   const daCo = {}; D.hen.forEach(h => { if (h.due) daCo[h.phone + startOfDay(h.due)] = 1; });
   lds.filter(z => OPEN_LD[z.l.status]).map(z => ({ c: z.l, at: z.at })).concat(D.cus.filter(c => c.owner === n).map(c => ({ c, at: 0 }))).forEach(z => { if (!z.c.callback) return; const d0 = startOfDay(z.c.callback), k = z.c.phone + d0; if (daCo[k]) return; daCo[k] = 1;
-    const d = C.next(d0), end = d + DAY; hen.push({ d, ok: touch(z.c.phone, z.at ? z.at + SKIP : d0, end) }); });
+    const d = C.next(d0), end = d + DAY; hen.push({ d, ok: touchH(z.c.phone, z.at ? z.at + SKIP : d0, end) }); });
   const lsOpen = lds.filter(z => OPEN_LD[z.l.status]);
   const qua24 = lsOpen.filter(z => now > C.plusH(z.at, cfg.goi_qua_gio || 24) && !z.done(now)).length;
-  const treHen = lsOpen.map(z => z.l).concat(D.cus.filter(c => c.owner === n)).filter(c => c.callback && C.between(C.next(startOfDay(c.callback)), today) > (cfg.hen_qua_ngay || 2) && !touch(c.phone, startOfDay(c.callback), now)).length;
+  const treHen = lsOpen.map(z => z.l).concat(D.cus.filter(c => c.owner === n)).filter(c => c.callback && C.between(C.next(startOfDay(c.callback)), today) > (cfg.hen_qua_ngay || 2) && !touchH(c.phone, startOfDay(c.callback), now)).length;
   const care = D.logs.filter(l => l.by === n && CARE.indexOf(l.what) >= 0);
   const goi = (a, b) => { const L = lds.filter(z => z.d >= a && z.d <= b); return [L.filter(z => z.done(z.d + DAY)).length, L.length]; };
   const henR = (a, b) => { const L = hen.filter(z => z.d >= a && z.d <= b); return [L.filter(z => z.ok).length, L.length]; };
@@ -241,7 +244,7 @@ async function denLoad(x, now) {
     all(db, 'SELECT seller, time, total, phone, status FROM orders WHERE time >= ?', o0),
     all(db, "SELECT phone, min(time) AS t FROM orders WHERE coalesce(phone, '') != '' AND status NOT LIKE '%uỷ%' AND status NOT LIKE '%ủy%' AND status NOT LIKE '%oàn%' GROUP BY phone"),
     all(db, "SELECT time, phone, channel, status, owner, last_at, callback, by_name, own_at, substr(note, 1, 60) AS note FROM leads WHERE time >= ? OR own_at >= ? OR status IN ('Mới hỏi', 'Đang tư vấn')", m1 - 31 * DAY, m1 - 31 * DAY),
-    all(db, `SELECT time, by_name, what, ${ph} AS ref, result, substr(note, 1, 200) AS note FROM logs WHERE time >= ? AND what IN (${inList(TOUCH)})`, m1 - 31 * DAY),
+    all(db, `SELECT time, by_name, what, ${ph} AS ref, result, substr(note, 1, 200) AS note FROM logs WHERE time >= ? AND what IN (${inList(TOUCH.concat(ZL))})`, m1 - 31 * DAY),
     all(db, "SELECT DISTINCT by_name, CAST((time + 25200000) / 86400000 AS INTEGER) AS d FROM logs WHERE time >= ?", now - 40 * DAY),
     all(db, 'SELECT id, src, phone, owner, due, at FROM kpi_hen WHERE at >= ? OR due >= ?', m1 - 31 * DAY, m1),
     all(db, "SELECT phone, owner, callback FROM customers WHERE callback IS NOT NULL AND coalesce(owner, '') != '' AND coalesce(stop, '') = ''"),

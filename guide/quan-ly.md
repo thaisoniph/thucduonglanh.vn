@@ -202,6 +202,16 @@ Chỉ CRM Việt An có khung này, ở đầu tab **Tổng quan** và **Hiệu 
 
 Phiếu KPI và KPI theo thời gian kiểu cũ (mục dưới) không hiện ở CRM Việt An.
 
+## 🌱 Khách chưa mua đang chăm (CRM Việt An, từ 27/12/2026)
+
+**Một câu dễ nhớ:** Phần **đỏ** là khách quá hẹn. Bấm tên bạn đó để xem từng khách.
+
+- Khung ở đầu tab **Tổng quan** và **Hôm nay**, chỉ Quản lý và Quản trị thấy. Bạn có nhiều khách quá hẹn nhất nằm trên cùng.
+- **Quá hẹn** gồm: qua ngày hẹn chưa chăm, số giao từ hôm trước chưa gọi, khách đã gọi mà không có ngày chăm tiếp.
+- **Khách mua ở lần chăm thứ mấy** cho biết chăm tiếp có ra đơn không. Đủ 5 khách mua trong 90 ngày thì hiện.
+- Nhắn Zalo đúng ngày hẹn được tính là **gọi lại đúng hẹn** ở đèn KPI. Số mới thì vẫn phải gọi.
+- Sửa nội dung tin: **Cài đặt → Mẫu tin**, các dòng *Chưa mua*. Giữ nguyên tên dòng (*lần 1*, *lần 2*…) để CRM lấy đúng tin.
+
 ## 📋 Phiếu KPI tháng của sale (chạy thử từ 19/11/2026)
 
 **Một câu dễ nhớ:** Cuối tháng mở **Hiệu quả → 👥 Từng người → 📋 Phiếu KPI**, bấm từng tên, chấm 2 mục quy trình rồi **✅ Chốt tháng**.
