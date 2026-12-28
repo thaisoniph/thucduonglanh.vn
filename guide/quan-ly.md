@@ -454,13 +454,13 @@ Sau khi đối soát, ô **↩️ Tỷ lệ hoàn** ở Tổng quan / Hiệu qu�
 Vào **Cài đặt → 🤝 Cộng tác viên & khách giới thiệu → Quản lý cộng tác viên**.
 
 1. Bấm **＋ Thêm CTV** (CTV = cộng tác viên). Nhập tên. CRM tự tạo link riêng, ví dụ `thucduonglanh.vn/?ref=huong`. Có thể thêm mã giảm giá cho khách của CTV (ví dụ `HUONG10`).
-2. Bấm **📋 Tin gửi CTV** để gửi link, mã và quy định cho CTV.
+2. Bấm **📋 Tin gửi CTV** rồi dán vào Zalo gửi CTV. Tin có 1 link duy nhất là trang riêng của CTV.
 
 **📝 Người lạ tự đăng ký làm CTV (từ 30/10/2026):** ai muốn làm CTV (chưa mua hàng cũng được) thì gửi họ trang **thucduonglanh.vn/cong-tac-vien/** để tự điền form. Có người đăng ký thì nhóm Telegram báo "🤝 ĐĂNG KÝ CỘNG TÁC VIÊN".
 
 1. Gọi hoặc nhắn Zalo làm quen: hỏi họ định giới thiệu cho ai, ở đâu. Thấy không ổn (số ảo, chỉ muốn tự mua lấy hoa hồng) thì không duyệt.
 2. Mở **Quản lý cộng tác viên**. Ô vàng **📝 … người đăng ký làm CTV, chờ duyệt** ở trên cùng. Bấm **✅ Duyệt**: CRM tự tạo link (ví dụ `?ref=huong678`), mã giảm 10% cho khách mới của họ (đơn từ 100.000đ, trừ xì dầu), hoa hồng 15% tiền hàng, trừ xì dầu. Không duyệt thì bấm **Từ chối** và ghi lý do (chỉ lưu trong CRM).
-3. Duyệt xong, ở thẻ CTV mới bấm **📋 Tin gửi CTV** rồi dán vào Zalo gửi họ (tin đã có link giới thiệu và link xem hoa hồng).
+3. Duyệt xong, ở thẻ CTV mới bấm **📋 Tin gửi CTV** rồi dán vào Zalo gửi họ (tin có 1 link là trang riêng của họ, trong đó có nút Gửi qua Zalo kèm tin mẫu, đơn và hoa hồng).
 Mức cho người tự đăng ký sửa ở **⚙️ Cài đặt chung**, dòng 📝. Đổi thì sửa luôn chữ trên web: **/admin → Cài đặt chung → Đăng ký cộng tác viên**. CTV tự mua bằng chính số của mình thì máy không tính hoa hồng.
 
 **🛡 Chống sale lách qua CTV (từ 30/10/2026):**
@@ -479,9 +479,10 @@ Mức cho người tự đăng ký sửa ở **⚙️ Cài đặt chung**, dòng
 
 **Cách tính tiền cho CTV:**
 
-- Khách **mới** đặt qua link hoặc mã của CTV thì khách thuộc CTV. Mã đó giảm cho đơn có tiền hàng từ 100.000đ và không giảm cho xì dầu (set quà có xì dầu bên trong vẫn giảm). Đơn chưa đủ điều kiện dùng mã vẫn tính cho CTV. Đổi mức cho mã mới ở ⚙️ Cài đặt chung, đổi mã đã có ở 🎟 Mã ưu đãi đặt hàng web.
+- Khách **mới** đặt qua link hoặc mã của CTV thì khách thuộc CTV. Mã đó giảm cho đơn có tiền hàng từ 100.000đ và không giảm cho xì dầu (set quà có xì dầu bên trong vẫn giảm). Đơn chưa đủ điều kiện dùng mã vẫn tính cho CTV. Đổi mức cho mã mới ở ⚙️ Cài đặt chung, đổi mã đã có ở 🎟 Mã ưu đãi đặt hàng web. Khách mở link ?ref= của CTV là tự được giảm theo mã của CTV đó, không cần gõ mã, không cần link thứ hai.
 - Mọi đơn của khách đó trong **6 tháng** được tính hoa hồng 15% tiền hàng, trừ xì dầu. Tiền hàng là số khách trả sau khi trừ mã giảm giá, không gồm phí ship.
 - Xì dầu lãi mỏng nên CTV mới được tích sẵn ô **🚫 Không tính hoa hồng xì dầu** (sửa từng người ở ✏️ Sửa, sửa mặc định ở ⚙️ Cài đặt chung). Món khác trong đơn vẫn tính đủ. Đơn có giảm giá thì máy chia phần giảm theo tiền từng món. Set quà có xì dầu bên trong vẫn tính.
+- Đơn đặt qua CTV mà **không được tính** (khách đã có trong CRM, đơn CTV tự mua, quá 6 tháng) hiện ở trang riêng của CTV kèm lý do ngắn. CTV không thấy số điện thoại khách, tên sale hay nơi công ty có số đó. CTV thắc mắc thì tra số khách ở CRM; đúng là khách của CTV thì **＋ Gắn khách cho CTV này**.
 - Khách mới gọi điện nói "chị Hương giới thiệu": mở CTV đó → ✏️ Sửa → **＋ Gắn khách cho CTV này**.
 - Chỉ trả cho **1 tầng**. Không trả cho người "giới thiệu ra CTV". Trả nhiều tầng là bán hàng đa cấp, phải có giấy phép.
 
@@ -489,7 +490,7 @@ Mức cho người tự đăng ký sửa ở **⚙️ Cài đặt chung**, dòng
 
 **💰 Thưởng sale + 🤝 mục tiêu nhóm:** *Từ 11/11/2026 thưởng bậc 20.000đ / 50.000đ (từ 13/11/2026 thêm mốc 2.000.000đ → tổng 100.000đ) áp dụng cho **mọi khách sale tự mang về** (tự tìm + được giới thiệu), cộng với hoa hồng 6% (mục **Hoa hồng khách sale tự mang về** ở trên), ghi khi khách đã chốt. **Từ 09/12/2026:** thưởng ghi **ngay khi đơn giao thành công** (không chờ 7 ngày), tính vào **tháng lên đơn** nếu giao xong trước ngày 10 tháng sau (giống hoa hồng), giao muộn hơn thì vào tháng giao; khách trả hàng (đơn chuyển Hoàn / Huỷ) thì CRM tự trừ lại vào tháng đó và báo Telegram. Ô 🌱 đổi theo tháng chọn ở Báo cáo. Mục tiêu nhóm và liên hoan vẫn giữ.* Cách cũ (30/10/2026, chỉ khách giới thiệu): khách mới (số chưa có trong CRM) do khách cũ giới thiệu thì thuộc về sale đang phụ trách khách cũ. Sale được thưởng theo tổng tiền hàng khách mới mua trong 60 ngày (cộng dồn, đơn đã giao xong 7 ngày): đủ **300.000đ → 20.000đ**, đủ **700.000đ → thêm 30.000đ**. Khách dưới 300.000đ chưa có tiền thưởng nhưng vẫn thuộc về sale và tính vào mục tiêu nhóm. **Hoa hồng:** đơn của khách được giới thiệu tự xếp loại **Khách cũ** (như chế độ cũ, anh Sơn duyệt 31/10/2026), thưởng giới thiệu cộng thêm. Tính toán 30/10/2026 theo giá vốn: chi phí giới thiệu (giảm 10% cho bạn + voucher + thưởng sale + quà mốc) khoảng 24–27% doanh thu khách mới, dưới mức 30% của marketing. Xem ở tab **Hiệu quả** (Tất cả nhân sự) → ô **🌱 Khách mới nhờ khách cũ giới thiệu**: bảng thưởng từng người **đã ghi** tháng này và **tháng trước** (dùng để tính lương; 20.000đ và 30.000đ có thể rơi vào 2 tháng khác nhau), danh sách khách. Bấm **⚙️ Đổi mức thưởng / mục tiêu nhóm** để đổi các bậc thưởng sale, số khách mới cả nhóm cần đạt mỗi tháng (mặc định 20) và phần thưởng khi đạt (mặc định Liên hoan cả nhóm). Khách mới cùng địa chỉ người giới thiệu không được thưởng, Telegram báo ⛔ để quản lý xem lại.
 
-**🔐 CTV tự xem hoa hồng:** mỗi CTV có 1 link riêng (ví dụ `thucduonglanh.vn/ctv/#a1b2…`). Bấm **🔐 Link xem hoa hồng** ở thẻ CTV để copy tin có link, dán vào Zalo gửi CTV. CTV mở link là thấy khách của mình (tên che bớt), đơn, hoa hồng đủ điều kiện, đang chờ và đã nhận. Link cũng có sẵn trong **📋 Tin gửi CTV**. CTV lỡ gửi link cho người khác: **✏️ Sửa** → tích **Đổi link xem hoa hồng** → Lưu, rồi gửi link mới.
+**🔐 CTV tự xem hoa hồng:** mỗi CTV có 1 link riêng (ví dụ `thucduonglanh.vn/ctv/#a1b2…`). Bấm **🔐 Link xem hoa hồng** ở thẻ CTV để copy tin có link, dán vào Zalo gửi CTV. CTV mở link là gửi được link cho khách qua Zalo (chọn từng món), thấy đơn của khách (tên che bớt, tên món, đang giao hay đã giao), hoa hồng đang chờ, chờ chuyển và đã nhận. Link cũng có sẵn trong **📋 Tin gửi CTV**. CTV lỡ gửi link cho người khác: **✏️ Sửa** → tích **Đổi link xem hoa hồng** → Lưu, rồi gửi link mới.
 
 **Xem hiệu quả:** tab **Tổng quan** → mục **🌱 Khách giới thiệu & CTV** (ô **Chi phí giới thiệu / doanh số** đã gồm thưởng sale, 🟢 dưới 30% / 🔴 trên 30%): số đơn và doanh số nhờ giới thiệu, % khách mới đến từ giới thiệu, chi phí ưu đãi (so với % chi phí quảng cáo), đại sứ và CTV mang về nhiều nhất.
 

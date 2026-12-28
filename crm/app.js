@@ -19435,6 +19435,11 @@
     function ptTerm(c) { var t = [c.codeMin > 0 ? 'đơn từ ' + money(c.codeMin) : '', c.codeXd ? 'trừ xì dầu' : ''].filter(Boolean).join(', '); return t ? ' (' + t + ')' : ''; }
     function ptView(p) { return 'https://thucduonglanh.vn/ctv/#' + p.viewKey; }
     function ptMsg(p) {
+      // 28/12/2026: tin ngắn, 1 link duy nhất là trang riêng của CTV (link gửi khách + nút Gửi qua Zalo nằm trong trang đó). Công ty khác (BR_OFF) giữ tin cũ
+      if (!BR_OFF.length && p.viewKey) return 'Chào ' + p.name + ', bạn đã là Cộng tác viên của Thực Dưỡng Lành 🌿\n\nTrang riêng của bạn (đừng gửi cho khách):\n' + ptView(p) +
+        '\n\nCách dùng:\n1. Mở trang trên, bấm Gửi qua Zalo.\n2. Chọn người nhận, tin mẫu kèm link đã soạn sẵn.\n3. Mở lại trang để xem đơn và hoa hồng.' +
+        '\n\n' + (p.vcode ? 'Khách mới đặt qua link của bạn được giảm ' + p.vpct + '% đơn đầu' + (p.vterm ? ' (' + p.vterm.replace(' ₫', 'đ').replace(/^cho /, '') + ')' : '') + '. ' : '') + 'Bạn nhận ' + p.rate + '% tiền hàng' + (p.skip ? ' (trừ ' + p.skip + ')' : '') + ' cho mọi đơn của khách trong ' + D.j.cfg.months + ' tháng, chuyển khoản hằng tháng.' +
+        '\n\nBạn ghim tin này để lần sau mở lại nhé. Khi giới thiệu, bạn chỉ nói đúng công dụng trên bao bì, không dùng các từ "chữa", "điều trị", "khỏi bệnh". Sản phẩm không phải là thuốc, không có tác dụng thay thế thuốc chữa bệnh.';
       return 'Chào ' + p.name + ', đây là link giới thiệu riêng của bạn với Thực Dưỡng Lành: https://thucduonglanh.vn/?ref=' + p.code + (p.vcode ? '\nMã giảm giá cho khách mới của bạn: ' + p.vcode + ' (khách nhập ở trang thanh toán, hoặc dùng link https://thucduonglanh.vn/?uudai=' + p.vcode + '&ref=' + p.code + ')' + (p.vterm ? '\nMã dùng ' + p.vterm + ', mỗi khách 1 lần.' : '') : '') +
         '\nKhách mới đặt qua link / mã này: bạn nhận ' + p.rate + '% tiền hàng' + (p.skip ? ' (trừ ' + p.skip + ')' : '') + ' cho mọi đơn của khách trong ' + D.j.cfg.months + ' tháng. Hoa hồng tính khi đơn đã giao và qua 7 ngày đổi trả, đối soát cuối tháng.' + (p.viewKey ? '\nXem khách, đơn và hoa hồng của bạn bất cứ lúc nào (link riêng, đừng gửi người khác): ' + ptView(p) : '') +
         '\nLưu ý khi đăng bài: chỉ nói đúng công dụng trên bao bì / hồ sơ công bố, không dùng các từ "chữa", "điều trị", "khỏi bệnh", và ghi rõ "sản phẩm không phải là thuốc, không có tác dụng thay thế thuốc chữa bệnh".';

@@ -2114,14 +2114,14 @@ def page_ctv_join():
     chans = ["Facebook", "Zalo", "TikTok", "Người quen, bạn bè", "Nhóm cộng đồng", "Cửa hàng / phòng tập / spa"]
     chips = "".join(f'<label class="cn-chip"><input type="checkbox" name="channel" value="{esc(c)}"><span>{esc(c)}</span></label>' for c in chans)
     rules = [
-        "Ai cũng đăng ký được, kể cả chưa từng mua sản phẩm. Nhân viên " + BRAND + " sẽ gọi hoặc nhắn Zalo làm quen trong 1–2 ngày làm việc. Khi được duyệt, bạn nhận link giới thiệu riêng" + (f", mã giảm {fp}% cho khách mới của bạn" if fp else "") + " và trang riêng để tự xem khách, đơn hàng, hoa hồng.",
-        "Khách mới (số điện thoại chưa từng mua tại " + BRAND + ") đặt hàng qua link hoặc mã của bạn thì thuộc về bạn. Khách bấm link rồi đặt trong 30 ngày vẫn được tính.",
+        "Ai cũng đăng ký được, kể cả chưa từng mua sản phẩm. Nhân viên " + BRAND + " sẽ gọi hoặc nhắn Zalo làm quen trong 1–2 ngày làm việc. Khi được duyệt, bạn nhận link giới thiệu riêng" + (f", mã giảm {fp}% cho khách mới của bạn" if fp else "") + " và trang riêng để gửi link qua Zalo, tự xem đơn hàng, hoa hồng.",
+        "Khách mới đặt hàng qua link hoặc mã của bạn thì thuộc về bạn. Khách mới là người có số điện thoại chưa có tại " + BRAND + " trước khi mở link của bạn: chưa từng mua, chưa từng hỏi mua, chưa từng để lại số. Khách bấm link rồi đặt trong 30 ngày vẫn được tính.",
         f"Hoa hồng {rate}% trên tiền hàng khách trả (sau khi trừ mã giảm giá, không gồm phí ship) cho mọi đơn của khách đó trong {months} tháng, kể cả đơn khách đặt lại qua điện thoại, Zalo.",
         *([f"Mã giảm {fp}% dùng 1 lần cho đơn đầu tiên của khách mới" + (f", đơn có tiền hàng từ {cmin_t}" if cmin else "") + (". Mã không giảm cho Xì Dầu 2S (chai lẻ, combo chai); món khác trong đơn và set quà vẫn được giảm" if code_xd else "") + ". Đơn chưa đủ điều kiện dùng mã vẫn được tính cho bạn."] if fp and (cmin or code_xd) else []),
         *(["Xì Dầu 2S (chai lẻ, combo chai) không tính hoa hồng. Đơn có cả xì dầu và món khác thì món khác vẫn tính đủ. Set quà có xì dầu bên trong vẫn tính hoa hồng."] if no_xd else []),
         "Hoa hồng đủ điều kiện khi đơn đã giao và qua 7 ngày đổi trả. Đơn huỷ, hoàn không tính. " + BRAND + " đối soát và chuyển khoản hằng tháng.",
         "Lần chuyển từ 2.000.000đ trở lên được khấu trừ 10% thuế thu nhập cá nhân theo quy định; khi đó nhân viên sẽ xin số CCCD của bạn.",
-        "Không tính: tự mua cho chính mình hoặc người cùng địa chỉ nhận hàng, khách đã từng mua, đơn tạo ảo.",
+        "Không tính: tự mua cho chính mình hoặc người cùng địa chỉ nhận hàng, khách đã có tại " + BRAND + " từ trước, đơn tạo ảo. Đơn nào không được tính, trang riêng của bạn ghi rõ lý do.",
         "Chương trình chỉ trả cho khách bạn giới thiệu trực tiếp, không tính nhiều tầng, không cần đóng phí, không bắt buộc mua hàng.",
         "Khi giới thiệu, bạn chỉ nói đúng công dụng ghi trên bao bì, không dùng các từ “chữa”, “điều trị”, “khỏi bệnh”, và ghi rõ: sản phẩm không phải là thuốc, không có tác dụng thay thế thuốc chữa bệnh. Không chạy quảng cáo bằng tên thương hiệu " + BRAND + ", không giả làm trang chính thức.",
         BRAND + " có thể tạm dừng tài khoản nếu bạn vi phạm các điều trên. Hoa hồng của đơn hợp lệ trước đó vẫn được trả. " + BRAND + " có thể điều chỉnh chương trình và sẽ báo trước qua Zalo; đơn đã ghi giữ mức cũ.",
@@ -2134,19 +2134,21 @@ def page_ctv_join():
   {'<p class="cj-note"><b>Riêng Xì Dầu 2S không ' + ("áp dụng mã giảm, không " if code_xd else "") + 'tính hoa hồng.</b> <span>Món khác và set quà đều được tính.</span></p>' if no_xd else ""}
   <ol class="rf-steps">
     <li><span>1</span><b>Đăng ký</b>Điền form bên dưới, mất 1 phút.</li>
-    <li><span>2</span><b>Làm quen & nhận link</b>Nhân viên gọi hoặc nhắn Zalo cho bạn trong 1–2 ngày, gửi link và mã giảm giá riêng.</li>
-    <li><span>3</span><b>Giới thiệu & nhận tiền</b>Khách mua qua bạn, bạn tự xem hoa hồng trên trang riêng, nhận chuyển khoản hằng tháng.</li>
+    <li><span>2</span><b>Làm quen & nhận link</b>Nhân viên gọi hoặc nhắn Zalo cho bạn trong 1–2 ngày, gửi bạn trang riêng.</li>
+    <li><span>3</span><b>Giới thiệu & nhận tiền</b>Bấm một nút để gửi link qua Zalo. Khách mua, bạn xem đơn và hoa hồng ngay trên trang đó, nhận chuyển khoản hằng tháng.</li>
   </ol>
   <div class="plg-card rf-card" id="ctvJoin">
     <form class="plg-form" data-cj-form novalidate>
       <h2>Đăng ký làm Cộng tác viên</h2>
       <label class="plg-f"><span>Họ và tên *</span><input name="name" maxlength="80" autocomplete="name" required placeholder="Ví dụ: Nguyễn Thu Hà"></label>
       <label class="plg-f"><span>Số điện thoại có Zalo *</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="Ví dụ: 0912 345 678"></label>
+      <details class="cj-more"><summary>Thêm thông tin (không bắt buộc)</summary>
       <label class="plg-f"><span>Bạn ở tỉnh / thành nào?</span><input name="area" maxlength="80" placeholder="Ví dụ: Hà Nội"></label>
       <fieldset class="cn-chips cj-chips"><legend>Bạn sẽ giới thiệu qua đâu? <small>(chọn nhiều được)</small></legend>{chips}</fieldset>
-      <label class="plg-f"><span>Email (không bắt buộc)</span><input name="email" type="email" maxlength="120" autocomplete="email"></label>
-      <label class="plg-f"><span>Tài khoản nhận hoa hồng (không bắt buộc, bổ sung sau cũng được)</span><input name="bank" maxlength="200" placeholder="Ngân hàng · số tài khoản · tên chủ tài khoản"></label>
+      <label class="plg-f"><span>Email</span><input name="email" type="email" maxlength="120" autocomplete="email"></label>
+      <label class="plg-f"><span>Tài khoản nhận hoa hồng (bổ sung sau cũng được)</span><input name="bank" maxlength="200" placeholder="Ngân hàng · số tài khoản · tên chủ tài khoản"></label>
       <label class="plg-f"><span>Bạn muốn nhắn gì thêm?</span><textarea name="note" rows="2" maxlength="500" placeholder="Ví dụ: mình bán hàng online, có nhóm mẹ bỉm 2.000 người…"></textarea></label>
+      </details>
       <input type="text" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
       <label class="cj-agree"><input type="checkbox" name="agree" required> <span>Tôi đã đọc và đồng ý <a href="#the-le">thể lệ chương trình</a>, đồng ý để {BRAND} dùng thông tin trên để liên hệ và trả hoa hồng (xem <a href="/chinh-sach-bao-mat/">chính sách bảo mật</a>).</span></label>
       <button class="btn btn-lg plg-submit" type="submit" data-cta="ctv_apply">🤝 Gửi đăng ký</button>
@@ -2507,8 +2509,8 @@ def page_ctv():
   <h1 class="plg-h" data-ctv-h>Trang của Cộng tác viên</h1>
   <div class="plg-card ctv-card" id="ctvPage"><p class="muted" data-ctv-msg>Đang tải…</p><div data-ctv-out hidden></div></div>
   <details class="rf-rules"><summary>Cách tính hoa hồng</summary><ol>
-    <li>Khách <b>mới</b> (số điện thoại chưa từng mua) đặt hàng qua link hoặc mã giảm giá của bạn thì thuộc về bạn.</li>
-    <li>Mọi đơn của khách đó trong thời hạn (xem ở trên) đều được tính hoa hồng trên tiền hàng khách trả, không gồm phí ship và món ghi “trừ” ở trên (nếu có). Đơn khách đặt qua điện thoại, Zalo cũng được tính.</li>
+    <li>Khách <b>mới</b> đặt hàng qua link hoặc mã của bạn thì thuộc về bạn. Khách mới là người có số điện thoại chưa có tại {BRAND} trước khi mở link của bạn: chưa từng mua, chưa từng hỏi mua, chưa từng để lại số.</li>
+    <li>Mọi đơn của khách đó trong thời hạn (xem ở mục Xem thêm) đều được tính hoa hồng trên tiền hàng khách trả, không gồm phí ship và món ghi “trừ” (nếu có). Đơn khách đặt qua điện thoại, Zalo cũng được tính.</li>
     <li>Hoa hồng đủ điều kiện trả khi đơn <b>đã giao</b> và qua <b>7 ngày</b> đổi trả. Đơn huỷ hoặc hoàn không tính.</li>
     <li>{BRAND} chuyển khoản theo kỳ đối soát. Lần trả từ 2.000.000đ trở lên được khấu trừ 10% thuế thu nhập cá nhân theo quy định.</li>
     <li>Chỉ tính khách bạn giới thiệu trực tiếp, không tính nhiều tầng.</li>
