@@ -138,6 +138,7 @@ collections:
         hint: "Chỉ ghi điều có giấy tờ thật, ví dụ: Kiểm nghiệm NIFC, GMP – ISO 22000:2018. Huy hiệu có chữ “kiểm nghiệm” bấm vào sẽ tới mục Tiêu chuẩn & kiểm nghiệm."
         field: { label: "Huy hiệu", name: badge, i18n: true, widget: string }
       - { label: "Ảnh phiếu kiểm nghiệm", name: test_cert_img, widget: image, required: false, hint: "Có ảnh thì bấm huy hiệu Kiểm nghiệm sẽ mở ảnh này." }
+      - { label: "Ảnh ô chọn món (trang Cộng tác viên)", name: pick_img, widget: image, required: false, hint: "Ảnh chụp rõ hộp sản phẩm. Chỉ cần khi ảnh đầu tiên là ảnh vùng trồng, nhà máy, người. Để trống = dùng ảnh đầu tiên." }
       - label: "Ảnh nhãn thật trên bao bì"
         name: label_imgs
         widget: list
