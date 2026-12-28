@@ -4481,6 +4481,98 @@
       '<p class="dsrc-act ' + lv + '">' + act + '</p>' +
       '<p class="bar-legend">Đã trừ hoàn / huỷ, chưa gồm sàn. Mỗi đơn xếp vào 1 nguồn theo thứ tự: CTV → khách cũ giới thiệu → Kho chung → khách cũ mua lại → sale tự tìm → web tự đặt → quảng cáo.</p></div>';
   }
+  /* ---------- 📊 So các kênh (28/12/2026, anh Sơn): mọi kênh trong 1 bảng, mỗi dòng: khách mới · đơn · doanh số · chi phí · % chi phí. Đầu thẻ Tổng quan → 📈 Kinh doanh.
+   * Nguồn đơn = orderSrc của khung 🧭, thêm 3 việc: đơn đại lý ra dòng riêng · khách mới / đơn web xét lại bằng chứng (orderChan, cùng cách với Marketing → Kết quả) ·
+   * không có bằng chứng thì vào "Chưa rõ nguồn", không tính cho quảng cáo. Mỗi đơn, mỗi khoản chi phí chỉ nằm ở 1 dòng; tổng doanh số = khung 🧭 + sàn.
+   * % chi phí = chi phí ÷ giá trị hàng trước giảm (doanh số + phần giảm giá tính là chi phí), để tiền mặt bỏ ra và tiền giảm giá so được với nhau. */
+  var KSO = {
+    ads: ['📣', 'Quảng cáo', 'khách mới có dấu quảng cáo'], ref: ['🎁', 'Khách giới thiệu', 'bạn bè của khách cũ'], ctv: ['🤝', 'Cộng tác viên', 'qua link, mã CTV'], dly: ['🏪', 'Đại lý', 'nhập hàng về bán'],
+    old: ['🔁', 'Khách cũ mua lại', 'từ đơn thứ 2'], pool: ['🧺', 'Kho chung', 'số cũ sale sau chốt'], self: ['🙋', 'Sale tự tìm', 'sale tự thêm khách'], web: ['🌐', 'Web tự đặt', 'khách tự vào web'], unk: ['❔', 'Chưa rõ nguồn', 'khách mới, đơn không ghi từ đâu'], san: ['🛒', 'Sàn', 'Shopee, TikTok Shop…']
+  };
+  var KSO_ASK = ['ads', 'ref', 'ctv', 'dly']; // kênh anh Sơn theo dõi: kỳ không có đơn vẫn nêu tên
+  function ksoSrc(o) {
+    if (o.seller === 'Kênh đại lý') return 'dly';
+    var k = orderSrc(o); if (k !== 'ads' && k !== 'web') return k;
+    var c = orderChan(o, false); if (c && c !== 'Website') return 'ads';
+    if (k === 'web' || c === 'Website') return 'web';
+    return leadsOf(o.phone).some(function (l) { return (l.refPhone || l.refName) && (l.time || 0) <= o.time; }) ? 'ref' : 'unk'; // khách được giới thiệu tách nhiều đơn cùng lúc: chỉ 1 đơn mang mã giới thiệu
+  }
+  /** sp = {kênh quảng cáo: tiền} (null = đang tải) · san = các dòng số sàn (null = đang tải), off như sanSum. */
+  function ksoCalc(R, sp, san, off) {
+    var by = {}, seen = {}, cam = 0, other = 0; Object.keys(KSO).forEach(function (k) { by[k] = { k: k, n: 0, nw: 0, rev: 0, off: 0, comm: 0, miss: 0, who: {}, cost: null, parts: [] }; });
+    S.d.orders.filter(function (o) { return o.time >= R[0] && o.time < R[1] && !isVoid(o.status); }).sort(function (a, b) { return a.time - b.time; }).forEach(function (o) {
+      var k = ksoSrc(o), x = by[k], t = o.total || 0, ph = normPhone(o.phone), cu = cust(ph), d = o.discount || 0;
+      x.n++; x.rev += t;
+      if (ph && !seen[ph] && !(cu && cu.first && dayStart(cu.first) < dayStart(o.time))) { seen[ph] = 1; x.nw++; } // khách mua lần đầu, như bizStats
+      if (/^CAMON/.test(o.voucher || '')) cam += d; else if (k === 'ref' || k === 'ctv') x.off += d; else if (k !== 'dly') other += d;
+      if (k === 'ctv') x.comm += Math.max(0, Math.round((t - (o.shipping || 0) - (o.pOff || 0)) * (o.pRate || 0) / 100)); // như refDash
+      if (k === 'dly') { var m = String(o.note || '').match(/giá lẻ ([\d.]+)/); if (m) x.off += Math.max(0, (Number(m[1].replace(/\./g, '')) || 0) - (t - (o.shipping || 0))); else x.miss++; }
+      if (k === 'unk') { var w = o.seller || 'Chưa giao ai'; x.who[w] = (x.who[w] || 0) + 1; }
+    });
+    var set = function (x, parts) { x.parts = parts.filter(function (p) { return p[1]; }); x.cost = parts.reduce(function (a, p) { return a + p[1]; }, 0); };
+    var A = by.ads, F = by.ref, C = by.ctv, D = by.dly, N = by.san, isSan = function (k) { return !!chInfo(k).san; };
+    if (!sp) A.wait = 1; else { var ks = Object.keys(sp).filter(function (k) { return sp[k] && !isSan(k) && !chInfo(k).ret; }); if (ks.length) set(A, ks.sort(function (a, b) { return sp[b] - sp[a]; }).map(function (k) { return [chInfo(k).icon + ' ' + k, sp[k]]; })); }
+    rbData(); var pays = S._rb && S._rb.pays;
+    if (!pays) F.wait = S._rbBusy || S._rbAt !== S.loadedAt ? 1 : 0;
+    if (pays || !F.wait) set(F, [['Giảm giá cho bạn bè', F.off], ['Voucher cảm ơn đã dùng', cam], ['Thưởng sale (khách giới thiệu, khách tự tìm)', (pays || []).reduce(function (a, p) { return p.at >= R[0] && p.at < R[1] ? a + p.amount : a; }, 0)]]);
+    F.noBon = !pays; if (!F.n && !F.cost) F.cost = null;
+    if (C.n) set(C, [['Hoa hồng CTV', C.comm], ['Giảm giá cho khách của CTV', C.off]]);
+    if (D.n > D.miss) set(D, [['Chiết khấu cho đại lý (so với giá lẻ)', D.off]]);
+    if (!san) N.wait = 1; else {
+      var s = sanSum(san, off), ad = 0; N.n = s.n; N.rev = s.g; N.shop = s.shop; if (sp) Object.keys(sp).forEach(function (k) { if (isSan(k)) ad += sp[k]; });
+      N.est = s.n > s.nn; var fee = s.gn ? Math.max(0, Math.round((s.gn - s.nv) * s.g / s.gn)) : 0; if (s.nn || ad) set(N, [['Phí sàn, voucher shop' + (N.est ? ' (ước tính)' : ''), fee], ['Quảng cáo trên sàn', ad]]); N.noAd = !ad;
+    }
+    var T = { n: 0, nw: 0, rev: 0, cost: 0, base: 0 };
+    Object.keys(by).forEach(function (k) { var x = by[k]; x.base = x.rev + (k === 'ref' || k === 'ctv' || k === 'dly' ? x.off : 0); x.pct = x.cost === null || x.wait ? null : x.base ? x.cost * 100 / x.base : x.cost ? Infinity : null; T.n += x.n; T.nw += x.nw; T.rev += x.rev; T.cost += x.cost || 0; T.base += x.base; });
+    T.pct = T.base ? T.cost * 100 / T.base : null;
+    return { by: by, T: T, other: other, wait: Object.keys(by).some(function (k) { return by[k].wait; }) };
+  }
+  function ksoPct(p) { return p === null ? '–' : p === Infinity ? 'chưa ra đơn' : (p > 0 && p < 10 ? oneDec(p) : Math.round(p)) + '%'; }
+  function ksoLv(p) { var A = dashAds(); return p === null ? '' : p < A[0] ? 'ok' : p <= A[1] ? 'mid' : 'bad'; }
+  function ksoMore(x, y) { // bấm 1 dòng: chi phí gồm gì, 1 khách mới tốn bao nhiêu, kỳ trước ra sao
+    var L = x.parts.map(function (p) { return [esc(p[0]), money(p[1])]; }), k = x.k, note = '';
+    if (x.nw && x.cost && k !== 'dly') L.push(['Chi phí cho 1 khách mới', '<b>' + money(Math.round(x.cost / x.nw)) + '</b>']);
+    if (k === 'dly' && x.off) L.unshift(['Hàng tính theo giá lẻ', money(x.base)]);
+    if (k === 'san') Object.keys(x.shop || {}).forEach(function (s) { if (x.shop[s].n) L.push([sanIcon(s) + ' ' + esc(s), moneyShort(x.shop[s].g) + ' · ' + x.shop[s].n + ' đơn']); });
+    if (k === 'unk') Object.keys(x.who).sort(function (a, b) { return x.who[b] - x.who[a]; }).slice(0, 4).forEach(function (w) { L.push(['👤 ' + esc(w), x.who[w] + ' đơn']); });
+    if (y && CMP_LABEL && (y.rev || y.cost)) L.push([esc(CMP_LABEL.charAt(0).toUpperCase() + CMP_LABEL.slice(1)), moneyShort(y.rev) + (y.pct !== null ? ' · chi phí ' + ksoPct(y.pct) : '')]);
+    if (k === 'ads') note = 'Chỉ tính đơn đầu của khách mới. Lần sau khách mua lại thì vào dòng 🔁 Khách cũ mua lại.';
+    if (k === 'ref' && x.noBon) note = 'Chưa tải được thưởng sale nên chi phí còn thiếu khoản này.';
+    else if (k === 'ref' && !x.cost) note = 'Kỳ này chưa phát sinh giảm giá, voucher hay thưởng sale.';
+    if (k === 'old') note = 'CRM chưa ghi chi phí riêng cho khách cũ. Lương, hoa hồng sale xem ở 💵 Lãi lỗ.';
+    if (k === 'pool') note = 'Tiền tìm số này đã trả từ trước, nằm ở kênh tìm ra khách lúc đó.';
+    if (k === 'self') note = 'Thưởng sale tự tìm khách đang gộp ở dòng 🎁 Khách giới thiệu.';
+    if (k === 'web') note = 'Khách tự vào web, không thấy dấu quảng cáo nào.';
+    if (k === 'unk') note = 'Có thể một phần đến từ quảng cáo. Sale ghi đúng nguồn khi lên đơn thì dòng này nhỏ dần.';
+    if (k === 'dly') note = (x.miss ? x.miss + ' đơn chưa ghi giá lẻ nên chưa tính được chiết khấu. ' : '') + 'Chưa gồm thưởng sale tìm ra đại lý.';
+    if (k === 'san') note = 'Sàn không cho số điện thoại nên không đếm được khách mới.' + (x.noAd ? ' Chưa nhập tiền quảng cáo trên sàn.' : '');
+    return (L.length ? '<div class="kso-l">' + L.map(function (l) { return '<div><span>' + l[0] + '</span><span>' + l[1] + '</span></div>'; }).join('') + '</div>' : '') + (note ? '<p>' + note + '</p>' : '');
+  }
+  function ksoBox(M, sj, R, P) {
+    var a = ksoCalc(R, M ? M.ch : null, sj ? sj.days : null, 2), b = P[1] > P[0] ? ksoCalc(P, M ? M.chp : null, sj ? sj.prev : null, 1) : null, err = { ads: MK.err, san: SN.err };
+    var all = Object.keys(KSO).map(function (k) { return a.by[k]; }), L = all.filter(function (x) { return x.n || x.cost; }).sort(function (x, y) { return (x.k === 'unk') - (y.k === 'unk') || y.rev - x.rev; });
+    if (!L.length) return '';
+    var mx = Math.max.apply(null, L.map(function (x) { return x.rev; })) || 1, nm = function (k) { return KSO[k][0] + ' ' + KSO[k][1]; };
+    // câu đầu khung: kênh tốn nhất, kênh đỡ tốn nhất (kênh có chi phí và từ 3 đơn; quảng cáo có chi mà chưa ra đơn cũng tính)
+    var rk = L.filter(function (x) { return x.pct !== null && (x.n >= 3 || x.pct === Infinity); }).sort(function (x, y) { return y.pct - x.pct; }), hi = rk[0], lo = rk[rk.length - 1], say = '';
+    if (err.ads || err.san) say = '⚠️ Chưa tải được chi phí ' + (err.ads ? 'quảng cáo' : 'sàn') + ', bấm <b>↻ Cập nhật số</b> ở trên.'; else if (a.wait) say = '⏳ Đang tải chi phí…';
+    else if (rk.length > 1) say = '<b>' + nm(hi.k) + '</b> đang tốn nhất, ' + (hi.pct === Infinity ? 'đã chi ' + moneyShort(hi.cost) + ' mà chưa ra đơn' : 'chi phí bằng <b>' + ksoPct(hi.pct) + '</b> doanh số của kênh') + '. <b>' + nm(lo.k) + '</b> đỡ tốn nhất, <b>' + ksoPct(lo.pct) + '</b>.';
+    var row = function (x) {
+      var c = err[x.k] ? 'chưa tải được' : x.wait ? '⏳' : x.cost === null ? 'chưa ghi' : moneyShort(x.cost), p = ksoPct(x.pct), k = 'kso_' + x.k, body = ksoMore(x, b && b.by[x.k]);
+      return '<details class="kso-r" data-dk="' + k + '"' + (S.f.g.open[k] ? ' open' : '') + '><summary><span class="kso-n"><i class="kso-ic">' + KSO[x.k][0] + '</i><span><b>' + KSO[x.k][1] + '</b><small>' + KSO[x.k][2] + '</small></span></span>' +
+        '<span class="kso-c">' + (x.nw || '–') + '</span><span class="kso-c">' + x.n + '</span><span class="kso-v"><b>' + moneyShort(x.rev) + '</b></span><span class="kso-c' + (x.cost === null ? ' mut' : '') + '">' + c + '</span>' +
+        '<span class="kso-p"><em class="' + ksoLv(x.pct) + '">' + p + '</em></span><span class="kso-s">' + (x.nw ? x.nw + ' khách mới · ' : '') + x.n + ' đơn · ' + (x.cost === null || x.wait ? 'chi phí ' + c : 'tốn ' + c) + '</span>' +
+        '<span class="kso-b"><i style="width:' + (x.rev ? Math.max(1.5, x.rev * 100 / mx).toFixed(1) : 0) + '%"></i></span></summary><div class="kso-d">' + body + '</div></details>';
+    };
+    var idle = KSO_ASK.filter(function (k) { return L.indexOf(a.by[k]) < 0; }), T = a.T;
+    return '<div class="box kso" id="dm-kenh"><h3>📊 So các kênh</h3>' + (say ? '<p class="kso-say">' + say + '</p>' : '') +
+      '<div class="kso-h"><span class="kso-n">Kênh</span><span class="kso-c">Khách mới</span><span class="kso-c">Đơn</span><span class="kso-v">Doanh số</span><span class="kso-c">Chi phí</span><span class="kso-p">% chi phí</span></div>' + L.map(row).join('') +
+      '<div class="kso-t"><span class="kso-n"><b>Tất cả</b></span><span class="kso-c">' + T.nw + '</span><span class="kso-c">' + T.n + '</span><span class="kso-v"><b>' + moneyShort(T.rev) + '</b></span><span class="kso-c">' + (a.wait ? '⏳' : moneyShort(T.cost)) + '</span><span class="kso-p"><em>' + (a.wait ? '⏳' : ksoPct(T.pct)) + '</em></span><span class="kso-s">' + T.nw + ' khách mới · ' + T.n + ' đơn' + (a.wait ? '' : ' · tốn ' + moneyShort(T.cost)) + '</span></div>' +
+      (idle.length ? '<p class="kso-idle">Chưa có đơn trong kỳ: ' + idle.map(nm).join(', ') + '.</p>' : '') +
+      '<details class="kso-how" data-dk="kso_how"' + (S.f.g.open.kso_how ? ' open' : '') + '><summary>Cách tính</summary><ul><li>Mỗi đơn chỉ nằm ở 1 dòng, đã trừ đơn huỷ / hoàn.</li><li><b>Chi phí</b> là tiền bỏ ra cho riêng kênh đó: tiền quảng cáo, hoa hồng, thưởng, giảm giá, phí sàn. Chưa gồm giá vốn, phí ship, lương và hoa hồng bán hàng của sale.</li>' +
+      '<li><b>% chi phí</b> = chi phí ÷ giá trị hàng trước khi giảm giá. 🟢 dưới ' + dashAds()[0] + '%, 🔴 trên ' + dashAds()[1] + '%.</li><li><b>Chưa ghi</b> nghĩa là CRM chưa có số chi phí, không phải bằng 0.</li>' +
+      (a.other ? '<li>Mã giảm giá dùng ở các kênh khác: ' + money(a.other) + ', chưa tính vào bảng.</li>' : '') + '<li>Khung 🧭 Doanh số theo nguồn khách bên dưới gộp cả khách mới chưa rõ nguồn vào Quảng cáo, nên dòng Quảng cáo ở đó lớn hơn ở đây.</li></ul></details></div>';
+  }
   /** Khách tự tạo của 1 sale trong tháng (không tốn quảng cáo): khách hỏi sale tự thêm (kênh không phải quảng cáo) + khách do khách cũ của sale giới thiệu. */
   function selfMade(name, month) {
     var R = monthRange(month), a = 0, b = 0;
@@ -7321,10 +7413,11 @@
     X.web = dashMore('web', '🌐 Website', WB.line, '<p class="small muted">Lượt vào web, tỷ lệ ra đơn, khách mới / cũ đặt web nằm ở tab Marketing.</p><p><a class="btn" href="#marketing" data-gomk="ct" data-gomko="web">🌐 Xem website ở Marketing</a></p>');
     if (!brOn('marketing')) { delete X.mkt; X.web = dashMore('web', '🌐 Website: bao nhiêu người vào, bao nhiêu khách để lại số?', WB.line, WB.h); } // 24/12/2026: công ty không có tab Marketing thì xem số web ngay ở đây // 🏢 công ty tắt Marketing / Sàn (brands/<key>.json): Tổng quan không nhắc
     if (!brOn('san')) delete X.san;
+    if (dt === 'sales' && brOn('marketing')) X.kenh = ksoBox(M, sj, R, P); // 📊 So các kênh (28/12/2026): không có tab Marketing thì không có chi phí để so
     // 4 nhóm thu gọn: mở nhóm → thấy các mục kèm dòng số tóm tắt → bấm mục mới ra chi tiết
     var GR = [
       ['money', '💵', 'Tiền & lãi lỗ', 'Công ty đang lãi hay lỗ, tiền trong tài khoản còn bao nhiêu, chi phí nào lớn.', ['daily', 'fin', 'pnl', 'cost', 'rpm'], dashDaily.line && DL ? dashDaily.line : ''],
-      ['sales', '📈', 'Kinh doanh theo kỳ', 'Doanh số kỳ đang chọn: vì sao tăng / giảm, đến từ đâu, sản phẩm nào bán tốt, quảng cáo có đáng tiền không. Đổi kỳ ở hàng nút trên cùng.', ['why', 'day', 'from', 'biz', 'prod', 'mkt', 'san', 'dly', 'ref', 'web'], drv.worst ? 'Cần sửa nhất: ' + drv.worst.l.replace(/^\S+\s/, '').toLowerCase() : ''],
+      ['sales', '📈', 'Kinh doanh theo kỳ', 'Doanh số kỳ đang chọn: vì sao tăng / giảm, đến từ đâu, sản phẩm nào bán tốt, quảng cáo có đáng tiền không. Đổi kỳ ở hàng nút trên cùng.', ['kenh', 'why', 'day', 'from', 'biz', 'prod', 'mkt', 'san', 'dly', 'ref', 'web'], drv.worst ? 'Cần sửa nhất: ' + drv.worst.l.replace(/^\S+\s/, '').toLowerCase() : ''],
       ['staff', '👥', 'Nhân sự', 'Ai đang bán tốt, ai cần kèm thêm, mỗi người có đáng đồng lương. Bấm tên để xem chi tiết từng người.', ['cmp', 'nsv', 'kpi', 'camp'], '']
     ];
     GR.forEach(function (gp) {
