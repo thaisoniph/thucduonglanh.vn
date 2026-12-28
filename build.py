@@ -85,7 +85,7 @@ def lp(path, lang=None):
 
 TRANSLATABLE_SKIP = {"price", "regular_price", "web_discount", "images", "image", "category", "sku", "order", "published", "featured", "home",
                      "upsell", "needs", "slug", "free_ship", "days", "product", "qty", "variant", "url", "file", "roadmap_link",
-                     "servings", "rating", "img", "video", "style", "icon", "test_cert_img", "label_imgs", "youtube"}
+                     "servings", "rating", "img", "video", "style", "icon", "test_cert_img", "label_imgs", "pick_img", "youtube"}
 
 
 def overlay(base, tr):
@@ -4113,6 +4113,8 @@ def main():
             "needs": [x for x in (p.get("needs") or []) if x], "parts": [x["p"]["slug"] for x in p.get("parts") or []],
             "chips": card_chips(p), "pitch": p.get("pitch") or "",
         }
+        if p.get("pick_img"):
+            jp["pick_img"] = pimg(p["pick_img"], True)  # ảnh rõ món cho ô chọn món của trang CTV, khi ảnh đầu là ảnh bối cảnh
         if not IS_VI:
             jp.update(name_vi=p["name_vi"], unit_vi=p.get("unit_vi") or "", hide=p["slug"] not in shown)
         js_products.append(jp)
