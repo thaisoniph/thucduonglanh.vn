@@ -98,6 +98,8 @@ export async function partnerFill(x) {
 }
 
 /** Gọi trong saveOrder sau khi lưu đơn (đơn web): ghi khách giới thiệu / CTV. isNew = khách chưa có đơn nào trước đơn này. Trả thông tin để báo Telegram + ghi chú. */
+/** Nhật ký "đơn đặt qua CTV nhưng không tính". Tên việc khác 'CTV không tính' để không cộng vào cảnh báo ⚠️ ở thẻ CTV (pList). */
+const skipLog = (x, what, phone, pc, id) => run(x.db, 'INSERT INTO logs (time, by_name, what, ref, name, result, note) VALUES (?, ?, ?, ?, ?, ?, ?)', Date.now(), 'Tự động', what, phone, pc, '', String(id || ''));
 export async function orderAttrib(x, { id, phone, ref, refAt, voucher, isNew }) {
   const out = {}; let v = null, pc = '';
   if (voucher) v = await first(x.db, 'SELECT ref_phone, partner FROM vouchers WHERE code = ?', String(voucher));
@@ -108,7 +110,13 @@ export async function orderAttrib(x, { id, phone, ref, refAt, voucher, isNew }) 
   }
   if (ref) { const p = await first(x.db, 'SELECT code FROM partners WHERE code = ? AND active = 1', refCode(ref)); if (p) pc = p.code; }
   if (!pc && v && v.partner) pc = v.partner;
-  if (pc && await first(x.db, 'SELECT code FROM partners WHERE code = ? AND phone = ?', pc, phone)) pc = ''; // CTV tự mua bằng số của mình: không tính hoa hồng
+  let why = ''; // 28/12/2026: đơn đặt qua CTV mà không được tính → ghi nhật ký để trang /ctv/ báo lý do (ctvMe skips)
+  if (pc && await first(x.db, 'SELECT code FROM partners WHERE code = ? AND phone = ?', pc, phone)) { why = 'CTV tự mua'; await skipLog(x, why, phone, pc, id); pc = ''; } // CTV tự mua bằng số của mình: không tính hoa hồng
+  if (pc && !isNew) { // khách đã từng mua: của chính CTV này thì partnerFill tự tính trong thời hạn, còn lại không tính
+    const c0 = await first(x.db, 'SELECT partner, partner_at FROM customers WHERE phone = ?', phone), mine = !!c0 && c0.partner === pc;
+    why = !mine ? 'CTV khách cũ' : Number(c0.partner_at) + Math.round((await partnerCfg(x)).months * 30.44 * DAY) < Date.now() ? 'CTV hết hạn' : '';
+    if (why) await skipLog(x, why, phone, pc, id);
+  }
   if (pc && isNew) { // 11/11/2026 (anh Sơn): CTV chỉ được hoa hồng khi số CHƯA có trong CRM trước lúc khách bấm link CTV (khách hỏi mọi kênh / mọi thời gian, đơn cũ, form, file quảng cáo) – trước đây chỉ chặn khách hỏi có sale trong 90 ngày
     const now = Date.now(), at0 = Number(refAt) > now - 31 * DAY && Number(refAt) <= now ? Number(refAt) : now - DAY; // không có lúc bấm link (khách gõ mã) → tính mọi thứ có từ 1 ngày trước
     const sn = await crmSeen(x.db, phone, at0);
@@ -479,11 +487,31 @@ async function pSave(x, u, d, log, staffNames) {
   await log(x, u, old ? 'Sửa CTV' : 'Thêm CTV', code, name, rate + '%' + (vcode ? ' · mã ' + vcode : '') + (skip ? ' · trừ ' + skipName(skip) : '') + (row[9] ? '' : ' · tạm dừng'), '');
   return pList(x);
 }
+/** Dòng hàng của đơn → [[tên, gói, số lượng]] cho trang CTV (không giá). "Trà … (Combo 3 hộp) x1 = 435.000 ₫" → ['Trà …', 'Combo 3 hộp', 1]. Hàng tặng 🎁 bỏ qua. */
+function itemList(t) {
+  return String(t || '').split('\n').filter(l => l.trim() && !/^🎁/.test(l)).slice(0, 12).map(l => {
+    const m = l.match(/^(.*?) x(\d+)(?: = .*)?$/), s = (m ? m[1] : l.split(' = ')[0]).trim(), i = s.indexOf(' (');
+    return [(i > 0 ? s.slice(0, i) : s).slice(0, 80), i > 0 ? s.slice(i + 2).replace(/\)$/, '').split(' (')[0].slice(0, 40) : '', m ? Number(m[2]) : 1];
+  });
+}
+const SKIP_WHY = { 'CTV không tính': 'old', 'CTV khách cũ': 'old', 'CTV tự mua': 'self', 'CTV hết hạn': 'end' };
+/** Đơn khách đặt qua link / mã CTV mà không được tính (nhật ký orderAttrib, 6 tháng gần nhất) → [{who, time, why}]. Chỉ trả loại lý do:
+ *  không trả SĐT, tên sale, ngày hay nơi công ty có số đó. Đơn quản lý đã gắn lại cho CTV (pClaim) thì bỏ khỏi danh sách. */
+async function skipList(x, code) {
+  const rows = await all(x.db, `SELECT l.time, l.what, l.ref AS phone, o.name FROM logs l JOIN orders o ON o.id = l.note AND o.phone = l.ref
+    WHERE l.time >= ? AND l.name = ? AND l.what IN ('CTV không tính', 'CTV khách cũ', 'CTV tự mua', 'CTV hết hạn') AND l.note != '' AND coalesce(o.partner, '') != ? ORDER BY l.time DESC LIMIT 50`, Date.now() - 183 * DAY, code, code);
+  return rows.map(r => ({ who: mask(r.name, r.phone).split(' · ')[0], time: r.time, why: SKIP_WHY[r.what] }));
+}
+/** Khách mở link ?ref=<mã CTV>: trả mã giảm giá của CTV đó để web tự áp dụng (main.js refVoucher) → CTV chỉ cần 1 link. Link sale / CTV không có mã → code ''. */
+export async function refVoucher(x, d) {
+  const c = refCode(d.ref), v = c ? await first(x.db, "SELECT v.code FROM partners p JOIN vouchers v ON v.code = p.vcode AND v.partner = p.code WHERE p.code = ? AND p.active = 1 AND v.active = 1 AND (coalesce(v.exp, '') = '' OR v.exp >= ?)", c, vnDay(Date.now())) : null;
+  return { ok: true, code: v ? v.code : '' };
+}
 async function pOrders(x, code) {
   await partnerFill(x);
   const p = await first(x.db, 'SELECT * FROM partners WHERE code = ?', code); if (!p) return { ok: false, error: 'Không tìm thấy CTV.' };
   const os = await all(x.db, "SELECT id, phone, name, status, total, shipping, items, discount, partner_rate, partner_skip, paid_out, time, ship_at, received_at FROM orders WHERE partner = ? ORDER BY time DESC LIMIT 1000", code);
-  return { ok: true, list: os.map(o => ({ id: o.id, who: mask(o.name, o.phone), phone: o.phone, time: o.time, status: o.status, goods: goodsOf(o), off: skipOff(o), offName: skipName(o.partner_skip), rate: o.partner_rate, comm: isVoid(o.status) ? 0 : comm(o), ready: !isVoid(o.status) && !o.paid_out && ready(o), paid: o.paid_out || 0, void: isVoid(o.status) })) };
+  return { ok: true, list: os.map(o => ({ id: o.id, items: itemList(o.items), at: Number(o.received_at) || Number(o.ship_at) || Number(o.time) || 0, who: mask(o.name, o.phone), phone: o.phone, time: o.time, status: o.status, goods: goodsOf(o), off: skipOff(o), offName: skipName(o.partner_skip), rate: o.partner_rate, comm: isVoid(o.status) ? 0 : comm(o), ready: !isVoid(o.status) && !o.paid_out && ready(o), paid: o.paid_out || 0, void: isVoid(o.status) })) };
 }
 async function pPay(x, u, d, log) {
   const code = String(d.code || ''), ids = (Array.isArray(d.ids) ? d.ids : []).map(String).slice(0, 500);
@@ -575,7 +603,8 @@ export async function ctvMe(x, d) {
     cust: Object.keys(custs).length, n: cnt(live), sales: L.filter(live).reduce((s, o) => s + o.goods, 0),
     ready: sum(o => o.ready), readyN: cnt(o => o.ready), wait: sum(o => live(o) && !o.paid && !o.ready), waitN: cnt(o => live(o) && !o.paid && !o.ready),
     paid: pays.reduce((s, q) => s + (q.net || 0), 0), taxFrom: TAX_FROM, taxPct: TAX_PCT,
-    orders: L.slice(0, 300).map(o => ({ who: o.who.split(' · ')[0], time: o.time, goods: o.goods, off: o.off, offName: o.offName, rate: o.rate, comm: o.comm, st: o.void ? 'void' : o.paid ? 'paid' : o.ready ? 'ready' : 'wait', status: o.status })),
+    noXd: !!(p.skip || (vc && String(vc.skip || '').includes(XD_SLUG))), skips: await skipList(x, p.code), // noXd: web không gợi ý gửi xì dầu (khách không được giảm, CTV không có hoa hồng)
+    orders: L.slice(0, 300).map(o => ({ items: o.items, okAt: o.at + RETURN_DAYS * DAY, who: o.who.split(' · ')[0], time: o.time, goods: o.goods, off: o.off, offName: o.offName, rate: o.rate, comm: o.comm, st: o.void ? 'void' : o.paid ? 'paid' : o.ready ? 'ready' : 'wait', status: o.status })),
     pays: pays.map(q => ({ at: q.at, net: q.net, tax: q.tax, n: q.n }))
   };
 }

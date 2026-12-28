@@ -2418,6 +2418,27 @@ body.ch-on .float-widget,body.ch-on .gd-btn,body.ch-on .bvb,body.ch-on .to-top{o
 .ctv-o{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.ctv-o:last-child{border-bottom:0}
 .ctv-o span{display:flex;flex-direction:column}.ctv-o span:last-child{text-align:right}.ctv-o small{color:var(--muted);font-size:12.5px}
 /* 📝 Đăng ký Cộng tác viên /cong-tac-vien/ (build.py page_ctv_join, main.js initCtvJoin) */
+.cv-send{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.plg-card .cv-send h2,.plg-card .cv-h{font-family:inherit;font-size:18px;font-weight:700;text-align:left;margin:0 0 10px}.plg-card .cv-h{margin:22px 0 10px}.cv-h small{font-size:13.5px;font-weight:400;color:var(--muted)}
+.cv-pick{display:flex;align-items:center;gap:12px;width:100%;padding:8px 14px 8px 8px;border:1px solid var(--line);border-radius:var(--radius-sm);background:#fff;font:inherit;font-weight:700;font-size:16px;color:var(--ink);text-align:left;cursor:pointer}
+.cv-pick span{flex:1}.cv-pick i{font-style:normal;font-weight:600;font-size:14px;color:var(--primary);white-space:nowrap}.cv-pick img,.cv-pick em{width:48px;height:48px;flex:none}
+.cv-send img{object-fit:contain;border-radius:8px;background:#fff}.cv-send em{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:26px;background:var(--primary-light);border-radius:8px}
+.cv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.cv-grid[hidden],[data-cv-rest][hidden]{display:none}
+.cv-grid [data-cv-p]{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 4px;border:2px solid var(--line);border-radius:var(--radius-sm);background:#fff;font:inherit;font-size:13px;line-height:1.3;color:var(--ink);cursor:pointer}.cv-grid [data-cv-p].on{border-color:var(--primary);font-weight:700}
+.cv-grid img,.cv-grid em{width:64px;height:64px}
+.cv-msg{display:block;margin:14px 0 12px}.cv-msg small{display:block;font-size:13.5px;color:var(--muted);margin-bottom:6px}
+.cv-msg textarea{display:block;box-sizing:border-box;width:100%;padding:12px 14px;border:1px solid #cfe0f2;border-radius:14px;background:#eaf3fc;font:inherit;font-size:16px;line-height:1.5;color:var(--ink);resize:vertical}
+.cv-go{width:100%;font-size:18px;min-height:54px}
+.cv-say{margin:10px 0 0;padding:10px 12px;border-radius:var(--radius-sm);background:var(--primary-light);font-size:15px;line-height:1.5}.cv-say.err{background:#fff3e0}.cv-say[hidden]{display:none}
+.cv-cp{display:block;width:100%;margin-top:6px;padding:10px;border:0;background:none;font:inherit;font-size:15px;font-weight:600;color:var(--primary);cursor:pointer}
+.cv-tiles{grid-template-columns:repeat(3,1fr);gap:8px;margin:0}.cv-tiles .ctv-t{padding:10px 8px;text-align:center}.cv-tiles .ctv-t span{font-size:12.5px;line-height:1.3}.cv-tiles .ctv-t b{font-size:17px}
+.cv-o{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.45}.cv-o:last-child{border-bottom:0}
+.cv-o p{margin:2px 0}.cv-o small{color:var(--muted);font-size:13px}.cv-o>div:last-child{display:flex;flex-direction:column;align-items:flex-end;flex:none;max-width:44%;text-align:right}
+.cv-s{font-style:normal;font-size:13px;font-weight:600;padding:3px 9px;border-radius:99px;background:#eee;color:#555;white-space:nowrap;margin-bottom:4px}.cv-s.ok{background:#e3f3e6;color:#1e6b34}.cv-s.go{background:#e6f0fb;color:#1d5a96}.cv-s.new{background:#fff3da;color:#7a5200}.cv-s.bad{background:#fbe9e7;color:#9a3324}
+.cv-o.no p{color:var(--muted);font-size:14px}
+.cv-more{margin-top:18px;font-size:15px}.cv-more summary{cursor:pointer;font-weight:600;color:var(--primary);padding:8px 0}
+.cj-more{margin:4px 0 14px;font-size:15px}.cj-more summary{cursor:pointer;font-weight:600;color:var(--primary);padding:8px 0}
+@media (max-width:700px){.ctvj-page .rf-steps{gap:8px}.ctvj-page .rf-steps li{position:relative;padding:12px 14px 12px 52px}.ctvj-page .rf-steps li span{display:flex;position:absolute;left:14px;top:12px}.ctv-page .plg-card{padding:14px 12px}}
 .cj-note{max-width:620px;margin:-12px auto 24px;padding:10px 16px;background:var(--gold-light);border:1px solid #ead7b6;border-radius:var(--radius);font-size:15px;line-height:1.55}.cj-note span{display:inline-block}
 .cj-chips legend{font-weight:600;font-size:14px;margin-bottom:8px;padding:0;color:var(--ink)}
 .cj-chips legend small{font-weight:400;color:var(--muted)}

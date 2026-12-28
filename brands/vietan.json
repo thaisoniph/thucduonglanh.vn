@@ -10,6 +10,22 @@
   "css": ":root{--primary:#2e7488;--primary-2:#3a8ba1;--primary-light:#e4f1f5;--primary-soft:#f1f8fa}",
   "replace": [
     [
+      " Tin có 1 link duy nhất là trang riêng của CTV.",
+      " Tin có link giới thiệu, mã (nếu có) và link xem hoa hồng."
+    ],
+    [
+      "(tin có 1 link là trang riêng của họ, trong đó có nút Gửi qua Zalo kèm tin mẫu, đơn và hoa hồng)",
+      "(tin đã có link giới thiệu và link xem hoa hồng)"
+    ],
+    [
+      " Khách mở link ?ref= của CTV là tự được giảm theo mã của CTV đó, không cần gõ mã, không cần link thứ hai.",
+      ""
+    ],
+    [
+      "CTV mở link là gửi được link cho khách qua Zalo (chọn từng món), thấy đơn của khách (tên che bớt, tên món, đang giao hay đã giao), hoa hồng đang chờ, chờ chuyển và đã nhận.",
+      "CTV mở link là thấy khách của mình (tên che bớt), đơn, hoa hồng đủ điều kiện, đang chờ và đã nhận."
+    ],
+    [
       "15% tiền hàng, trừ xì dầu",
       "10% tiền hàng"
     ],

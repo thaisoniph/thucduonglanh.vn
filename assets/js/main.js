@@ -1140,10 +1140,10 @@
     var src = sourceLabel();
     var order = { type: 'order', id: id, created: d.toISOString(), customer: data.customer, payment: data.payment, items: clean, subtotal: sub, shipping: t.fee, total: t.total, voucher: t.on ? VC.code : '', discount: t.off, page: location.href, marketing_consent: !!data.marketing, source: src.last, first_source: src.first, post: (function () { var p = load('tdl_post', null); return p && Date.now() - p.t < 7 * 864e5 ? p.s : ''; })(), ref: refCode(), bv: (function () { var b = load('tdl_bv', null); return b && b.r === refCode() && Date.now() - b.t < 30 * 864e5 ? b.b : ''; })(), ref_at: refCode() ? (load('tdl_ref', null) || {}).t || 0 : 0 }; // ref_at: lúc khách bấm link (CTV không được tính khách đã là khách hỏi của sale trước lúc này)
     var label = btn.innerHTML; btn.disabled = true; btn.textContent = T('Đang gửi đơn hàng…');
-    send(order).then(function (r) { order.sent = r.sent; if (r.id) order.id = r.id; if (r.total) order.total = r.total; if (r.dd) order.dd = r.dd; if (r.qt) order.qt = r.qt; if (LANG !== 'vi') order.view = items.map(function (i) { return { name: i.name, variant: i.variant }; }); save('tdl_last_order', order); if (order.voucher) vcClear(); if (onSent) onSent(); location.href = U('/dat-hang-thanh-cong/') + '?id=' + id; })
+    send(order).then(function (r) { order.sent = r.sent; if (r.id) order.id = r.id; if (r.total) order.total = r.total; if (r.dd) order.dd = r.dd; if (r.qt) order.qt = r.qt; if (LANG !== 'vi') order.view = items.map(function (i) { return { name: i.name, variant: i.variant }; }); save('tdl_last_order', order); if (order.voucher) vcClear(2); if (onSent) onSent(); location.href = U('/dat-hang-thanh-cong/') + '?id=' + id; })
       .catch(function (e) {
         btn.disabled = false; btn.innerHTML = label; msg.className = 'form-msg err';
-        if (e && e.voucher) { track('voucher_fail', { coupon: order.voucher, reason: e.message, at: 'dat_hang' }); vcClear(); vcUi.open = true; vcUi.draft = order.voucher; vcUi.msg = e.message; vcUi.err = true; vcRedraw(); msg.textContent = '🎟 ' + e.message + T(' Đã bỏ mã, bạn xem lại tổng tiền rồi bấm Đặt hàng lại nhé.'); return; }
+        if (e && e.voucher) { track('voucher_fail', { coupon: order.voucher, reason: e.message, at: 'dat_hang' }); vcClear(2); vcUi.open = true; vcUi.draft = order.voucher; vcUi.msg = e.message; vcUi.err = true; vcRedraw(); msg.textContent = '🎟 ' + e.message + T(' Đã bỏ mã, bạn xem lại tổng tiền rồi bấm Đặt hàng lại nhé.'); return; }
         msg.textContent = TF('Chưa gửi được đơn do mạng chập chờn. Bạn bấm lại giúp, hoặc gọi {0} để đặt nhé.', CFG.hotline);
       });
   }
@@ -1177,12 +1177,13 @@
     return '<div class="vc-box"><div class="vc-in"><input type="text" data-vc-in value="' + esc(vcUi.draft) + '" placeholder="' + T('Mã ưu đãi hoặc SĐT người giới thiệu') + '" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30" aria-label="' + T('Mã ưu đãi') + '">' +
       '<button type="button" class="btn vc-go" data-vc-apply' + (vcUi.busy ? ' disabled' : '') + '>' + (vcUi.busy ? T('Đang kiểm tra…') : T('Áp dụng')) + '</button></div>' + msg + '</div>';
   }
-  function vcClear() { VC = null; try { localStorage.removeItem('tdl_vc'); localStorage.removeItem('tdl_vc_code'); } catch (e) { } }
+  function vcClear(w) { var k = load('tdl_rvc', null); if (k && k.c && VC && VC.code === k.c) { k.off = w || 1; save('tdl_rvc', k); } VC = null; try { localStorage.removeItem('tdl_vc'); localStorage.removeItem('tdl_vc_code'); } catch (e) { } }
   function vcRedraw(focus) { if (!vcCtx || !document.body.contains(vcCtx.root)) return; vcCtx.refresh(); if (focus) { var i = vcCtx.root.querySelector('[data-vc-in]'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } } }
   /** form đặt hàng gọi khi mở: nhớ chỗ vẽ lại; có mã từ link (?uudai=) thì tự kiểm tra */
   function vcMount(root, items, refresh) {
     vcCtx = { root: root, items: items, refresh: refresh }; vcUi.msg = ''; vcUi.busy = false;
     var p = load('tdl_vc_code', ''); if (p && (!VC || VC.code !== p)) vcApply(p, true);
+    else if (!p && !VC) refVoucher(function (c) { if (c && !VC && vcCtx && vcCtx.root === root) vcApply(c, true); }); // khách vào từ link CTV: lần trước chưa lấy được mã (mạng chậm) hoặc đơn chưa đủ điều kiện thì thử lại
   }
   function vcApply(code, auto) {
     code = vcCode(code); vcUi.draft = code;
@@ -1198,7 +1199,7 @@
         if (j && j.ref && !refCode()) save('tdl_ref', { r: j.ref, t: Date.now() }); // mã của CTV: khách thuộc CTV cả khi đơn chưa đủ điều kiện giảm
         var v = j && (j.ok ? j : j.low);
         if (v) { VC = { code: v.code, kind: v.kind, value: +v.value || 0, max_off: +v.max_off || 0, min_sub: +v.min_sub || 0, phone: !!v.phone, skip: Array.isArray(v.skip) ? v.skip : [] }; save('tdl_vc', VC); vcUi.open = false; vcUi.msg = ''; track('voucher_apply', { coupon: v.code, auto: auto ? 1 : 0 }); if (j.ok) toast(TF('🎟 Đã áp dụng mã {0}', v.code), 'ok'); }
-        else { vcUi.msg = (j && j.error) || T('Chưa kiểm tra được mã, bạn thử lại nhé.'); vcUi.err = true; track('voucher_fail', { coupon: code, reason: vcUi.msg, at: auto ? 'link' : 'nhap' }); }
+        else { if (auto && j && !j.ref) rvOff(code, 2); vcUi.msg = (j && j.error) || T('Chưa kiểm tra được mã, bạn thử lại nhé.'); vcUi.err = true; track('voucher_fail', { coupon: code, reason: vcUi.msg, at: auto ? 'link' : 'nhap' }); }
         vcRedraw(!v && !auto);
       }, function () { vcUi.busy = false; vcUi.msg = T('Mạng chập chờn, bạn bấm Áp dụng lại nhé.'); vcUi.err = true; vcRedraw(); });
   }
@@ -1209,9 +1210,19 @@
   });
   document.addEventListener('input', function (e) { if (e.target.matches && e.target.matches('[data-vc-in]')) vcUi.draft = e.target.value; });
   document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.matches && e.target.matches('[data-vc-in]')) { e.preventDefault(); vcApply(e.target.value); } }); // Enter không gửi đơn
+  /** 🔗 28/12/2026: link ?ref= của CTV tự mang mã giảm của CTV đó (api partner.js refVoucher) → CTV chỉ cần gửi 1 link. Link sale không có mã → ''.
+      Nhớ ở tdl_rvc {r: ref, c: mã, t, off}: off 1 = khách bấm Bỏ mã, 2 = đã dùng / không đủ điều kiện (khách cũ) → không tự áp dụng nữa. Khách đang có mã khác thì giữ mã đó. */
+  function rvOff(c, w) { var k = load('tdl_rvc', null); if (k && k.c === c) { k.off = w; save('tdl_rvc', k); } }
+  function refVoucher(cb) {
+    var r = refCode(), k = load('tdl_rvc', null); if (!r || !CFG.endpoint) return cb('');
+    if (k && k.r === r && (k.c || Date.now() - k.t < 864e5)) return cb(k.off ? '' : k.c);
+    fetch(CFG.endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ type: 'ref_vc', ref: r }) }).then(function (z) { return z.json(); }).then(function (j) { if (!j || !j.ok) return cb(''); save('tdl_rvc', { r: r, c: vcCode(j.code), t: Date.now(), off: 0 }); cb(vcCode(j.code)); }, function () { cb(''); });
+  }
   /** link ?uudai=MÃ (nhân sự gửi qua Zalo): nhớ mã, xoá khỏi thanh địa chỉ để khách không vô tình chia sẻ */
   function initVoucherLink() {
-    var c = vcCode(qs('uudai')); if (!c) return;
+    var c = vcCode(qs('uudai'));
+    if (!c) { if (!qs('ref')) return; var k = load('tdl_rvc', null); if (k && k.off === 1) { k.off = 0; save('tdl_rvc', k); } // bấm lại link = muốn dùng lại ưu đãi đã bỏ
+      refVoucher(function (c) { if (!c || VC || load('tdl_vc_code', '')) return; save('tdl_vc_code', c); toast(TF('🎟 Đã lưu mã ưu đãi {0} – tự áp dụng khi bạn đặt hàng', c), 'ok'); }); return; }
     save('tdl_vc_code', c);
     try { var u = new URL(location.href); u.searchParams.delete('uudai'); history.replaceState(null, '', u.pathname + u.search + u.hash); } catch (e) { }
     setTimeout(function () { toast(TF('🎟 Đã lưu mã ưu đãi {0} – tự áp dụng khi bạn đặt hàng', c), 'ok'); }, 600);
@@ -1346,7 +1357,7 @@
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-rf-copy],[data-rf-share],[data-rf-use]'); if (!b || !refData) return;
     var j = refData;
-    if (b.hasAttribute('data-rf-use')) { save('tdl_vc_code', b.getAttribute('data-rf-use')); vcClear(); track('ref_voucher_use', {}); location.href = U(cart.length ? '/thanh-toan/' : '/san-pham/'); return; }
+    if (b.hasAttribute('data-rf-use')) { vcClear(); save('tdl_vc_code', b.getAttribute('data-rf-use')); track('ref_voucher_use', {}); location.href = U(cart.length ? '/thanh-toan/' : '/san-pham/'); return; }
     var t = b.getAttribute('data-rf-copy') === 'link' ? refUrl(j) : refMsg(j);
     if (b.hasAttribute('data-rf-share')) { track('ref_share', {}); if (navigator.share) { navigator.share({ title: CFG.brand, text: refMsg(j).replace(refUrl(j), '').trim(), url: refUrl(j) }).catch(function () { }); return; } t = refMsg(j); }
     else track('ref_copy', { what: b.getAttribute('data-rf-copy') });
@@ -1370,21 +1381,71 @@
     fetch(CFG.endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ type: 'ctv_me', key: key }) }).then(function (r) { return r.json(); }).then(function (j) {
       if (!j || !j.ok) { if (j && j.bad) try { localStorage.removeItem('tdl_ctv_key'); } catch (e) { } msg.textContent = (j && j.error) || 'Chưa tải được, bạn thử lại nhé.'; return; }
       save('tdl_ctv_key', key); msg.hidden = true; track('ctv_view', {});
-      var d = function (t) { var x = new Date(t); return ('0' + x.getDate()).slice(-2) + '/' + ('0' + (x.getMonth() + 1)).slice(-2) + '/' + x.getFullYear(); };
-      var link = location.origin + '/?ref=' + encodeURIComponent(j.code), vlink = j.vcode ? location.origin + '/?uudai=' + encodeURIComponent(j.vcode) + '&ref=' + encodeURIComponent(j.code) : '';
-      var st = { ready: '💰 Đủ điều kiện trả', wait: '⏳ Chờ giao / đổi trả', paid: '✅ Đã trả', 'void': '✖ Huỷ / hoàn' };
-      var tile = function (l, v, s) { return '<div class="ctv-t"><span>' + l + '</span><b>' + v + '</b>' + (s ? '<small>' + s + '</small>' : '') + '</div>'; };
+      ctvRender(j, out);
       $('[data-ctv-h]').textContent = 'Chào ' + j.name + '!';
-      out.innerHTML = (j.active ? '' : '<p class="notice">Tài khoản Cộng tác viên đang tạm dừng. Đơn cũ vẫn được tính như bình thường.</p>') +
-        '<div class="ctv-tiles">' + tile('Đủ điều kiện, chờ chuyển', money(j.ready), j.readyN + ' đơn') + tile('Đang chờ giao / đổi trả', money(j.wait), j.waitN + ' đơn') + tile('Đã nhận', money(j.paid), j.pays.length + ' lần chuyển') + tile('Khách của bạn', j.cust, j.n + ' đơn · ' + money(j.sales) + ' tiền hàng') + '</div>' +
-        '<p class="ctv-rate">Hoa hồng <b>' + j.rate + '%</b> tiền hàng' + (j.skip ? ' (trừ ' + esc(j.skip) + ')' : '') + ', tính mọi đơn của khách trong <b>' + j.months + ' tháng</b>' + (j.bank ? ' · nhận tiền về: ' + esc(j.bank) : '') + '</p>' +
-        '<p class="rf-eye">Link giới thiệu của bạn</p><div class="rf-link"><input type="text" readonly value="' + esc(vlink || link) + '" aria-label="Link giới thiệu"><button type="button" class="btn" data-ctv-copy="' + esc(vlink || link) + '">Copy link</button></div>' +
-        (j.vcode ? '<p class="rf-code">Mã giảm giá cho khách mới của bạn: <b>' + esc(j.vcode) + '</b> (giảm ' + j.vpct + '% đơn đầu' + (j.vterm ? ', ' + esc(j.vterm) : '') + '). Khách bấm link trên là mã tự áp dụng, hoặc nhập mã ở trang thanh toán.</p>' : '<p class="rf-code">Khách bấm link này rồi đặt hàng trong 30 ngày là được tính cho bạn.</p>') +
-        '<p class="rf-eye" style="margin-top:16px">🧾 Đơn của khách bạn giới thiệu</p>' + (j.orders.length ? '<div class="ctv-list">' + j.orders.map(function (o) { return '<div class="ctv-o"><span><b>' + esc(o.who) + '</b><small>' + d(o.time) + ' · ' + (o.off >= o.goods && o.off ? money(o.goods) + ' ' + esc(o.offName) + ', không tính hoa hồng' : o.off ? '(' + money(o.goods) + ' − ' + esc(o.offName) + ' ' + money(o.off) + ') × ' + o.rate + '%' : money(o.goods) + ' × ' + o.rate + '%') + '</small></span><span><b>' + money(o.comm) + '</b><small>' + st[o.st] + '</small></span></div>'; }).join('') + '</div>' : '<p class="muted">Chưa có đơn. Gửi link cho người đầu tiên nhé!</p>') +
-        (j.pays.length ? '<p class="rf-eye" style="margin-top:16px">🏦 Các lần đã chuyển tiền</p><div class="ctv-list">' + j.pays.map(function (q) { return '<div class="ctv-o"><span><b>' + d(q.at) + '</b><small>' + q.n + ' đơn' + (q.tax ? ' · đã trừ thuế TNCN ' + money(q.tax) : '') + '</small></span><span><b>' + money(q.net) + '</b></span></div>'; }).join('') + '</div>' : '');
       out.hidden = false;
-      $$('[data-ctv-copy]', out).forEach(function (b) { b.onclick = function () { if (navigator.clipboard) navigator.clipboard.writeText(b.getAttribute('data-ctv-copy')).then(function () { toast('Đã sao chép link', 'ok'); }); track('ctv_copy', {}); }; });
     }, function () { msg.textContent = 'Mạng chập chờn, bạn tải lại trang nhé.'; });
+  }
+  /* 28/12/2026 (anh Sơn: người không rành công nghệ cũng dùng được): việc chính ở trên cùng = chọn món → bấm "Gửi qua Zalo"; tiền + đơn ở dưới; cách tính, mã, link rời nằm trong phần bấm mới mở.
+     1 link duy nhất ?ref=<mã>: khách mở là tự được giảm (refVoucher) và tính cho CTV. */
+  function ctvLink(j, slug) { return location.origin + (slug && BY[slug] ? BY[slug].url : '/') + '?ref=' + encodeURIComponent(j.code); }
+  function ctvText(j, slug) {
+    var p = slug && BY[slug], t = (j.vterm || '').replace(' ₫', 'đ'); if (p) t = t.replace(/,? ?trừ xì dầu$/, ''); // món gửi đi không phải xì dầu → khỏi nhắc
+    return (p ? 'Gửi link xem thử ' + (p.short && !/^(Set|Khởi)/.test(p.short) ? p.short : p.name) + ' của ' + CFG.brand + ' nhé.' : 'Gửi link xem thử sản phẩm của ' + CFG.brand + ' nhé.') + (j.vcode ? ' Đặt lần đầu qua link này được giảm ' + j.vpct + '%' + (t ? ' ' + t : '') + '.' : '') + '\n' + ctvLink(j, slug);
+  }
+  function ctvItems(o) {
+    return (o.items || []).map(function (i) { var p = PRODUCTS.filter(function (q) { return i[0] === q.name || i[0] === q.name_vi; })[0], n = p ? p.short || p.name : i[0]; return n + (i[1] && !/^(hộp lẻ|hũ|chai|gồm)/i.test(i[1]) ? ' (' + i[1] + ')' : '') + (i[2] > 1 ? '\u00a0×\u00a0' + i[2] : ''); }).join(', ');
+  }
+  function ctvRender(j, out) {
+    var d = function (t) { var x = new Date(t); return ('0' + x.getDate()).slice(-2) + '/' + ('0' + (x.getMonth() + 1)).slice(-2) + '/' + x.getFullYear(); };
+    var tile = function (l, v) { return '<div class="ctv-t"><span>' + l + '</span><b>' + v + '</b></div>'; };
+    var step = function (s) { s = String(s || ''); return /chuyển hoàn|^hoàn/i.test(s) ? ['↩️ Khách trả hàng', 'bad'] : /hu[ỷy]|hủy/i.test(s) ? ['✖ Đã huỷ', 'bad'] : /đổi/i.test(s) ? ['🔁 Đang đổi hàng', 'go'] : /đã giao/i.test(s) ? ['✅ Đã giao', 'ok'] : /đang giao/i.test(s) ? ['🚚 Đang giao', 'go'] : ['📦 Đang chuẩn bị', 'new']; };
+    var when = function (o) { return o.st === 'void' ? 'không tính' : o.off && o.off >= o.goods ? 'không tính cho ' + esc(o.offName) : o.st === 'paid' ? 'đã chuyển cho bạn' : o.st === 'ready' ? 'chờ chuyển khoản' : /đã giao/i.test(o.status) && o.okAt ? 'được tính từ ' + d(o.okAt).slice(0, 5) : 'tính sau khi giao 7 ngày'; };
+    var calc = function (o) { return o.st === 'void' || (o.off && o.off >= o.goods) ? '' : o.rate + '% của ' + money(o.goods - (o.off || 0)).replace(' ', '\u00a0') + (o.off ? ' (đã trừ ' + esc(o.offName) + ')' : ''); };
+    var L = (j.orders || []).map(function (o) { return { t: o.time, h: function () { var s = step(o.status); return '<div class="cv-o"><div><b>' + esc(o.who) + '</b> <small>' + d(o.time) + '</small><p>' + esc(ctvItems(o)) + '</p><small>' + calc(o) + '</small></div><div><i class="cv-s ' + s[1] + '">' + s[0] + '</i><b>' + money(o.comm) + '</b><small>' + when(o) + '</small></div></div>'; } }; })
+      .concat((j.skips || []).map(function (o) { return { t: o.time, h: function () { return '<div class="cv-o no"><div><b>' + esc(o.who) + '</b> <small>' + d(o.time) + '</small><p>' + ({ self: 'Đơn bạn tự mua.', end: 'Đã quá ' + j.months + ' tháng kể từ đơn đầu của khách này.' }[o.why] || 'Khách đã có tại ' + esc(CFG.brand) + ' trước khi mở link của bạn.') + '</p></div><div><i class="cv-s">Không tính</i></div></div>'; } }; })).sort(function (a, b) { return b.t - a.t; }).map(function (r) { return r.h(); });
+    var pr = PRODUCTS.filter(function (p) { return !(j.noXd && p.slug.indexOf('xi-dau') === 0); }), cur = '', pay = '<b>' + esc(j.rate) + '%</b> tiền hàng' + (j.skip ? ' (trừ ' + esc(j.skip) + ')' : '');
+    var pick = function (s) { var p = s && BY[s]; return (p ? '<img src="' + p.img + '" alt="">' : '<em>🛍</em>') + '<span>' + esc(p ? p.short || p.name : 'Cả cửa hàng') + '</span>'; };
+    out.innerHTML = (j.active ? '<div class="cv-send"><h2>Gửi cho khách</h2>' +
+        '<button type="button" class="cv-pick" data-cv-pick aria-expanded="false">' + pick('') + '<i>Đổi món ▾</i></button>' +
+        '<div class="cv-grid" data-cv-grid hidden>' + [''].concat(pr.map(function (p) { return p.slug; })).map(function (s) { return '<button type="button" data-cv-p="' + s + '"' + (s ? '' : ' class="on"') + '>' + pick(s) + '</button>'; }).join('') + '</div>' +
+        '<label class="cv-msg"><small>Tin sẽ gửi, bấm vào để sửa</small><textarea rows="5" data-cv-txt></textarea></label>' +
+        '<button type="button" class="btn btn-lg cv-go" data-cv-go>💬 Gửi qua Zalo</button><p class="cv-say" data-cv-say role="status" hidden></p>' +
+        '<button type="button" class="cv-cp" data-cv-cp="msg">📋 Copy tin để dán chỗ khác</button></div>' : '<p class="notice">Tài khoản Cộng tác viên đang tạm dừng. Đơn cũ vẫn được tính như bình thường.</p>') +
+      '<h2 class="cv-h">Hoa hồng của bạn</h2><div class="ctv-tiles cv-tiles">' + tile('Đang chờ', money(j.wait)) + tile('Chờ chuyển khoản', money(j.ready)) + tile('Đã nhận', money(j.paid)) + '</div>' +
+      '<h2 class="cv-h">Đơn của khách' + (j.n ? ' <small>' + j.n + ' đơn · ' + j.cust + ' khách</small>' : '') + '</h2>' + (L.length ? '<div class="ctv-list">' + L.slice(0, 5).join('') + (L.length > 5 ? '<div data-cv-rest hidden>' + L.slice(5).join('') + '</div><button type="button" class="cv-cp" data-cv-more>Xem thêm ' + (L.length - 5) + ' đơn</button>' : '') + '</div>' : '<p class="muted">Chưa có đơn. Gửi link cho người đầu tiên nhé!</p>') +
+      '<details class="cv-more"><summary>Xem thêm: cách tính, link, tài khoản nhận tiền</summary><p>Bạn nhận ' + pay + ', tính mọi đơn của khách trong <b>' + j.months + ' tháng</b>.</p>' +
+        (j.vcode ? '<p>Khách mới mở link của bạn là tự được giảm <b>' + j.vpct + '%</b> đơn đầu' + (j.vterm ? ', ' + esc(j.vterm) : '') + '. Khách không mở link thì nhập mã <b>' + esc(j.vcode) + '</b> lúc thanh toán.</p>' : '<p>Khách mở link rồi đặt hàng trong 30 ngày là được tính cho bạn.</p>') +
+        '<div class="rf-link"><input type="text" readonly value="' + esc(ctvLink(j, '')) + '" aria-label="Link của bạn" data-cv-link><button type="button" class="btn" data-cv-cp="link">Copy link</button></div>' +
+        '<p>Tài khoản nhận tiền: ' + (j.bank ? '<b>' + esc(j.bank) + '</b>' : 'chưa có, bạn nhắn Zalo ' + esc(CFG.hotline) + ' để bổ sung') + '</p>' +
+        (j.pays.length ? '<p><b>Các lần đã chuyển tiền</b></p><div class="ctv-list">' + j.pays.map(function (q) { return '<div class="ctv-o"><span><b>' + d(q.at) + '</b><small>' + q.n + ' đơn' + (q.tax ? ' · đã trừ thuế TNCN ' + money(q.tax) : '') + '</small></span><span><b>' + money(q.net) + '</b></span></div>'; }).join('') + '</div>' : '') + '</details>';
+    var more = $('[data-cv-more]', out); if (more) more.onclick = function () { $('[data-cv-rest]', out).hidden = false; more.remove(); };
+    var tx = $('[data-cv-txt]', out), say = $('[data-cv-say]', out), grid = $('[data-cv-grid]', out), pk = $('[data-cv-pick]', out);
+    var tell = function (h, bad) { say.innerHTML = h; say.className = 'cv-say' + (bad ? ' err' : ''); say.hidden = false; };
+    var noCopy = function (el) { try { el.focus(); el.select(); el.setSelectionRange(0, 9999); } catch (e) { } return 'Máy chưa cho copy tự động. Bạn giữ tay vào ô chữ rồi chọn <b>Sao chép</b>.'; };
+    if (tx) {
+      var set = function (s) { cur = s; tx.value = ctvText(j, s); say.hidden = true; };
+      var full = function () { var t = tx.value.trim(), l = ctvLink(j, cur); if (t.indexOf(l) < 0) { t = (t ? t + '\n' : '') + l; tx.value = t; } return t; }; // lỡ xoá mất link thì tự thêm lại
+      set('');
+      pk.onclick = function () { grid.hidden = !grid.hidden; pk.setAttribute('aria-expanded', String(!grid.hidden)); };
+      $$('[data-cv-p]', grid).forEach(function (b) { b.onclick = function () { $$('[data-cv-p]', grid).forEach(function (z) { z.className = z === b ? 'on' : ''; }); set(b.getAttribute('data-cv-p')); pk.innerHTML = pick(cur) + '<i>Đổi món ▾</i>'; grid.hidden = true; pk.setAttribute('aria-expanded', 'false'); }; });
+      $('[data-cv-go]', out).onclick = function () {
+        var t = full(), touch = window.matchMedia && matchMedia('(pointer:coarse)').matches, cp = cpText(t, tx); track('ctv_share', { item: cur || 'all' }); // copy trước: ứng dụng nào không nhận chữ thì khách dán được ngay
+        if (touch && navigator.share) navigator.share({ text: t }).then(function () { cp.then(function (ok) { tell('✓ Đã chuyển tin sang ứng dụng bạn chọn.' + (ok ? ' Ô chat còn trống thì giữ tay vào ô chat, bấm <b>Dán</b>.' : '')); }); }, function (e) { if (e && e.name === 'AbortError') tell('Tin chưa gửi. Bạn bấm lại nút trên khi sẵn sàng nhé.'); else paste(); });
+        else paste();
+        function paste() { cp.then(function (ok) { if (!ok) return tell(noCopy(tx) + ' Sau đó mở Zalo, chọn người nhận và dán vào ô chat.', true); tell('✓ <b>Đã copy tin.</b> ' + (touch ? (/zalo/i.test(navigator.userAgent) ? 'Bạn đóng trang này để về lại Zalo' : 'Bạn mở Zalo') + ', chọn người nhận, giữ tay vào ô chat rồi bấm <b>Dán</b>.' : 'Bạn mở <a href="https://chat.zalo.me/" target="_blank" rel="noopener">Zalo trên máy tính</a>, chọn người nhận rồi dán vào ô chat (Ctrl + V).')); }); }
+      };
+    }
+    $$('[data-cv-cp]', out).forEach(function (b) { b.onclick = function () {
+      var link = b.getAttribute('data-cv-cp') === 'link', el = link ? $('[data-cv-link]', out) : tx, old = b.textContent; track('ctv_copy', { what: link ? 'link' : 'msg' });
+      cpText(link ? ctvLink(j, '') : full(), el).then(function (ok) { if (ok) { b.textContent = '✓ Đã copy'; setTimeout(function () { b.textContent = old; }, 2500); toast('Đã copy, bạn dán vào chỗ cần gửi', 'ok'); } else if (link) { noCopy(el); toast('Bạn giữ tay vào ô link rồi chọn Sao chép', 'err'); } else tell(noCopy(tx), true); });
+    }; });
+  }
+  /** Copy chữ → Promise(true / false). Trình duyệt trong ứng dụng (Zalo, Facebook) hay thiếu navigator.clipboard → thử cách cũ. */
+  function cpText(t, el) {
+    var old = function () { try { var a = document.createElement('textarea'); a.value = t; a.setAttribute('readonly', ''); a.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(a); a.select(); a.setSelectionRange(0, t.length); var ok = document.execCommand('copy'); a.remove(); return !!ok; } catch (e) { return false; } };
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t).then(function () { return true; }, old);
+    return Promise.resolve(old());
   }
   /* ---------- 📝 Đăng ký làm Cộng tác viên /cong-tac-vien/ (build.py page_ctv_join, api partner.js ctvApply): gửi đăng ký → quản lý gọi làm quen rồi duyệt ở CRM. */
   function initCtvJoin() {
