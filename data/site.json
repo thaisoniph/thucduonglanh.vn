@@ -86,6 +86,8 @@
     "enabled": true,
     "rate": 15,
     "no_xd": true,
+    "code_min": 100000,
+    "code_no_xd": true,
     "months": 6,
     "friend_pct": 10
   },

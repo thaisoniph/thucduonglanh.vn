@@ -70,8 +70,8 @@ async function vcCheck(x, code, sub, phone, items) {
   const v = await first(x.db, 'SELECT * FROM vouchers WHERE code = ?', code);
   if (!v || !v.active) return { ok: false, bad: true, error: 'Mã ưu đãi không đúng. Bạn kiểm tra lại giúp nhé.' };
   if (v.exp && expAt(v.exp) < Date.now()) return { ok: false, error: 'Mã ưu đãi đã hết hạn.' };
-  if (v.min_sub > 0 && Number(sub) < v.min_sub) return { ok: false, v, error: 'Mã này áp dụng cho đơn từ ' + fmt(v.min_sub) + ' (chưa tính phí ship).' };
-  if (v.kind !== 'ship' && Number(sub) > 0 && vcBase(v, sub, items) <= 0) return { ok: false, error: 'Mã này không áp dụng cho sản phẩm trong đơn. Bạn chọn thêm sản phẩm khác để được giảm nhé.' };
+  if (v.min_sub > 0 && Number(sub) < v.min_sub) return { ok: false, v, cond: true, error: 'Mã này áp dụng cho đơn từ ' + fmt(v.min_sub) + ' (chưa tính phí ship).' };
+  if (v.kind !== 'ship' && Number(sub) > 0 && vcBase(v, sub, items) <= 0) return { ok: false, cond: true, error: 'Mã này không áp dụng cho sản phẩm trong đơn. Bạn chọn thêm sản phẩm khác để được giảm nhé.' };
   phone = normPhone(phone);
   if (v.phone) {
     if (!phone) return { ok: false, needPhone: true, error: 'Mã này dành riêng cho 1 số điện thoại. Bạn nhập số điện thoại nhận hàng trước rồi bấm Áp dụng nhé.' };
@@ -92,9 +92,11 @@ export async function voucherCheck(x, d) {
   if (fails >= 8) return { ok: false, error: 'Bạn nhập sai mã nhiều lần. Thử lại sau 15 phút, hoặc gọi hotline để được hỗ trợ nhé.' };
   const items = Array.isArray(d.items) ? d.items.slice(0, 50) : null, r = await vcCheck(x, d.code, d.subtotal, d.phone, items); // items [{slug, subtotal}]: để biết món nào không áp dụng mã
   if (r.bad) await kvSet(x.db, key, fails + 1, 15 * 60e3);
-  if (!r.v) return { ok: false, needPhone: !!r.needPhone, error: r.error };
-  const v = r.v, out = { code: v.code, kind: v.kind, value: v.value, max_off: v.max_off || 0, min_sub: v.min_sub || 0, phone: !!v.phone, skip: vcSkip(v), label: vcLabel(v) };
-  return r.ok ? Object.assign({ ok: true, off: vcOff(v, vcBase(v, d.subtotal, items)) }, out) : { ok: false, needPhone: !!r.needPhone, error: r.error, low: v.min_sub > 0 && Number(d.subtotal) < v.min_sub ? out : undefined };
+  // 28/12/2026: mã của CTV bị từ chối vì điều kiện đơn (chưa đủ mức, chỉ có xì dầu) thì khách vẫn thuộc CTV → trả ref để web nhớ như khi bấm link
+  const pv = !r.ok && !r.cond ? null : await first(x.db, 'SELECT partner FROM vouchers WHERE code = ? AND active = 1', vcNorm(d.code)), ref = pv && pv.partner ? pv.partner : undefined;
+  if (!r.v) return { ok: false, needPhone: !!r.needPhone, error: r.error, ref };
+  const v = r.v, out = { code: v.code, kind: v.kind, value: v.value, max_off: v.max_off || 0, min_sub: v.min_sub || 0, phone: !!v.phone, skip: vcSkip(v), label: vcLabel(v), ref };
+  return r.ok ? Object.assign({ ok: true, off: vcOff(v, vcBase(v, d.subtotal, items)) }, out) : { ok: false, needPhone: !!r.needPhone, error: r.error, ref, low: v.min_sub > 0 && Number(d.subtotal) < v.min_sub ? out : undefined };
 }
 
 /** Lúc chốt đơn: kiểm tra lại mã, tự tính tiền giảm + tổng tiền, ghi vào data. Mã không hợp lệ → trả lỗi để web báo khách (không lưu đơn). */
