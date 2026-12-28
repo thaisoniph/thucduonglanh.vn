@@ -10,6 +10,10 @@
   "css": ":root{--primary:#2e7488;--primary-2:#3a8ba1;--primary-light:#e4f1f5;--primary-soft:#f1f8fa}",
   "replace": [
     [
+      "15% tiền hàng, trừ xì dầu",
+      "10% tiền hàng"
+    ],
+    [
       "CRM Thực Dưỡng Lành",
       "CRM Việt An"
     ],

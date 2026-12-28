@@ -1,6 +1,6 @@
 // 🤝 Cộng tác viên / đối tác (affiliate 1 tầng) + 🎁 khách cũ giới thiệu bạn bè (16/10/2026).
 // - CTV có link thucduonglanh.vn/?ref=<mã> và (tuỳ chọn) mã giảm giá cho khách của mình. Khách MỚI đặt qua link / mã → khách thuộc CTV;
-//   mọi đơn của khách đó trong `months` tháng (mặc định 6, kể cả đơn sale lên lại / nhập file) được tính hoa hồng `rate`% (mặc định 10)
+//   mọi đơn của khách đó trong `months` tháng (mặc định 6, kể cả đơn sale lên lại / nhập file) được tính hoa hồng `rate`% (mặc định 15, không tính xì dầu; Việt An 10)
 //   trên tiền hàng (tổng − phí ship). % chốt vào đơn lúc gắn (đổi % chỉ áp dụng cho đơn sau). Chỉ trả 1 tầng: không tính đơn của người CTV giới thiệu
 //   (nhiều tầng = bán hàng đa cấp, NĐ 40/2018 phải có giấy phép).
 // - Đủ điều kiện trả: đơn Đã giao, qua 7 ngày đổi trả. Trả cá nhân từ 2 triệu / lần → khấu trừ 10% thuế TNCN.
@@ -23,7 +23,9 @@ const DEF_TIERS = [[3, '1 hộp Trà DILVANG'], [5, 'Combo 3 hũ Ruốc Rong Bi�
 // (cả voucher người giới thiệu `rwSteps` lẫn thưởng sale `saleSteps`; [[mức tiền hàng, tổng thưởng]]). Voucher chỉ dùng cho đơn từ vcMin. Đơn nhỏ không lỗ, sale có lý do chăm sóc khách mới.
 const DEF_STEPS = [[300000, 20000], [700000, 50000]];
 const SALE_STEPS = [[300000, 20000], [700000, 50000], [2000000, 100000]]; // 13/11/2026 anh Sơn duyệt đề xuất Thủy: thêm mốc 2 triệu → tổng thưởng sale 100k (voucher khách cũ rwSteps giữ 2 mốc)
-const DEF = { rate: 10, months: 6, refPct: 10, rwPct: 10, rwAmt: 50000, rwSteps: DEF_STEPS, saleSteps: SALE_STEPS, winDays: 60, vcMin: 300000, auto: 1, tiers: DEF_TIERS, tierN: 3, tierGift: '1 hộp Trà DILVANG', ctvN: 5, bonus: 50000, goalN: 20, goalGift: 'Liên hoan cả nhóm', appRate: 10, appVpct: 10 };
+const DEF = { rate: 15, noXd: 1, months: 6, refPct: 10, rwPct: 10, rwAmt: 50000, rwSteps: DEF_STEPS, saleSteps: SALE_STEPS, winDays: 60, vcMin: 300000, auto: 1, tiers: DEF_TIERS, tierN: 3, tierGift: '1 hộp Trà DILVANG', ctvN: 5, bonus: 50000, goalN: 20, goalGift: 'Liên hoan cả nhóm', appRate: 15, appVpct: 10 };
+// Mức 15% + trừ xì dầu (noXd: CTV mới thêm / mới duyệt không tính hoa hồng xì dầu) chỉ cho Thực Dưỡng Lành. Công ty khác (biến OFF trong wrangler) giữ mức cũ.
+const DEF_OTHER = { rate: 10, noXd: 0, appRate: 10 };
 // 30/10/2026: người ngoài tự đăng ký CTV ở thucduonglanh.vn/cong-tac-vien/ → quản lý duyệt. Khi duyệt: hoa hồng appRate %, khách mới của CTV giảm appVpct % đơn đầu.
 const CTV_T = 1000; // ref_tiers.tier của mốc mời làm CTV = 1000 + ctvN (để không trùng mốc quà cùng số người)
 /** Bậc quà đã sắp xếp: [{n, gift}] */
@@ -35,7 +37,7 @@ async function rawPartnerCfg(x) { let c = {}; try { c = JSON.parse((await kvGet(
  *  Đọc kv payplan_cfg thẳng (mặc định own 10, 6 tháng như PAYPLAN) để không import vòng từ crm.js. Tắt luật 10% (own = 0) thì mức thưởng cũ trong kv tự có hiệu lực lại. */
 async function ownRule(x) { let q = {}; try { q = JSON.parse((await kvGet(x.db, 'payplan_cfg')) || '{}') || {}; } catch (e) { } return { own: q.own === undefined ? 6 : Number(q.own) || 0, months: Number(q.ownMonths) || 6 }; }
 export async function partnerCfg(x) {
-  const cfg = Object.assign({}, DEF, await rawPartnerCfg(x)), o = await ownRule(x);
+  const cfg = Object.assign({}, DEF, x.env && x.env.OFF ? DEF_OTHER : null, await rawPartnerCfg(x)), o = await ownRule(x);
   if (o.own > 0) Object.assign(cfg, { ownPct: o.own, ownMonths: o.months, ownBonus: 1 }); // 11/11/2026 anh Sơn: 5% + thưởng bậc saleSteps cho MỌI khách tự mang về (tự tìm + giới thiệu), trả khi đã chốt (refSaleAuto)
   return cfg;
 }
@@ -203,7 +205,7 @@ export async function refAuto(x) {
     const n = (await first(x.db, 'SELECT count(DISTINCT phone) AS n FROM orders WHERE ref_phone = ? AND ' + rewarded, rp)).n;
     const rc = (await first(x.db, 'SELECT name, owner, partner FROM customers WHERE phone = ?', rp)) || {}, who = rc.name || rp;
     const marks = ladder(cfg).map(t => [t.n, t.n, '🏅 ' + who + ' đã giới thiệu ' + n + ' người mua → đủ mốc ' + t.n + ' người, tặng ' + t.gift + '. Vào tab Hôm nay bấm "Đã gửi quà" khi gửi xong.']);
-    if (cfg.ctvN > 0 && !rc.partner) marks.push([CTV_T + cfg.ctvN, cfg.ctvN, '🌟 ' + who + ' đã giới thiệu ' + n + ' người mua → mời làm Cộng tác viên (hoa hồng ' + cfg.rate + '%). Quản lý thêm CTV ở Cài đặt → 🤝.']);
+    if (cfg.ctvN > 0 && !rc.partner) marks.push([CTV_T + cfg.ctvN, cfg.ctvN, '🌟 ' + who + ' đã giới thiệu ' + n + ' người mua → mời làm Cộng tác viên (hoa hồng ' + cfg.rate + '%' + (cfg.noXd ? ', trừ xì dầu' : '') + '). Quản lý thêm CTV ở Cài đặt → 🤝.']);
     for (const [tier, need, msg] of marks) {
       if (n < need) continue;
       const r = await run(x.db, 'INSERT OR IGNORE INTO ref_tiers (phone, tier, at) VALUES (?, ?, ?)', rp, tier, Date.now());
@@ -351,7 +353,7 @@ async function tierList(x, u) {
   const cfg = await partnerCfg(x);
   const rows = await all(x.db, "SELECT t.phone, t.tier, t.at, c.name, c.owner, (SELECT count(DISTINCT o.phone) FROM orders o WHERE o.ref_phone = t.phone AND coalesce(o.ref_gift, '') != '' AND o.ref_gift NOT LIKE '⛔%') AS n FROM ref_tiers t LEFT JOIN customers c ON c.phone = t.phone WHERE t.done_at IS NULL ORDER BY t.at");
   const L = ladder(cfg), gOf = n => (L.filter(t => t.n === n)[0] || { gift: cfg.tierGift }).gift;
-  return { ok: true, cfg: { tierN: cfg.tierN, tierGift: cfg.tierGift, ctvN: cfg.ctvN, rate: cfg.rate, auto: cfg.auto }, list: rows.filter(r => u.level >= 2 || r.owner === u.name).map(r => ({ phone: r.phone, tier: r.tier, at: r.at, name: r.name || '', owner: r.owner || '', n: r.n, kind: r.tier >= CTV_T ? 'ctv' : 'gift', gift: r.tier >= CTV_T ? '' : gOf(r.tier), need: r.tier % CTV_T })) };
+  return { ok: true, cfg: { tierN: cfg.tierN, tierGift: cfg.tierGift, ctvN: cfg.ctvN, rate: cfg.rate, noXd: cfg.noXd ? 1 : 0, auto: cfg.auto }, list: rows.filter(r => u.level >= 2 || r.owner === u.name).map(r => ({ phone: r.phone, tier: r.tier, at: r.at, name: r.name || '', owner: r.owner || '', n: r.n, kind: r.tier >= CTV_T ? 'ctv' : 'gift', gift: r.tier >= CTV_T ? '' : gOf(r.tier), need: r.tier % CTV_T })) };
 }
 
 /* ------------------------------------------------------------ 🤝 CTV / đối tác (Quản lý trở lên) */
@@ -371,7 +373,7 @@ function payAt(o) {
   const t = Number(o && o.time) || Date.now(), d = new Date(t + 7 * 3600e3), cut = Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1) - 7 * 3600e3 + PAY_CUT * DAY;
   return Date.now() < cut ? t : Date.now(); // ghi sau khi đã chốt lương tháng đó (vd quản lý duyệt muộn) → không lùi về tháng đã chốt
 }
-/** 🚫 Món không tính hoa hồng CTV (24/12/2026, anh Sơn: xì dầu lãi mỏng, 20% là gần hết lãi). Bật từng CTV: partners.skip, chốt vào đơn ở orders.partner_skip
+/** 🚫 Món không tính hoa hồng CTV (24/12/2026, anh Sơn: xì dầu lãi mỏng, 20% là gần hết lãi). Bật từng CTV: partners.skip (CTV mới theo cfg.noXd), chốt vào đơn ở orders.partner_skip
  *  ('xi-dau+vc' = mã ưu đãi của đơn cũng không giảm cho món đó → tiền giảm thuộc hết về món khác). Nhận theo ĐẦU tên dòng hàng: đơn web "Xì Dầu 2S…", sale gõ "xì dầu", "Nước tương".
  *  Set quà có xì dầu bên trong là sản phẩm riêng (như vouchers.skip), vẫn tính hoa hồng. */
 const COMM_SKIP = { 'xi-dau': { name: 'xì dầu', re: /^((combo|chai|loc|thung|hop|\d+) )*(xi ?dau|nuoc tuong|2s( |$))/ } };
@@ -465,7 +467,7 @@ async function pSave(x, u, d, log, staffNames) {
     if (vcode && vcode !== want) await run(x.db, 'UPDATE vouchers SET active = 0 WHERE code = ? AND partner = ?', vcode, code);
     vcode = want;
   } else if (vcode) { await run(x.db, 'UPDATE vouchers SET active = 0 WHERE code = ? AND partner = ?', vcode, code); vcode = ''; }
-  const skip = d.noXd == null ? (old ? old.skip || '' : '') : d.noXd ? 'xi-dau' : ''; // CRM bản cũ không gửi → giữ nguyên
+  const skip = d.noXd == null ? (old ? old.skip || '' : cfg.noXd ? 'xi-dau' : '') : d.noXd ? 'xi-dau' : ''; // không gửi: CTV cũ giữ nguyên, CTV mới theo cài đặt chung (noXd)
   const row = [name, phone, String(d.email || '').trim().slice(0, 120), d.kind === 'Đối tác' ? 'Đối tác' : 'CTV', rate, String(d.bank || '').slice(0, 200), String(d.idno || '').slice(0, 30), String(d.note || '').slice(0, 300), vcode, d.active === false ? 0 : 1, skip];
   if (old) await run(x.db, 'UPDATE partners SET name = ?, phone = ?, email = ?, kind = ?, rate = ?, bank = ?, idno = ?, note = ?, vcode = ?, active = ?, skip = ? WHERE code = ?', ...row, code);
   else await run(x.db, 'INSERT INTO partners (name, phone, email, kind, rate, bank, idno, note, vcode, active, skip, code, created, by_name) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', ...row, code, Date.now(), u.name);
@@ -612,13 +614,14 @@ export async function crmPartner(x, u, d, log, staffNames) {
     const rwAmt = d.rwAmt == null ? c.rwAmt : Math.round(Number(d.rwAmt) || 0), rwSteps = Array.isArray(d.rwSteps) ? stepsOf(d.rwSteps).slice(0, 4) : stepsOf(c.rwSteps), winDays = d.winDays == null ? c.winDays : Math.min(365, Math.max(7, Math.round(Number(d.winDays) || 60)));
     const appRate = d.appRate == null || d.appRate === '' ? c.appRate : Number(d.appRate), appVpct = d.appVpct == null || d.appVpct === '' ? c.appVpct : Number(d.appVpct);
     if (!(appRate >= 0 && appRate <= 50) || !(appVpct >= 0 && appVpct <= 30)) return { ok: false, error: 'Kiểm tra lại: hoa hồng CTV tự đăng ký 0–50%, khách của họ giảm 0–30%.' };
+    const noXd = d.noXd == null ? c.noXd : d.noXd ? 1 : 0;
     const tiers = Array.isArray(d.tiers) ? d.tiers.map(t => [Math.round(Number(t[0]) || 0), String(t[1] || '').trim().slice(0, 100)]).filter(t => t[0] > 0 && t[1]).slice(0, 6) : c.tiers;
     if (!(rwAmt >= 0 && rwAmt <= 1000000) || tiers.some(t => t[0] > 100)) return { ok: false, error: 'Kiểm tra lại: voucher cảm ơn 0–1.000.000đ, mốc quà tối đa 100 người.' };
     if (!(rate >= 0 && rate <= 50) || !(months >= 1 && months <= 36) || !(refPct >= 0 && refPct <= 30)) return { ok: false, error: 'Kiểm tra lại: hoa hồng 0–50%, thời hạn 1–36 tháng, giảm cho bạn được giới thiệu 0–30%.' };
     if (!(rwPct >= 0 && rwPct <= 30) || !(tierN >= 0 && tierN <= 50) || !(ctvN >= 0 && ctvN <= 100)) return { ok: false, error: 'Kiểm tra lại: voucher cảm ơn 0–30%, mốc quà 0–50 người, mốc mời CTV 0–100 người.' };
-    await kvSet(x.db, 'partner_cfg', JSON.stringify(Object.assign({}, c, { rate, months, refPct, rwPct, rwAmt, rwSteps, winDays, tiers, auto, tierN, tierGift, ctvN, appRate, appVpct }))); // giữ thưởng sale / mục tiêu nhóm
+    await kvSet(x.db, 'partner_cfg', JSON.stringify(Object.assign({}, c, { rate, months, refPct, rwPct, rwAmt, rwSteps, winDays, tiers, auto, tierN, tierGift, ctvN, appRate, appVpct, noXd }))); // giữ thưởng sale / mục tiêu nhóm
     if (refPct !== c.refPct) await run(x.db, "UPDATE vouchers SET value = ? WHERE coalesce(ref_phone, '') != '' AND kind = 'percent'", refPct); // mã giới thiệu đã phát theo % mới
-    await log(x, u, 'Cài đặt CTV', '', '', 'Hoa hồng ' + rate + '% · ' + months + ' tháng · bạn được giới thiệu giảm ' + refPct + '% · voucher cảm ơn ' + rwSteps.map(t => 'bạn mua đủ ' + fmt(t[0]) + ' → ' + fmt(t[1])).join(', ') + ' (' + winDays + ' ngày)' + (auto ? '' : ' (tắt tự động)') + ' · ' + tiers.map(t => t[0] + ' bạn → ' + t[1]).join(' · ') + ' · ' + ctvN + ' bạn → mời CTV · CTV tự đăng ký: ' + appRate + '%, khách giảm ' + appVpct + '%', '');
+    await log(x, u, 'Cài đặt CTV', '', '', 'Hoa hồng ' + rate + '%' + (noXd ? ' (CTV mới trừ xì dầu)' : '') + ' · ' + months + ' tháng · bạn được giới thiệu giảm ' + refPct + '% · voucher cảm ơn ' + rwSteps.map(t => 'bạn mua đủ ' + fmt(t[0]) + ' → ' + fmt(t[1])).join(', ') + ' (' + winDays + ' ngày)' + (auto ? '' : ' (tắt tự động)') + ' · ' + tiers.map(t => t[0] + ' bạn → ' + t[1]).join(' · ') + ' · ' + ctvN + ' bạn → mời CTV · CTV tự đăng ký: ' + appRate + '%, khách giảm ' + appVpct + '%', '');
     return pList(x);
   }
   return { ok: false, error: 'Không rõ thao tác: ' + a };

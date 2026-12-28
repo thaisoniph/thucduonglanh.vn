@@ -764,7 +764,8 @@ collections:
             hint: "Chữ hiện trên trang thucduonglanh.vn/cong-tac-vien/ (người chưa mua cũng tự đăng ký được, quản lý duyệt trong CRM). Mức THẬT do CRM tính (CRM → Cài đặt → 🤝 → ⚙️ Cài đặt chung, dòng 📝): đổi ở đây thì đổi luôn ở CRM cho khớp."
             fields:
               - { label: "Hiện trang đăng ký", name: enabled, widget: boolean, default: true }
-              - { label: "Hoa hồng (%) tiền hàng", name: rate, widget: number, value_type: int, min: 0, max: 50, default: 10 }
+              - { label: "Hoa hồng (%) tiền hàng", name: rate, widget: number, value_type: int, min: 0, max: 50, default: 15 }
+              - { label: "Ghi rõ: không tính hoa hồng xì dầu", name: no_xd, widget: boolean, required: false, default: true }
               - { label: "Tính đơn mua lại trong (tháng)", name: months, widget: number, value_type: int, min: 1, max: 36, default: 6 }
               - { label: "Khách mới của CTV giảm (%) đơn đầu", name: friend_pct, widget: number, value_type: int, min: 0, max: 30, default: 10 }
           - label: "Khảo sát khách cũ"

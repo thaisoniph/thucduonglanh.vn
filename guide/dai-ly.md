@@ -18,7 +18,7 @@ roles: [sale, ql]
 | | 🤝 Cộng tác viên (CTV) | 🏪 Đại lý |
 |---|---|---|
 | Ôm hàng | Không. Công ty gửi hàng cho khách của CTV | Có. Đại lý mua hàng về tự bán |
-| Tiền | Hoa hồng 10% đơn của khách CTV mang về | Mua rẻ hơn giá lẻ (chiết khấu), tự bán giá lẻ |
+| Tiền | Hoa hồng 15% tiền hàng, trừ xì dầu, trên đơn của khách CTV mang về | Mua rẻ hơn giá lẻ (chiết khấu), tự bán giá lẻ |
 | Trả tiền | Khách của CTV trả như khách thường | Đại lý **chuyển khoản trước 100%** |
 
 ## 3 bậc chiết khấu
