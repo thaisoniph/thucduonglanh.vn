@@ -2,7 +2,7 @@
 """Website vietanbio.vn (Việt An – men vi sinh, enzyme cho chăn nuôi, thủy sản, trồng trọt). 19/12/2026.
 
 Site tĩnh, không thư viện ngoài: python3 vietan-web/build.py → vietan-web/dist/.
-Quy cách, bậc chiết khấu đọc từ brands/vietan.json (CRM Việt An). Giá niêm yết, quy cách, bậc chiết khấu dùng chung với CRM, chỉ sửa ở một chỗ (anh Sơn chốt 26/12/2026). Sản phẩm không bật show_price trong data/products.json thì ghi "Liên hệ báo giá".
+Quy cách, bậc chiết khấu đọc từ brands/vietan.json (CRM Việt An). Giá bán, quy cách, bậc chiết khấu dùng chung với CRM, chỉ sửa ở một chỗ (anh Sơn chốt 26/12/2026). Giá niêm yết gạch ngang (28/12/2026): list_price trong data/products.json, chỉ để hiển thị trên web. Sản phẩm không bật show_price trong data/products.json thì ghi "Liên hệ báo giá".
 Thông tin thêm từng sản phẩm: data/products.json. Nhóm khách: data/segments.json. Hotline, Zalo, công ty: data/site.json.
 Form báo giá gửi về api.vietanbio.vn (type 'contact') → khách tiềm năng trong CRM Việt An.
 Học từ 10 web mẫu (Pivot Bio, Indigo Ag, Novonesis, dsm-firmenich, Purina, ARBICO, INVE, Vemedim, Dobio, Fugreen).
@@ -44,8 +44,14 @@ ICON = {
 
 
 def price_from(p):
-    """Giá niêm yết trên web = giá niêm yết CRM (brands/vietan.json price). Không bật show_price thì 0 = 'Liên hệ báo giá'."""
+    """Giá bán trên web = giá CRM (brands/vietan.json price). Không bật show_price thì 0 = 'Liên hệ báo giá'."""
     return p.get("price") or 0 if SITE.get("show_prices") and p.get("show_price") else 0
+
+
+def list_line(p, label):
+    """Giá niêm yết gạch ngang, chỉ hiện khi list_price cao hơn giá bán đang hiện. Có chữ đi kèm để người dùng máy đọc màn hình cũng hiểu."""
+    lp, pf = p.get("list_price") or 0, price_from(p)
+    return f'<div class="was">{label} <s>{vnd(lp)}</s></div>' if pf and lp > pf else ""
 
 
 def head(title, desc, path, extra=""):
@@ -102,7 +108,7 @@ def footer():
 
 
 def card(p):
-    price = f'<div class="price">{vnd(price_from(p))}<small>/{e(p.get("unit", "kg"))}</small></div>' if price_from(p) else '<div class="price" style="font-size:15px">Liên hệ báo giá</div>'
+    price = f'<div>{list_line(p, "Niêm yết")}<div class="price">{vnd(price_from(p))}<small>/{e(p.get("unit", "kg"))}</small></div></div>' if price_from(p) else '<div class="price" style="font-size:15px">Liên hệ báo giá</div>'
     spec = f'<span class="spec">{e(p["spec"])}</span>' if p.get("spec") else ""
     return f"""<article class="card" data-seg="{' '.join(p['seg'])}"><span class="tag">{e(GROUPS.get(p['group'], ''))}</span><h3><a href="/san-pham/{p['slug']}/">{e(p['name'])}</a></h3>{spec}<p>{e(p.get('short', ''))}</p>
 <div class="row2">{price}<a class="btn o" style="padding:9px 14px;font-size:14px" href="/san-pham/{p['slug']}/">Xem chi tiết</a></div></article>"""
@@ -193,7 +199,7 @@ def page_product(p):
     dose_box = f'<div class="box"><h2>Liều tham khảo</h2><ul>{dose}</ul><p class="mut sm" style="margin:10px 0 0">Liều của nhà sản xuất (11/2026). Kỹ thuật Việt An tính lại theo ao, trại của anh chị trước khi dùng.</p></div>' if dose else '<div class="box"><h2>Liều dùng</h2><p class="mut" style="margin:0">Kỹ thuật Việt An gửi hướng dẫn và liều dùng kèm báo giá, theo đúng việc anh chị cần.</p></div>'
     spec = "".join(f"<tr><th>{k}</th><td>{e(v)}</td></tr>" for k, v in [("Nhóm", GROUPS.get(p["group"], "")), ("Mật độ / hàm lượng", p.get("spec")), ("Kiểm nghiệm", p.get("coa")), ("Quy cách", p.get("pack"))] if v)
     vars_ = "".join(f'<li><span>{e(v["name"])}</span></li>' for v in p.get("variants", []))
-    buy = f"""<div class="buy"><div class="mut sm">Giá bán lẻ</div><div class="price">{vnd(pf)}<small>/{e(p.get('unit', 'kg'))}</small></div><ul class="vars">{vars_}</ul>
+    buy = f"""<div class="buy">{list_line(p, "Giá niêm yết")}<div class="mut sm">Giá bán lẻ</div><div class="price">{vnd(pf)}<small>/{e(p.get('unit', 'kg'))}</small></div><ul class="vars">{vars_}</ul>
 <div class="calc" data-price="{pf}" style="box-shadow:none;padding:14px;margin:10px 0"><label for="kg-{p['slug']}">Anh chị cần bao nhiêu {e(p.get('unit', 'kg'))}?</label><div class="in"><input id="kg-{p['slug']}" type="number" inputmode="decimal" min="1" value="10"></div><div class="out sm"></div></div>""" if pf else f'<div class="buy"><div class="price" style="font-size:20px">Liên hệ báo giá</div><ul class="vars">{vars_}</ul>'
     buy += f'<a class="btn" style="width:100%" href="#bao-gia" data-pick="{e(p["name"])}">Nhận báo giá</a><div class="btns" style="margin-top:10px">{contact_links()}</div></div>'
     s += f"""<section class="ph"><div class="wrap"><p class="crumb"><a href="/">Trang chủ</a> › <a href="/san-pham/">Sản phẩm</a> › {e(p['name'])}</p><h1>{e(p['name'])}</h1><p class="lead">{e(p.get('short', ''))}</p><p class="sm">Dùng cho: {segl}</p></div></section>
