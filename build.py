@@ -2107,6 +2107,9 @@ def page_ctv_join():
     → CRM tạo link ?ref= + mã giảm giá cho khách của CTV + link trang /ctv/ tự xem hoa hồng. Chữ từ site.json "ctv_join" (/admin); mức thật ở CRM (partner.js appRate / appVpct).
     main.js initCtvJoin gửi api partner.js ctvApply. Không thu CCCD trên web (chỉ hỏi khi trả từ 2 triệu để khấu trừ thuế)."""
     rate, months, fp = (int(num(CTVJ.get(k)) or 0) for k in ("rate", "months", "friend_pct"))
+    cmin, code_xd = int(num(CTVJ.get("code_min")) or 0), bool(CTVJ.get("code_no_xd"))  # 28/12/2026: điều kiện mã giảm của khách CTV (partner.js codeMin, codeXd)
+    cmin_t = money(cmin).replace(" ", "\u00a0")  # không rớt chữ ₫ xuống dòng
+    cfrom = f" từ {cmin_t}" if cmin else ""
     no_xd = bool(CTVJ.get("no_xd"))  # 28/12/2026: xì dầu lãi mỏng, không tính hoa hồng (partner.js cfg.noXd); set quà có xì dầu vẫn tính
     chans = ["Facebook", "Zalo", "TikTok", "Người quen, bạn bè", "Nhóm cộng đồng", "Cửa hàng / phòng tập / spa"]
     chips = "".join(f'<label class="cn-chip"><input type="checkbox" name="channel" value="{esc(c)}"><span>{esc(c)}</span></label>' for c in chans)
@@ -2114,6 +2117,7 @@ def page_ctv_join():
         "Ai cũng đăng ký được, kể cả chưa từng mua sản phẩm. Nhân viên " + BRAND + " sẽ gọi hoặc nhắn Zalo làm quen trong 1–2 ngày làm việc. Khi được duyệt, bạn nhận link giới thiệu riêng" + (f", mã giảm {fp}% cho khách mới của bạn" if fp else "") + " và trang riêng để tự xem khách, đơn hàng, hoa hồng.",
         "Khách mới (số điện thoại chưa từng mua tại " + BRAND + ") đặt hàng qua link hoặc mã của bạn thì thuộc về bạn. Khách bấm link rồi đặt trong 30 ngày vẫn được tính.",
         f"Hoa hồng {rate}% trên tiền hàng khách trả (sau khi trừ mã giảm giá, không gồm phí ship) cho mọi đơn của khách đó trong {months} tháng, kể cả đơn khách đặt lại qua điện thoại, Zalo.",
+        *([f"Mã giảm {fp}% dùng 1 lần cho đơn đầu tiên của khách mới" + (f", đơn có tiền hàng từ {cmin_t}" if cmin else "") + (". Mã không giảm cho Xì Dầu 2S (chai lẻ, combo chai); món khác trong đơn và set quà vẫn được giảm" if code_xd else "") + ". Đơn chưa đủ điều kiện dùng mã vẫn được tính cho bạn."] if fp and (cmin or code_xd) else []),
         *(["Xì Dầu 2S (chai lẻ, combo chai) không tính hoa hồng. Đơn có cả xì dầu và món khác thì món khác vẫn tính đủ. Set quà có xì dầu bên trong vẫn tính hoa hồng."] if no_xd else []),
         "Hoa hồng đủ điều kiện khi đơn đã giao và qua 7 ngày đổi trả. Đơn huỷ, hoàn không tính. " + BRAND + " đối soát và chuyển khoản hằng tháng.",
         "Lần chuyển từ 2.000.000đ trở lên được khấu trừ 10% thuế thu nhập cá nhân theo quy định; khi đó nhân viên sẽ xin số CCCD của bạn.",
@@ -2126,8 +2130,8 @@ def page_ctv_join():
     body = f'''<section class="section plg-page rf-page ctvj-page"><div class="container plg-in">
   <p class="join-eye">🤝 Cộng tác viên {BRAND}</p>
   <h1 class="plg-h">Giới thiệu sản phẩm lành, <span class="nw">nhận hoa hồng {rate}%</span></h1>
-  <p class="plg-lead">Bạn quen nhiều người quan tâm ăn uống lành mạnh? Đăng ký làm Cộng tác viên: gửi link cho người quen, khách mới của bạn được giảm <b>{fp}%</b> đơn đầu, bạn nhận <b>{rate}% tiền hàng</b> cho mọi đơn của họ trong <b>{months} tháng</b>. Không mất phí, không cần nhập hàng.</p>
-  {'<p class="cj-note"><b>Riêng Xì Dầu 2S không tính hoa hồng.</b> <span>Món khác và set quà đều được tính.</span></p>' if no_xd else ""}
+  <p class="plg-lead">Bạn quen nhiều người quan tâm ăn uống lành mạnh? Đăng ký làm Cộng tác viên: gửi link cho người quen, khách mới của bạn được giảm <b>{fp}%</b> đơn đầu{cfrom}, bạn nhận <b>{rate}% tiền hàng</b> cho mọi đơn của họ trong <b>{months} tháng</b>. Không mất phí, không cần nhập hàng.</p>
+  {'<p class="cj-note"><b>Riêng Xì Dầu 2S không ' + ("áp dụng mã giảm, không " if code_xd else "") + 'tính hoa hồng.</b> <span>Món khác và set quà đều được tính.</span></p>' if no_xd else ""}
   <ol class="rf-steps">
     <li><span>1</span><b>Đăng ký</b>Điền form bên dưới, mất 1 phút.</li>
     <li><span>2</span><b>Làm quen & nhận link</b>Nhân viên gọi hoặc nhắn Zalo cho bạn trong 1–2 ngày, gửi link và mã giảm giá riêng.</li>
@@ -2154,7 +2158,7 @@ def page_ctv_join():
   <details class="rf-rules" id="the-le" open><summary>Thể lệ chương trình</summary><ol>{rules_html}</ol>
   <p>Cần hỗ trợ, bạn nhắn Zalo hoặc gọi <a href="tel:{tel(SITE["hotline"])}">{esc(SITE["hotline"])}</a>.</p></details>
 </div></section>'''
-    return layout(CTVJ_PATH, f"Đăng ký Cộng tác viên – hoa hồng {rate}% | {BRAND}", f"Đăng ký làm Cộng tác viên {BRAND}: khách mới của bạn giảm {fp}% đơn đầu, bạn nhận {rate}% tiền hàng mọi đơn của họ trong {months} tháng{" (trừ xì dầu)" if no_xd else ""}. Không mất phí, không nhập hàng.", body, body_class="page-ctvj")
+    return layout(CTVJ_PATH, f"Đăng ký Cộng tác viên – hoa hồng {rate}% | {BRAND}", f"Đăng ký làm Cộng tác viên {BRAND}: khách mới của bạn giảm {fp}% đơn đầu{cfrom}, bạn nhận {rate}% tiền hàng mọi đơn của họ trong {months} tháng{" (trừ xì dầu)" if no_xd else ""}. Không mất phí, không nhập hàng.", body, body_class="page-ctvj")
 
 
 

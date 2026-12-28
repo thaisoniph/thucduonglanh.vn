@@ -23,9 +23,11 @@ const DEF_TIERS = [[3, '1 hộp Trà DILVANG'], [5, 'Combo 3 hũ Ruốc Rong Bi�
 // (cả voucher người giới thiệu `rwSteps` lẫn thưởng sale `saleSteps`; [[mức tiền hàng, tổng thưởng]]). Voucher chỉ dùng cho đơn từ vcMin. Đơn nhỏ không lỗ, sale có lý do chăm sóc khách mới.
 const DEF_STEPS = [[300000, 20000], [700000, 50000]];
 const SALE_STEPS = [[300000, 20000], [700000, 50000], [2000000, 100000]]; // 13/11/2026 anh Sơn duyệt đề xuất Thủy: thêm mốc 2 triệu → tổng thưởng sale 100k (voucher khách cũ rwSteps giữ 2 mốc)
-const DEF = { rate: 15, noXd: 1, months: 6, refPct: 10, rwPct: 10, rwAmt: 50000, rwSteps: DEF_STEPS, saleSteps: SALE_STEPS, winDays: 60, vcMin: 300000, auto: 1, tiers: DEF_TIERS, tierN: 3, tierGift: '1 hộp Trà DILVANG', ctvN: 5, bonus: 50000, goalN: 20, goalGift: 'Liên hoan cả nhóm', appRate: 15, appVpct: 10 };
+const DEF = { rate: 15, noXd: 1, codeMin: 100000, codeXd: 1, months: 6, refPct: 10, rwPct: 10, rwAmt: 50000, rwSteps: DEF_STEPS, saleSteps: SALE_STEPS, winDays: 60, vcMin: 300000, auto: 1, tiers: DEF_TIERS, tierN: 3, tierGift: '1 hộp Trà DILVANG', ctvN: 5, bonus: 50000, goalN: 20, goalGift: 'Liên hoan cả nhóm', appRate: 15, appVpct: 10 };
 // Mức 15% + trừ xì dầu (noXd: CTV mới thêm / mới duyệt không tính hoa hồng xì dầu) chỉ cho Thực Dưỡng Lành. Công ty khác (biến OFF trong wrangler) giữ mức cũ.
-const DEF_OTHER = { rate: 10, noXd: 0, appRate: 10 };
+const DEF_OTHER = { rate: 10, noXd: 0, codeMin: 0, codeXd: 0, appRate: 10 };
+// 28/12/2026 anh Sơn: mã giảm của khách CTV chỉ cho đơn từ codeMin, không áp dụng cho xì dầu (codeXd). Áp lúc TẠO mã; mã đã có sửa ở CRM → 🎟 Mã ưu đãi. Mã giới thiệu của khách cũ (makeRefCode) không đổi.
+const XD_SLUG = 'xi-dau-2s-do-den-nguu-bang';
 // 30/10/2026: người ngoài tự đăng ký CTV ở thucduonglanh.vn/cong-tac-vien/ → quản lý duyệt. Khi duyệt: hoa hồng appRate %, khách mới của CTV giảm appVpct % đơn đầu.
 const CTV_T = 1000; // ref_tiers.tier của mốc mời làm CTV = 1000 + ctvN (để không trùng mốc quà cùng số người)
 /** Bậc quà đã sắp xếp: [{n, gift}] */
@@ -377,6 +379,8 @@ function payAt(o) {
  *  ('xi-dau+vc' = mã ưu đãi của đơn cũng không giảm cho món đó → tiền giảm thuộc hết về món khác). Nhận theo ĐẦU tên dòng hàng: đơn web "Xì Dầu 2S…", sale gõ "xì dầu", "Nước tương".
  *  Set quà có xì dầu bên trong là sản phẩm riêng (như vouchers.skip), vẫn tính hoa hồng. */
 const COMM_SKIP = { 'xi-dau': { name: 'xì dầu', re: /^((combo|chai|loc|thung|hop|\d+) )*(xi ?dau|nuoc tuong|2s( |$))/ } };
+/** Điều kiện mã giảm của khách CTV, đọc từ chính mã: "cho đơn từ 100.000đ, trừ xì dầu". Không điều kiện → ''. */
+export function vcTerm(min, skip) { return [Number(min) > 0 ? 'cho đơn từ ' + fmt(min) : '', String(skip || '').includes(XD_SLUG) ? 'trừ xì dầu' : ''].filter(Boolean).join(', '); }
 export function skipName(v) { const s = COMM_SKIP[String(v || '').split('+')[0]]; return s ? s.name : ''; }
 const goodsOf = o => (Number(o.total) || 0) - (Number(o.shipping) || 0);
 /** Phần tiền hàng không tính hoa hồng. Giảm giá / Hạ COD chia đều theo tiền từng dòng; hàng tặng (🎁) không tính. */
@@ -399,7 +403,7 @@ function mask(name, phone) {
 async function pList(x) {
   await partnerFill(x);
   for (const p of await all(x.db, "SELECT code FROM partners WHERE coalesce(view_key, '') = ''")) await run(x.db, 'UPDATE partners SET view_key = ? WHERE code = ?', randHex(12), p.code);
-  const ps = await all(x.db, 'SELECT p.*, (SELECT v.value FROM vouchers v WHERE v.code = p.vcode AND v.active = 1) AS vpct FROM partners p ORDER BY p.active DESC, p.created');
+  const ps = await all(x.db, 'SELECT p.*, (SELECT v.value FROM vouchers v WHERE v.code = p.vcode AND v.active = 1) AS vpct, (SELECT v.min_sub FROM vouchers v WHERE v.code = p.vcode AND v.active = 1) AS vmin, (SELECT v.skip FROM vouchers v WHERE v.code = p.vcode AND v.active = 1) AS vskip FROM partners p ORDER BY p.active DESC, p.created');
   const os = await all(x.db, "SELECT id, phone, status, total, shipping, items, discount, partner, partner_rate, partner_skip, paid_out, time, ship_at, received_at FROM orders WHERE coalesce(partner, '') != ''");
   const pays = await all(x.db, 'SELECT * FROM partner_pay ORDER BY id DESC LIMIT 200');
   const st = {};
@@ -423,7 +427,7 @@ async function pList(x) {
   const apps = await all(x.db, "SELECT * FROM partner_apps WHERE st = 'new' OR done_at > ? ORDER BY st = 'new' DESC, id DESC LIMIT 60", Date.now() - 30 * DAY);
   return {
     ok: true, cfg: await partnerCfg(x), refs, apps: apps.map(a => ({ warn: staffHit(staff, a), id: a.id, at: a.at, name: a.name, phone: a.phone, email: a.email, area: a.area, channel: a.channel, bank: a.bank, note: a.note, src: a.src, st: a.st, code: a.code, doneAt: a.done_at, doneBy: a.done_by, reason: a.reason })),
-    list: ps.map(p => { const s = st[p.code] || { cust: {}, n: 0, sales: 0, ready: 0, readyN: 0, wait: 0, waitN: 0, paid: 0 }; return { code: p.code, name: p.name, phone: p.phone, email: p.email, kind: p.kind, rate: p.rate, skip: skipName(p.skip), bank: p.bank, idno: p.idno, note: p.note, vcode: p.vcode, vpct: p.vpct || '', viewKey: p.view_key || '', warn: flag[p.code] || [], active: !!p.active, created: p.created, by: p.by_name, cust: Object.keys(s.cust).length, n: s.n, sales: s.sales, ready: s.ready, readyN: s.readyN, wait: s.wait, waitN: s.waitN, paid: s.paid }; }),
+    list: ps.map(p => { const s = st[p.code] || { cust: {}, n: 0, sales: 0, ready: 0, readyN: 0, wait: 0, waitN: 0, paid: 0 }; return { code: p.code, name: p.name, phone: p.phone, email: p.email, kind: p.kind, rate: p.rate, skip: skipName(p.skip), bank: p.bank, idno: p.idno, note: p.note, vcode: p.vcode, vpct: p.vpct || '', vterm: vcTerm(p.vmin, p.vskip), viewKey: p.view_key || '', warn: flag[p.code] || [], active: !!p.active, created: p.created, by: p.by_name, cust: Object.keys(s.cust).length, n: s.n, sales: s.sales, ready: s.ready, readyN: s.readyN, wait: s.wait, waitN: s.waitN, paid: s.paid }; }),
     pays: pays.map(p => ({ id: p.id, code: p.code, at: p.at, amount: p.amount, tax: p.tax, net: p.net, n: p.n, note: p.note, by: p.by_name }))
   };
 }
@@ -463,7 +467,7 @@ async function pSave(x, u, d, log, staffNames) {
     const want = vcNorm(d.vcode || code), hit = await first(x.db, 'SELECT code, partner FROM vouchers WHERE code = ?', want);
     if (hit && hit.partner !== code) return { ok: false, error: 'Mã giảm giá ' + want + ' đã dùng cho việc khác. Đặt mã khác nhé.' };
     if (hit) await run(x.db, "UPDATE vouchers SET kind = 'percent', value = ?, active = ?, new_only = 1, once = 1 WHERE code = ?", vp, d.active === false ? 0 : 1, want);
-    else await run(x.db, "INSERT INTO vouchers (code, kind, value, max_off, min_sub, exp, max_uses, once, phone, note, active, created, by_name, partner, new_only) VALUES (?, 'percent', ?, 0, 0, '', 0, 1, '', ?, ?, ?, ?, ?, 1)", want, vp, 'Mã của CTV ' + name, d.active === false ? 0 : 1, Date.now(), u.name, code);
+    else await run(x.db, "INSERT INTO vouchers (code, kind, value, max_off, min_sub, exp, max_uses, once, phone, note, active, created, by_name, partner, new_only, skip) VALUES (?, 'percent', ?, 0, ?, '', 0, 1, '', ?, ?, ?, ?, ?, 1, ?)", want, vp, Math.max(0, Math.round(Number(cfg.codeMin) || 0)), 'Mã của CTV ' + name, d.active === false ? 0 : 1, Date.now(), u.name, code, cfg.codeXd ? XD_SLUG : '');
     if (vcode && vcode !== want) await run(x.db, 'UPDATE vouchers SET active = 0 WHERE code = ? AND partner = ?', vcode, code);
     vcode = want;
   } else if (vcode) { await run(x.db, 'UPDATE vouchers SET active = 0 WHERE code = ? AND partner = ?', vcode, code); vcode = ''; }
@@ -563,10 +567,10 @@ export async function ctvMe(x, d) {
   const cfg = await partnerCfg(x), L = (await pOrders(x, p.code)).list || [];
   const sum = f => L.filter(f).reduce((s, o) => s + o.comm, 0), cnt = f => L.filter(f).length, live = o => !o.void;
   const pays = await all(x.db, 'SELECT at, net, tax, n, amount FROM partner_pay WHERE code = ? ORDER BY id DESC LIMIT 50', p.code);
-  const vc = p.vcode ? await first(x.db, 'SELECT value FROM vouchers WHERE code = ? AND active = 1', p.vcode) : null;
+  const vc = p.vcode ? await first(x.db, 'SELECT value, min_sub, skip FROM vouchers WHERE code = ? AND active = 1', p.vcode) : null;
   const custs = {}; L.filter(live).forEach(o => { custs[o.phone] = 1; });
   return {
-    ok: true, name: p.name, kind: p.kind, active: !!p.active, code: p.code, rate: p.rate, skip: skipName(p.skip), months: cfg.months, vcode: vc ? p.vcode : '', vpct: vc ? vc.value : 0,
+    ok: true, name: p.name, kind: p.kind, active: !!p.active, code: p.code, rate: p.rate, skip: skipName(p.skip), months: cfg.months, vcode: vc ? p.vcode : '', vpct: vc ? vc.value : 0, vterm: vc ? vcTerm(vc.min_sub, vc.skip) : '',
     bank: p.bank ? String(p.bank).replace(/\d(?=\d{4})/g, '•') : '',
     cust: Object.keys(custs).length, n: cnt(live), sales: L.filter(live).reduce((s, o) => s + o.goods, 0),
     ready: sum(o => o.ready), readyN: cnt(o => o.ready), wait: sum(o => live(o) && !o.paid && !o.ready), waitN: cnt(o => live(o) && !o.paid && !o.ready),
@@ -614,14 +618,15 @@ export async function crmPartner(x, u, d, log, staffNames) {
     const rwAmt = d.rwAmt == null ? c.rwAmt : Math.round(Number(d.rwAmt) || 0), rwSteps = Array.isArray(d.rwSteps) ? stepsOf(d.rwSteps).slice(0, 4) : stepsOf(c.rwSteps), winDays = d.winDays == null ? c.winDays : Math.min(365, Math.max(7, Math.round(Number(d.winDays) || 60)));
     const appRate = d.appRate == null || d.appRate === '' ? c.appRate : Number(d.appRate), appVpct = d.appVpct == null || d.appVpct === '' ? c.appVpct : Number(d.appVpct);
     if (!(appRate >= 0 && appRate <= 50) || !(appVpct >= 0 && appVpct <= 30)) return { ok: false, error: 'Kiểm tra lại: hoa hồng CTV tự đăng ký 0–50%, khách của họ giảm 0–30%.' };
-    const noXd = d.noXd == null ? c.noXd : d.noXd ? 1 : 0;
+    const noXd = d.noXd == null ? c.noXd : d.noXd ? 1 : 0, codeXd = d.codeXd == null ? c.codeXd : d.codeXd ? 1 : 0, codeMin = d.codeMin == null ? c.codeMin : Math.round(Number(d.codeMin) || 0);
+    if (!(codeMin >= 0 && codeMin <= 5000000)) return { ok: false, error: 'Kiểm tra lại: đơn tối thiểu để dùng mã của CTV từ 0 đến 5.000.000đ.' };
     const tiers = Array.isArray(d.tiers) ? d.tiers.map(t => [Math.round(Number(t[0]) || 0), String(t[1] || '').trim().slice(0, 100)]).filter(t => t[0] > 0 && t[1]).slice(0, 6) : c.tiers;
     if (!(rwAmt >= 0 && rwAmt <= 1000000) || tiers.some(t => t[0] > 100)) return { ok: false, error: 'Kiểm tra lại: voucher cảm ơn 0–1.000.000đ, mốc quà tối đa 100 người.' };
     if (!(rate >= 0 && rate <= 50) || !(months >= 1 && months <= 36) || !(refPct >= 0 && refPct <= 30)) return { ok: false, error: 'Kiểm tra lại: hoa hồng 0–50%, thời hạn 1–36 tháng, giảm cho bạn được giới thiệu 0–30%.' };
     if (!(rwPct >= 0 && rwPct <= 30) || !(tierN >= 0 && tierN <= 50) || !(ctvN >= 0 && ctvN <= 100)) return { ok: false, error: 'Kiểm tra lại: voucher cảm ơn 0–30%, mốc quà 0–50 người, mốc mời CTV 0–100 người.' };
-    await kvSet(x.db, 'partner_cfg', JSON.stringify(Object.assign({}, c, { rate, months, refPct, rwPct, rwAmt, rwSteps, winDays, tiers, auto, tierN, tierGift, ctvN, appRate, appVpct, noXd }))); // giữ thưởng sale / mục tiêu nhóm
+    await kvSet(x.db, 'partner_cfg', JSON.stringify(Object.assign({}, c, { rate, months, refPct, rwPct, rwAmt, rwSteps, winDays, tiers, auto, tierN, tierGift, ctvN, appRate, appVpct, noXd, codeXd, codeMin }))); // giữ thưởng sale / mục tiêu nhóm
     if (refPct !== c.refPct) await run(x.db, "UPDATE vouchers SET value = ? WHERE coalesce(ref_phone, '') != '' AND kind = 'percent'", refPct); // mã giới thiệu đã phát theo % mới
-    await log(x, u, 'Cài đặt CTV', '', '', 'Hoa hồng ' + rate + '%' + (noXd ? ' (CTV mới trừ xì dầu)' : '') + ' · ' + months + ' tháng · bạn được giới thiệu giảm ' + refPct + '% · voucher cảm ơn ' + rwSteps.map(t => 'bạn mua đủ ' + fmt(t[0]) + ' → ' + fmt(t[1])).join(', ') + ' (' + winDays + ' ngày)' + (auto ? '' : ' (tắt tự động)') + ' · ' + tiers.map(t => t[0] + ' bạn → ' + t[1]).join(' · ') + ' · ' + ctvN + ' bạn → mời CTV · CTV tự đăng ký: ' + appRate + '%, khách giảm ' + appVpct + '%', '');
+    await log(x, u, 'Cài đặt CTV', '', '', 'Hoa hồng ' + rate + '%' + (noXd ? ' (CTV mới trừ xì dầu)' : '') + ' · ' + months + ' tháng · bạn được giới thiệu giảm ' + refPct + '% · voucher cảm ơn ' + rwSteps.map(t => 'bạn mua đủ ' + fmt(t[0]) + ' → ' + fmt(t[1])).join(', ') + ' (' + winDays + ' ngày)' + (auto ? '' : ' (tắt tự động)') + ' · ' + tiers.map(t => t[0] + ' bạn → ' + t[1]).join(' · ') + ' · ' + ctvN + ' bạn → mời CTV · CTV tự đăng ký: ' + appRate + '%, khách giảm ' + appVpct + '%' + (vcTerm(codeMin, codeXd ? XD_SLUG : '') ? ' (' + vcTerm(codeMin, codeXd ? XD_SLUG : '') + ')' : ''), '');
     return pList(x);
   }
   return { ok: false, error: 'Không rõ thao tác: ' + a };

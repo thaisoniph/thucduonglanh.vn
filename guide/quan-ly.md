@@ -459,7 +459,7 @@ Vào **Cài đặt → 🤝 Cộng tác viên & khách giới thiệu → Quản
 **📝 Người lạ tự đăng ký làm CTV (từ 30/10/2026):** ai muốn làm CTV (chưa mua hàng cũng được) thì gửi họ trang **thucduonglanh.vn/cong-tac-vien/** để tự điền form. Có người đăng ký thì nhóm Telegram báo "🤝 ĐĂNG KÝ CỘNG TÁC VIÊN".
 
 1. Gọi hoặc nhắn Zalo làm quen: hỏi họ định giới thiệu cho ai, ở đâu. Thấy không ổn (số ảo, chỉ muốn tự mua lấy hoa hồng) thì không duyệt.
-2. Mở **Quản lý cộng tác viên**. Ô vàng **📝 … người đăng ký làm CTV, chờ duyệt** ở trên cùng. Bấm **✅ Duyệt**: CRM tự tạo link (ví dụ `?ref=huong678`), mã giảm 10% cho khách mới của họ, hoa hồng 15% tiền hàng, trừ xì dầu. Không duyệt thì bấm **Từ chối** và ghi lý do (chỉ lưu trong CRM).
+2. Mở **Quản lý cộng tác viên**. Ô vàng **📝 … người đăng ký làm CTV, chờ duyệt** ở trên cùng. Bấm **✅ Duyệt**: CRM tự tạo link (ví dụ `?ref=huong678`), mã giảm 10% cho khách mới của họ (đơn từ 100.000đ, trừ xì dầu), hoa hồng 15% tiền hàng, trừ xì dầu. Không duyệt thì bấm **Từ chối** và ghi lý do (chỉ lưu trong CRM).
 3. Duyệt xong, ở thẻ CTV mới bấm **📋 Tin gửi CTV** rồi dán vào Zalo gửi họ (tin đã có link giới thiệu và link xem hoa hồng).
 Mức cho người tự đăng ký sửa ở **⚙️ Cài đặt chung**, dòng 📝. Đổi thì sửa luôn chữ trên web: **/admin → Cài đặt chung → Đăng ký cộng tác viên**. CTV tự mua bằng chính số của mình thì máy không tính hoa hồng.
 
@@ -479,7 +479,7 @@ Mức cho người tự đăng ký sửa ở **⚙️ Cài đặt chung**, dòng
 
 **Cách tính tiền cho CTV:**
 
-- Khách **mới** đặt qua link hoặc mã của CTV thì khách thuộc CTV.
+- Khách **mới** đặt qua link hoặc mã của CTV thì khách thuộc CTV. Mã đó giảm cho đơn có tiền hàng từ 100.000đ và không giảm cho xì dầu (set quà có xì dầu bên trong vẫn giảm). Đơn chưa đủ điều kiện dùng mã vẫn tính cho CTV. Đổi mức cho mã mới ở ⚙️ Cài đặt chung, đổi mã đã có ở 🎟 Mã ưu đãi đặt hàng web.
 - Mọi đơn của khách đó trong **6 tháng** được tính hoa hồng 15% tiền hàng, trừ xì dầu. Tiền hàng là số khách trả sau khi trừ mã giảm giá, không gồm phí ship.
 - Xì dầu lãi mỏng nên CTV mới được tích sẵn ô **🚫 Không tính hoa hồng xì dầu** (sửa từng người ở ✏️ Sửa, sửa mặc định ở ⚙️ Cài đặt chung). Món khác trong đơn vẫn tính đủ. Đơn có giảm giá thì máy chia phần giảm theo tiền từng món. Set quà có xì dầu bên trong vẫn tính.
 - Khách mới gọi điện nói "chị Hương giới thiệu": mở CTV đó → ✏️ Sửa → **＋ Gắn khách cho CTV này**.

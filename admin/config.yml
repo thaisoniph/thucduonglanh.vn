@@ -768,6 +768,8 @@ collections:
               - { label: "Ghi rõ: không tính hoa hồng xì dầu", name: no_xd, widget: boolean, required: false, default: true }
               - { label: "Tính đơn mua lại trong (tháng)", name: months, widget: number, value_type: int, min: 1, max: 36, default: 6 }
               - { label: "Khách mới của CTV giảm (%) đơn đầu", name: friend_pct, widget: number, value_type: int, min: 0, max: 30, default: 10 }
+              - { label: "Mã giảm dùng cho đơn từ (đ), 0 = mọi đơn", name: code_min, widget: number, value_type: int, required: false, min: 0, max: 5000000, default: 100000 }
+              - { label: "Ghi rõ: mã giảm không áp dụng cho xì dầu", name: code_no_xd, widget: boolean, required: false, default: true }
           - label: "Khảo sát khách cũ"
             name: survey
             widget: object

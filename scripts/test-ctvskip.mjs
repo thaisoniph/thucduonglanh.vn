@@ -54,8 +54,8 @@ const N = await call('partner_save', { isNew: true, code: 'moi', name: 'Người
 { const p = (await call('partner_save', { isNew: true, code: 'moi2', name: 'Tích Bỏ', noXd: false })).list.find(p => p.code === 'moi2'); assert.equal(p.skip, ''); } // quản lý bỏ tích thì tính cả xì dầu
 raw.exec("INSERT INTO partner_apps (id, at, name, phone, st) VALUES (1, 0, 'Trần Thị Hoa', '0911222333', 'new')");
 { const j = await call('partner_app_ok', { id: 1 }), p = j.list.find(p => p.code === j.madeCode); assert.equal(p.rate, 15); assert.equal(p.skip, 'xì dầu'); assert.equal(p.vpct, 10); // duyệt người đăng ký trên web
-  assert.equal(raw.prepare('SELECT skip FROM vouchers WHERE code = ?').get(p.vcode).skip, ''); // khách của CTV vẫn được giảm 10% khi mua xì dầu
-  put('M15', T + '\n' + XD, 561600, { ctv: p.code, vc: p.vcode, off: 62400 }); assert.equal((await call('partner_orders', { code: p.code })).list[0].comm, Math.round((561600 - Math.round(561600 * 189 / 624)) * 0.15)); } // tính trên tiền sau giảm giá
+  assert.equal(raw.prepare('SELECT skip FROM vouchers WHERE code = ?').get(p.vcode).skip, 'xi-dau-2s-do-den-nguu-bang'); // từ 28/12/2026 mã của khách CTV không giảm cho xì dầu
+  put('M15', T + '\n' + XD, 581000, { ctv: p.code, vc: p.vcode, off: 43000 }); assert.equal((await call('partner_orders', { code: p.code })).list[0].comm, 58800); } // giảm 43k thuộc hết về trà: 15% của 392k
 { const y = Object.assign({}, x, { env: { OFF: 'zalo-ai' } }), j = await crmPartner(y, u, { action: 'partner_save', isNew: true, code: 'vanew', name: 'Công Ty Khác' }, log, []), p = j.list.find(p => p.code === 'vanew'); assert.equal(p.rate, 10); assert.equal(p.skip, ''); } // Việt An giữ 10%
 { const c = (await call('partner_cfg', { rate: 12, months: 6, refPct: 10 })).cfg; assert.equal(c.rate, 12); assert.equal(c.noXd, 1); assert.equal(c.appRate, 15); assert.equal((await call('partner_cfg', { rate: 15, months: 6, refPct: 10, noXd: false })).cfg.noXd, 0); } // cài đặt chung
 // tiền trả = tổng danh sách
