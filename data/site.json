@@ -84,7 +84,8 @@
   },
   "ctv_join": {
     "enabled": true,
-    "rate": 10,
+    "rate": 15,
+    "no_xd": true,
     "months": 6,
     "friend_pct": 10
   },
