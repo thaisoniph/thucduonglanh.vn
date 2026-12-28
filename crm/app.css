@@ -2098,6 +2098,27 @@ table.dy-tbl tbody tr:nth-child(even):not(.tot) td.dy-sum { background: var(--pr
 .dash-hl-c u { text-decoration: none; font-size: 14px; }
 @media (max-width: 520px) { .dash-hl-g { grid-template-columns: 1fr; } }
 
+/* 📊 So các kênh (28/12/2026): máy tính = bảng 6 cột, điện thoại = tên · doanh số · % và 1 dòng nhỏ */
+.kso h3 { margin: 0 0 4px; } .kso-say { margin: 0 0 10px; font-size: 15px; line-height: 1.45; color: var(--ink); }
+.kso-h, .kso-t, .kso-r > summary { display: grid; grid-template-columns: minmax(0, 2.4fr) .9fr .6fr 1fr 1fr 1.1fr 18px; gap: 2px 10px; align-items: center; font-variant-numeric: tabular-nums; }
+.kso-h { font-size: 13px; color: var(--muted); padding: 4px 0; border-bottom: 1px solid var(--line); }
+.kso-r { border-bottom: 1px solid var(--line); } .kso-r > summary { list-style: none; cursor: pointer; padding: 9px 0; position: relative; } .kso-r > summary::-webkit-details-marker { display: none; }
+.kso-r > summary::after { content: '▾'; grid-column: 7; grid-row: 1; text-align: right; color: var(--muted); } .kso-r[open] > summary::after { content: '▴'; }
+.kso-n { display: flex; align-items: center; gap: 8px; min-width: 0; } .kso-n b { display: block; font-size: 15px; line-height: 1.25; color: var(--ink); } .kso-n small { display: block; font-size: 12px; line-height: 1.3; color: var(--muted); } .kso-ic { font-style: normal; font-size: 18px; flex: none; }
+.kso-c, .kso-v, .kso-p { text-align: right; white-space: nowrap; } .kso-v b { color: var(--ink); font-size: 15px; } .kso-c.mut { color: var(--muted); font-size: 13px; }
+.kso-p em { font-style: normal; font-weight: 600; display: inline-block; } .kso-r .kso-p em.ok, .kso-r .kso-p em.mid, .kso-r .kso-p em.bad { padding: 2px 8px; border-radius: 999px; }
+.kso-p em.ok { background: var(--primary-light); color: var(--primary); } .kso-p em.mid { background: var(--orange-light); color: var(--orange); } .kso-p em.bad { background: var(--red-light); color: var(--red); }
+.kso-s { display: none; } .kso-b { grid-column: 1 / 7; height: 4px; border-radius: 2px; background: var(--primary-soft); overflow: hidden; } .kso-b i { display: block; height: 100%; border-radius: 2px; background: var(--primary-2); }
+.kso-t { padding: 10px 0 6px; } .kso-t .kso-n b { font-size: 15px; } .kso-idle { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+.kso-d { padding: 2px 10px 10px; background: var(--primary-soft); border-radius: 8px; margin-bottom: 8px; font-size: 14px; } .kso-d p { margin: 8px 0 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
+.kso-l > div { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px dashed var(--line); } .kso-l > div > span:last-child { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.kso-how { margin-top: 6px; font-size: 13px; color: var(--muted); } .kso-how summary { cursor: pointer; padding: 8px 0; color: var(--primary); font-weight: 600; } .kso-how ul { margin: 0; padding-left: 18px; line-height: 1.5; }
+@media (max-width: 720px) {
+  .kso-h, .kso-t, .kso-r > summary { grid-template-columns: minmax(0, 1fr) auto minmax(62px, auto) 14px; gap: 2px 8px; } .kso-r > summary { padding: 11px 0; }
+  .kso-h .kso-c, .kso-t .kso-c, .kso-r > summary > .kso-c, .kso-n small { display: none; } .kso-r > summary::after { grid-column: 4; }
+  .kso-s { display: block; grid-column: 1 / 4; font-size: 13px; line-height: 1.35; color: var(--muted); padding-left: 28px; } .kso-t .kso-s { padding-left: 0; } .kso-b { grid-column: 1 / 5; margin-top: 4px; }
+}
+
 .dash-src { border-left: 6px solid var(--primary); } .dash-src.mid { border-left-color: var(--mid); } .dash-src.bad { border-left-color: var(--red); }
 .dsrc-top { display: flex; align-items: center; gap: 12px; margin: 4px 0 10px; }
 .dsrc-top > b { font-size: 38px; line-height: 1; font-variant-numeric: tabular-nums; }

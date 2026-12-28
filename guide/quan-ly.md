@@ -667,7 +667,7 @@ Dòng chú thích màu đèn, ▲▼, đường nhỏ được thu gọn thành 
 | --- | --- | --- |
 | **📊 Mỗi ngày** | 📊 Hôm nay | Câu kết luận, 4 ô số chính, mục tiêu tháng, 🩺 Sức khỏe công ty |
 | | 💵 Lãi lỗ | Lãi lỗ từng ngày, tiền & công nợ, lãi lỗ tháng / quý, chi phí lớn, báo cáo 3 · 6 · 12 tháng |
-| **📅 Theo kỳ** | 📈 Kinh doanh | Vì sao tăng / giảm, biểu đồ theo ngày, 🧭 Doanh số đến từ đâu (từng mảng, nguồn khách, đơn lên từ đâu, khách hỏi theo kênh), bán hàng văn phòng, sản phẩm, quảng cáo, sàn, đại lý, giới thiệu & CTV, website |
+| **📅 Theo kỳ** | 📈 Kinh doanh | 📊 So các kênh (khi công ty có tab Marketing), vì sao tăng / giảm, biểu đồ theo ngày, 🧭 Doanh số đến từ đâu (từng mảng, nguồn khách, đơn lên từ đâu, khách hỏi theo kênh), bán hàng văn phòng, sản phẩm, quảng cáo, sàn, đại lý, giới thiệu & CTV, website |
 | | 👥 Nhân sự | 📊 So sánh nhân viên (1 bảng cho mọi người, bấm tên mở Hiệu quả của người đó), 💎 Giá trị nhân sự & đánh giá 3 tháng, 📋 KPI sale, đợt phát động |
 
 Mục 💰 Bán hàng văn phòng bỏ ô Data quảng cáo (đã có ở Marketing → 📊 Kết quả: *100 số thì mấy người mua*). Kế toán của Quản trị không còn thẻ 📊 Lãi lỗ (đã có ở Tổng quan → 💵 Lãi lỗ); tài khoản Kế toán vẫn giữ thẻ đó.
@@ -765,6 +765,20 @@ Dưới ô Lượt vào web có dòng *Google Analytics chỉ thấy … lượt
 **Lần đầu kết nối Cloudflare (Quản trị, làm 1 lần, trên máy tính):** trong mục Website, mở hộp **🔌 Đếm đủ 100% lượt vào web bằng Cloudflare**, làm theo 3 bước ghi sẵn (tạo mã API ở Cloudflare với quyền *Account Analytics: Read*, dán vào ô, bấm **Kết nối**). Mã chỉ lưu trên máy chủ CRM. Muốn bỏ thì bấm **ngắt Cloudflare** ở dòng chú thích đầu mục.
 
 Bấm **Xem thêm** ở cuối mục để xem khách vào từ đâu (Facebook, Google, vào thẳng…), trang nào xem nhiều, điện thoại hay máy tính.
+
+## So các kênh: kênh nào tốn, kênh nào rẻ (Tổng quan → 📈 Kinh doanh)
+
+Đầu thẻ **📈 Kinh doanh** có khung **📊 So các kênh** (khi công ty có tab Marketing). Mỗi kênh 1 dòng: **khách mới, đơn, doanh số, chi phí, % chi phí**. Đổi kỳ ở hàng nút trên cùng. Bấm vào 1 dòng để xem chi phí gồm những gì, 1 khách mới tốn bao nhiêu và kỳ trước ra sao.
+
+- **📣 Quảng cáo**: khách mới có dấu quảng cáo (số trong file quảng cáo, khách hỏi từ Facebook, link quảng cáo). Chi phí = tiền quảng cáo.
+- **🎁 Khách giới thiệu**: chi phí = tiền giảm cho bạn bè + voucher cảm ơn đã dùng + thưởng sale.
+- **🤝 Cộng tác viên**: chi phí = hoa hồng + tiền giảm cho khách của CTV.
+- **🏪 Đại lý**: chi phí = chiết khấu so với giá lẻ.
+- **🛒 Sàn**: chi phí = phí sàn + quảng cáo trên sàn (nếu đã nhập).
+- **🔁 Khách cũ mua lại, 🌐 Web tự đặt**: ghi *chưa ghi* vì CRM chưa có chi phí riêng, không phải bằng 0.
+- **❔ Chưa rõ nguồn**: khách mới mà đơn không ghi đến từ đâu. Bấm vào thấy sale nào còn nhiều đơn như vậy để nhắc.
+
+**Vì sao dòng Quảng cáo ở đây nhỏ hơn ở 🧭 Doanh số theo nguồn khách?** Khung 🧭 gộp cả khách mới chưa rõ nguồn và đơn đại lý vào các nguồn khác. Bảng này tách riêng, tổng doanh số vẫn bằng nhau (bảng cộng thêm sàn).
 
 ## Doanh số đến từ đâu (Tổng quan → 🧭 Doanh số theo nguồn khách)
 
