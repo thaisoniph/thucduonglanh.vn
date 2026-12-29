@@ -516,7 +516,7 @@
       // khách mới thuộc quyền xem mà trên máy chưa có đủ đơn cũ (vd vừa được giao khách) → tải đủ
       var cnt = {}; d.orders.forEach(function (o) { if (!/Huỷ|Hủy|Hoàn/i.test(o.status)) cnt[o.phone] = (cnt[o.phone] || 0) + 1; });
       if (j.customers.some(function (c) { return hadPhone[c.phone] == null && (cnt[c.phone] || 0) < c.orders; })) return 'full';
-      ['user', 'now', 'fbNew', 'users', 'prefs', 'tagColors', 'sources', 'ads', 'adV', 'adRows', 'contacts', 'targets', 'cycles', 'templates', 'rules', 'areas', 'sv', 'lr', 'gon', 'xinGia'].forEach(function (k) { if (j[k] !== undefined) d[k] = j[k]; });
+      ['user', 'now', 'fbNew', 'users', 'prefs', 'tagColors', 'sources', 'ads', 'adV', 'adRows', 'contacts', 'targets', 'cycles', 'templates', 'rules', 'areas', 'sv', 'lr', 'gon', 'xinGia', 'bacCk'].forEach(function (k) { if (j[k] !== undefined) d[k] = j[k]; });
       S.stale = false; setData(d, Date.now()); S.perf = { core: Date.now() - t0, srv: j.t, kb: j.__kb, delta: 1 };
       idb('set', 'data', { tk: S.token.slice(-12), at: S.loadedAt, fa: S.fullAt, d: d });
       if ($('.me')) { $('.me').innerHTML = meHTML(); navBadges(); }
@@ -4039,7 +4039,7 @@
       if (lo) $('#noRepeat', m).onclick = function () {
         var its = parseItems(lo.items), ps = its.filter(function (i) { return !i.gift; }), gs = its.filter(function (i) { return i.gift; });
         items.innerHTML = ps.map(function (i) { return row('prod', i); }).join('') || row('prod'); gifts.innerHTML = gs.map(function (i) { return row('gift', i); }).join('');
-        F.total.value = lo.total; totalEdited = !CFG.qty_discount; /* 📦 Việt An: đơn đặt lại tính theo bảng chiết khấu hiện tại, không lấy giá đơn cũ (26/12/2026) */ setShipMode(lo.shipping > 0, lo.shipping);
+        F.total.value = lo.total; totalEdited = !dgOn(); /* 📦 Việt An: đơn đặt lại tính theo bảng chiết khấu hiện tại, không lấy giá đơn cũ (26/12/2026) */ setShipMode(lo.shipping > 0, lo.shipping);
         var pb = $('input[name=payment][value=' + (isBank(lo) ? 'bank' : 'cod') + ']', form); if (pb) pb.checked = true;
         calc(); toast('Đã điền như đơn ' + fDate(lo.time) + ' – sửa chỗ nào khác rồi lưu');
         var nq = String(lo.note || '').split(/\s*[,;\n]\s*/).filter(function (t) { return NOTE_QUICK.some(function (q) { return norm(q) === norm(t); }); });
@@ -4187,9 +4187,9 @@
       var st = $('input[name=status]:checked', form), ship = +F.shipping.value || 0;
       $('#noOptSum', m).textContent = 'Tuỳ chọn khác: ' + [F.source ? F.source.value : '', st ? (st.value === 'Mới' ? 'Chưa xác nhận' : 'Đã chốt') : '', ship ? 'ship ' + money(ship) : ''].filter(Boolean).join(' · ') + ' – bấm để sửa';
     }
-    /** 📦 Việt An: tổng số kg của đơn (số kg đọc trong tên quy cách, vd "Thùng (20 kg)") → % chiết khấu theo bậc CFG.qty_discount.tiers [[từ kg, %],…]. Không có cấu hình thì trả null. */
+    /** 📦 Việt An: tổng số kg của đơn (số kg đọc trong tên quy cách, vd "Thùng (20 kg)") → % chiết khấu theo bậc S.d.bacCk [[từ kg, %],…], máy chủ gửi sau khi đăng nhập (repo công khai nên không ghi trong mã nguồn). Không có thì trả null. */
     function qdOf(ls) {
-      var t = CFG.qty_discount && CFG.qty_discount.tiers; if (!t || !t.length) return null;
+      var t = S.d && S.d.bacCk; if (!t) return null;
       var kg = ls.reduce(function (s, i) { var x = /(\d+(?:[.,]\d+)?)\s*kg/i.exec(i.variant || i.name || ''); return s + i.qty * (x ? parseFloat(x[1].replace(',', '.')) : 0); }, 0), pct = 0, next = null;
       t.forEach(function (r) { if (kg >= r[0]) pct = r[1]; else if (!next) next = [r[0], r[1], Math.round((r[0] - kg) * 10) / 10]; });
       return { kg: Math.round(kg * 10) / 10, pct: pct, next: next };
@@ -4209,7 +4209,7 @@
       var dly = eo ? null : dlyUp(dlyOf(F.phone.value), base), dlyWant = dly && base ? Math.round(ls.reduce(function (s, i) { return s + i.qty * i.price * (1 - dlyItemPct(dly, i) / 100); }, 0)) : 0; // 🏪 đại lý: tự trừ chiết khấu theo bậc, sản phẩm giá vốn cao trừ ít hơn
       dlyLow = dly ? ls.filter(function (i) { return i.price && dlyItemPct(dly, i) < dly.pct; }).map(function (i) { return shortLabel(i.name + (i.variant ? ' – ' + i.variant : '')) + ' −' + dlyItemPct(dly, i) + '%'; }) : [];
       dlyCr = dly && dly.cr ? Math.min(dly.cr, dlyWant) : 0; dlyWant -= dlyCr; // 🎁 thưởng quý trước tự trừ (máy chủ daily.js dlOrderCheck tính lại)
-      var qd = dly ? null : qdOf(ls), qdWant = qd && qd.pct ? Math.round(base * (1 - qd.pct / 100)) : base; // 📦 Việt An (16/12/2026): chiết khấu theo tổng số kg (CFG.qty_discount), bản khác không có cấu hình này nên không đổi
+      var qd = dly ? null : qdOf(ls), qdWant = qd && qd.pct ? Math.round(base * (1 - qd.pct / 100)) : base; // 📦 Việt An (16/12/2026): chiết khấu theo tổng số kg (S.d.bacCk), bản khác không có nên không đổi
       if (!totalEdited && base) F.total.value = (dly ? dlyWant : qdWant) + ship;
       var tot = moneyIn(F.total.value);
       dlySync(dly, base, dlyWant, tot - ship);
@@ -4330,7 +4330,7 @@
    * S.d.xinGia: phiếu đang chờ + đã trả lời 3 ngày gần đây. can = mình được duyệt phiếu đó. Máy chủ cũ không trả xinGia → mọi thứ như trước. */
   var DG_LY = [['Khách là doanh nghiệp', '🏢'], ['Khách mua đều', '🔁'], ['Khách so giá nơi khác', '⚖️'], ['Gửi bù, hàng lỗi', '📦'], ['Lý do khác', '✏️']];
   var DG_NO = ['Giữ đúng giá bảng', 'Cần thêm giấy tờ của doanh nghiệp', 'Gọi lại cho tôi trước'];
-  function dgOn() { return !!(CFG.qty_discount && CFG.duyet_gia && S.d && S.d.xinGia); }
+  function dgOn() { return !!(CFG.duyet_gia && S.d && S.d.xinGia); }
   /** Được lưu thẳng không: Quản trị; quản lý với đơn của người khác (hoặc khi cho tự duyệt). */
   function dgFree(o) { return lvl() >= 3 || (lvl() === 2 && (!!CFG.duyet_gia.tu || (!!o && o.seller !== S.user.name))); }
   function dgBars(z) {
@@ -4435,6 +4435,18 @@
     }, function () { });
   }
   if (CFG.duyet_gia) setInterval(dgPoll, 60e3);
+  /** 📦 Cài đặt → Mức chiết khấu theo số kg (chỉ Quản trị, chỉ Việt An). */
+  function bcgLine() { var t = S.d.bacCk || []; return t.length ? t.map(function (r) { return 'từ ' + r[0] + ' kg giảm ' + r[1] + '%'; }).join(' · ') : '⚠️ Chưa có mức nào, đơn thấp hơn giá lẻ đều phải duyệt'; }
+  function bcgRow(r) { return '<div class="den-cf bcg-r"><label class="f"><span>Từ (kg)</span><input type="number" inputmode="decimal" min="0" step="any" data-ckk value="' + (r[0] || '') + '"></label><label class="f"><span>Giảm (%)</span><input type="number" inputmode="decimal" min="0" max="60" step="any" data-ckp value="' + (r[1] || '') + '"></label></div>'; }
+  function bcgBox() {
+    return '<div class="box"><p class="hint" style="margin:0 0 10px">Giảm theo tổng số kg của đơn, tính trên giá lẻ. Sale bán thấp hơn mức này thì đơn chờ duyệt. Chỉ người đăng nhập CRM thấy, web không hiện.</p><div id="bcgRows">' + (S.d.bacCk || []).concat([['', '']]).map(bcgRow).join('') + '</div><p class="hint">Để trống cả 2 ô là bỏ mức đó.</p><p class="err" id="bcgErr" role="alert"></p><button type="button" class="btn pri" id="bcgSave">Lưu mức chiết khấu</button></div>';
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('#bcgSave'); if (!b) return;
+    var t = $$('#bcgRows .bcg-r').map(function (r) { return [$('[data-ckk]', r).value.trim(), $('[data-ckp]', r).value.trim()]; }).filter(function (r) { return r[0] || r[1]; }).map(function (r) { return [Number(r[0]), Number(r[1])]; });
+    b.disabled = true; b.textContent = '⏳ Đang lưu…'; $('#bcgErr').textContent = '';
+    api('xin_gia', { op: 'bac', bac: t }).then(function (j) { S.d.bacCk = j.bacCk; toast('Đã lưu mức chiết khấu ✓'); render(); }, function (x) { b.disabled = false; b.textContent = 'Lưu mức chiết khấu'; $('#bcgErr').textContent = 'Chưa lưu được: ' + x.message; });
+  });
   /** Tiền tố mã đơn ≤3 chữ (14/11/2026, anh Hiệp kho): Phuong → Phg, Chang → Chg, Thuy → Thy, Luong → Lng. Giống codePre trong api/src/lib.js. */
   function codePre3(n) {
     var s = slugName(n); if (s.length <= 3) return s;
@@ -18017,6 +18029,7 @@
     h += setSec('📞 Chăm sóc khách', 'Khi nào CRM nhắc gọi khách, nhắn tin gì.', setGroup('rules', '⭐ Nhóm khách & lịch nhắc', 'VIP từ ' + (R.vipOrders || 3) + ' đơn hoặc ' + moneyShort(R.vipSpent || 2000000) + ' · Sắp mất sau ' + (R.atRisk || 60) + ' ngày · nhắc lại sau ' + (R.coolDays === undefined ? 14 : R.coolDays) + ' ngày', G.rules) +
       setGroup('cy', '📦 Bao lâu khách dùng hết 1 hộp', cy.length + ' sản phẩm · để nhắc khách đặt lại đúng lúc', G.cy) +
       setGroup('tp', '💬 Mẫu tin nhắn chăm sóc', tp.length + ' mẫu · dùng khi bấm nhắn tin cho khách', G.tp));
+    if (lvl() >= 3 && dgOn()) h += setSec('📦 Giá bán', 'Mức giảm khi khách mua nhiều.', setGroup('bcg', '📦 Mức chiết khấu theo số kg', bcgLine(), bcgBox()));
     h += setSec('💰 Lương & hoa hồng', 'Cách tính tiền cho sale. ' + (ppOn() ? 'Đang tính theo <b>bảng lương theo bậc</b>.' : 'Đang tính theo <b>% từng loại đơn</b>.'), setGroup('pp', '📑 Bảng lương theo bậc doanh thu (Phụ lục 01)', ppOn() ? '✅ Đang dùng · ' + S.d.rules.payplan.tiers.length + ' bậc doanh thu' : 'Đang tắt · bật lên thì thay cho % theo loại đơn', ppSetHtml()) +
       setGroup('cm', '💵 % hoa hồng theo loại đơn', (cmOn.length ? cmOn.map(function (k) { return esc(k) + ' ' + CMc[k] + '%'; }).join(' · ') : (ppOn() ? 'Chưa đặt · đang dùng bảng lương theo bậc' : '⚠️ Chưa đặt % hoa hồng')) + (ppOn() && cmOn.length ? ' · đang không dùng' : ''), G.cm) +
       setGroup('ca', '🕘 Ca tối & ngày lễ', 'Ca tối từ ' + esc(ca.evening || '17:30') + ' · ' + hol.length + ' ngày lễ', caBox()));

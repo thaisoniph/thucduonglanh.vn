@@ -1,10 +1,10 @@
 // 🔒 Duyệt giá (29/12/2026, anh Sơn, CRM Việt An): đơn giảm sâu hơn bảng chiết khấu thì KHÔNG lưu, thành 1 phiếu xin duyệt; người có quyền bấm Duyệt thì máy chủ mới tạo / sửa đơn.
-// - Chỉ chạy khi máy chủ có biến BANG_GIA (JSON {t: bậc [[từ kg, %],…], p: [[tên, quy cách, giá],…]}). scripts/brand.py ghi biến này từ cfg.products + cfg.qty_discount của brands/<key>.json, nên form, web và máy chủ
-//   dùng chung 1 bảng. Thực Dưỡng Lành không có biến → qdCheck trả null, mọi thứ như cũ.
+// - Chỉ chạy khi máy chủ có biến BANG_GIA (JSON {t: bậc [[từ kg, %],…], p: [[tên, quy cách, giá],…]}). scripts/brand.py ghi giá lẻ từ cfg.products của brands/<key>.json.
+// - Bậc chiết khấu KHÔNG ghi trong mã nguồn vì repo công khai: nằm ở kv bang_ck, Quản trị sửa ở CRM → Cài đặt, chỉ gửi xuống sau khi đăng nhập (bacCk, 29/12/2026). Thực Dưỡng Lành không có biến → qdCheck trả null, mọi thứ như cũ.
 // - Máy chủ tự tính giá niêm yết theo bảng, không tin giá trình duyệt gửi lên. Món không có trong bảng (vd hàng Pet Lành) thì không có gì để so nên không chặn.
 // - Quản trị lưu thẳng. Quản lý lưu thẳng đơn của người khác; đơn của chính mình thì người khác duyệt (TU_DUYET = "1" thì được tự duyệt).
 // - Phiếu nằm ở bảng riêng xin_gia, không phải đơn: không vào doanh số, kho, file J&T.
-import { run, all, first, nrm, fmt, fmtDate, esc, DAY, TZ_MS, CRM_URL } from './lib.js';
+import { run, all, first, nrm, fmt, fmtDate, esc, kvJson, kvSet, DAY, TZ_MS, CRM_URL } from './lib.js';
 
 export const dgOn = env => !!(env && env.BANG_GIA);
 const KET = 2 * 60e3; // máy chủ dừng giữa lúc duyệt: sau 2 phút bấm lại được
@@ -28,12 +28,26 @@ export function giaBang(env, i) {
   const t = ' ' + gon(i.name) + ' ' + gon(i.variant) + ' ', U = T || B.ds.find(z => t.indexOf(' ' + z.k + ' ') >= 0); if (!U) return 0;
   const w = soKg(i.variant) ?? soKg(i.name); return Math.round(U.kg * (w == null ? 1 : w));
 }
+/** Bậc chiết khấu đang dùng [[từ kg, % giảm],…]. Lần đầu chưa có trong CRM thì chép bậc cũ của BANG_GIA vào (chuyển từ mã nguồn sang CRM). Chưa có bậc nào thì trả [] = so với giá lẻ, đơn giảm giá nào cũng phải duyệt. */
+export async function bacCk(x) {
+  const t = await kvJson(x.db, 'bang_ck', null); if (Array.isArray(t)) return t;
+  const cu = bangGia(x.env).t || []; if (cu.length) await kvSet(x.db, 'bang_ck', JSON.stringify(cu));
+  return cu;
+}
+/** Kiểm bậc Quản trị nhập: số kg và % đều phải tăng dần, giảm tối đa 60%. Trả { t } hoặc { error }. */
+export function docBac(a) {
+  const t = (Array.isArray(a) ? a : []).slice(0, 8).map(r => [Number(r && r[0]), Number(r && r[1])]);
+  if (!t.length) return { error: 'Cần ít nhất 1 mức chiết khấu.' };
+  if (t.some(r => !(r[0] > 0) || !(r[1] > 0 && r[1] <= 60))) return { error: 'Số kg phải lớn hơn 0, mức giảm từ trên 0 đến 60%.' };
+  if (t.some((r, i) => i && (r[0] <= t[i - 1][0] || r[1] <= t[i - 1][1]))) return { error: 'Mức sau phải nhiều kg hơn và giảm nhiều hơn mức trước.' };
+  return { t };
+}
 /** So tiền hàng với bảng. null = không thấp hơn bảng (hoặc không có gì để so). */
-export function qdCheck(env, items, sub) {
+export function qdCheck(env, items, sub, bac) {
   if (!dgOn(env)) return null;
   const B = bangGia(env), L = (items || []).filter(i => !i.gift); let kg = 0, list = 0;
   L.forEach(i => { kg += i.qty * (/(\d+(?:[.,]\d+)?)\s*kg/i.test(i.variant || i.name || '') ? soKg(i.variant || i.name) : 0); list += i.qty * giaBang(env, i); }); // số kg tính như form (qdOf): mọi món trong đơn
-  let pct = 0; B.t.forEach(r => { if (kg >= r[0]) pct = r[1]; });
+  let pct = 0; (bac || []).forEach(r => { if (kg >= r[0]) pct = r[1]; });
   const want = Math.round(list * (1 - pct / 100)); if (!list || sub >= want - LECH) return null;
   return { kg: Math.round(kg * 10) / 10, pct, list, want, paid: sub, lack: want - sub, off: Math.round((list - sub) * 1000 / list) / 10 };
 }
@@ -69,7 +83,8 @@ export const LY_DO = ['Khách là doanh nghiệp', 'Khách mua đều', 'Khách 
 /** Gọi ngay trước khi ghi đơn. null = lưu được. Khác null = trả nguyên cho trình duyệt: báo không lưu được, hoặc đã gửi xin duyệt (khi có d.xin).
  *  p: { kind: new | edit | adj, seller, phone, name, oid, was, items, sub, text }. done = phiếu đã duyệt (chỉ mã nội bộ truyền vào, không lấy từ trình duyệt). */
 export async function dgGuard(x, u, d, p, h, done) {
-  const low = done ? null : qdCheck(x.env, p.items, p.sub); if (!low) return null;
+  if (done || !dgOn(x.env)) return null;
+  const low = qdCheck(x.env, p.items, p.sub, await bacCk(x)); if (!low) return null;
   if (luuThang(x.env, u, p.seller)) { x.dgLow = low; return null; }
   if (!d.xin) return { ok: false, qd: low, error: 'Đơn chưa lưu: tiền hàng ' + fmt(low.paid) + ' thấp hơn bảng giá ' + fmt(low.want) + '. Chọn lý do rồi gửi quản lý duyệt.' };
   const ly = LY_DO.indexOf(d.xin.ly) >= 0 ? d.xin.ly : '', mst = String(d.xin.mst || '').replace(/[^\d-]/g, '').slice(0, 14), note = String(d.xin.note || '').trim().slice(0, 300);
@@ -90,11 +105,17 @@ export async function dgGuard(x, u, d, p, h, done) {
 export async function dgSaved(x, u, id, name, h) { const l = x.dgLow; if (!l) return; x.dgLow = null; await h.crmLog(x, u, 'Duyệt giá', id, name, fmt(l.want) + ' → ' + fmt(l.paid), 'Tự lưu đơn dưới bảng giá ' + fmt(l.lack)); }
 
 const thang = t => { const v = new Date(t + TZ_MS); return v.getUTCFullYear() * 12 + v.getUTCMonth(); };
-/** Lệnh của phiếu: list · ok · no · back (sale rút lại). h: hàm của crm.js. */
+/** Lệnh của phiếu: list · ok · no · back (sale rút lại) · bac (Quản trị đổi bậc chiết khấu). h: hàm của crm.js. */
 export async function crmXinGia(x, u, d, h) {
   if (!dgOn(x.env) || u.level < 1) return { ok: false, error: 'Tính năng này chưa bật cho công ty mình.' };
   await schema(x);
   if (d.op === 'list') return { ok: true, list: await dgList(x, u) };
+  if (d.op === 'bac') {
+    if (u.level < 3) return { ok: false, error: 'Chỉ Quản trị đổi được mức chiết khấu.' };
+    const m = docBac(d.bac); if (m.error) return { ok: false, error: m.error };
+    const chu = t => t.map(r => 'từ ' + r[0] + ' kg giảm ' + r[1] + '%').join(', ') || 'chưa có', cu = await bacCk(x);
+    await kvSet(x.db, 'bang_ck', JSON.stringify(m.t)); await h.crmLog(x, u, 'Cài đặt', '-', '', 'Đổi mức chiết khấu theo số kg', chu(cu) + ' → ' + chu(m.t)); return { ok: true, bacCk: m.t };
+  }
   const r = await first(x.db, 'SELECT * FROM xin_gia WHERE id = ?', Number(d.id) || 0); if (!r) return { ok: false, error: 'Không tìm thấy phiếu này.' };
   const xong = async () => { const z = await first(x.db, 'SELECT * FROM xin_gia WHERE id = ?', r.id), T = { ok: 'đã duyệt', no: 'đã không duyệt', back: 'đã rút lại', run: 'đang được xử lý' }[z.st]; return { ok: false, late: 1, error: 'Phiếu này ' + (T || 'đã xử lý') + (z.who ? ' (' + z.who + ')' : '') + '.' }; };
   if (d.op === 'back') {

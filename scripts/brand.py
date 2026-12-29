@@ -27,7 +27,7 @@ def text(s, b):
 
 
 def bang_gia(b):
-    """🔒 Bảng giá + bậc chiết khấu cho máy chủ (biến BANG_GIA, api/src/duyetgia.js), lấy đúng từ cfg mà form lên đơn và web đang dùng."""
+    """🔒 Bảng giá + bậc chiết khấu cho máy chủ (biến BANG_GIA, api/src/duyetgia.js), lấy đúng từ cfg mà form lên đơn và web đang dùng. Bậc (t) chỉ để chép sang CRM lần đầu, sau đó bậc nằm trong CRM."""
     c = b.get("cfg") or {}
     p = [[p["name"], v["name"], v["price"]] for p in c.get("products", []) for v in (p.get("variants") or [{"name": p.get("unit", ""), "price": p["price"]}])]
     s = json.dumps({"t": (c.get("qty_discount") or {}).get("tiers", []), "p": p}, ensure_ascii=False, separators=(",", ":"))

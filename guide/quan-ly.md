@@ -213,6 +213,7 @@ Có đơn chờ thì ngay màn hình mở đầu, tab **Hôm nay** và **Đơn h
 
 - **Đơn của chính quản lý** thấp hơn bảng thì người khác duyệt. Quản trị lưu được luôn, CRM ghi vào nhật ký.
 - **Khách doanh nghiệp** thì xem **mã số thuế** sale đã ghi trước khi duyệt.
+- **Đổi mức chiết khấu** (Quản trị): **Cài đặt → 📦 Mức chiết khấu theo số kg**. Lưu xong, đơn mới tính theo mức mới. Khách xem web không thấy mức này.
 - CRM kiểm cả khi sửa đơn và hạ COD. Đơn đã lưu từ trước giữ nguyên.
 - **CRM chưa kiểm:** sản phẩm không có trong bảng giá, hàng nhập ở ô 🎁 quà, và đơn ký 1 phần. Các món này bạn vẫn xem bằng mắt.
 
