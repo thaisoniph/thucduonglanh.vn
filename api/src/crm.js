@@ -34,6 +34,7 @@ import { crmNcc } from './ncc.js';
 import { crmKpi } from './kpi.js';
 import { crmSaleKpi } from './kpisale.js';
 import { crmSaleDen, denSchema } from './kpiden.js';
+import { dgOn, dgList, dgGuard, dgSaved, giuGia, docHang, crmXinGia } from './duyetgia.js'; // 🔒 duyệt giá dưới bảng chiết khấu (Việt An, 29/12/2026)
 import { ckOn, ckSchema, ckOut, ckNext, ckZalo } from './chamkhach.js'; // 🌱 chăm khách hỏi chưa mua (Việt An, 27/12/2026)
 import { crmHr } from './hr.js';
 import { crmHt } from './hrstaff.js'; // 🤝 Hiểu & Thương: mọi nhân sự tự điền 9 câu // 🧑‍💼 tuyển dụng – hr.thucduonglanh.vn đợt 1 (15/11/2026)
@@ -661,9 +662,10 @@ async function loadSmall(x, u, R, mode, adV) {
     u.level >= 3 || u.role === 'Marketing' || u.mkv ? kvJson(x.db, 'mkt_doc', null).then(r => r || MKT_DOC_DEF) : null,
     finOk(u) ? kvJson(x.db, 'cost_cfg', null) : null, kvJson(x.db, 'payplan_cfg', null).then(r => Object.assign({}, PAYPLAN, r || {})), u.level >= 3 ? kvJson(x.db, 'staff_guard', []).then(r => r || []) : [], finOk(u) ? kvJson(x.db, 'opex_cfg', {}).then(r => r || {}) : null, finOk(u) ? kvJson(x.db, 'fin_cfg', null).then(F => finFull(x, F)) : null, finOk(u) ? kvJson(x.db, 'kt_link', null) : null, u.level >= 2 || u.kho ? kvJson(x.db, 'kho_sum', null) : null, u.role === 'Kế toán' ? null : kvJson(x.db, 'kho_sale', null)]); // 💰 giá nhập sản phẩm: chỉ Quản trị (không nằm trong repo công khai) // 📍 tên link QR → nguồn đơn web hiện "📍 <tên>"
   const [ct, tg, cy, tp] = (await smallQ).map(r => r.results || []), ar = await adsP, areas = await areasP.catch(() => undefined);
+  const xinGia = await dgList(x, u).catch(e => { console.error('dgList', e.message); return undefined; }); // 🔒
   const gonAll = await kvJson(x.db, 'gon_cfg', {}).catch(() => ({})) || {}; // 🌱 Mở dần tính năng (16/11/2026): Quản trị bật / tắt từng mục cho từng người
   return {
-    ok: true, user: publicUser(u), gon: u.level >= 3 ? gonAll : { [u.email]: gonAll[u.email] || {} }, areas, sanOk, kho, khoSale, now: Date.now(), today: startOfDay(Date.now()), fbNew, users, prefs, tagColors, sources, ads, adV: ar.v, adRows: ar.rows, qrLinks,
+    ok: true, user: publicUser(u), gon: u.level >= 3 ? gonAll : { [u.email]: gonAll[u.email] || {} }, areas, sanOk, kho, khoSale, xinGia, now: Date.now(), today: startOfDay(Date.now()), fbNew, users, prefs, tagColors, sources, ads, adV: ar.v, adRows: ar.rows, qrLinks,
     occ: await ddOcc(x, saleDays(fmtDate(Date.now() - 864e5, 'yyyyMMdd'), 5)).catch(() => saleDays(fmtDate(Date.now() - 864e5, 'yyyyMMdd'), 5).filter(o => !o.dd)), // 🎉 dịp chúc khách hôm qua → 3 ngày tới (zday.js), CRM tự lọc theo ngày
     contacts: ct.reverse().map(contactOut), targets: tg.map(t => ({ month: t.month, name: t.name, amount: t.amount || 0, selfN: t.self_n || 0, by: t.by_name || '', at: t.at })),
     cycles: cy.filter(r => r.name).map(r => [r.name, r.variant || '', Number(r.days) || 0, r.basis || '']), templates: tp.filter(r => r.text).map(r => [r.when_txt || '', r.purpose || '', r.text]),
@@ -1380,7 +1382,7 @@ async function crmSession(x, token) {
  * Quản trị bấm 👁 Xem như cạnh tên 1 nhân sự → mở tab riêng đúng giao diện người đó (đúng vai trò, đúng dữ liệu người đó thấy) mà không cần xin mã email.
  * Phiên xem thử: 8 tiếng, ghi ở sessions.ua = "👁 <tên Quản trị>", CHỈ XEM: mọi thao tác lưu / gửi bị chặn ở crmApi (vaOk), để không ghi nhầm dưới tên nhân sự. */
 const VA_UA = /^👁\s*/, VA_HOURS = 8;
-const VA_READ = { ads_duty_get: 1, st_story: 1, load: 1, zs_mine: 1, race: 1, sales_all: 1, cust_orders: 1, check_phone: 1, wb_order: 1, mktv: 1, mkt: 1, san: 1, ga: 1, camp_view: 1, aiteam: 1, guide_me: 1, guide_ask_list: 1, vh_today: 1, vh_admin: 1, tb_list: 1, bt_feed: 1, gv_list: 1, pm_view: 1, merge_suggest: 1, dups: 1, kho_load: 1, kho_find: 1, kt_kho: 1, kt_bl: 1, kt_shp: 1, kt_chi: 1, kt_fetch: 1, offers: 1, link_list: 1, fb_list: 1, fb_img: 1, ai_usage: 1, mcp_list: 1, sess_list: 1, voucher_list: 1, partner_list: 1, partner_orders: 1, dl_list: 1, ref_tiers: 1, ref_find: 1, spf_list: 1, spf_imgs: 1, san_list: 1, san_people: 1, mkt_list: 1, mkt_kpi: 1, snh: 1, ht: 1, hr: 1, kt_luong: 1, kt_kpi: 1, kt_ncc: 1, own: 1, sale_kpi: 1 };
+const VA_READ = { xin_gia: 1, ads_duty_get: 1, st_story: 1, load: 1, zs_mine: 1, race: 1, sales_all: 1, cust_orders: 1, check_phone: 1, wb_order: 1, mktv: 1, mkt: 1, san: 1, ga: 1, camp_view: 1, aiteam: 1, guide_me: 1, guide_ask_list: 1, vh_today: 1, vh_admin: 1, tb_list: 1, bt_feed: 1, gv_list: 1, pm_view: 1, merge_suggest: 1, dups: 1, kho_load: 1, kho_find: 1, kt_kho: 1, kt_bl: 1, kt_shp: 1, kt_chi: 1, kt_fetch: 1, offers: 1, link_list: 1, fb_list: 1, fb_img: 1, ai_usage: 1, mcp_list: 1, sess_list: 1, voucher_list: 1, partner_list: 1, partner_orders: 1, dl_list: 1, ref_tiers: 1, ref_find: 1, spf_list: 1, spf_imgs: 1, san_list: 1, san_people: 1, mkt_list: 1, mkt_kpi: 1, snh: 1, ht: 1, hr: 1, kt_luong: 1, kt_kpi: 1, kt_ncc: 1, own: 1, sale_kpi: 1 };
 const VA_OP = { list: 1, me: 1, st_list: 1, cv: 1, ct_doc: 1, st_doc_get: 1, proof_get: 1 }; // hr / ht / kt_luong / snh… dùng chung 1 lệnh: chỉ cho các "op" đọc
 const VA_KEYS = { type: 1, action: 1, token: 1, part: 1, since: 1, lr: 1, adV: 1, o: 1, l: 1, from: 1, to: 1, pf: 1, pt: 1, sfb: 1, fresh: 1, month: 1, q: 1, phone: 1, id: 1, all: 1, op: 1, act: 1, combos: 1, email: 1 };
 function vaOk(a, d) {
@@ -1638,7 +1640,7 @@ async function crmReconApply(x, u, d) {
   await crmLog(x, u, 'Đối soát', '-', '', tag + ': ' + items.length + ' đơn, ghi phí ' + fee + ', đổi trạng thái ' + st + (swN || Object.keys(nag).length ? ', đổi hàng: ghi mã mới ' + swN + ', nhắc sale ' + Object.values(nag).reduce((a, v) => a + v.length, 0) : ''), errs.length ? 'Lỗi: ' + errs.slice(0, 20).join(', ') : '');
   return { ok: true, fee, status: st, errors: errs };
 }
-async function crmOrderEdit(x, u, d) {
+async function crmOrderEdit(x, u, d, done) {
   const o = await orderFind(x, d); if (!o) return { ok: false, error: 'Không tìm thấy đơn ' + d.id };
   const c = d.customer || {}, phone = normPhone(c.phone); let items = cleanItems(d.items);
   if (!/^0\d{9,10}$/.test(phone)) return { ok: false, error: 'Số điện thoại chưa đúng.' };
@@ -1649,6 +1651,7 @@ async function crmOrderEdit(x, u, d) {
   if (u.level < 2 && (o.status === 'Đã giao' || isVoid(o.status) || Number(o.time) < monthStartVN(Date.now()))) return { ok: false, error: 'Đơn đã giao, đã huỷ / hoàn hoặc của tháng trước thì sale không sửa được, nhờ quản lý sửa giúp. Hạ COD / Ký 1 phần / Đổi hàng vẫn ghi ở khung ✏️ trong đơn.' };
   const ship = Math.max(0, Math.round(Number(d.shipping) || 0)), sub = applyTotal(items, d.total, ship);
   items = items.concat(cleanItems(d.gifts).map(g => Object.assign(g, { gift: true, price: 0, subtotal: 0 })));
+  const dg = !dgOn(x.env) || o.seller === DL_SELLER || giuGia(o, items, sub) ? null : await dgGuard(x, u, d, { kind: 'edit', seller: o.seller, oid: o.id, was: o.total + '|' + o.items, phone, name: String(c.name).trim(), items, sub, text: shipText(items) }, DG_H, done); if (dg) return dg; // 🔒 sửa đơn xuống dưới bảng giá
   canonItems(items, await kvJson(x.db, 'prod_canon', {}));
   const set = { name: String(c.name).trim(), phone, province: c.province || '', ward: c.ward || '', address: c.address || '', items: itemsText(items), subtotal: sub, shipping: ship, total: sub + ship, payment: d.payment === 'bank' ? 'Chuyển khoản' : 'COD',
     ship: shipText(items), line: lineOf(items.filter(i => !i.gift).map(i => i.name + ' ' + i.variant).join(' ')) };
@@ -1667,6 +1670,7 @@ async function crmOrderEdit(x, u, d) {
   }
   const ks = Object.keys(set);
   await run(x.db, 'UPDATE orders SET ' + ks.map(k => k + ' = ?').join(', ') + ' WHERE rid = ?', ...ks.map(k => set[k]), o.rid);
+  await dgSaved(x, u, o.id, c.name, DG_H);
   await crmLog(x, u, 'Sửa đơn', d.id, c.name, fmt(o.total) + ' → ' + fmt(sub + ship), [d.reason || '', t1 !== t0 ? '🕐 giờ chốt ' + fmtDate(t0, 'HH:mm dd/MM') + ' → ' + fmtDate(t1, 'HH:mm dd/MM') : ''].filter(Boolean).join(' · '));
   await recalc(x, [o.phone, phone]);
   await wbSafe(async () => { // 30/10/2026 anh Sơn: sửa đơn trên CRM → ghi ngược vào dòng đơn trong file sale (sửa ở đâu cũng được)
@@ -1681,7 +1685,7 @@ async function crmOrderEdit(x, u, d) {
  *  d: { row, id, kind ('' = bỏ điều chỉnh), down (tiền hạ / khách trả lại hàng), up (thu thêm), trk (mã vận đơn mới), day (yyyy-mm-dd), note }.
  *  Doanh số / doanh thu theo tiền thực thu (anh Sơn chốt 11/11): total = tiền ban đầu − hạ + thu thêm; tiền ban đầu giữ ở adj_from để bỏ / sửa lại được. */
 export const ADJ_TYPES = ['Hạ COD', 'Ký 1 phần', 'Đổi hàng'];
-async function crmOrderAdj(x, u, d) {
+async function crmOrderAdj(x, u, d, done) {
   const o = await orderFind(x, d); if (!o) return { ok: false, error: 'Không tìm thấy đơn ' + d.id };
   const gErr = await orderGuard(x, u, o); if (gErr) return { ok: false, error: gErr };
   const ship = Number(o.shipping) || 0, from = o.adj_type ? Number(o.adj_from) || 0 : Number(o.total) || 0, t = String(d.kind || '');
@@ -1703,10 +1707,14 @@ async function crmOrderAdj(x, u, d) {
   if (swap && !outT) return { ok: false, error: 'Ghi hàng mới gửi khách (sản phẩm, số lượng) để kho gửi đúng.' };
   if (tot < 0) return { ok: false, error: 'Tiền hạ lớn hơn tiền đơn (' + fmt(from) + ').' };
   if (!down && !up && t !== 'Đổi hàng') return { ok: false, error: 'Gõ số tiền ' + (t === 'Ký 1 phần' ? 'khách trả lại (hoặc tiền thực thu)' : 'hạ COD') + '.' };
+  if (t === 'Hạ COD' && dgOn(x.env) && o.seller !== DL_SELLER && tot < Number(o.total)) { // 🔒 hạ COD xuống dưới bảng giá cũng phải duyệt (không thì lên đơn đúng giá rồi hạ sau)
+    const its = docHang(o.items), dg = await dgGuard(x, u, d, { kind: 'adj', seller: o.seller, oid: o.id, was: o.total + '|' + o.items, phone: o.phone, name: o.name, items: its, sub: tot - ship, text: shipText(its) }, DG_H, done); if (dg) return dg;
+  }
   const day = /^\d{4}-\d{2}-\d{2}$/.test(d.day || '') ? new Date(d.day + 'T12:00:00+07:00').getTime() : Date.now();
   const set = { adj_type: t, adj_from: from, adj_down: down, adj_up: up, adj_trk: t === 'Hạ COD' ? '' : String(d.trk || '').trim().slice(0, 40), adj_out: outT, adj_back: backT, adj_at: day, adj_by: u.name, adj_note: String(d.note || '').trim().slice(0, 300), total: tot, subtotal: Math.max(0, tot - ship) };
   const ks = Object.keys(set);
   await run(x.db, 'UPDATE orders SET ' + ks.map(k => k + ' = ?').join(', ') + ' WHERE rid = ?', ...ks.map(k => set[k]), o.rid);
+  await dgSaved(x, u, o.id, o.name, DG_H);
   await crmLog(x, u, 'Điều chỉnh đơn', o.id, o.name, t + ': ' + fmt(from) + (down ? ' − ' + fmt(down) : '') + (up ? ' + ' + fmt(up) : '') + ' = ' + fmt(tot) + (set.adj_trk ? ' · mã mới ' + set.adj_trk : ''), set.adj_note);
   await recalc(x, [o.phone]); if (tot !== Number(o.total)) await wbTot(tot);
   let status = o.status; // 🔁 đổi hàng (kế toán 12/11/2026): đơn chuyển sang trạng thái Đổi hàng, báo kho gửi hàng mới + lấy hàng cũ về
@@ -1899,7 +1907,8 @@ async function closeGuard(x, u, phone, t, now, otype, sug) {
   const real = await otypeSuggest(x, phone, now); if (OT_HIGH(real.t)) return null;
   return { otype: real.t, oflag: '🕐 Lùi giờ chốt → ' + otype + ': sale ghi chốt lúc ' + fmtDate(t, 'HH:mm dd/MM') + ', bấm lên đơn lúc ' + fmtDate(now, 'HH:mm dd/MM') + ' (' + (otype === sug.t ? sug.why : 'sale chọn ' + otype) + '). Đúng thì quản lý bấm duyệt tính ' + otype };
 }
-async function crmOrderCreate(x, u, d) {
+const DG_H = { crmLog: (...a) => crmLog(...a), crmUsers: x => crmUsers(x), telegramTo, telegramUser: (...a) => telegramUser(...a), create: (...a) => crmOrderCreate(...a), edit: (...a) => crmOrderEdit(...a), adj: (...a) => crmOrderAdj(...a) }; // 🔒 hàm giao cho duyetgia.js
+async function crmOrderCreate(x, u, d, done) { // done: phiếu giá đã duyệt (duyetgia.js), chỉ mã nội bộ truyền vào
   const c = d.customer || {}, raw = normPhone(c.phone), phone = await mainPhone(x, raw);
   if (!/^0\d{9,10}$/.test(phone)) return { ok: false, error: 'Số điện thoại chưa đúng.' };
   if (u.level < 2) { const ow = await ownerOf(x, phone); if (ow && ow !== u.name) return { ok: false, error: 'Khách này do ' + ow + ' phụ trách. Nhờ ' + ow + ' lên đơn, hoặc nhờ quản lý chuyển khách.' }; }
@@ -1909,7 +1918,7 @@ async function crmOrderCreate(x, u, d) {
   let items = cleanItems(d.items); if (!items.length) return { ok: false, error: 'Chưa chọn sản phẩm.' };
   const ship = Math.max(0, Math.round(Number(d.shipping) || 0)), sub = applyTotal(items, d.total, ship);
   items = items.concat(cleanItems(d.gifts).map(g => Object.assign(g, { gift: true, price: 0, subtotal: 0 })));
-  const now = Date.now(), cl = closeTime(d.closedAt, u, now); if (cl.error) return { ok: false, error: cl.error };
+  const now = done ? done.at : Date.now(), cl = closeTime(d.closedAt, u, now); if (cl.error) return { ok: false, error: cl.error };
   const t = cl.t; // 🕐 giờ chốt
   const dlx = await dlOrderCheck(x, u, phone, cleanItems(d.items), sub, ship); if (dlx && dlx.error) return { ok: false, error: dlx.error }; // 🏪 khách là đại lý: kiểm giá chiết khấu theo giá niêm yết gốc (items đã chia lại theo tổng tiền), đơn tính cho kênh đại lý
   if (dlx) c.note = dlx.note + (c.note ? ' · ' + c.note : '');
@@ -1925,6 +1934,7 @@ async function crmOrderCreate(x, u, d) {
     if (!(await first(x.db, 'SELECT rid FROM orders WHERE id = ?', want))) id = want;
     else if (!d.codeAuto) return { ok: false, error: 'Mã đơn ' + want + ' đã có rồi. Sửa mã khác rồi lưu lại.' };
   }
+  const dg = dlx ? null : await dgGuard(x, u, d, { kind: 'new', seller: u.name, phone, name: String(c.name).trim(), items, sub, text: shipText(items) }, DG_H, done); if (dg) return dg; // 🔒 giảm sâu hơn bảng: chưa lưu, chờ duyệt
   if (!id) id = await nextCode(x, u, now, vtp);
   const sug = await otypeSuggest(x, phone, t); // gợi ý tính TRƯỚC khi lưu (lưu xong khách đã thành "đã mua"); theo giờ chốt
   let otype = OTYPES.indexOf(d.otype) >= 0 ? d.otype : sug.t, oflag = u.level >= 2 || dlx ? '' : otypeFlag(otype, sug);
@@ -1938,6 +1948,7 @@ async function crmOrderCreate(x, u, d) {
   const ao = String(c.addrOld || '').trim().slice(0, 300); // địa chỉ cũ (Misa) – lưu vào đơn + hồ sơ khách để lần sau tự điền
   if (d.carrier) await run(x.db, 'UPDATE orders SET carrier = ? WHERE id = ? AND phone = ?', String(d.carrier).slice(0, 40), id, phone); // đơn vị vận chuyển chọn lúc lên đơn
   if (ao) { await run(x.db, 'UPDATE orders SET addr_old = ? WHERE id = ? AND phone = ?', ao, id, phone); await run(x.db, 'UPDATE customers SET addr_old = ? WHERE phone = ?', ao, phone); }
+  await dgSaved(x, u, id, c.name, DG_H);
   await crmLog(x, u, 'Tạo đơn', id, c.name, fmt(sub + ship), src + (t < now ? ' · 🕐 chốt lúc ' + fmtDate(t, 'HH:mm dd/MM') : ''));
   await wbSafe(async () => { // ghi ngược vào sheet lên đơn của sale
     const cv = await first(x.db, 'SELECT owner, orders FROM customers WHERE phone = ?', phone), real0 = items.filter(i => !i.gift), gift0 = items.filter(i => i.gift)[0];
@@ -1971,6 +1982,7 @@ async function crmOfficeOrder(x, u, d) {
   }
   const base = 'VP' + fmtDate(t, 'ddMMyy') + '-'; let n = 0;
   for (const r of await all(x.db, 'SELECT id FROM orders WHERE substr(id, 1, ?) = ?', base.length, base)) n = Math.max(n, +(r.id.slice(base.length).match(/^\d+/) || [0])[0]);
+  const dgv = u.level < 2 && await dgGuard(x, u, {}, { items, sub }, DG_H); if (dgv) return { ok: false, error: 'Đơn chưa lưu: tiền hàng ' + fmt(dgv.qd.paid) + ' thấp hơn bảng giá ' + fmt(dgv.qd.want) + '. Nhờ quản lý ghi đơn này.' }; // 🔒 duyetgia.js
   const id = base + (n < 9 ? '0' : '') + (n + 1), note = String(d.note || '').trim().slice(0, 300);
   await saveOrder(x, { id, customer: { name, phone: raw, note }, items, subtotal: sub, shipping: 0, total: sub, payment: cash ? 'cod' : 'bank', source: OFFICE_CAR, first_source: OFFICE_CAR },
     { by: OFFICE_SELLER, status: 'Đã giao', time: t, otype: lone ? 'Khách mới' : '' });
@@ -2915,6 +2927,7 @@ export async function crmApi(x, d, sync, mgr) {
   if (a === 'web_prods') return webProds(x, u, d); // 🛍 bật / tắt sản phẩm trên website (cms.js, 11/11/2026)
   if (a === 'cms_sso') return cmsSso(x, u); // 🖊 mở /admin từ CRM không cần mã email (cms.js)
   if (a === 'order_create') return crmOrderCreate(x, u, d);
+  if (a === 'xin_gia') return crmXinGia(x, u, d, DG_H); // 🔒 phiếu xin duyệt giá (duyetgia.js, 29/12/2026)
   if (a === 'wb_order') return wbOrderInfo(x, u, d); // 📄 đơn đã ghi vào file lên đơn của sale chưa (wb.js)
   if (a === 'check_phone') return crmCheckPhone(x, u, d);
   if (a === 'cust_orders') return crmCustOrders(x, u, d);

@@ -4339,3 +4339,15 @@ details.gv-fold .gv-rh { margin: 0; }
 /* 📲 quét QR nối Zalo ở CRM Việt An (27/12/2026) */
 .ck-zw { margin-top: 12px; flex-direction: column; } .ck-zw small { font-weight: 400; opacity: .92; display: block; }
 .zs-step { margin: 12px 0 8px; padding-left: 20px; line-height: 1.7; } .zs-keybox:not(:empty) { margin: 12px 0; } .zr a.zr-btn { text-decoration: none; display: inline-block; }
+
+/* 🔒 Duyệt giá dưới bảng chiết khấu (Việt An, 29/12/2026) */
+.dg-ask { border: 2px solid #e0a030; background: #fffaf0; border-radius: 12px; padding: 12px; margin: 4px 0 14px; } .dg-ask[hidden] { display: none; }
+.dg-top { margin: 0 0 8px; font-size: 16px; color: var(--ink); } .dg-top b { color: var(--red); white-space: nowrap; }
+.dg-bars { display: grid; gap: 8px; margin: 0 0 10px; } .dg-bars div { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; font-size: 14px; align-items: baseline; } .dg-bars b { color: var(--ink); font-size: 16px; white-space: nowrap; } .dg-bars i { grid-column: 1 / -1; height: 9px; border-radius: 5px; background: var(--primary); } .dg-bars .xin i { background: #e0a030; }
+.dg-say { margin: 0 0 10px; font-size: 14.5px; line-height: 1.45; } .dg-ly { margin-bottom: 10px; } .dg-ask .btn.block { margin: 0; }
+.dg-box { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px; margin: 0 0 14px; } .dg-box.can { border: 2px solid #e0a030; } .dg-box h2 { font-size: 18px; margin: 0 0 4px; }
+.dg-it { padding: 12px 0; border-top: 1px solid var(--line); } .dg-box > .dg-it:first-child, .dg-box h2 + .dg-it { border-top: 0; } .dg-box > .dg-it:first-child { padding-top: 0; } .dg-it:last-child { padding-bottom: 0; }
+.dg-h { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; } .dg-h b { font-size: 17px; color: var(--ink); } .dg-h span { font-size: 13px; color: var(--muted); white-space: nowrap; } .dg-ok .dg-h b { color: var(--primary); } .dg-no .dg-h b { color: var(--red); }
+.dg-sp { margin: 4px 0 10px; font-size: 14.5px; } .dg-lack { margin: 0 0 6px; font-size: 15px; } .dg-lack b { color: var(--red); } .dg-why { margin: 0 0 12px; padding: 8px 10px; background: var(--bg); border-radius: 10px; font-size: 14.5px; line-height: 1.45; }
+.dg-act { display: grid; grid-template-columns: auto 1fr; gap: 8px; } .dg-act .btn { min-height: 46px; justify-content: center; }
+.dg-step { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0 0 16px; text-align: center; font-size: 13.5px; color: var(--muted); } .dg-step i { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; margin: 0 auto 5px; border-radius: 50%; background: #ecece5; font-style: normal; font-weight: 700; } .dg-step .ok i { background: var(--primary); color: #fff; } .dg-step .now { color: var(--ink); font-weight: 700; } .dg-step .now i { background: #e0a030; color: #fff; }

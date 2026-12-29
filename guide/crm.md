@@ -379,6 +379,22 @@ Lưu đơn xong, CRM **ở lại chỗ bạn đang làm** (hồ sơ khách, tab 
 
 > Khi gọi chăm sóc, bấm **🛒 Lên đơn ngay** hoặc **🛒 Khách mua** thì CRM chỉ ghi "Đã đặt lại" **sau khi bạn Lưu đơn**. Đóng form không lưu thì chưa có đơn, cũng chưa ghi gì.
 
+### 🔒 Giảm sâu hơn bảng giá thì chờ duyệt (chỉ CRM Việt An)
+
+**Một câu dễ nhớ:** đúng bảng giá thì lưu luôn, thấp hơn bảng thì quản lý duyệt xong đơn mới lưu.
+
+CRM tự tính giá bảng theo tổng số kg của đơn. Bạn gõ số tiền thấp hơn thì hiện khung **🔒 Thấp hơn bảng giá**.
+
+1. Chọn **1 lý do**. Khách là doanh nghiệp thì gõ **mã số thuế**.
+2. Bấm **🔒 Gửi duyệt giá**. Lúc này **đơn chưa lưu**, đừng chốt giá với khách vội.
+3. Cần gấp thì bấm **💬 Chép tin nhờ duyệt**, dán vào Zalo cho quản lý.
+4. Có trả lời, tab **Hôm nay** hiện **✅ Đã duyệt giá** (đơn đã tự lưu, báo khách được rồi) hoặc **✕ Không duyệt giá** kèm câu trả lời.
+
+- **Không muốn chờ?** Bấm **↩ Lấy đúng giá bảng**, lưu được ngay.
+- **Bị từ chối?** Bấm **🛒 Lên lại đúng giá bảng**, form tự điền lại, không phải gõ từ đầu.
+- **Gửi nhầm?** Bấm **Rút lại**.
+- Sửa đơn hoặc hạ COD xuống dưới bảng giá cũng phải chờ duyệt. Sửa địa chỉ, ghi chú thì lưu bình thường.
+
 ## Việc 4: Có người hỏi mà chưa mua (tab Khách hỏi)
 
 **Khách hỏi** là người hỏi mua nhưng **chưa mua lần nào**. Ví dụ: người để lại số trên quảng cáo, nhắn Fanpage, gọi điện hỏi giá. Ghi lại để không quên gọi.

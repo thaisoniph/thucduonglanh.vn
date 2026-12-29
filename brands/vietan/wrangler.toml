@@ -22,6 +22,8 @@ KPI_SALE = "1" # 🚦 bật đèn KPI từng bạn sale (api/src/kpiden.js, 26/1
 CHAM_KHACH = "1" # 🌱 chăm khách hỏi chưa mua: gọi xong sang Zalo, luôn có ngày chăm tiếp (api/src/chamkhach.js, 27/12/2026). Xoá dòng này + "cham_khach" trong brands/vietan.json = tắt
 ZS_KEY_CRM = "1" # 📲 sale quét QR nối Zalo (api/src/zsale.js, 27/12/2026): khoá của chương trình đọc Zalo tạo trong CRM → 👀 Zalo của sale → 🔑 Lấy lệnh cài, không dùng chung khoá với Thực Dưỡng Lành
 ZS_STAFF = "vietanbio|viet an bio|pet lanh|petlanh" # tên Zalo có chữ này (bỏ dấu) là đồng nghiệp, không tính là khách
+BANG_GIA = '__BANG_GIA__' # 🔒 đơn giảm sâu hơn bảng chiết khấu phải có người duyệt mới lưu (api/src/duyetgia.js, 29/12/2026). brand.py tự điền từ products + qty_discount trong brands/vietan.json. Xoá dòng này + "duyet_gia" trong brands/vietan.json = tắt
+TU_DUYET = "0" # "1" = quản lý được tự duyệt đơn của chính mình; "0" = người khác hoặc Quản trị duyệt
 MAIL_FROM = "crm@vietanbio.vn"
 CODE_NAME = "tat" # mã đơn = mã 3 chữ cố định của từng người (Lng241226-03), không ai trùng ai: api/src/manv.js, 24/12/2026. Xoá dòng này = rút gọn 3 chữ, không chặn trùng
 CODE_PIN = "Thu Thủy=TTy" # chọn trước: Thủy lấy TTy, để chị Thùy giữ Thy như bên Thực Dưỡng Lành

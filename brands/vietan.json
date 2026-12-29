@@ -347,6 +347,10 @@
         ]
       ]
     },
+    "duyet_gia": {
+      "_ghi_chu": "🔒 Khung xin duyệt giá ở form lên đơn (29/12/2026). Luật nằm ở máy chủ: BANG_GIA, TU_DUYET trong brands/vietan/wrangler.toml. tu = giống TU_DUYET.",
+      "tu": 0
+    },
     "gifts": [],
     "web_gift": "",
     "zalo_group": "",

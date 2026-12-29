@@ -202,6 +202,20 @@ Chỉ CRM Việt An có khung này, ở đầu tab **Tổng quan** và **Hiệu 
 
 Phiếu KPI và KPI theo thời gian kiểu cũ (mục dưới) không hiện ở CRM Việt An.
 
+## 🔒 Duyệt đơn giảm sâu hơn bảng giá (CRM Việt An)
+
+**Một câu dễ nhớ:** sale bán thấp hơn bảng thì đơn chưa lưu, chờ bạn bấm duyệt.
+
+Có đơn chờ thì ngay màn hình mở đầu, tab **Hôm nay** và **Đơn hàng** hiện khung **🔒 đơn chờ bạn duyệt giá**. Nhìn 2 thanh là biết khách trả thấp hơn bảng bao nhiêu, dưới là lý do sale ghi.
+
+1. Bấm **✓ Duyệt**: CRM tự lưu đơn cho sale, doanh số vẫn tính cho sale.
+2. Bấm **✕ Không duyệt**: chọn hoặc gõ 1 câu trả lời, sale nhìn thấy ngay ở tab Hôm nay.
+
+- **Đơn của chính quản lý** thấp hơn bảng thì người khác duyệt. Quản trị lưu được luôn, CRM ghi vào nhật ký.
+- **Khách doanh nghiệp** thì xem **mã số thuế** sale đã ghi trước khi duyệt.
+- CRM kiểm cả khi sửa đơn và hạ COD. Đơn đã lưu từ trước giữ nguyên.
+- **CRM chưa kiểm:** sản phẩm không có trong bảng giá, hàng nhập ở ô 🎁 quà, và đơn ký 1 phần. Các món này bạn vẫn xem bằng mắt.
+
 ## 🌱 Chăm khách ra đơn (CRM Việt An, từ 27/12/2026)
 
 **Một câu dễ nhớ:** Bạn cần kèm nhất nằm **trên cùng**. Ô **đỏ** là chỗ cần sửa. Bấm tên để xem từng khách.

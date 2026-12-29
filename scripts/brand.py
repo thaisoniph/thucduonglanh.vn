@@ -26,6 +26,16 @@ def text(s, b):
     return s
 
 
+def bang_gia(b):
+    """🔒 Bảng giá + bậc chiết khấu cho máy chủ (biến BANG_GIA, api/src/duyetgia.js), lấy đúng từ cfg mà form lên đơn và web đang dùng."""
+    c = b.get("cfg") or {}
+    p = [[p["name"], v["name"], v["price"]] for p in c.get("products", []) for v in (p.get("variants") or [{"name": p.get("unit", ""), "price": p["price"]}])]
+    s = json.dumps({"t": (c.get("qty_discount") or {}).get("tiers", []), "p": p}, ensure_ascii=False, separators=(",", ":"))
+    if "'" in s or len(s.encode("utf-8")) > 5000:  # chuỗi TOML nháy đơn; Cloudflare cho mỗi biến tối đa 5 KB
+        raise SystemExit("❌ Bảng giá của " + b["name"] + " có dấu nháy đơn hoặc dài quá 5 KB, không đưa vào wrangler.toml được")
+    return s
+
+
 def apply_tree(d, b):
     """Thay chữ trong mọi tệp chữ của thư mục d (bỏ qua ảnh, node_modules)."""
     if not b["replace"]:
@@ -48,5 +58,5 @@ if __name__ == "__main__":
     apply_tree(out, b)
     w = ROOT / "brands" / b["key"] / "wrangler.toml"  # máy chủ riêng của công ty (tên worker, D1, biến OFF)
     if w.exists() and (out / "wrangler.toml").exists():
-        (out / "wrangler.toml").write_text(w.read_text("utf-8").replace("__OFF__", ",".join(b.get("off", []))), "utf-8")
+        (out / "wrangler.toml").write_text(w.read_text("utf-8").replace("__OFF__", ",".join(b.get("off", []))).replace("__BANG_GIA__", bang_gia(b)), "utf-8")
     print("Đã chép", src, "→", out, "cho", b["name"])
