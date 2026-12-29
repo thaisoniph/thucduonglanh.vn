@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 const ROOT = fileURLToPath(new URL('..', import.meta.url)).replace(/\/$/, '');
 const G = await import('file://' + ROOT + '/api/src/duyetgia.js');
 const BANG = execFileSync('python3', ['-c', 'import sys; sys.path.insert(0, "scripts"); import brand; sys.stdout.reconfigure(encoding="utf-8"); print(brand.bang_gia(brand.load("vietan")), end="")'], { cwd: ROOT, encoding: 'utf8' });
+const BAC = [[25, 8], [100, 15]]; // bậc BỊA để kiểm: bậc thật chỉ nằm trong CRM (kv bang_ck), không ghi vào repo công khai
 globalThis.fetch = async () => new Response('{"ok":true,"result":{}}');
 function mkDb() {
   const s = new DatabaseSync(':memory:'), fix = v => v === undefined ? null : typeof v === 'boolean' ? +v : v;
@@ -23,25 +24,25 @@ async function mk(env) {
   const x = () => ({ db, env, later: p => p && p.catch && p.catch(() => {}) });
   return { db, call: (t, a, d) => C.crmApi(x(), Object.assign({ action: a, token: t.repeat(64) }, d), {}, {}), n: () => db.s.prepare('SELECT count(*) n FROM orders').get().n, ord: id => db.s.prepare('SELECT * FROM orders WHERE id = ?').get(id), xin: id => db.s.prepare('SELECT * FROM xin_gia WHERE id = ?').get(id) };
 }
-const ENV = { BANG_GIA: BANG, TU_DUYET: '0' }, bao = (q, p = 5750000) => ({ name: 'Bacillus amyloliquefaciens', variant: 'Bao (25 kg)', qty: q, price: p }), kg1 = q => ({ name: 'Bacillus subtilis', variant: '1 kg (chia lẻ)', qty: q, price: 230000 });
+const ENV = { BANG_GIA: JSON.stringify(Object.assign(JSON.parse(BANG), { t: BAC })), TU_DUYET: '0' }, bao = (q, p = 5750000) => ({ name: 'Bacillus amyloliquefaciens', variant: 'Bao (25 kg)', qty: q, price: p }), kg1 = q => ({ name: 'Bacillus subtilis', variant: '1 kg (chia lẻ)', qty: q, price: 230000 });
 const don = (ph, items, total, o) => Object.assign({ customer: { phone: ph, name: 'Anh Hoà', address: 'Xóm 3', province: 'Hưng Yên' }, items: [].concat(items), total, payment: 'cod', status: 'Đã xác nhận', codeAuto: true }, o), XIN = { xin: { ly: 'Khách mua đều', note: 'lấy hằng tháng' } };
 
 { // 1. nhận ra giá theo bảng, kể cả gõ tay; ngoài bảng thì không có giá
   const g = (name, variant = '') => G.giaBang(ENV, { name, variant });
   assert.equal(g('Bacillus subtilis', 'Thùng (20 kg)'), 4600000); assert.equal(g('bacillus subtilis bao 25kg'), 5750000); assert.equal(g('Men Bacillus subtilis', 'gói 100 g'), 23000); assert.equal(g('Saccharomyces cerevisiae (nấm men sống)', 'Túi (10 kg)'), 2300000);
   assert.equal(g('Beta-glucan 20%', 'Bao (25 kg)'), 3500000); assert.equal(g('Lactobacillus plantarum', '1 kg (chia lẻ)'), 185000); assert.equal(g('Pate Pet Lành 400g'), 0);
-  const c = (i, sub) => G.qdCheck(ENV, [].concat(i), sub);
-  for (const [i, dung] of [[kg1(10), 2300000], [kg1(24), 5520000], [bao(1), 5175000], [kg1(99), 20493000], [bao(4), 18400000], [bao(20), 92000000]]) { assert.equal(c(i, dung), null, 'đúng bảng'); assert.equal(c(i, dung - 1000), null); assert.equal(c(i, dung - 1001).want, dung); }
-  assert.equal(c([bao(4), { name: 'Hàng ngoài bảng', variant: '', qty: 1, price: 0 }], 18400000), null); assert.equal(c({ name: 'Hàng ngoài bảng', variant: '', qty: 5, price: 0 }, 1000), null);
-  assert.equal(c([bao(4, 1)], 17000000).lack, 1400000, 'không tin giá trình duyệt gửi'); assert.equal(G.qdCheck({}, [bao(4)], 1), null);
+  const c = (i, sub) => G.qdCheck(ENV, [].concat(i), sub, BAC);
+  for (const [i, dung] of [[kg1(10), 2300000], [kg1(24), 5520000], [bao(1), 5290000], [kg1(99), 20948400], [bao(4), 19550000], [bao(20), 97750000]]) { assert.equal(c(i, dung), null, 'đúng bảng'); assert.equal(c(i, dung - 1000), null); assert.equal(c(i, dung - 1001).want, dung); }
+  assert.equal(c([bao(4), { name: 'Hàng ngoài bảng', variant: '', qty: 1, price: 0 }], 19550000), null); assert.equal(c({ name: 'Hàng ngoài bảng', variant: '', qty: 5, price: 0 }, 1000), null);
+  assert.equal(c([bao(4, 1)], 17000000).lack, 2550000, 'không tin giá trình duyệt gửi'); assert.equal(G.qdCheck({}, [bao(4)], 1), null);
 }
 { // 2. Thực Dưỡng Lành (không có biến): lưu như cũ, không bảng, không trường mới
   const T = await mk({}); const r = await T.call('a', 'order_create', don('0912000001', bao(4), 1000000)); assert.ok(r.ok && r.id, r.error); assert.equal(T.n(), 1);
   assert.equal((await T.call('d', 'load', {})).xinGia, undefined); assert.equal((await T.call('d', 'xin_gia', { op: 'list' })).ok, false); assert.equal(T.db.s.prepare("SELECT count(*) n FROM sqlite_master WHERE name = 'xin_gia'").get().n, 0);
 }
 { // 3. sale: đúng bảng lưu được; dưới bảng bị chặn ở máy chủ, xin duyệt thì chưa thành đơn
-  const T = await mk(ENV); let r = await T.call('a', 'order_create', don('0912000001', bao(4), 18400000)); assert.ok(r.ok && r.id, r.error); assert.equal(T.n(), 1);
-  r = await T.call('a', 'order_create', don('0912000002', bao(4), 17000000)); assert.equal(r.ok, false); assert.equal(r.qd.lack, 1400000); assert.equal(T.n(), 1);
+  const T = await mk(ENV); let r = await T.call('a', 'order_create', don('0912000001', bao(4), 19550000)); assert.ok(r.ok && r.id, r.error); assert.equal(T.n(), 1);
+  r = await T.call('a', 'order_create', don('0912000002', bao(4), 17000000)); assert.equal(r.ok, false); assert.equal(r.qd.lack, 2550000); assert.equal(T.n(), 1);
   r = await T.call('a', 'order_create', don('0912000002', bao(4, 4250000), 17000000)); assert.equal(r.ok, false, 'khai giá niêm yết thấp cũng bị chặn');
   r = await T.call('a', 'order_create', don('0912000002', bao(4), 18500000, { shipping: 1500000 })); assert.equal(r.ok, false, 'giấu tiền giảm vào phí ship cũng bị chặn');
   r = await T.call('a', 'order_create', don('0912000002', bao(4), 0)); assert.equal(r.ok, false, 'đơn 0đ cũng phải duyệt');
@@ -68,7 +69,7 @@ const don = (ph, items, total, o) => Object.assign({ customer: { phone: ph, name
 { // 7. quản lý: đơn của mình phải người khác duyệt, đơn của sale sửa thẳng; Quản trị lưu thẳng, có nhật ký; bật TU_DUYET thì quản lý tự lưu
   const T = await mk(ENV); let r = await T.call('c', 'order_create', don('0912000003', bao(1), 4600000)); assert.equal(r.ok, false); r = await T.call('c', 'order_create', don('0912000003', bao(1), 4600000, XIN)); assert.ok(r.wait); assert.equal(r.xin.can, 0);
   assert.match((await T.call('c', 'xin_gia', { op: 'ok', id: r.xin.id })).error, /người khác duyệt/); r = await T.call('f', 'xin_gia', { op: 'ok', id: r.xin.id }); assert.ok(r.ok, r.error); assert.equal(T.ord(r.id).seller, 'Thủy');
-  r = await T.call('a', 'order_create', don('0912000004', bao(1), 5175000)); assert.ok(r.ok); const o = T.ord(r.id); assert.ok((await T.call('c', 'order_edit', { id: o.id, row: o.rid, customer: { phone: o.phone, name: 'A', address: 'x' }, items: [bao(1)], total: 4600000 })).ok);
+  r = await T.call('a', 'order_create', don('0912000004', bao(1), 5290000)); assert.ok(r.ok); const o = T.ord(r.id); assert.ok((await T.call('c', 'order_edit', { id: o.id, row: o.rid, customer: { phone: o.phone, name: 'A', address: 'x' }, items: [bao(1)], total: 4600000 })).ok);
   r = await T.call('d', 'order_create', don('0912000005', bao(1), 4000000)); assert.ok(r.ok && r.id); assert.ok(T.db.s.prepare("SELECT 1 FROM logs WHERE what = 'Duyệt giá' AND ref = ? AND by_name = 'Sơn'").get(r.id));
   const U = await mk(Object.assign({}, ENV, { TU_DUYET: '1' })); assert.ok((await U.call('c', 'order_create', don('0912000003', bao(1), 4600000))).id); assert.equal((await U.call('a', 'order_create', don('0912000004', bao(1), 4600000))).ok, false);
 }
@@ -83,6 +84,18 @@ const don = (ph, items, total, o) => Object.assign({ customer: { phone: ph, name
   r = await T.call('a', 'order_create', don('0912000011', bao(4), 17000000, XIN)); T.db.s.prepare('UPDATE xin_gia SET at = at - 40 * 864e5 WHERE id = ?').run(r.xin.id); const t0 = Date.now(); r = await T.call('d', 'xin_gia', { op: 'ok', id: r.xin.id }); assert.ok(r.ok, r.error); assert.ok(T.ord(r.id).time >= t0);
   // khách đã sang người khác trong lúc chờ: không tạo đơn, phiếu vẫn chờ
   r = await T.call('a', 'order_create', don('0912000012', bao(4), 17000000, XIN)); T.db.s.prepare("INSERT INTO customers (phone, name, owner, orders) VALUES ('0912000012', 'A', 'Lương', 1)").run(); const k = await T.call('d', 'xin_gia', { op: 'ok', id: r.xin.id }); assert.match(k.error, /Lương phụ trách/); assert.equal(T.xin(r.xin.id).st, 'wait');
+}
+{ // 9. bậc chiết khấu nằm trong CRM: chép bậc cũ sang 1 lần, chỉ gửi người đăng nhập, chỉ Quản trị đổi được, đổi xong áp dụng ngay
+  const T = await mk(ENV), kv = () => T.db.s.prepare("SELECT v FROM kv WHERE k = 'bang_ck'").get(); assert.equal(kv(), undefined);
+  assert.deepEqual((await T.call('a', 'load', {})).bacCk, BAC); assert.equal(kv().v, JSON.stringify(BAC)); assert.equal((await T.call('e', 'load', {})).bacCk, undefined, 'kế toán không nhận');
+  assert.equal((await T.call('z', 'load', {})).ok, false, 'chưa đăng nhập thì không có gì');
+  assert.equal((await T.call('a', 'xin_gia', { op: 'bac', bac: [[1, 50]] })).ok, false); assert.equal((await T.call('c', 'xin_gia', { op: 'bac', bac: [[1, 50]] })).ok, false); assert.equal(kv().v, JSON.stringify(BAC));
+  for (const sai of [[], [[0, 5]], [[10, 70]], [[10, 'x']], [[50, 5], [20, 9]], [[20, 9], [50, 5]]]) assert.equal((await T.call('d', 'xin_gia', { op: 'bac', bac: sai })).ok, false, JSON.stringify(sai));
+  assert.deepEqual((await T.call('d', 'xin_gia', { op: 'bac', bac: [[25, 30]] })).bacCk, [[25, 30]]); assert.ok(T.db.s.prepare("SELECT 1 FROM logs WHERE note LIKE '%từ 25 kg giảm 30%%'").get());
+  assert.ok((await T.call('a', 'order_create', don('0912000021', bao(1), 4025000))).id, 'bậc mới áp dụng ngay'); assert.deepEqual((await T.call('a', 'load', {})).bacCk, [[25, 30]], 'bậc cũ trong mã nguồn không đè lên');
+  // mã nguồn không còn bậc và CRM chưa có: so với giá lẻ, không tự cho giảm
+  const N = await mk({ BANG_GIA: JSON.stringify(Object.assign(JSON.parse(BANG), { t: [] })), TU_DUYET: '0' }); assert.deepEqual((await N.call('a', 'load', {})).bacCk, []); assert.equal((await N.call('a', 'order_create', don('0912000022', bao(4), 19550000))).ok, false); assert.ok((await N.call('a', 'order_create', don('0912000022', bao(4), 23000000))).id);
+  assert.equal((await (await mk({})).call('a', 'load', {})).bacCk, undefined, 'Thực Dưỡng Lành không có trường mới');
 }
 console.log('✅ Duyệt giá: máy chủ chặn đơn dưới bảng ở cả tạo, sửa, hạ COD, văn phòng; duyệt xong mới thành đơn; Thực Dưỡng Lành không đổi. Đạt.');
 process.exit(0);
