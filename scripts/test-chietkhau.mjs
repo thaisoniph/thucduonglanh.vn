@@ -17,7 +17,7 @@ const q = V.qdOf(bao(4)), want = 19550000;
 assert.equal(V.qdLow(q, want, want), '', 'đúng mức thì không nhắc');
 assert.match(V.qdLow(q, want, 17000000), /quản lý duyệt/);
 assert.equal(make({}).qdOf(kg1(100)), null, 'CRM Thực Dưỡng Lành không có bảng này');
-assert.equal(cfg.web_qty_discount, undefined, 'web không có bảng chiết khấu riêng');
+assert.ok(!('qty_discount' in cfg) && !('web_qty_discount' in cfg), 'mức chiết khấu không được ghi vào repo công khai');
 const web = readFileSync(new URL('../vietan-web/build.py', import.meta.url), 'utf8');
 assert.ok(!/qty_discount|TIERS|web_price/.test(web), 'web chỉ công khai giá lẻ, không đọc bảng chiết khấu');
 assert.ok(!/CFG\.qty_discount/.test(src), 'giao diện CRM chỉ lấy bậc từ máy chủ sau khi đăng nhập');
