@@ -186,7 +186,7 @@ def page_home():
     top = [p for p in PRODUCTS if p.get("top")][:3]
     org = ORG
     s = head("Việt An – men vi sinh, enzyme cho chăn nuôi, thủy sản, trồng trọt", SITE["hero_sub"], "/", f'<script type="application/ld+json">{json.dumps(org, ensure_ascii=False)}</script>') + header()
-    s += f"""<section class="hero"><div class="wrap"><div><span class="eyebrow">Phân phối men vi sinh nhập khẩu</span><h1>{e(SITE['hero_title'])}</h1><p class="lead">{e(SITE['hero_sub'])}</p>
+    s += f"""<section class="hero"><div class="wrap"><div><span class="eyebrow">Nguyên liệu vi sinh nhập khẩu</span><h1>{e(SITE['hero_title'])}</h1><p class="lead">{e(SITE['hero_sub'])}</p>
 <div class="btns"><a class="btn" href="/san-pham/">Xem {len(PRODUCTS)} sản phẩm</a>{ZALO_BTN()}</div></div>
 <div class="proof"><div><b>≥ 1×10¹¹</b><span>CFU/g, mật độ các chủng Bacillus</span></div><div><b>COA</b><span>phiếu kiểm nghiệm theo từng lô</span></div><div><b>Từ 1 kg</b><span>chia lẻ cho hộ nuôi nhỏ</span></div><div><b>Báo giá riêng</b><span>khi mua số lượng nhiều</span></div></div></div></section>
 {cycle_block()}
