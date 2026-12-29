@@ -63,11 +63,11 @@
     {
       "key": "doanh-nghiep", "name": "Doanh nghiệp & đại lý", "icon": "factory", "who": "Nhà máy thức ăn, premix, đại lý, trại lớn",
       "title": "Nguyên liệu vi sinh cho nhà máy, đại lý và trang trại lớn",
-      "lead": "Giá sỉ theo tổng số kg mỗi đơn, phiếu kiểm nghiệm từng lô, gửi mẫu để thử trên dây chuyền của anh chị.",
+      "lead": "Báo giá riêng theo sản lượng, phiếu kiểm nghiệm từng lô, gửi mẫu để thử trên dây chuyền của anh chị.",
       "needs": [
         ["Nhà máy thức ăn chăn nuôi, premix", "Bacillus, Saccharomyces, enzyme, yeast cell wall"],
         ["Nhà máy chế phẩm sinh học", "Nguyên liệu chủng đơn để tự phối"],
-        ["Đại lý thú y, thủy sản, vật tư nông nghiệp", "Đủ dòng, chiết khấu theo bậc"],
+        ["Đại lý thú y, thủy sản, vật tư nông nghiệp", "Đủ dòng, báo giá riêng theo số lượng"],
         ["Trang trại vừa và lớn", "Đặt theo thùng, bao"]
       ]
     }
