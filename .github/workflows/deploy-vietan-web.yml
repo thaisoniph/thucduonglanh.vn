@@ -1,7 +1,7 @@
 name: Website Việt An (vietanbio.vn) – dựng và đăng
 
 # vietan-web/ → Worker tĩnh. main → vietanbio.vn thật; nhánh claude/vietan-web* → bản xem thử *.workers.dev.
-# Giá và bậc chiết khấu đọc từ brands/vietan.json (cùng CRM Việt An). Không đụng tới web / CRM Thực Dưỡng Lành.
+# Giá bán lẻ đọc từ brands/vietan.json (cùng CRM Việt An). Không đụng tới web / CRM Thực Dưỡng Lành.
 on:
   push:
     branches: [main, 'claude/vietan-web**']

@@ -334,19 +334,6 @@
         ]
       }
     ],
-    "qty_discount": {
-      "note": "Bảng chiết khấu chung cho form lên đơn CRM và web vietanbio.vn, tính trên giá niêm yết ở products, theo quy chế bán hàng 26/12/2026: dưới 25 kg 0%, từ 25 kg 10%, từ 100 kg 20%. Giảm sâu hơn phải được quản lý duyệt. [từ kg, % giảm]",
-      "tiers": [
-        [
-          25,
-          10
-        ],
-        [
-          100,
-          20
-        ]
-      ]
-    },
     "duyet_gia": {
       "_ghi_chu": "🔒 Khung xin duyệt giá ở form lên đơn (29/12/2026). Luật nằm ở máy chủ: BANG_GIA, TU_DUYET trong brands/vietan/wrangler.toml. tu = giống TU_DUYET.",
       "tu": 0
