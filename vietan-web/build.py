@@ -252,22 +252,49 @@ def ph(title, lead, crumb):
     return f'<section class="ph"><div class="wrap"><p class="crumb"><a href="/">Trang chủ</a> › {e(crumb)}</p><h1>{e(title)}</h1><p class="lead">{e(lead)}</p></div></section>'
 
 
+def story_img(name, alt, cap, w=1200, h=900):
+    return f'<figure style="margin:24px 0"><img src="/assets/{name}.webp" alt="{e(alt)}" width="{w}" height="{h}" loading="lazy" style="border-radius:14px;width:100%"><figcaption class="mut sm" style="margin-top:8px">{e(cap)}</figcaption></figure>'
+
+
+def story_block():
+    # Dữ kiện: anh Sơn kể 29/12/2026; chuyến Quảng Trị 07/2026 đối chiếu bài "Hành trình trà DILVANG" bên thucduonglanh.vn
+    return f"""<section class="sec" id="cau-chuyen"><div class="wrap" style="max-width:820px"><p class="mut" style="margin:0 0 6px">Câu chuyện thương hiệu</p>
+<h2>Muốn có sản phẩm lành, <span class="nw">phải bắt đầu từ gốc</span></h2>
+<p class="lead">Việt An bắt đầu từ một câu hỏi mà hai người sáng lập, anh Hiếu và anh Sơn, cứ trăn trở mãi: <i>“Mình muốn đưa đến mọi người những sản phẩm lành và tốt từ thiên nhiên. Vậy cái lành ấy bắt đầu từ đâu?”</i></p>
+<p>Nhãn mác, bao bì hay nhà xưởng đều quan trọng. Nhưng nguyên liệu mới là gốc. Gốc chưa lành thì các khâu phía sau khó mà bù lại được.</p>
+<h3 style="margin-top:32px">Chuyến đi Quảng Trị</h3>
+<p>Khi làm trà hòa tan DILVANG từ đinh lăng và chè vằng cùng <a href="https://thucduonglanh.vn/" target="_blank" rel="noopener">Thực Dưỡng Lành</a>, chúng tôi không muốn chỉ đọc hồ sơ trên giấy. Tháng 7/2026, chúng tôi vào tận Quảng Trị, ngồi làm việc với nhà máy Gold Herbal, khoác áo bảo hộ đi xem từng khu sản xuất.</p>
+{story_img("dilvang-tdl-lam-viec-nha-may", "Buổi làm việc tại nhà máy Gold Herbal, Quảng Trị", "Ngồi làm việc cùng nhà máy Gold Herbal ở Quảng Trị, tháng 7/2026.")}
+<p>Rồi chúng tôi đi xem vùng nguyên liệu nhà máy đang lấy về để sản xuất: những đồi chè vằng giữa nắng gió, những vườn đinh lăng trên đất đỏ.</p>
+{story_img("dilvang-doi-che-vang", "Đồi chè vằng ở Quảng Trị dưới trời nắng", "Đồi chè vằng Quảng Trị, nơi gói trà bắt đầu.")}
+<p>Đi đến tận nơi mới thấy rõ: một gói trà ngon đã được quyết định từ rất lâu trước khi lá về đến nhà máy. Nó nằm ở cái cây, ở mảnh đất nuôi cây, và ở cách người trồng chăm đất mỗi ngày.</p>
+<h3 style="margin-top:32px">Nhân duyên với thầy Thanh</h3>
+<p>Câu hỏi về cái gốc đưa chúng tôi đến với {e(ADV["name"])}, người đã hơn 30 năm giảng dạy, nghiên cứu về thú y và gắn bó với chăn nuôi thực tế. Trong đội ngũ cũng có người làm chuyên môn về nông nghiệp. Người hiểu vật nuôi, người hiểu cây trồng, và chúng tôi, những người đi tìm nguyên liệu lành, gặp nhau ở cùng một mong muốn.</p>
+<p>Có người đồng hành về chuyên môn, chúng tôi quyết định đi thêm một bước về phía gốc: mở mảng men vi sinh cho cây trồng và vật nuôi. <a href="#co-van">Gặp thầy Thanh ở phần dưới</a>.</p>
+<h3 style="margin-top:32px">Vì sao là men vi sinh?</h3>
+<p>Vì đó là những “người thợ” nhỏ bé nhất của nhà nông. Trong đất, vi sinh có lợi phân giải chất hữu cơ, trả dinh dưỡng về cho cây. Trong chăn nuôi, chúng hỗ trợ vật nuôi tiêu hóa thức ăn. Phụ phẩm được ủ và trở về nuôi đất, rồi một vòng mới lại bắt đầu.</p>
+<p>Đất khỏe thì cây khỏe. Cây trồng, vật nuôi được chăm lành thì bữa ăn của mỗi gia đình cũng lành hơn từ gốc.</p>
+<p class="lead" style="border-left:4px solid var(--g);padding-left:16px;margin:28px 0"><b>Từ một gói trà, chúng tôi lần về mảnh đất.</b> Và từ mảnh đất ấy, Việt An muốn cùng bà con đi tiếp, hướng đến một nền nông nghiệp xanh.</p>
+<p>Con đường ấy dài, và chúng tôi chỉ mới bắt đầu. Nên Việt An chọn làm chắc từng việc nhỏ: nói rõ hàm lượng, ghi rõ số lô, hướng dẫn dùng đúng cách, và luôn tự hỏi câu hỏi ban đầu: <i>cái này đã lành từ gốc chưa?</i></p></div></section>"""
+
+
 def page_about():
     person = {"@context": "https://schema.org", "@type": "Person", "@id": DOMAIN + ADV["path"], "name": "Nguyễn Văn Thanh", "honorificPrefix": "GS.TS. NGƯT.", "jobTitle": "Cố vấn chuyên môn cấp cao",
               "worksFor": [{"@id": DOMAIN + "/#org"}, {"@type": "CollegeOrUniversity", "name": "Học viện Nông nghiệp Việt Nam"}],
               "knowsAbout": ["Bệnh lý gia súc", "Thú y lâm sàng", "Chăn nuôi", "Men vi sinh trong chăn nuôi"], "url": DOMAIN + ADV["path"]}
     ld = f'<script type="application/ld+json">{json.dumps(ORG, ensure_ascii=False)}</script><script type="application/ld+json">{json.dumps(person, ensure_ascii=False)}</script>'
-    s = head("Giới thiệu Việt An, phân phối men vi sinh nhập khẩu", "Việt An phân phối men vi sinh nhập khẩu chất lượng cao cho nhà máy, đại lý và người nuôi trồng. Cố vấn chuyên môn: GS.TS. NGƯT. Nguyễn Văn Thanh.", "/gioi-thieu/", ld) + header("/gioi-thieu/")
+    s = head("Giới thiệu và câu chuyện thương hiệu Việt An", "Câu chuyện thương hiệu Việt An: từ vùng nguyên liệu trà ở Quảng Trị đến men vi sinh cho cây trồng, vật nuôi, hướng đến nền nông nghiệp xanh từ gốc.", "/gioi-thieu/", ld) + header("/gioi-thieu/")
     s += ph("Giới thiệu Việt An", "Vi sinh chuẩn mực, nông nghiệp bền vững.", "Giới thiệu")
-    s += f"""<section class="sec"><div class="wrap" style="max-width:820px"><h2>Về chúng tôi</h2><p>Việt An phân phối men vi sinh nhập khẩu chất lượng cao cho nhà máy, đại lý và người nuôi trồng tại Việt Nam. Các dòng Bacillus đơn chủng có mật độ từ 100 tỷ CFU mỗi gam (CFU là số con men sống đếm được).</p><p>Mỗi sản phẩm đều có thông tin hàm lượng, số lô và liều dùng để khách hàng kiểm tra trước khi mua.</p><p class="mut sm">{e(SITE["company"])} · Mã số doanh nghiệp {e(SITE["tax_id"])}</p></div></section>
-{cycle_block()}
-<section class="sec"><div class="wrap"><div class="needs"><div class="need"><b>Tầm nhìn</b><span>Ngày càng nhiều chuồng trại, ao nuôi và mảnh vườn Việt Nam khép kín được vòng tuần hoàn của mình: phụ phẩm được dùng lại, đất và nước được giữ sạch, người làm nông sống tốt bằng nghề.</span></div><div class="need"><b>Sứ mệnh</b><span>Đưa men vi sinh rõ hàm lượng đến đúng nơi cần và hướng dẫn dùng đúng cách, để mỗi vụ nuôi trồng bớt lãng phí hơn vụ trước.</span></div></div>
+    s += f"""{story_block()}
+<section class="sec alt"><div class="wrap" style="max-width:820px"><h2>Việt An hôm nay</h2><p>Việt An phân phối men vi sinh nhập khẩu chất lượng cao cho nhà máy, đại lý và người nuôi trồng tại Việt Nam. Các dòng Bacillus đơn chủng có mật độ từ 100 tỷ CFU mỗi gam (CFU là số con men sống đếm được).</p><p>Mỗi sản phẩm đều có thông tin hàm lượng, số lô và liều dùng để khách hàng kiểm tra trước khi mua.</p><p class="mut sm">{e(SITE["company"])} · Mã số doanh nghiệp {e(SITE["tax_id"])}</p></div></section>
+{cycle_block().replace("sec alt", "sec", 1)}
+<section class="sec alt"><div class="wrap"><div class="needs"><div class="need"><b>Tầm nhìn</b><span>Ngày càng nhiều chuồng trại, ao nuôi và mảnh vườn Việt Nam khép kín được vòng tuần hoàn của mình: phụ phẩm được dùng lại, đất và nước được giữ sạch, người làm nông sống tốt bằng nghề.</span></div><div class="need"><b>Sứ mệnh</b><span>Đưa men vi sinh rõ hàm lượng đến đúng nơi cần và hướng dẫn dùng đúng cách, để mỗi vụ nuôi trồng bớt lãng phí hơn vụ trước.</span></div></div>
 <h2 style="margin-top:32px">Giá trị cốt lõi</h2><div class="needs" style="margin-top:16px"><div class="need"><b>Uy tín</b><span>Công bố nhà sản xuất, hàm lượng, số lô và hạn dùng.</span></div><div class="need"><b>Lành sạch</b><span>Ưu tiên giải pháp sinh học, tận dụng phụ phẩm tại chỗ.</span></div><div class="need"><b>Bền vững</b><span>Giúp khách hàng dùng đúng liều, bớt lãng phí, giữ môi trường nuôi trồng ổn định.</span></div></div></div></section>
-<section class="sec alt" id="co-van"><div class="wrap"><h2>Cố vấn chuyên môn</h2><div class="adv"><img src="/assets/co-van-thanh.webp" alt="GS.TS. NGƯT. Nguyễn Văn Thanh cùng đại diện Việt An tại văn phòng công ty" width="1000" height="446" loading="lazy"><div><h3>{e(ADV["name"])}</h3><p class="mut" style="margin:0 0 10px">Cố vấn chuyên môn cấp cao của Việt An</p>
+<section class="sec" id="co-van"><div class="wrap"><h2>Cố vấn chuyên môn</h2><div class="adv"><img src="/assets/co-van-thanh.webp" alt="GS.TS. NGƯT. Nguyễn Văn Thanh cùng đại diện Việt An tại văn phòng công ty" width="1000" height="446" loading="lazy"><div><h3>{e(ADV["name"])}</h3><p class="mut" style="margin:0 0 10px">Cố vấn chuyên môn cấp cao của Việt An</p>
 <p>Giảng viên cao cấp, chuyên gia đầu ngành thú y – bệnh lý gia súc, Bộ môn Ngoại sản, Khoa Thú y, Học viện Nông nghiệp Việt Nam. Hơn 30 năm giảng dạy, nghiên cứu, làm cầu nối giữa nghiên cứu khoa học và sản xuất chăn nuôi thực tế.</p>
 <p>Thầy đồng hành cùng Việt An trong chia sẻ kiến thức, khảo sát trang trại và góp ý chuyên môn.</p><p class="mut sm">Vai trò cố vấn chuyên môn, không phải lời bảo chứng cho một sản phẩm cụ thể.</p></div></div></div></section>
-<section class="sec"><div class="wrap" style="max-width:820px"><h2>Nguồn hàng và kho</h2><p>Việt An phân phối men vi sinh nhập khẩu, được chọn theo ba tiêu chí: rõ nhà sản xuất, rõ hàm lượng, rõ số lô. Hàng được lưu tại kho khô mát, theo dõi theo số lô và hạn dùng.</p>
-<h2 style="margin-top:28px">Cột mốc</h2><p><b>04/2026:</b> đăng ký thành lập Công ty Cổ phần Việt An Livestock &amp; Pet.</p>
+<section class="sec alt"><div class="wrap" style="max-width:820px"><h2>Nguồn hàng và kho</h2><p>Việt An phân phối men vi sinh nhập khẩu, được chọn theo ba tiêu chí: rõ nhà sản xuất, rõ hàm lượng, rõ số lô. Hàng được lưu tại kho khô mát, theo dõi theo số lô và hạn dùng.</p>
+<h2 style="margin-top:28px">Cột mốc</h2><p><b>04/2026:</b> đăng ký thành lập Công ty Cổ phần Việt An Livestock &amp; Pet.<br><b>07/2026:</b> thăm nhà máy và vùng nguyên liệu ở Quảng Trị.<br><b>12/2026:</b> triển khai mảng men vi sinh cho cây trồng, vật nuôi.</p>
 <div class="btns"><a class="btn" href="/san-pham/">Xem sản phẩm</a>{ZALO_BTN()}</div></div></section>"""
     write("/gioi-thieu/", s + footer())
 
@@ -326,6 +353,8 @@ def main():
     if OUT.exists(): shutil.rmtree(OUT)
     shutil.copytree(HERE / "assets", OUT / "assets")
     shutil.copy(LE_HOI, OUT / "assets" / "le-hoi.js")  # 🎄 hiệu ứng ngày lễ, dùng chung file với thucduonglanh.vn
+    for n in ("dilvang-tdl-lam-viec-nha-may", "dilvang-doi-che-vang"):  # ảnh câu chuyện, dùng chung với thucduonglanh.vn
+        shutil.copy(HERE.parent / "assets" / "uploads" / "cau-chuyen" / f"{n}.webp", OUT / "assets")
     page_home(); page_products(); page_privacy(); page_404(); page_about(); page_coa(); page_contact(); page_env()
     for p in PRODUCTS: page_product(p)
     for sg in SEGS: page_seg(sg)
