@@ -64,6 +64,6 @@ Nên hỏi bác sĩ hoặc dược sĩ của bố mẹ trước, đặc biệt v
 **Bố mẹ cứ muốn "để dành" quà thì làm sao?**
 Chọn món có hạn dùng ngắn vừa phải, nói rõ là "con mua để bố mẹ dùng, hết con gửi tiếp", và nhờ bố mẹ kể lại hôm đầu tiên dùng thế nào. Món quà đã có một "lần đầu tiên" thì ít khi nằm lại trong tủ.
 
-Anh/chị lưu bài này hoặc gửi vào nhóm Zalo gia đình, để anh chị em cùng chọn quà Tết cho bố mẹ nhé. Nếu cần một gợi ý, [Set Quà Tết An Lành](https://thucduonglanh.vn/san-pham/set-qua-tet-bo-me-khoe/) gồm bữa sáng từ hạt, trà chè vằng và xì dầu lên men, gửi thẳng tới bố mẹ kèm thiệp viết tay.
+Anh/chị lưu bài này hoặc gửi vào nhóm Zalo gia đình, để anh chị em cùng chọn quà Tết cho bố mẹ nhé. Nếu cần một gợi ý, [Set Quà Tết An Lành](https://thucduonglanh.vn/san-pham/set-qua-tet-bo-me-khoe/) gồm hai hộp bữa sáng từ hạt, ruốc chay, xì dầu lên men và trà chè vằng, gửi thẳng tới bố mẹ kèm thiệp viết tay.
 
 *Sản phẩm là thực phẩm, không phải là thuốc và không có tác dụng thay thế thuốc chữa bệnh.*

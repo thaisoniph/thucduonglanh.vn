@@ -2780,7 +2780,6 @@ QTET = {
     "sets": QTGD_SLUGS,  # data/qua-tet-gd.json → content/combos/*.json
     "until_far": "27/1/2027", "until_hn": "30/1/2027",  # hạn đặt: giao tỉnh / nội thành Hà Nội. Sau Tết: đặt published=false cho 3 set để tắt trang
     "early_end": "2026-12-15", "early_gift": "1 hũ Ruốc Rong Biển Vị Sườn Non",  # 🧧 quà đặt sớm (anh Sơn chốt 11/11/2026): set từ 849k, đặt hết 15/12; máy chủ tự thêm quà (api/src/ngaydoi.js qtetApply)
-    "tiers": [("10–29 set", "giảm thêm 5%"), ("30–49 set", "giảm thêm 8%"), ("Từ 50 set", "giảm thêm 10%")],
     # 🏢 Lời chào riêng cho từng tệp cửa ngõ (khoá K133 Buổi 4: 6 thư mời riêng cho 6 hiệp hội → 6/6 đăng ký; anh Sơn duyệt 02/12/2026).
     # Link /qua-tet/?tep=<mã> (main.js initQtet đổi chữ đầu trang + phần mua chung, form ghi thêm dòng "🏷 Tệp"). Thư mời Zalo gửi kèm: Drive 09_Phòng Marketing AI.
     "tep": {
@@ -2790,11 +2789,11 @@ QTET = {
                     "h2": 'Báo giá quà Tết <span class="nw">cho công ty trong ngày</span>', "org": "Ví dụ: Công ty TNHH An Phát, 45 nhân viên"},
         "clb": {"n": "CLB / hội", "eye": "Quà Tết cho hội viên CLB, hội người cao tuổi",
                 "h1": 'Quà Tết cho hội viên: <span class="nw">món dùng mỗi ngày,</span> <span class="nw">có hướng dẫn chữ to</span>',
-                "lead": "Chủ nhiệm CLB dưỡng sinh, hưu trí, hội người cao tuổi chọn quà cho cả hội: ngũ cốc từ hạt ngọt bằng cỏ ngọt, trà chè vằng pha nước ấm, xì dầu lên men 99 ngày. Người đứng ra gom đơn được tặng 1 Set Sum Vầy cho mỗi 20 set.",
+                "lead": "Chủ nhiệm CLB dưỡng sinh, hưu trí, hội người cao tuổi chọn quà cho cả hội: ngũ cốc từ hạt ngọt bằng cỏ ngọt, trà chè vằng pha nước ấm, xì dầu lên men 99 ngày. Từ 10 set tính theo bảng giá quà công ty.",
                 "h2": 'Mua chung cho cả hội <span class="nw">giá riêng theo số lượng</span>', "org": "Ví dụ: CLB dưỡng sinh phường Yên Hòa, 40 hội viên"},
         "chua": {"n": "Đạo tràng", "eye": "Quà Tết thuần chay cho đạo tràng, nhóm Phật tử",
                  "h1": 'Quà Tết thuần chay <span class="nw">cho đạo tràng,</span> <span class="nw">thêm món cho mâm cỗ chay</span>',
-                 "lead": "Set Sum Vầy toàn món thuần chay: trà chè vằng, xì dầu lên men từ đỗ đen và ngưu bàng, ruốc rong biển chay. Hợp người ăn chay trường lẫn ăn chay ngày rằm, mùng 1. Giao về chùa hoặc tận nhà từng người.",
+                 "lead": "Set Sum Vầy hợp người ăn chay: bữa sáng từ hạt và ngũ cốc, ruốc rong biển chay, trà chè vằng Quảng Trị. Hợp người ăn chay trường lẫn ăn chay ngày rằm, mùng 1. Giao về chùa hoặc tận nhà từng người.",
                  "h2": 'Mua chung cho đạo tràng <span class="nw">giá riêng theo số lượng</span>', "org": "Ví dụ: Đạo tràng chùa X, 30 Phật tử"},
     },
 }
@@ -2829,9 +2828,10 @@ def page_qtet():
     lo, fs_min, fee = min(x["price"] for x in sets), SITE.get("free_ship_threshold") or 0, SITE.get("shipping_fee") or 0
     vnd = lambda x: f"{int(x):,}".replace(",", ".") + "đ"
     meta = {x["slug"]: x for x in QTGD["sets"]}
-    tiers = "".join(f'<li><b>{esc(a)}</b>: {esc(b)}</li>' for a, b in QTET["tiers"])
+    tiers = (f'<p class="qtet-cty">Từ 10 set, nhóm được tính theo cùng bảng giá với quà công ty. <a href="{QTDN_PATH}#set" data-cta="qtet_hoi_gia">Xem giá theo số lượng</a></p>' if QTDN else "")
     tep_js = json.dumps(QTET["tep"], ensure_ascii=False).replace("</", "<\\/")
-    opts = "".join(f'<label><input type="radio" name="pack" value="{esc(x["name"])}"{" checked" if i == 1 else ""}><span><b>{esc(x.get("short_name") or x["name"])}</b><em>{vnd(x["price"])} / set</em></span></label>' for i, x in enumerate(sets))
+    opts = "".join(f'<label><input type="radio" name="pack" value="{esc(n)}"{" checked" if i == 0 else ""}><span><b>{esc(n)}</b><em>{g}</em></span></label>' for i, (n, g) in enumerate(
+        [("Set " + x["name"], f'từ 50 set: {vnd(x["price"][-1])}') for x in QTDN["sets"]] if QTDN else [(x.get("short_name") or x["name"], f'{vnd(x["price"])} / set') for x in sets]))  # 10 set trở lên: chung bảng giá quà công ty
     main = sets[min(1, len(sets) - 1)]
     im = lambda x, w=1200: img_url(f'/assets/img/products/{meta[x["slug"]]["img"]}.webp', w)
     LY = {"bua-an-dinh-duong-vitagreen": "ly bữa sáng", "tra-hoa-tan-dilvang-dinh-lang-che-vang": "ly trà"}
@@ -2933,8 +2933,8 @@ def page_qtet():
 
 <section class="qtet-hoi" id="mua-chung"><div class="ocx-wrap">
   <div class="ocx-head"><h2>Hội, CLB, đạo tràng <span class="nw">mua chung</span></h2>
-  <p class="ocx-lead">Một người đứng ra gom, cả nhóm được giá riêng từ 10 set. Giao về một điểm hoặc tới từng nhà.</p>
-  <ul class="qtet-tiers">{tiers}<li><b>Người đứng ra gom đơn</b>: tặng 1 Set Sum Vầy cho mỗi 20 set</li></ul></div>
+  <p class="ocx-lead">Một người đứng ra gom từ 10 set, cả nhóm được giá thấp hơn. Giao về một điểm; cần giao từng nhà thì bên em báo phí trước.</p>
+  {tiers}</div>
   <div class="ocx-box qtet-form" id="qtetBox">
       <form id="qtetForm" novalidate>
         <span class="ocx-n">Nhận báo giá trong ngày</span>

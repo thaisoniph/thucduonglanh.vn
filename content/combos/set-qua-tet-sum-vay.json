@@ -6,12 +6,12 @@
   "home": false,
   "order": 2,
   "badge": "Quà Tết 2027",
-  "price": 379000,
+  "price": 429000,
   "free_ship": false,
   "web_discount": 0,
   "eyebrow": "Quà Tết Sống khỏe chủ động",
   "headline": "Set Sum Vầy",
-  "tagline": "Chén trà, mâm cơm, món chay: quà nhỏ mà ngày nào cũng dùng.",
+  "tagline": "Bữa sáng, bữa cơm, chén trà: ba món nhà nào cũng dùng tới.",
   "subline": "Giao thẳng tới nhà người nhận · Thiệp viết tay · Kiểm hàng khi nhận",
   "cta": "Đặt Set Sum Vầy",
   "cta_short": "Đặt quà",
@@ -19,26 +19,15 @@
   "roadmap_link": "",
   "items": [
     {
-      "product": "tra-hoa-tan-dilvang-dinh-lang-che-vang",
-      "variant": "Hộp lẻ 75g (15 gói x 5g)",
+      "product": "bua-an-dinh-duong-vitagreen",
+      "variant": "Hộp 500g (20 gói x 25g)",
       "qty": 1,
-      "icon": "🍵",
-      "benefit": "Chén trà buổi chiều",
-      "title": "Trà DILVANG Đinh Lăng Chè Vằng",
-      "note": "Chè vằng Quảng Trị, 1 gói với nước ấm là có trà, không đun, không bã.",
-      "detail": "Tinh chất đinh lăng và chè vằng từ Quảng Trị, vùng chè vằng được bảo hộ chỉ dẫn địa lý. Pha 1 gói với nước ấm 40–50°C, không đun, không hãm, không bã. Vỏ hộp in 4 chữ không: không chất bảo quản, không chất chống đông vón, không hương liệu tổng hợp, không phẩm màu nhân tạo.",
-      "quote": "Chén trà ấm mời khách ngày Tết, pha trong 1 phút."
-    },
-    {
-      "product": "xi-dau-2s-do-den-nguu-bang",
-      "variant": "Chai 500ml",
-      "qty": 1,
-      "icon": "🍶",
-      "benefit": "Mâm cơm ngày Tết",
-      "title": "Xì Dầu 2S Đỗ Đen Ngưu Bàng",
-      "note": "Lên men tự nhiên 99 ngày, làm thủ công.",
-      "detail": "Lên men tự nhiên 99 ngày, làm thủ công; không chất tạo màu, không hương liệu tổng hợp. Đạt Giải Ba Giải thưởng Sáng tạo Khoa học Công nghệ Việt Nam (VIFOTEC) 2025. Hợp cả người ăn thường và người ăn thuần thực vật.",
-      "quote": "Chấm bánh chưng, rim đậu, kho nấm: đậm đà mà mộc."
+      "icon": "🥣",
+      "benefit": "Bữa sáng của cả nhà",
+      "title": "Bữa Ăn Dinh Dưỡng VitaGreen",
+      "note": "12 loại hạt và ngũ cốc, thuần chay, ngọt từ cỏ ngọt.",
+      "detail": "Bổ sung dinh dưỡng từ ngũ cốc và hạt, pha 1 gói là có bữa sáng hoặc bữa phụ ấm bụng. 12 loại hạt, thuần chay, không đậu nành, ngọt bằng cỏ ngọt, đã kiểm nghiệm NIFC.",
+      "quote": "Xé một gói, thêm nước ấm là xong bữa sáng."
     },
     {
       "product": "ruoc-rong-bien-vi-suon-non",
@@ -50,20 +39,31 @@
       "note": "Thuần chay, thơm lá chanh và mè rang, rất đưa cơm.",
       "detail": "Thuần chay, thơm lá chanh và mè rang, vị bùi, đậm đà. Ăn kèm cơm nóng, cháo, xôi, bánh mì; hợp người ăn chay và người lớn tuổi.",
       "quote": "Mâm cơm chay ngày rằm, mùng 1 thêm một món."
+    },
+    {
+      "product": "tra-hoa-tan-dilvang-dinh-lang-che-vang",
+      "variant": "Hộp lẻ 75g (15 gói x 5g)",
+      "qty": 1,
+      "icon": "🍵",
+      "benefit": "Chén trà buổi chiều",
+      "title": "Trà DILVANG Đinh Lăng Chè Vằng",
+      "note": "Chè vằng Quảng Trị, 1 gói với nước ấm là có trà, không đun, không bã.",
+      "detail": "Tinh chất đinh lăng và chè vằng từ Quảng Trị, vùng chè vằng được bảo hộ chỉ dẫn địa lý. Pha 1 gói với nước ấm 40–50°C, không đun, không hãm, không bã. Vỏ hộp in 4 chữ không: không chất bảo quản, không chất chống đông vón, không hương liệu tổng hợp, không phẩm màu nhân tạo.",
+      "quote": "Chén trà ấm mời khách ngày Tết, pha trong 1 phút."
     }
   ],
   "images": [
     "/assets/img/products/qtgd-sum-vay-vuong.webp",
-    "/assets/img/products/tra-dilvang-2.webp",
-    "/assets/img/products/xi-dau-2s-1.webp",
-    "/assets/img/products/ruoc-chay-rong-bien-1.webp"
+    "/assets/img/products/bua-an-dinh-duong-1.webp",
+    "/assets/img/products/ruoc-chay-rong-bien-1.webp",
+    "/assets/img/products/tra-dilvang-2.webp"
   ],
-  "summary": "Set quà Tết nhỏ gọn cho họ hàng, thầy cô, hàng xóm: 3 món dùng hằng ngày, gói quà Tết, thiệp viết tay.",
+  "summary": "Set quà Tết nhỏ để biếu họ hàng, thầy cô, hàng xóm: Bữa Ăn Dinh Dưỡng 500g, ruốc chay, trà DILVANG; có hộp quà Tết và thiệp viết tay.",
   "hero": {
     "eyebrow": "Quà Tết 2027 · Sống khỏe chủ động",
     "title": "Set Sum Vầy\nquà nhỏ, dùng mỗi ngày",
-    "sub": "Trà chè vằng Quảng Trị, xì dầu lên men 99 ngày, ruốc rong biển thuần chay.\nHợp biếu họ hàng, thầy cô, hàng xóm.",
-    "desc": "Quà nhỏ mà ngày nào cũng dùng: chén trà, mâm cơm, món ăn kèm."
+    "sub": "Một hộp Bữa Ăn 20 gói, một hũ ruốc chay, một hộp trà chè vằng Quảng Trị.\nHợp biếu họ hàng, thầy cô, hàng xóm.",
+    "desc": "Quà nhỏ mà ngày nào cũng dùng: bữa sáng, bữa cơm, chén trà."
   },
   "pains": {
     "title": "Quà Tết biếu họ hàng, thầy cô, anh chị có từng lo…",
@@ -73,11 +73,11 @@
       "Quà nhỏ thì sợ sơ sài, quà lớn thì người nhận ngại?",
       "Sợ mua nhầm hàng không rõ nguồn gốc?"
     ],
-    "callout": "Nhà nào cũng có một mâm cơm và một chén trà.\nBa món trong set đều dùng được ngay trong bữa cơm ngày thường."
+    "callout": "Nhà nào cũng có bữa sáng, mâm cơm và chén trà.\nBa món trong set đều dùng được ngay."
   },
   "solution": {
     "title": "Mỗi món là một\nthói quen trong ngày",
-    "intro": "Ba món cho bữa cơm và chén trà của nhà người nhận:"
+    "intro": "Ba món cho ba lúc trong ngày của nhà người nhận:"
   },
   "journey": {
     "title": "Đặt trước để kịp Tết",
@@ -130,7 +130,7 @@
       "text": "Người đang dùng thuốc hoặc đang theo chế độ ăn của bác sĩ nên hỏi ý kiến bác sĩ trước khi dùng thực phẩm bổ sung."
     }
   ],
-  "disclaimer": "Sản phẩm trong set là thực phẩm, không phải là thuốc và không có tác dụng thay thế thuốc chữa bệnh.",
+  "disclaimer": "Bữa Ăn Dinh Dưỡng VitaGreen là thực phẩm bổ sung. Sản phẩm này không phải là thuốc và không có tác dụng thay thế thuốc chữa bệnh.",
   "keywords": [
     "quà tết",
     "quà tết họ hàng",
@@ -142,5 +142,5 @@
     "tết 2027"
   ],
   "needs": [],
-  "pitch": "Trà DILVANG + xì dầu 2S + ruốc chay, gói quà Tết"
+  "pitch": "Bữa Ăn 500g + ruốc chay + trà DILVANG, có hộp quà Tết"
 }
