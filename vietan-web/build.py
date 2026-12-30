@@ -43,8 +43,8 @@ ICON = {
 
 
 def price_from(p):
-    """Giá bán trên web = giá CRM (brands/vietan.json price). Không bật show_price thì 0 = 'Liên hệ báo giá'."""
-    return p.get("price") or 0 if SITE.get("show_prices") and p.get("show_price") else 0
+    """Giá bán trên web = giá CRM (brands/vietan.json price), trừ khi data/products.json có web_price. Không bật show_price thì 0 = 'Liên hệ báo giá'."""
+    return p.get("web_price") or p.get("price") or 0 if SITE.get("show_prices") and p.get("show_price") else 0
 
 
 def list_line(p, label):
