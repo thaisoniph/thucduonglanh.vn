@@ -66,9 +66,9 @@ const don = (ph, items, total, o) => Object.assign({ customer: { phone: ph, name
   assert.ok((await T.call('a', 'order_adj', { id: o.id, row: o.rid, kind: 'Ký 1 phần', down: 4000000 })).ok);
   const o1 = T.db.s.prepare("SELECT * FROM orders WHERE phone = '0912000001'").get(); assert.ok((await T.call('a', 'order_adj', { id: o1.id, row: o1.rid, kind: 'Hạ COD', down: 1000 })).ok, 'lệch 1.000đ bỏ qua');
 }
-{ // 7. quản lý: đơn của mình phải người khác duyệt, đơn của sale sửa thẳng; Quản trị lưu thẳng, có nhật ký; bật TU_DUYET thì quản lý tự lưu
-  const T = await mk(ENV); let r = await T.call('c', 'order_create', don('0912000003', bao(1), 4600000)); assert.equal(r.ok, false); r = await T.call('c', 'order_create', don('0912000003', bao(1), 4600000, XIN)); assert.ok(r.wait); assert.equal(r.xin.can, 0);
-  assert.match((await T.call('c', 'xin_gia', { op: 'ok', id: r.xin.id })).error, /người khác duyệt/); r = await T.call('f', 'xin_gia', { op: 'ok', id: r.xin.id }); assert.ok(r.ok, r.error); assert.equal(T.ord(r.id).seller, 'Thủy');
+{ // 7. quản lý chưa được tích Tự duyệt giá: đơn của mình phải người khác duyệt, đơn của sale sửa thẳng; Quản trị lưu thẳng, có nhật ký; bật TU_DUYET thì quản lý tự lưu
+  const T = await mk(ENV); T.db.s.prepare("UPDATE users SET name = 'Hà' WHERE email = 'c@x.vn'").run(); let r = await T.call('c', 'order_create', don('0912000003', bao(1), 4600000)); assert.equal(r.ok, false); r = await T.call('c', 'order_create', don('0912000003', bao(1), 4600000, XIN)); assert.ok(r.wait); assert.equal(r.xin.can, 0);
+  assert.match((await T.call('c', 'xin_gia', { op: 'ok', id: r.xin.id })).error, /người khác duyệt/); r = await T.call('f', 'xin_gia', { op: 'ok', id: r.xin.id }); assert.ok(r.ok, r.error); assert.equal(T.ord(r.id).seller, 'Hà');
   r = await T.call('a', 'order_create', don('0912000004', bao(1), 5290000)); assert.ok(r.ok); const o = T.ord(r.id); assert.ok((await T.call('c', 'order_edit', { id: o.id, row: o.rid, customer: { phone: o.phone, name: 'A', address: 'x' }, items: [bao(1)], total: 4600000 })).ok);
   r = await T.call('d', 'order_create', don('0912000005', bao(1), 4000000)); assert.ok(r.ok && r.id); assert.ok(T.db.s.prepare("SELECT 1 FROM logs WHERE what = 'Duyệt giá' AND ref = ? AND by_name = 'Sơn'").get(r.id));
   const U = await mk(Object.assign({}, ENV, { TU_DUYET: '1' })); assert.ok((await U.call('c', 'order_create', don('0912000003', bao(1), 4600000))).id); assert.equal((await U.call('a', 'order_create', don('0912000004', bao(1), 4600000))).ok, false);
@@ -96,6 +96,26 @@ const don = (ph, items, total, o) => Object.assign({ customer: { phone: ph, name
   // mã nguồn không còn bậc và CRM chưa có: so với giá lẻ, không tự cho giảm
   const N = await mk({ BANG_GIA: JSON.stringify(Object.assign(JSON.parse(BANG), { t: [] })), TU_DUYET: '0' }); assert.deepEqual((await N.call('a', 'load', {})).bacCk, []); assert.equal((await N.call('a', 'order_create', don('0912000022', bao(4), 19550000))).ok, false); assert.ok((await N.call('a', 'order_create', don('0912000022', bao(4), 23000000))).id);
   assert.equal((await (await mk({})).call('a', 'load', {})).bacCk, undefined, 'Thực Dưỡng Lành không có trường mới');
+}
+{ // 10. 🔓 Tự duyệt giá theo từng người (30/12/2026): bật sẵn 1 lần cho quản lý Thủy, không bật cho Thùy / quản lý khác / sale; Quản trị bật tắt ở Nhân sự; mọi đơn vào nhật ký
+  const T = await mk(ENV), tdg = k => T.db.s.prepare('SELECT tdg FROM users WHERE email = ?').get(k + '@x.vn').tdg, log = id => T.db.s.prepare("SELECT note FROM logs WHERE what = 'Duyệt giá' AND ref = ?").get(id).note;
+  T.db.s.prepare("UPDATE users SET name = 'Thu Thuỷ' WHERE email = 'c@x.vn'").run(); T.db.s.prepare("UPDATE users SET name = 'Chị Thùy', role = 'Quản lý' WHERE email = 'b@x.vn'").run();
+  const L = await T.call('c', 'load', {}); assert.equal(L.user.tdg, true, 'lệnh đầu tiên sau khi lên bản mới đã có quyền'); assert.equal(tdg('c'), 'Có'); assert.equal(tdg('b'), ''); assert.equal((await T.call('b', 'load', {})).user.tdg, undefined); assert.equal((await T.call('a', 'load', {})).user.tdg, undefined);
+  assert.equal(T.db.s.prepare("SELECT count(*) n FROM logs WHERE result LIKE 'Bật 🔓%'").get().n, 1);
+  let r = await T.call('c', 'order_create', don('0912000031', bao(1), 4600000)); assert.ok(r.ok && r.id && !r.wait, r.error); assert.match(log(r.id), /Tự lưu đơn dưới bảng giá/);
+  r = await T.call('c', 'order_create', don('0912000032', bao(1), 4600000, XIN)); assert.ok(r.id && !r.wait); assert.match(log(r.id), /Khách mua đều · lấy hằng tháng/); // trang mở từ trước còn gửi phiếu: vẫn lưu luôn, giữ lý do
+  const o = T.ord(r.id); assert.ok((await T.call('c', 'order_adj', { id: o.id, row: o.rid, kind: 'Hạ COD', down: 100000 })).ok);
+  assert.equal((await T.call('b', 'order_create', don('0912000033', bao(1), 4600000))).ok, false, 'quản lý khác vẫn chờ duyệt'); r = await T.call('a', 'order_create', don('0912000034', bao(1), 4600000)); assert.equal(r.ok, false, 'sale vẫn chờ duyệt'); assert.match(r.error, /khung vàng/);
+  assert.ok((await T.call('a', 'order_create', don('0912000034', bao(1), 4600000, XIN))).wait);
+  // Quản trị tắt: hết quyền ngay; tắt rồi không tự bật lại; sale được tích cũng không có quyền; quản lý không tự tích được
+  const us = f => (T.db.s.prepare('SELECT email, name, role, active FROM users ORDER BY ord').all()).map(z => Object.assign({ email: z.email, name: z.name, role: z.role, active: !!z.active }, f[z.email[0]]));
+  assert.equal((await T.call('b', 'users', { users: us({ b: { tdg: true } }) })).ok, false); assert.ok((await T.call('d', 'users', { users: us({}) })).ok); assert.equal(tdg('c'), 'Có', 'trang cũ lưu Nhân sự không làm mất');
+  assert.ok((await T.call('d', 'users', { users: us({ c: { tdg: false }, a: { tdg: true } }) })).ok); assert.equal(tdg('c'), ''); assert.equal(tdg('a'), ''); assert.equal((await T.call('c', 'order_create', don('0912000035', bao(1), 4600000))).ok, false);
+  // phiếu của chính mình gửi lúc chưa có quyền: có quyền thì tự bấm duyệt được, 1 đơn
+  r = await T.call('c', 'order_create', don('0912000035', bao(1), 4600000, XIN)); assert.equal(r.xin.can, 0); assert.ok((await T.call('d', 'users', { users: us({ c: { tdg: true } }) })).ok); assert.equal((await T.call('c', 'load', {})).xinGia.find(z => z.id === r.xin.id).can, 1);
+  r = await T.call('c', 'xin_gia', { op: 'ok', id: r.xin.id }); assert.ok(r.ok, r.error); assert.equal(T.ord(r.id).total, 4600000);
+  const T2 = await mk(ENV); T2.db.s.prepare("UPDATE users SET name = 'Thu Thủy', role = 'Quản lý' WHERE email = 'b@x.vn'").run(); assert.equal((await T2.call('c', 'load', {})).user.tdg, undefined, '2 người trùng tên: không bật cho ai'); // Quản trị tự tích
+  const T3 = await mk({}); await T3.call('c', 'load', {}); assert.equal(T3.db.s.prepare("SELECT count(*) n FROM users WHERE tdg = 'Có'").get().n, 0, 'Thực Dưỡng Lành không bật');
 }
 console.log('✅ Duyệt giá: máy chủ chặn đơn dưới bảng ở cả tạo, sửa, hạ COD, văn phòng; duyệt xong mới thành đơn; Thực Dưỡng Lành không đổi. Đạt.');
 process.exit(0);

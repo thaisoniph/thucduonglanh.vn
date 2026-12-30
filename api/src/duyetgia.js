@@ -2,9 +2,9 @@
 // - Chỉ chạy khi máy chủ có biến BANG_GIA (JSON {t: bậc [[từ kg, %],…], p: [[tên, quy cách, giá],…]}). scripts/brand.py ghi giá lẻ từ cfg.products của brands/<key>.json.
 // - Bậc chiết khấu KHÔNG ghi trong mã nguồn vì repo công khai: nằm ở kv bang_ck, Quản trị sửa ở CRM → Cài đặt, chỉ gửi xuống sau khi đăng nhập (bacCk, 29/12/2026). Thực Dưỡng Lành không có biến → qdCheck trả null, mọi thứ như cũ.
 // - Máy chủ tự tính giá niêm yết theo bảng, không tin giá trình duyệt gửi lên. Món không có trong bảng (vd hàng Pet Lành) thì không có gì để so nên không chặn.
-// - Quản trị lưu thẳng. Quản lý lưu thẳng đơn của người khác; đơn của chính mình thì người khác duyệt (TU_DUYET = "1" thì được tự duyệt).
+// - Quản trị lưu thẳng. Quản lý lưu thẳng đơn của người khác; đơn của chính mình thì người khác duyệt, trừ người được tích 🔓 Tự duyệt giá ở Cài đặt → Nhân sự (users.tdg, 30/12/2026, anh Sơn cho Thủy). TU_DUYET = "1" thì mọi quản lý được tự duyệt.
 // - Phiếu nằm ở bảng riêng xin_gia, không phải đơn: không vào doanh số, kho, file J&T.
-import { run, all, first, nrm, fmt, fmtDate, esc, kvJson, kvSet, DAY, TZ_MS, CRM_URL } from './lib.js';
+import { run, all, first, nrm, fmt, fmtDate, esc, kvGet, kvJson, kvSet, DAY, TZ_MS, CRM_URL } from './lib.js';
 
 export const dgOn = env => !!(env && env.BANG_GIA);
 const KET = 2 * 60e3; // máy chủ dừng giữa lúc duyệt: sau 2 phút bấm lại được
@@ -59,9 +59,23 @@ const hangKey = L => L.filter(i => !i.gift).map(i => gon(i.name) + '|' + gon(i.v
 /** Sửa đơn: hàng giữ nguyên và tiền hàng không giảm thêm → không phải xin lại (đơn cũ, đơn đã duyệt sửa địa chỉ vẫn lưu được). */
 export const giuGia = (o, items, sub) => hangKey(docHang(o.items)) === hangKey(items) && sub >= Number(o.total) - (Number(o.shipping) || 0) - LECH;
 
-const tuDuyet = env => env.TU_DUYET === '1';
-const luuThang = (env, u, seller) => u.level >= 3 || (u.level === 2 && (seller !== u.name || tuDuyet(env)));
-const duocDuyet = (env, u, r) => u.level >= 3 || (u.level === 2 && (r.by_name !== u.name || tuDuyet(env)));
+const tuDuyet = (env, u) => env.TU_DUYET === '1' || !!u.tdg;
+const luuThang = (env, u, seller) => u.level >= 3 || (u.level === 2 && (seller !== u.name || tuDuyet(env, u)));
+const duocDuyet = (env, u, r) => u.level >= 3 || (u.level === 2 && (r.by_name !== u.name || tuDuyet(env, u)));
+
+/** Chạy 1 lần (kv tdg_mig, 30/12/2026, anh Sơn yêu cầu): bật 🔓 Tự duyệt giá cho quản lý tên Thủy. Không đúng 1 người thì không bật cho ai, Quản trị tự tích ở Cài đặt → Nhân sự. h.nameKey phân biệt Thủy ≠ Thùy. */
+let migOk = null;
+export async function tdgMig(x, h) {
+  if (migOk === x.db || !dgOn(x.env)) return;
+  if (!(await kvGet(x.db, 'tdg_mig'))) {
+    const ql = await all(x.db, 'SELECT email, name FROM users WHERE active = 1 AND role = ?', 'Quản lý'); if (!ql.length) return; // chưa có quản lý nào: để lần sau
+    const L = ql.filter(r => h.nameKey(r.name).split(' ').pop() === h.nameKey('Thủy')), one = L.length === 1;
+    if (one) await run(x.db, "UPDATE users SET tdg = 'Có' WHERE email = ?", L[0].email);
+    await kvSet(x.db, 'tdg_mig', one ? '1' : '0'); x._users = null;
+    await h.crmLog(x, { name: 'Duyệt giá (tự động)', email: '', level: 3, role: 'Hệ thống' }, 'Nhân sự', '-', one ? L[0].name : '', one ? 'Bật 🔓 Tự duyệt giá' : 'Chưa bật được 🔓 Tự duyệt giá, Quản trị tích ở Cài đặt → Nhân sự', 'anh Sơn yêu cầu 30/12/2026');
+  }
+  migOk = x.db;
+}
 
 let coBang = null; // D1 đã tạo bảng
 async function schema(x) {
@@ -85,8 +99,8 @@ export const LY_DO = ['Khách là doanh nghiệp', 'Khách mua đều', 'Khách 
 export async function dgGuard(x, u, d, p, h, done) {
   if (done || !dgOn(x.env)) return null;
   const low = qdCheck(x.env, p.items, p.sub, await bacCk(x)); if (!low) return null;
-  if (luuThang(x.env, u, p.seller)) { x.dgLow = low; return null; }
-  if (!d.xin) return { ok: false, qd: low, error: 'Đơn chưa lưu: tiền hàng ' + fmt(low.paid) + ' thấp hơn bảng giá ' + fmt(low.want) + '. Chọn lý do rồi gửi quản lý duyệt.' };
+  if (luuThang(x.env, u, p.seller)) { const z = d.xin || {}; x.dgLow = Object.assign(low, { why: [LY_DO.indexOf(z.ly) >= 0 ? z.ly : '', String(z.note || '').trim().slice(0, 300)].filter(Boolean).join(' · ') }); return null; }
+  if (!d.xin) return { ok: false, qd: low, error: 'Đơn chưa lưu: tiền hàng ' + fmt(low.paid) + ' thấp hơn bảng giá ' + fmt(low.want) + '. Chọn lý do ở khung vàng dưới ô Số tiền thu khách, rồi bấm Gửi duyệt giá. Không thấy khung vàng thì tải lại trang CRM rồi lên đơn lại.' }; // câu cuối cho máy còn mở trang CRM cũ (29/12/2026: Thủy mở trang từ sáng, trưa CRM mới có khung này nên không thấy chỗ chọn lý do)
   const ly = LY_DO.indexOf(d.xin.ly) >= 0 ? d.xin.ly : '', mst = String(d.xin.mst || '').replace(/[^\d-]/g, '').slice(0, 14), note = String(d.xin.note || '').trim().slice(0, 300);
   if (!ly) return { ok: false, qd: low, error: 'Chọn lý do giảm giá để quản lý duyệt.' };
   if (ly === LY_DO[0] && mst.replace(/\D/g, '').length < 10) return { ok: false, qd: low, error: 'Ghi mã số thuế của doanh nghiệp để quản lý kiểm tra.' };
@@ -102,7 +116,7 @@ export async function dgGuard(x, u, d, p, h, done) {
   return { ok: true, wait: true, xin: out(x.env, u)(row) };
 }
 /** Quản trị / quản lý lưu thẳng đơn dưới bảng: vẫn ghi nhật ký để tra lại. */
-export async function dgSaved(x, u, id, name, h) { const l = x.dgLow; if (!l) return; x.dgLow = null; await h.crmLog(x, u, 'Duyệt giá', id, name, fmt(l.want) + ' → ' + fmt(l.paid), 'Tự lưu đơn dưới bảng giá ' + fmt(l.lack)); }
+export async function dgSaved(x, u, id, name, h) { const l = x.dgLow; if (!l) return; x.dgLow = null; await h.crmLog(x, u, 'Duyệt giá', id, name, fmt(l.want) + ' → ' + fmt(l.paid), 'Tự lưu đơn dưới bảng giá ' + fmt(l.lack) + (l.why ? ' · ' + l.why : '')); }
 
 const thang = t => { const v = new Date(t + TZ_MS); return v.getUTCFullYear() * 12 + v.getUTCMonth(); };
 /** Lệnh của phiếu: list · ok · no · back (sale rút lại) · bac (Quản trị đổi bậc chiết khấu). h: hàm của crm.js. */
@@ -125,7 +139,7 @@ export async function crmXinGia(x, u, d, h) {
   }
   if (d.op !== 'ok' && d.op !== 'no') return { ok: false, error: 'Không rõ thao tác' };
   if (!duocDuyet(x.env, u, r)) return { ok: false, error: u.level >= 2 ? 'Đơn của chính bạn thì người khác duyệt.' : 'Chỉ quản lý duyệt được giá.' };
-  const why = String(d.why || '').trim().slice(0, 300), bao = t => x.later(h.telegramUser(x, r.by_name, t).catch(() => { }));
+  const why = String(d.why || '').trim().slice(0, 300), bao = t => { if (r.by_name !== u.name) x.later(h.telegramUser(x, r.by_name, t).catch(() => { })); };
   if (d.op === 'no') {
     if (!why) return { ok: false, error: 'Ghi lý do để bạn sale biết trả lời khách.' };
     const c = await run(x.db, "UPDATE xin_gia SET st = 'no', who = ?, who_at = ?, why = ? WHERE id = ? AND st = 'wait'", u.name, Date.now(), why, r.id); if (!c.meta.changes) return xong();
