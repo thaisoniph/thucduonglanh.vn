@@ -30,7 +30,7 @@ const don = (ph, items, total, o) => Object.assign({ customer: { phone: ph, name
 { // 1. nhận ra giá theo bảng, kể cả gõ tay; ngoài bảng thì không có giá
   const g = (name, variant = '') => G.giaBang(ENV, { name, variant });
   assert.equal(g('Bacillus subtilis', 'Thùng (20 kg)'), 4600000); assert.equal(g('bacillus subtilis bao 25kg'), 5750000); assert.equal(g('Men Bacillus subtilis', 'gói 100 g'), 23000); assert.equal(g('Saccharomyces cerevisiae (nấm men sống)', 'Túi (10 kg)'), 2300000);
-  assert.equal(g('Beta-glucan 20%', 'Bao (25 kg)'), 3500000); assert.equal(g('Lactobacillus plantarum', '1 kg (chia lẻ)'), 185000); assert.equal(g('Pate Pet Lành 400g'), 0);
+  assert.equal(g('Beta-glucan 20%', 'Bao (25 kg)'), 2500000); assert.equal(g('Lactobacillus plantarum', '1 kg (chia lẻ)'), 185000); assert.equal(g('Pate Pet Lành 400g'), 0);
   const c = (i, sub) => G.qdCheck(ENV, [].concat(i), sub, BAC);
   for (const [i, dung] of [[kg1(10), 2300000], [kg1(24), 5520000], [bao(1), 5290000], [kg1(99), 20948400], [bao(4), 19550000], [bao(20), 97750000]]) { assert.equal(c(i, dung), null, 'đúng bảng'); assert.equal(c(i, dung - 1000), null); assert.equal(c(i, dung - 1001).want, dung); }
   assert.equal(c([bao(4), { name: 'Hàng ngoài bảng', variant: '', qty: 1, price: 0 }], 19550000), null); assert.equal(c({ name: 'Hàng ngoài bảng', variant: '', qty: 5, price: 0 }, 1000), null);

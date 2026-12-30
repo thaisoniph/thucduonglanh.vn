@@ -1,10 +1,18 @@
 # Bản XEM THỬ của vietanbio.vn: đăng lên địa chỉ *.workers.dev (không gắn tên miền) khi đẩy nhánh claude/vietan-web*.
-# Anh Sơn xem, đồng ý rồi mới gộp vào main → lên vietanbio.vn thật.
+# D1 riêng, không nối CRM. /admin vào bằng tài khoản giả ql@x.vn, mkt@x.vn + khoá thử; repo công khai nên ở đây chỉ có dấu băm SHA-256 của khoá.
 name = "vietan-web-xemthu"
+main = "src/worker.js"
 compatibility_date = "2025-09-01"
 workers_dev = true
 
 [assets]
 directory = "./dist"
-not_found_handling = "404-page"
 html_handling = "auto-trailing-slash"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "vietan-web-xemthu"
+database_id = "__D1_ID__"
+
+[vars]
+DEMO_HASH = "4bcc36de9593c5f4a239c037e153dbadf9fbd72ac0231a9423ae268ab249bd84"

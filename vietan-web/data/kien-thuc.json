@@ -1,4 +1,5 @@
 {
+  "_note": "Bài gốc của mục Kiến thức. Web chép mỗi bài vào kho của /admin đúng 1 lần (theo slug). Thêm bài mới vào đây được; muốn sửa bài đã có thì sửa ở vietanbio.vn/admin.",
  "articles": [
   {
    "slug": "nhan-biet-som-prrs-tai-xanh",
