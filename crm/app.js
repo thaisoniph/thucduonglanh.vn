@@ -516,7 +516,7 @@
       // khách mới thuộc quyền xem mà trên máy chưa có đủ đơn cũ (vd vừa được giao khách) → tải đủ
       var cnt = {}; d.orders.forEach(function (o) { if (!/Huỷ|Hủy|Hoàn/i.test(o.status)) cnt[o.phone] = (cnt[o.phone] || 0) + 1; });
       if (j.customers.some(function (c) { return hadPhone[c.phone] == null && (cnt[c.phone] || 0) < c.orders; })) return 'full';
-      ['user', 'now', 'fbNew', 'users', 'prefs', 'tagColors', 'sources', 'ads', 'adV', 'adRows', 'contacts', 'targets', 'cycles', 'templates', 'rules', 'areas', 'sv', 'lr', 'gon', 'xinGia', 'bacCk'].forEach(function (k) { if (j[k] !== undefined) d[k] = j[k]; });
+      ['user', 'now', 'fbNew', 'users', 'prefs', 'tagColors', 'sources', 'ads', 'adV', 'adRows', 'contacts', 'targets', 'cycles', 'templates', 'rules', 'areas', 'sv', 'lr', 'gon', 'xinGia', 'bacCk', 'giaBan'].forEach(function (k) { if (j[k] !== undefined) d[k] = j[k]; });
       S.stale = false; setData(d, Date.now()); S.perf = { core: Date.now() - t0, srv: j.t, kb: j.__kb, delta: 1 };
       idb('set', 'data', { tk: S.token.slice(-12), at: S.loadedAt, fa: S.fullAt, d: d });
       if ($('.me')) { $('.me').innerHTML = meHTML(); navBadges(); }
@@ -641,8 +641,16 @@
     c._reply = undefined; c._q = undefined; c._normName = undefined; c._phoneDigits = undefined;
     c._rh1 = undefined;
   }
+  /** 💰 Việt An (30/12/2026): giá lẻ đổi ở trang quản trị web đi vào danh sách sản phẩm của form lên đơn. g = {mã: giá 1 kg}; thùng, bao đổi cùng tỷ lệ. Thực Dưỡng Lành không có g → không đổi gì. */
+  function giaWeb(g) {
+    if (!g) return;
+    (CFG.products || []).forEach(function (p) {
+      var o = p._goc || (p._goc = { p: p.price, v: (p.variants || []).map(function (v) { return v.price; }) }), k = g[p.slug] > 0 && o.p > 0 ? g[p.slug] / o.p : 1;
+      p.price = Math.round(o.p * k); (p.variants || []).forEach(function (v, i) { v.price = Math.round(o.v[i] * k); });
+    });
+  }
   function setData(j, at) {
-    S.d = j; S.user = j.user; S.loadedAt = at; S._refs = null;
+    S.d = j; S.user = j.user; S.loadedAt = at; S._refs = null; giaWeb(j.giaBan);
     [j.customers, j.orders, j.leads || [], j.log || []].forEach(function (arr) { arr.forEach(function (x) { if (x.name && ZALO_X.test(x.name)) { ZALO_X.lastIndex = 0; x.name = x.name.replace(ZALO_X, '').trim(); } ZALO_X.lastIndex = 0; }); });
     preIndexData(j);
     S.outbox.forEach(applyOp); // việc vừa bấm nhưng máy chủ chưa nhận xong → vẫn hiện đúng
