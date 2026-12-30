@@ -211,7 +211,9 @@ Có đơn chờ thì ngay màn hình mở đầu, tab **Hôm nay** và **Đơn h
 1. Bấm **✓ Duyệt**: CRM tự lưu đơn cho sale, doanh số vẫn tính cho sale.
 2. Bấm **✕ Không duyệt**: chọn hoặc gõ 1 câu trả lời, sale nhìn thấy ngay ở tab Hôm nay.
 
-- **Đơn của chính quản lý** thấp hơn bảng thì người khác duyệt. Quản trị lưu được luôn, CRM ghi vào nhật ký.
+- **Đơn của chính quản lý** thấp hơn bảng thì người khác duyệt, trừ người được tích **🔓 Tự duyệt giá**: lưu được luôn, không phải gửi duyệt. Bấm 1 lý do ở khung vàng để sau này dễ xem lại (không bắt buộc).
+- **Bật / tắt 🔓 Tự duyệt giá** (Quản trị): **Cài đặt → 👥 Nhân sự** → thẻ của quản lý đó → tích ô → **Lưu nhân sự**. Đang bật cho Thủy. CRM không đặt mức thấp nhất cho người tự duyệt.
+- Quản trị lưu được luôn. Mọi đơn lưu dưới bảng đều ghi vào nhật ký: ai lưu, thấp hơn bao nhiêu.
 - **Khách doanh nghiệp** thì xem **mã số thuế** sale đã ghi trước khi duyệt.
 - **Đổi mức chiết khấu** (Quản trị): **Cài đặt → 📦 Mức chiết khấu theo số kg**. Lưu xong, đơn mới tính theo mức mới. Khách xem web không thấy mức này.
 - CRM kiểm cả khi sửa đơn và hạ COD. Đơn đã lưu từ trước giữ nguyên.
