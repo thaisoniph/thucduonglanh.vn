@@ -2918,7 +2918,7 @@ def page_qtet():
   <div class="qtd-how"><h2>Gửi thẳng tới nhà bố mẹ</h2>
   <ol>
     <li><b>Chọn set, thêm vào giỏ.</b> Gửi hai nhà thì đặt mỗi nhà một đơn.</li>
-    <li><b>Điền tên, số điện thoại, địa chỉ của bố mẹ.</b> Ghi thêm số của anh chị ở ô Quà Tết để bên em gọi xác nhận với anh chị trước.</li>
+    <li><b>Điền tên, số điện thoại, địa chỉ của bố mẹ.</b> Ghi số của anh chị ở ô Quà Tết để bên em gọi xác nhận với anh chị, không gọi bố mẹ.</li>
     <li><b>Chọn chuyển khoản.</b> Bố mẹ chỉ việc mở quà, không phải trả tiền.</li>
     <li><b>Sau 7 ngày, bên em gọi hỏi bố mẹ</b> dùng có hợp không, nếu anh chị muốn. Đánh dấu ở ô Quà Tết là được.</li>
   </ol></div>
