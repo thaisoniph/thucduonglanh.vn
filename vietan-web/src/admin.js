@@ -60,7 +60,7 @@ async function api(a, d, req, env, u) {
   const db = env.DB, now = Date.now();
   if (a === 'boot') {
     const L = await load(db), P = (await db.prepare('SELECT id, slug, st, title, cover, cat, day, by_name, at FROM post ORDER BY at DESC LIMIT 500').all()).results, D = data(L.over);
-    let gia = null; if (canGia(u)) try { const j = await crm(env, req, { action: 'gia_web', op: 'get', token: u.token }); if (j.ok) gia = j.gia || {}; } catch (x) { console.error('gia_web', x.message); } // CRM chưa nhận giá từ web thì khoá ô giá
+    let gia = null; if (canGia(u)) try { const j = await crm(env, req, { action: 'gia_web', op: 'get', ds: D.products.map(p => ({ slug: p.slug, name: docInfo('p:' + p.slug).name })), token: u.token }); if (j.ok) gia = j.gia || {}; } catch (x) { console.error('gia_web', x.message); } // CRM chưa nhận giá từ web thì khoá ô giá
     return ok({ user: { name: u.name, role: u.role, ql: canGia(u), gia: !!gia, va: u.va }, segs: segList(), posts: P, demo: env.DEMO_HASH ? 1 : undefined,
       products: D.products.map(p => ({ k: 'p:' + p.slug, slug: p.slug, name: p.name, price: p.price, crm: gia && gia[p.slug], show: !!p.show_price, hidden: !!p.hidden, unit: p.unit, short: p.short })),
       docs: docKeys().filter(k => !k.startsWith('p:')).map(k => { const i = docInfo(k); return { k, name: i.name, path: i.path, at: (L.meta[k] || {}).at, by: (L.meta[k] || {}).by }; }) });

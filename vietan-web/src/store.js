@@ -96,6 +96,7 @@ const SQL = [
 let ready = null;
 export async function schema(db) {
   if (ready === db) return; await db.batch(SQL.map(s => db.prepare(s)));
+  const cot = new Set((await db.prepare('PRAGMA table_info(post)').all()).results.map(r => r.name)), thieu = ['lead', 'note', 'credit'].filter(c => !cot.has(c)); if (thieu.length) await db.batch(thieu.map(c => db.prepare('ALTER TABLE post ADD COLUMN ' + c + " TEXT DEFAULT ''"))); // bảng tạo từ bản cũ: thêm cột mới
   const co = new Set((await db.prepare('SELECT slug FROM post').all()).results.map(r => r.slug)), moi = SEED.filter(p => !co.has(p.slug)).reverse(), now = Date.now(); // chép ngược để bài đầu tệp đứng đầu danh sách
   if (moi.length) await db.batch([...moi.map(p => db.prepare("INSERT OR IGNORE INTO post (slug, st, title, sum, lead, note, credit, cat, body, day, by_name, at, pub_at) VALUES (?, 'dang', ?, ?, ?, ?, ?, ?, ?, ?, 'Việt An', ?, ?)").bind(p.slug, p.title, p.sum, p.lead, p.note, p.credit, p.cat, JSON.stringify(p.body), p.day, now, now)), bump(db)]);
   ready = db;

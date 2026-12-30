@@ -32,7 +32,11 @@ export default {
       if (p === '/sitemap.xml') return new Response(S.sitemap(), { headers: { 'Content-Type': 'application/xml; charset=utf-8' } });
       let h = S.page(p);
       const b = !h && /^\/kien-thuc\/([a-z0-9-]+)\/$/.exec(p);
-      if (b) { const r = await env.DB.prepare("SELECT * FROM post WHERE slug = ? AND st = 'dang'").bind(b[1]).first().catch(x => { const g = SEED.find(z => z.slug === b[1]); if (g && !last) return Object.assign({}, g, { prods: '[]', body: JSON.stringify(g.body) }); throw x; }); if (r) h = S.post(Object.assign(r, { prods: JSON.parse(r.prods || '[]'), body: JSON.parse(r.body || '[]') })); }
+      if (b) {
+        let r = null; try { r = await env.DB.prepare("SELECT * FROM post WHERE slug = ? AND st = 'dang'").bind(b[1]).first(); } catch (x) { if (last) throw x; }
+        const g = !r && !last && SEED.find(z => z.slug === b[1]); // chưa đọc được D1 lần nào: mở bản gốc trong mã
+        if (g) h = S.post(g); else if (r) h = S.post(Object.assign(r, { prods: JSON.parse(r.prods || '[]'), body: JSON.parse(r.body || '[]') }));
+      }
       return new Response(h || S.notFound(), { status: h ? 200 : 404, headers: env.DEMO_HASH ? Object.assign({ 'X-Robots-Tag': 'noindex' }, HTML) : HTML });
     } catch (x) {
       console.error('web', x && x.stack || x);

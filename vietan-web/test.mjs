@@ -5,12 +5,12 @@ import W from './src/worker.js';
 import { docInfo, docKeys, valueOf, check, diff, SEED } from './src/store.js';
 import { html, clean, lead, hoiDap } from './src/blocks.js';
 
-const db = (() => {
+const mkdb = () => {
   const s = new DatabaseSync(':memory:'), nm = (q, a) => /\?\d/.test(q) ? [Object.fromEntries(a.map((v, i) => ['?' + (i + 1), v]))] : a, un = r => r && Object.assign({}, r);
   const st = (q, a = []) => ({ bind: (...b) => st(q, b.map(v => { if (v === undefined) throw new Error('D1 không nhận undefined: ' + q); return typeof v === 'boolean' ? +v : v; })), all: async () => ({ results: s.prepare(q).all(...nm(q, a)).map(un) }), first: async () => un(s.prepare(q).get(...nm(q, a))) || null,
     run: async () => { const r = s.prepare(q).run(...nm(q, a)); return { meta: { changes: Number(r.changes), last_row_id: Number(r.lastInsertRowid) } }; }, x() { return /^\s*select/i.test(q) ? { results: s.prepare(q).all(...nm(q, a)).map(un) } : (s.prepare(q).run(...nm(q, a)), { results: [] }); } });
   return { s, prepare: q => st(q), batch: async L => L.map(x => x.x()) };
-})();
+}, db = mkdb();
 const kho = new Map(); globalThis.caches = { default: { match: async r => kho.get(r.url)?.clone(), put: async (r, v) => { kho.set(r.url, v); } } };
 // CRM giả: 4 người, giá riêng. giaOn = CRM đã có lệnh gia_web chưa
 const T = c => c.repeat(64), USERS = { [T('a')]: { name: 'Sơn', role: 'Quản trị', level: 3 }, [T('b')]: { name: 'Thủy', role: 'Quản lý', level: 2, web: true }, [T('c')]: { name: 'Phương', role: 'Marketing', level: 0, web: true }, [T('d')]: { name: 'Thu', role: 'Sale & CSKH', level: 1, web: false }, [T('e')]: { name: 'Thủy', role: 'Quản lý', level: 2, web: true, va: 'Sơn' } };
@@ -18,7 +18,7 @@ let giaOn = true, gia = { 'bacillus-subtilis': 230000 }, goi = [];
 const API = { fetch: async (u, o) => { const d = JSON.parse(o.body); goi.push(d); assert.equal(d.type, 'crm'); const U = USERS[d.token], R = j => new Response(JSON.stringify(j));
   if (d.action === 'login') return R({ ok: true }); if (d.action === 'verify') return R(d.code === '123456' ? { ok: true, token: d.email === 'thu@x.vn' ? T('d') : T('c'), user: USERS[d.email === 'thu@x.vn' ? T('d') : T('c')] } : { ok: false, error: 'Mã chưa đúng' });
   if (!U) return R({ ok: false, auth: true, error: 'hết phiên' }); if (d.action === 'guide_me') return R({ ok: true, me: U }); if (d.action === 'logout') return R({ ok: true });
-  if (d.action === 'gia_web') { if (!giaOn) return R({ ok: false, error: 'Không rõ thao tác' }); if (d.op === 'set') { const cu = gia[d.slug]; gia[d.slug] = d.price; return R({ ok: true, cu, gia }); } return R({ ok: true, gia }); } return R({ ok: false }); } };
+  if (d.action === 'gia_web') { if (!giaOn) return R({ ok: false, error: 'Không rõ thao tác' }); if (d.op === 'set') { const cu = gia[d.slug]; gia[d.slug] = d.price; return R({ ok: true, cu, gia }); } assert.ok(d.ds.length > 5 && d.ds.every(z => z.slug && z.name)); return R({ ok: true, gia }); } return R({ ok: false }); } };
 const env = { DB: db, API, ASSET_V: 'v1' }, ctx = { waitUntil() {} }, O = 'https://vietanbio.vn';
 const get = async p => { const r = await W.fetch(new Request(O + p, { redirect: 'manual' }), env, ctx); return { s: r.status, h: r.headers, t: await r.text() }; };
 const api = async (who, a, d, h) => { const r = await W.fetch(new Request(O + '/admin/api/' + a, { method: 'POST', headers: Object.assign({ Origin: O, 'Content-Type': 'application/json' }, who ? { Cookie: 'va_s=' + T(who) } : {}, h), body: d instanceof Uint8Array ? d : JSON.stringify(d || {}) }), env, ctx); const j = await r.json(); j._s = r.status; j._c = r.headers.get('Set-Cookie'); return j; };
@@ -88,5 +88,11 @@ const sua = async (who, k, f, o) => { const d = await api(who, 'doc', { k }); re
 }
 { // 10. D1 hỏng: web vẫn chạy bằng bản đọc gần nhất
   const cu = env.DB; env.DB = { batch: async () => { throw new Error('D1 nghỉ'); }, prepare: () => ({ bind() { return this; }, first: async () => { throw new Error('x'); } }) }; assert.match((await get('/')).t, /230\.000đ/); env.DB = cu;
+}
+{ // 11. máy chủ vừa bật lên: bảng tạo từ bản cũ tự thêm cột; D1 hỏng thì bài vẫn mở được từ bản gốc
+  const W2 = (await import('./src/worker.js?moi')).default, U = O + '/kien-thuc/' + SEED[0].slug + '/', mo = d => W2.fetch(new Request(U), { API, ASSET_V: 'v1', DB: d }, ctx);
+  assert.equal((await mo({ batch: async () => { throw new Error('D1 nghỉ'); }, prepare() { throw new Error('D1 nghỉ'); } })).status, 200);
+  const d2 = mkdb(); d2.s.exec("CREATE TABLE post (id INTEGER PRIMARY KEY AUTOINCREMENT, slug TEXT NOT NULL UNIQUE, st TEXT NOT NULL DEFAULT 'nhap', title TEXT NOT NULL, sum TEXT DEFAULT '', cover TEXT DEFAULT '', cat TEXT DEFAULT 'chung', prods TEXT DEFAULT '[]', body TEXT DEFAULT '[]', day TEXT, ver INTEGER NOT NULL DEFAULT 1, by_name TEXT DEFAULT '', at INTEGER, pub_at INTEGER)");
+  const r = await mo(d2); assert.equal(r.status, 200); assert.match(await r.text(), /<!--r:1-->/); assert.equal(d2.s.prepare('SELECT count(*) n FROM post').get().n, SEED.length);
 }
 console.log('OK web Việt An + /admin');
