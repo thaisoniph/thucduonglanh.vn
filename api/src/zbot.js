@@ -222,6 +222,7 @@ async function zPoll(x, d) {
   // việc chờ: giao 1 lần (không gửi lại khi lỗi → không đăng trùng vào nhóm)
   // tra số điện thoại trên Zalo: tối đa 1 lần / 3 phút, 25 lần / ngày (tra nhiều là dấu hiệu Zalo hay khoá)
   const lkDay = 'zb_lk_' + fmtDate(now, 'yyMMdd'), lkN = Number(await kvGet(x.db, lkDay) || 0), lkOk = lkN < 25 && now - Number(await kvGet(x.db, 'zb_lk_last') || 0) > 180e3;
+  await run(x.db, "UPDATE zb_out SET status = 'miss', done_at = ? WHERE status = 'new' AND kind = 'post' AND ref LIKE 'nb%' AND due < ?", now, now - 2 * 3600e3); // 🏢 tin nhắc nhóm nội bộ trễ quá 2 tiếng (trợ lý mất kết nối): thôi, không nhắc muộn
   let jobs = await all(x.db, "SELECT id, kind, gid, uid, phone, text, img, mentions, ref FROM zb_out WHERE status = 'new' AND due <= ? ORDER BY due LIMIT 8", now);
   let lk = 0; jobs = jobs.filter(j => j.kind !== 'lookup' || (lkOk && !lk++));
   if (lk) { await kvSet(x.db, lkDay, String(lkN + 1), 2 * 86400e3); await kvSet(x.db, 'zb_lk_last', String(now)); }
@@ -945,6 +946,9 @@ export async function crmZbot(x, u, d, crmLog) {
     const log = await all(x.db, 'SELECT rid, at, kind, gid, uid, name, text, reply, done_at, done_by FROM zb_log ORDER BY rid DESC LIMIT 80');
     const open = await all(x.db, "SELECT rid, at, kind, gid, uid, name, text, reply, done_at, done_by FROM zb_log WHERE kind IN ('handoff', 'dm_handoff') AND done_at IS NULL AND at > ? ORDER BY rid DESC LIMIT 30", now - 7 * DAY); // ca cần người thật chưa xử lý: ghim lên đầu
     const lib = (await imgLib()).map(i => ({ url: i.url, thumb: i.thumb || i.url, alt: i.alt }));
+    const nb = (await all(x.db, "SELECT ref, gid, text, img, status, due, at, done_at, msgs, undone FROM zb_out WHERE kind = 'post' AND ref LIKE 'nb%' AND due > ? ORDER BY due", now - 2 * DAY)); // 🏢 tin nhóm nội bộ (30/12/2026)
+    const nbUn = nb.length ? new Set((await all(x.db, "SELECT ref FROM zb_out WHERE kind = 'undo' AND ref LIKE 'nb%' AND status IN ('new', 'sent')")).map(r => r.ref)) : new Set();
+    const nbBy = nb.length ? Object.fromEntries((await all(x.db, "SELECT ref, by_name FROM logs WHERE what = 'Gửi tin vào nhóm nội bộ' AND time > ?", now - 95 * DAY)).map(r => [r.ref, r.by_name])) : {};
     const stats = await all(x.db, 'SELECT kind, count(*) AS n FROM zb_log WHERE at > ? GROUP BY kind', now - 7 * DAY);
     const users = await first(x.db, "SELECT count(*) AS n, sum(CASE WHEN phone != '' THEN 1 ELSE 0 END) AS known, sum(CASE WHEN joined > ? AND phone != '' THEN 1 ELSE 0 END) AS joined7, sum(CASE WHEN joined > ? THEN 1 ELSE 0 END) AS in30, sum(CASE WHEN joined > ? AND friend IS NOT NULL THEN 1 ELSE 0 END) AS fr30, sum(CASE WHEN friend > ? THEN 1 ELSE 0 END) AS fr7 FROM zb_users", now - 7 * DAY, now - 30 * DAY, now - 30 * DAY, now - 7 * DAY);
     // 🕐 giờ nhóm hoạt động 14 ngày + 🧪 kết quả thử giờ đăng bài sáng (theo giờ đăng thật)
@@ -958,6 +962,8 @@ export async function crmZbot(x, u, d, crmLog) {
     const manual = man.map(p => { const r = mo.filter(o => o.ref === p.id), po = r.filter(o => o.kind === 'post'), wait = po.filter(o => o.status === 'new');
       return { id: p.id, text: p.text, img: p.img, by: p.by_name, at: p.at, status: p.status, sent_at: p.sent_at, funnel: p.funnel, due: wait.length ? Math.min(...wait.map(o => o.due)) : 0, wait: wait.length, err: po.some(o => o.status === 'err'),
         can: po.some(o => o.status === 'done' && o.msgs && !o.undone), undone: po.length > 0 && po.every(o => o.undone), undoing: r.some(o => o.kind === 'undo' && (o.status === 'new' || o.status === 'sent')) }; }).sort((a, b) => (b.due || b.sent_at || b.at) - (a.due || a.sent_at || a.at));
+    manual.unshift(...nb.map(o => ({ id: o.ref, nb: groupName(st, o.gid), text: o.text, img: o.img, by: nbBy[o.ref] || '', at: o.at, status: o.status === 'cancel' ? 'skip' : o.status === 'miss' ? 'miss' : 'ok', sent_at: o.status === 'done' ? o.done_at : null, due: o.status === 'new' ? o.due : 0, wait: o.status === 'new' ? 1 : 0, err: o.status === 'err',
+      can: o.status === 'done' && !!o.msgs && !o.undone, undone: !!o.undone, undoing: nbUn.has(o.ref) })));
     return { ok: true, learnEd, edR: (await edCount(x, 'reply')).ids, manual, recallOk: !!(st && String(st.ver || '') >= RECALL_VER), cfg, status: st, posts, plan, prods, mix: Object.fromEntries(Object.entries(MIX).map(([k, v]) => [k, v.name])), log, open, lib, funnel, act, actDays, trial: TIME_TRIAL, trialRes, days: upcoming(fmtDate(now, 'yyyyMMdd'), 45, baseTheme), stats, users, err: await kvGet(x.db, 'zb_write_err'), planErr: await kvGet(x.db, 'zb_plan_err'), key: !!x.env.ZBOT_KEY, aiOn: !!x.env.ANTHROPIC_API_KEY, now,
       insG: (await insBank(x)).map(g => ({ id: g.id, name: g.name, on: g.on, tn: g.tensions.slice(0, 30) })) };
   }
@@ -1074,6 +1080,18 @@ export async function crmZbot(x, u, d, crmLog) {
     if (text.length < 5) return { ok: false, error: 'Nội dung quá ngắn.' };
     const at = d.at ? new Date(String(d.at) + ':00+07:00').getTime() : now;
     if (isNaN(at)) return { ok: false, error: 'Giờ hẹn chưa đúng.' };
+    if (d.noibo) { // 🏢 30/12/2026 (anh Sơn): hẹn tin tự viết vào nhóm nội bộ (cfg.saleGroup). Không ghi zb_posts: không đo như bài khách, không gắn mã theo dõi link. Mã tin nb…
+      if (!cfg.saleGroup) return { ok: false, error: 'Chưa chọn nhóm nội bộ (⚙️ Cài đặt trợ lý → 📣 Nhóm sale).' };
+      if (at < now - 5 * 60e3) return { ok: false, error: 'Giờ hẹn đã qua, chọn lại giờ nhé.' };
+      if (at > now + 90 * DAY) return { ok: false, error: 'Chỉ hẹn giờ trong 90 ngày tới.' };
+      if (quiet(Math.max(at, now))) return { ok: false, error: 'Từ 21:45 đến 6:00 trợ lý không nhắn vào nhóm, chọn giờ khác nhé.' };
+      const im = await zImgSave(x, d.img, now); if (im.error) return { ok: false, error: im.error };
+      if (await first(x.db, "SELECT id FROM zb_out WHERE kind = 'post' AND ref LIKE 'nb%' AND status = 'new' AND gid = ? AND text = ? AND due = ?", cfg.saleGroup, text, Math.max(at, now))) return { ok: false, error: 'Tin này đã hẹn đúng giờ đó rồi.' };
+      const id = 'nb' + now.toString(36) + Math.random().toString(36).slice(2, 5);
+      await run(x.db, "INSERT INTO zb_out (kind, gid, text, img, due, at, ref) VALUES ('post', ?, ?, ?, ?, ?, ?)", cfg.saleGroup, text, im.img, Math.max(at, now), now, id);
+      await crmLog(x, u, 'Gửi tin vào nhóm nội bộ', id, '', at > now + 60e3 ? 'Hẹn ' + fmtDate(at, 'HH:mm dd/MM') : 'Gửi ngay', text.slice(0, 200));
+      return { ok: true, id };
+    }
     const gs = (Array.isArray(d.groups) && d.groups.length ? d.groups.map(String) : cfg.groups).filter(g => cfg.groups.includes(g));
     if (!gs.length) return { ok: false, error: 'Chưa chọn nhóm cho trợ lý.' };
     const im = await zImgSave(x, d.img, now); if (im.error) return { ok: false, error: im.error }; // 🖼 ảnh kèm tin (11/11/2026): kho ảnh web / tải từ máy / không ảnh
@@ -1084,7 +1102,7 @@ export async function crmZbot(x, u, d, crmLog) {
     return { ok: true };
   }
   if (a === 'zb_cancel') { // 🗑 huỷ tin nhân sự gửi đang hẹn giờ (chưa tới giờ đăng)
-    const p = await first(x.db, 'SELECT id, topic, status FROM zb_posts WHERE id = ?', String(d.id || '')); if (!p) return { ok: false, error: 'Không tìm thấy tin.' };
+    const p = String(d.id || '').startsWith('nb') ? { id: String(d.id), topic: 'Tin nhóm nội bộ', status: '' } : await first(x.db, 'SELECT id, topic, status FROM zb_posts WHERE id = ?', String(d.id || '')); if (!p) return { ok: false, error: 'Không tìm thấy tin.' };
     if (p.status === 'skip') return { ok: true, already: 1 };
     const r = await run(x.db, "UPDATE zb_out SET status = 'cancel' WHERE ref = ? AND kind = 'post' AND status = 'new'", p.id);
     if (!(r && r.meta && r.meta.changes)) return { ok: false, error: 'Tin này trợ lý đã đăng (hoặc đang đăng) rồi, không huỷ được. Dùng ↩️ Thu hồi.' };
@@ -1093,7 +1111,7 @@ export async function crmZbot(x, u, d, crmLog) {
     return { ok: true };
   }
   if (a === 'zb_recall') { // ↩️ thu hồi tin đã đăng trong nhóm (trợ lý dùng mã tin đã lưu lúc đăng)
-    const p = await first(x.db, 'SELECT id, topic FROM zb_posts WHERE id = ?', String(d.id || '')); if (!p) return { ok: false, error: 'Không tìm thấy tin.' };
+    const p = String(d.id || '').startsWith('nb') ? { id: String(d.id), topic: 'Tin nhóm nội bộ', status: '' } : await first(x.db, 'SELECT id, topic FROM zb_posts WHERE id = ?', String(d.id || '')); if (!p) return { ok: false, error: 'Không tìm thấy tin.' };
     const st = await kvJson(x.db, 'zb_status', null);
     if (!st || String(st.ver || '') < RECALL_VER) return { ok: false, error: 'Trợ lý trên máy đang chạy bản cũ nên chưa thu hồi được. Cập nhật trợ lý trên máy (xem hướng dẫn) rồi thử lại. Tin này anh/chị có thể thu hồi tay trên Zalo.' };
     if (await first(x.db, "SELECT id FROM zb_out WHERE ref = ? AND kind = 'undo' AND status IN ('new', 'sent')", p.id)) return { ok: true, already: 1 };

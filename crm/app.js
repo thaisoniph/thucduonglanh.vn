@@ -12813,15 +12813,18 @@
   }
   function zbSendOpen() {
     var gs = ((ZB.d && ZB.d.status && ZB.d.status.groups) || []).filter(function (x) { return ZB.d.cfg.groups.indexOf(x.id) >= 0; });
-    if (!gs.length) return toast('Trợ lý chưa chạy hoặc chưa chọn nhóm (xem ⚙️ Cài đặt trợ lý).', true);
-    var m = modal('📣 Gửi tin vào nhóm', '<p class="small muted">Trợ lý đăng y nguyên nội dung này vào: ' + gs.map(function (x) { return '<b>' + esc(x.name) + '</b>'; }).join(', ') + '. Chữ trong **hai dấu sao** in đậm.</p>' +
+    var ng = ((ZB.d && ZB.d.status && ZB.d.status.groups) || []).filter(function (x) { return x.id === ZB.d.cfg.saleGroup; })[0]; // 🏢 nhóm nội bộ (30/12/2026)
+    if (!gs.length && !ng) return toast('Trợ lý chưa chạy hoặc chưa chọn nhóm (xem ⚙️ Cài đặt trợ lý).', true);
+    var m = modal('📣 Gửi tin vào nhóm', '<p class="small muted">Trợ lý đăng y nguyên nội dung này. Chữ trong **hai dấu sao** in đậm.</p>' +
+      '<label class="f"><span>Gửi vào nhóm nào?</span><select id="zbSendG">' + (gs.length ? '<option value="">👥 Khách: ' + esc(gs.map(function (x) { return x.name + ' (' + x.total + ' người)'; }).join(', ')) + '</option>' : '') + (ng ? '<option value="nb">🏢 Nội bộ: ' + esc(ng.name) + ' (' + ng.total + ' người)</option>' : '') + '</select></label>' +
       '<label class="f"><span>Nội dung</span><textarea id="zbSendT" rows="8" maxlength="4000" placeholder="vd: 🌿 Chào cả nhà, tối nay 20h có buổi live…"></textarea></label>' +
-      '<label class="f"><span>Loại tin <small class="muted">để đo hiệu quả theo phễu</small></span><select id="zbSendK"><option value="TIN">📣 Thông báo (lịch live, nghỉ lễ, tin chung)</option><option value="TOFU">🔵 Tương tác (câu hỏi, đố vui, mẹo)</option><option value="MOFU">⚪ Tạo niềm tin (kiến thức, cảm nhận khách)</option><option value="BOFU">🟠 Bán hàng (ưu đãi, giới thiệu sản phẩm)</option></select></label>' +
+      '<label class="f" id="zbSendKf"><span>Loại tin <small class="muted">để đo hiệu quả theo phễu</small></span><select id="zbSendK"><option value="TIN">📣 Thông báo (lịch live, nghỉ lễ, tin chung)</option><option value="TOFU">🔵 Tương tác (câu hỏi, đố vui, mẹo)</option><option value="MOFU">⚪ Tạo niềm tin (kiến thức, cảm nhận khách)</option><option value="BOFU">🟠 Bán hàng (ưu đãi, giới thiệu sản phẩm)</option></select></label>' +
       '<div class="f"><span>Ảnh kèm tin <small class="muted">không bắt buộc, 1 hay nhiều ảnh (tối đa 10)</small></span><div class="zb-simg" id="zbSendImg"></div>' +
       '<div class="zb-lib zb-slib" id="zbSendLib">' + ((ZB.d && ZB.d.lib) || []).map(function (i) { return '<button type="button" class="zb-libi" data-zbsp="' + esc(i.url) + '" title="' + esc(i.alt) + '"><img src="' + esc(i.thumb || i.url) + '" alt="' + esc(i.alt) + '" loading="lazy"><span>' + esc(i.alt) + '</span></button>'; }).join('') + '</div></div>' +
       '<label class="f"><span>Hẹn giờ (để trống = gửi ngay)</span><input type="datetime-local" id="zbSendAt"></label>',
       '<button class="btn" data-close>Huỷ</button><button class="btn pri" id="zbSendGo">Gửi</button>');
     draftKeep($('#zbSendT', m), 'zbSend');
+    var gsel = $('#zbSendG', m), gch = function () { $('#zbSendKf', m).style.display = gsel.value === 'nb' ? 'none' : ''; }; gsel.onchange = gch; gch(); // tin nội bộ không đo theo phễu
     var simg = [], sth = {}; // 🖼 ảnh kèm tin: tải từ máy (data:image, máy chủ lưu zb_imgs) / chọn trong kho ảnh web; 30/11/2026 nhiều ảnh
     ((ZB.d && ZB.d.lib) || []).forEach(function (i) { sth[i.url] = i.thumb || i.url; });
     var sdraw = function () {
@@ -12841,7 +12844,7 @@
     $('#zbSendGo', m).onclick = function () {
       var b = this, t = $('#zbSendT', m).value.trim(), at = $('#zbSendAt', m).value;
       if (t.length < 5) return toast('Bạn chưa nhập nội dung.', true);
-      b.disabled = true; api('zb_send', { text: t, at: at, kind: $('#zbSendK', m).value, img: simg }).then(function () { store('zbSend', null); closeModal(); toast(at ? 'Đã hẹn giờ ✓ Trợ lý sẽ đăng đúng giờ.' : 'Đã gửi ✓ Trợ lý đăng trong khoảng 1 phút.'); zbFetch(); }, function (e) { b.disabled = false; toast(e.message, true); });
+      b.disabled = true; api('zb_send', { text: t, at: at, kind: $('#zbSendK', m).value, img: simg, noibo: gsel.value === 'nb' ? 1 : 0 }).then(function () { store('zbSend', null); closeModal(); toast(at ? 'Đã hẹn giờ ✓ Trợ lý sẽ đăng đúng giờ.' : 'Đã gửi ✓ Trợ lý đăng trong khoảng 1 phút.'); zbFetch(); }, function (e) { b.disabled = false; toast(e.message, true); });
     };
   }
   /* ---------------------------------------------------------------- 📋 Kế hoạch chủ đề nhóm Zalo (10/11/2026, api zbot.js zb_plan_*, anh Sơn yêu cầu)
@@ -13129,11 +13132,11 @@
   function zbManualHtml(j) {
     var L = j.manual || []; if (!L.length) return '';
     return '<h3 class="zb-h" style="font-size:1rem">📣 Tin anh/chị gửi vào nhóm <span class="muted small">· 2 ngày gần đây</span></h3>' + L.map(function (m) {
-      var st = m.undone ? '↩️ Đã thu hồi' : m.undoing ? '⏳ Đang thu hồi…' : m.status === 'skip' ? '🗑 Đã huỷ' : m.wait ? '⏰ Hẹn ' + fDateTime(m.due) : m.err ? '⚠️ Không đăng được' : m.sent_at ? '📤 Đã đăng ' + fDateTime(m.sent_at) : '⏳ Đang đăng…';
+      var st = m.undone ? '↩️ Đã thu hồi' : m.undoing ? '⏳ Đang thu hồi…' : m.status === 'skip' ? '🗑 Đã huỷ' : m.status === 'miss' ? '⚠️ Trợ lý mất kết nối lúc hẹn, tin không gửi' : m.wait ? '⏰ Hẹn ' + fDateTime(m.due) : m.err ? '⚠️ Không đăng được' : m.sent_at ? '📤 Đã đăng ' + fDateTime(m.sent_at) : '⏳ Đang đăng…';
       var first = String(m.text || '').replace(/\*\*/g, '').split('\n').filter(function (s) { return s.trim(); })[0] || '';
       var btn = m.wait && m.status !== 'skip' ? '<button class="btn sm" data-zb="cancel|' + esc(m.id) + '">🗑 Huỷ tin này</button>'
         : m.sent_at && !m.undone && !m.undoing ? (m.can && j.recallOk ? '<button class="btn sm ghost" data-zb="recall|' + esc(m.id) + '">↩️ Thu hồi trên nhóm</button>' : '<span class="small muted">' + (j.recallOk ? 'Tin này đăng trước khi trợ lý lưu mã tin: thu hồi tay trên Zalo.' : 'Muốn thu hồi tự động: cập nhật trợ lý trên máy (xem hướng dẫn). Giờ thì thu hồi tay trên Zalo.') + '</span>') : '';
-      return '<details class="box zb-donei"><summary><span class="zb-donel"><b>' + esc(st) + '</b> <span class="muted small">· ' + esc(m.by || '') + '</span></span><span class="zb-donet">' + esc(first.slice(0, 90)) + '</span></summary>' +
+      return '<details class="box zb-donei"><summary><span class="zb-donel"><b>' + esc(st) + '</b> <span class="muted small">· ' + (m.nb ? '🏢 ' + esc(m.nb) + ' · ' : '') + esc(m.by || '') + '</span></span><span class="zb-donet">' + esc(first.slice(0, 90)) + '</span></summary>' +
         '<div class="zb-prev" style="margin-top:10px">' + imgsHtml(m.img) + '<div class="zb-bub">' + zbRender(m.text) + '</div></div>' + (btn ? '<div class="lq-btns" style="margin-top:8px">' + btn + '</div>' : '') + '</details>';
     }).join('');
   }
