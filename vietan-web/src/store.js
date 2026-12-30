@@ -6,6 +6,7 @@ import SEGS from '../data/segments.json' with { type: 'json' };
 import FAQ from '../data/faq.json' with { type: 'json' };
 import COA from '../data/coa.json' with { type: 'json' };
 import ABOUT from '../data/about.json' with { type: 'json' };
+import KT from '../data/kien-thuc.json' with { type: 'json' };
 import BRAND from '../../brands/vietan.json' with { type: 'json' };
 import { clean } from './blocks.js';
 
@@ -79,16 +80,26 @@ export function data(over = {}) {
     segs: SEG.map(s => Object.assign({}, s, O('seg:' + s.key))), products: BASE.map(p => Object.assign({}, p, O('p:' + p.slug))) };
 }
 
+/* ---------- bài trong repo (data/kien-thuc.json): lần đầu được chép vào D1, từ đó sửa ở /admin. Thêm bài mới vào tệp thì web tự chép thêm; sửa bài cũ trong tệp không có tác dụng. */
+const X = x => [{ x: String(x) }];
+export const SEED = KT.articles.map((a, i) => ({ slug: a.slug, title: a.title, sum: a.desc, lead: a.lead || '', note: a.note || '', credit: a.credit || '', cover: '', cat: a.cat || 'chung', prods: [], day: a.day || '2026-12-30', st: 'dang', id: -i,
+  body: clean([...(a.blocks || []).flatMap(b => [b.h && { t: 'h2', s: X(b.h) }, b.p && { t: 'p', s: X(b.p) }, b.ul && { t: 'ul', i: b.ul.map(X) }, b.ol && { t: 'ol', i: b.ol.map(X) }].filter(Boolean)), ...(a.faq || []).flatMap(([q, r]) => [{ t: 'h3', s: X(q) }, { t: 'p', s: X(r) }])]) }));
+
 /* ---------- D1 */
 const SQL = [
   'CREATE TABLE IF NOT EXISTS doc (k TEXT PRIMARY KEY, v TEXT NOT NULL, ver INTEGER NOT NULL DEFAULT 1, by_name TEXT DEFAULT \'\', at INTEGER)',
-  "CREATE TABLE IF NOT EXISTS post (id INTEGER PRIMARY KEY AUTOINCREMENT, slug TEXT NOT NULL UNIQUE, st TEXT NOT NULL DEFAULT 'nhap', title TEXT NOT NULL, sum TEXT DEFAULT '', cover TEXT DEFAULT '', cat TEXT DEFAULT 'chung', prods TEXT DEFAULT '[]', body TEXT DEFAULT '[]', day TEXT, ver INTEGER NOT NULL DEFAULT 1, by_name TEXT DEFAULT '', at INTEGER, pub_at INTEGER)",
+  "CREATE TABLE IF NOT EXISTS post (id INTEGER PRIMARY KEY AUTOINCREMENT, slug TEXT NOT NULL UNIQUE, st TEXT NOT NULL DEFAULT 'nhap', title TEXT NOT NULL, sum TEXT DEFAULT '', lead TEXT DEFAULT '', note TEXT DEFAULT '', credit TEXT DEFAULT '', cover TEXT DEFAULT '', cat TEXT DEFAULT 'chung', prods TEXT DEFAULT '[]', body TEXT DEFAULT '[]', day TEXT, ver INTEGER NOT NULL DEFAULT 1, by_name TEXT DEFAULT '', at INTEGER, pub_at INTEGER)",
   'CREATE TABLE IF NOT EXISTS anh (id TEXT PRIMARY KEY, mime TEXT, w INTEGER, h INTEGER, n INTEGER, by_name TEXT, at INTEGER, b BLOB)',
   'CREATE TABLE IF NOT EXISTS lich (id INTEGER PRIMARY KEY AUTOINCREMENT, k TEXT NOT NULL, v TEXT, note TEXT, by_name TEXT, at INTEGER)',
   'CREATE INDEX IF NOT EXISTS lich_k ON lich (k, id)', 'CREATE INDEX IF NOT EXISTS post_st ON post (st, day)'
 ];
 let ready = null;
-export async function schema(db) { if (ready === db) return; await db.batch(SQL.map(s => db.prepare(s))); ready = db; }
+export async function schema(db) {
+  if (ready === db) return; await db.batch(SQL.map(s => db.prepare(s)));
+  const co = new Set((await db.prepare('SELECT slug FROM post').all()).results.map(r => r.slug)), moi = SEED.filter(p => !co.has(p.slug)).reverse(), now = Date.now(); // chép ngược để bài đầu tệp đứng đầu danh sách
+  if (moi.length) await db.batch([...moi.map(p => db.prepare("INSERT OR IGNORE INTO post (slug, st, title, sum, lead, note, credit, cat, body, day, by_name, at, pub_at) VALUES (?, 'dang', ?, ?, ?, ?, ?, ?, ?, ?, 'Việt An', ?, ?)").bind(p.slug, p.title, p.sum, p.lead, p.note, p.credit, p.cat, JSON.stringify(p.body), p.day, now, now)), bump(db)]);
+  ready = db;
+}
 const J = (s, d) => { try { return JSON.parse(s); } catch (x) { return d; } };
 export const postRow = r => r && Object.assign({}, r, { prods: J(r.prods, []), body: r.body === undefined ? undefined : J(r.body, []) });
 /** Tất cả những gì cần để dựng web: phần đã sửa, số lần sửa (rev), danh sách bài đang đăng (không kèm nội dung). */

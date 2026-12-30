@@ -2,8 +2,8 @@
 import { DatabaseSync } from 'node:sqlite';
 import assert from 'node:assert/strict';
 import W from './src/worker.js';
-import { docInfo, docKeys, valueOf, check, diff, data } from './src/store.js';
-import { html, clean, lead } from './src/blocks.js';
+import { docInfo, docKeys, valueOf, check, diff, SEED } from './src/store.js';
+import { html, clean, lead, hoiDap } from './src/blocks.js';
 
 const db = (() => {
   const s = new DatabaseSync(':memory:'), nm = (q, a) => /\?\d/.test(q) ? [Object.fromEntries(a.map((v, i) => ['?' + (i + 1), v]))] : a, un = r => r && Object.assign({}, r);
@@ -26,7 +26,8 @@ const api = async (who, a, d, h) => { const r = await W.fetch(new Request(O + '/
 { // 1. web công khai khi chưa ai sửa gì
   for (const p of ['/', '/san-pham/', '/san-pham/bacillus-subtilis/', '/chan-nuoi/', '/doanh-nghiep/', '/gioi-thieu/', '/kiem-nghiem/', '/lien-he/', '/moi-truong/', '/chinh-sach-bao-mat/']) { const r = await get(p); assert.equal(r.s, 200, p); assert.ok(!/undefined|\[object|NaN/.test(r.t), p); }
   assert.equal((await get('/khong-co/')).s, 404); assert.equal((await get('/san-pham')).h.get('Location'), '/san-pham/'); assert.equal((await get('//evil.com/x')).h.get('Location'), '/evil.com/x/');
-  const h = (await get('/')).t; assert.ok(!h.includes('/kien-thuc/'), 'chưa có bài thì chưa hiện mục Kiến thức'); assert.match((await get('/kien-thuc/')).t, /noindex/); assert.match((await get('/robots.txt')).t, /Disallow: \/admin/); assert.ok(!(await get('/sitemap.xml')).t.includes('kien-thuc'));
+  const L = SEED.map(p => `/kien-thuc/${p.slug}/`), sm = (await get('/sitemap.xml')).t, ds = (await get('/kien-thuc/')).t, ll = (await get('/llms.txt')).t; assert.ok(L.length >= 5); for (const u of L) { const r = await get(u); assert.equal(r.s, 200, u); assert.ok(sm.includes(u) && ds.includes(u) && ll.includes(u), u); assert.match(r.t, /"@type":"Article"/); } // bài trong repo tự có trong D1
+  assert.deepEqual(L.map(u => ds.indexOf(u)).every((v, i, a) => !i || v > a[i - 1]), true, 'giữ thứ tự trong tệp'); const hd = (await get('/kien-thuc/hoi-dap-nhanh-10-cau-chu-trai-hay-hoi/')).t; assert.equal(hd.match(/<details class="qa" open>/g).length, 10); assert.match(hd, /"@type":"FAQPage"/); assert.match((await get('/robots.txt')).t, /Disallow: \/admin/);
   const dn = (await get('/doanh-nghiep/')).t; assert.ok(!/\d{3}\.000đ/.test(dn), 'trang đại lý không hiện giá'); for (const p of ['/', '/san-pham/', '/doanh-nghiep/']) assert.ok(!/chiết khấu|\d+\s*%[^<]{0,20}giảm|giảm[^<]{0,20}\d+\s*%/i.test((await get(p)).t.replace(/<style.*?<\/style>/gs, '')), 'không có mức chiết khấu: ' + p);
 }
 { // 2. mặc định của mọi mục đi qua bộ kiểm vẫn y nguyên, không bị chặn
@@ -70,12 +71,16 @@ const sua = async (who, k, f, o) => { const d = await api(who, 'doc', { k }); re
 { // 8. bài viết: nháp, đăng, sửa, gỡ, xoá
   const body = [{ t: 'p', s: [{ x: 'Phân gà nặng mùi là do ủ chưa đủ ẩm. Thêm men rồi đảo đều.' }] }, { t: 'h2', s: [{ x: 'Cách làm' }] }, { t: 'ul', i: [[{ x: 'Bước 1' }]] }];
   let j = await api('c', 'post_luu', { st: 'nhap', p: { title: 'Ủ phân gà bớt mùi: Đơn giản', body, cat: 'chan-nuoi', prods: ['bacillus-licheniformis', 'khong-co'] } }); assert.ok(j.ok, j.error); let p = j.p; assert.equal(p.slug, 'u-phan-ga-bot-mui-don-gian'); assert.deepEqual(p.prods, ['bacillus-licheniformis']); const U = '/kien-thuc/' + p.slug + '/';
-  assert.equal((await get(U)).s, 404, 'nháp không ai xem được'); assert.ok(!(await get('/')).t.includes('/kien-thuc/'));
-  j = await api('c', 'post_luu', { st: 'dang', p }); assert.ok(j.ok, j.error); p = j.p; let t = (await get(U)).t; assert.match(t, /<h2>Cách làm<\/h2>/); assert.match(t, /"@type":"Article"/); assert.match(t, new RegExp('<!--r:' + j.rev)); for (const q of ['/', '/kien-thuc/', '/chan-nuoi/', '/san-pham/bacillus-licheniformis/', '/sitemap.xml']) assert.ok((await get(q)).t.includes(U), q);
+  assert.equal((await get(U)).s, 404, 'nháp không ai xem được'); assert.ok(!(await get('/')).t.includes(U));
+  j = await api('c', 'post_luu', { st: 'dang', p }); assert.ok(j.ok, j.error); p = j.p; let t = (await get(U)).t; assert.ok(!t.includes('adv-mini'), 'không tự ghi tên thầy Thanh'); assert.match(t, /<h2>Cách làm<\/h2>/); assert.match(t, /"@type":"Article"/); assert.match(t, new RegExp('<!--r:' + j.rev)); for (const q of ['/', '/kien-thuc/', '/chan-nuoi/', '/san-pham/bacillus-licheniformis/', '/sitemap.xml']) assert.ok((await get(q)).t.includes(U), q);
   j = await api('b', 'post_luu', { st: 'dang', p: Object.assign({}, p, { title: 'Tên khác hẳn' }) }); assert.ok(j.ok); assert.equal(j.p.slug, p.slug, 'đã đăng thì giữ đường dẫn'); assert.ok((await api('c', 'post_luu', { st: 'dang', p })).cu, 'bản cũ không đè'); p = j.p;
   assert.equal((await api('c', 'lich', { k: 'b:' + p.id })).list.length, 2); j = await api('c', 'post_luu', { st: 'dang', p: Object.assign({}, p, { body: [{ t: 'p', s: [{ x: 'Đại lý được chiết khấu 20% nhé' }] }] }) }); assert.ok(!j.ok && !j.epDuoc);
   assert.ok(!(await api('c', 'post_luu', { st: 'dang', p: { title: 'Rỗng', body: [] } })).ok); j = await api('c', 'post_luu', { st: 'nhap', p: { title: 'Ủ phân gà bớt mùi: đơn giản', body: [] } }); assert.equal(j.p.slug, 'u-phan-ga-bot-mui-don-gian-2');
   assert.ok((await api('c', 'post_st', { id: p.id, op: 'go' })).ok); assert.equal((await get(U)).s, 404); assert.ok((await api('c', 'post_st', { id: p.id, op: 'xoa' })).ok); j = await api('c', 'post_st', { id: p.id, op: 'lai' }); assert.equal(j.p.st, 'nhap');
+}
+{ // 8b. sửa bài có sẵn; bài nói về bệnh không bị nhắc nhầm; khung hỏi đáp
+  const P = (await api('c', 'boot')).posts; for (const g of SEED) { const { p } = await api('c', 'post', { id: P.find(x => x.slug === g.slug).id }); const j = await api('c', 'post_luu', { st: 'dang', p }); assert.ok(j.ok, g.slug + ': ' + JSON.stringify(j.soi)); assert.deepEqual([j.p.body, j.p.lead, j.p.note, j.p.credit, j.p.sum], [g.body, g.lead, g.note, g.credit, g.sum], 'lưu lại không mất gì'); }
+  assert.equal(hoiDap([{ t: 'h3', s: [{ x: 'Một câu?' }] }, { t: 'p', s: [{ x: 'a' }] }]).length, 0, '1 câu thì để như thường'); const j = await api('c', 'post_luu', { st: 'dang', p: { title: 'A', body: [{ t: 'p', s: [{ x: 'Bacillus subtilis đặc trị bệnh gan tụy.' }] }] } }); assert.ok(j.soi && j.epDuoc);
 }
 { // 9. ảnh
   const png = new Uint8Array(60); png.set([0x89, 0x50, 0x4e, 0x47]); let j = await api('c', 'anh', png, { 'X-W': '800', 'X-H': '600' }); assert.ok(j.ok, j.error); assert.match(j.src, /^\/anh\/[a-f0-9]{16}\.png$/); const r = await get(j.src); assert.equal(r.s, 200); assert.equal(r.h.get('Content-Type'), 'image/png');

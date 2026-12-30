@@ -43,11 +43,11 @@ async function userOf(req, env) {
 /* ---------- 🔎 câu cần xem lại trước khi lên web */
 const KM = /(chiết khấu|giá sỉ|giá đại lý|giảm giá)[^.\n]{0,60}\d+\s*%|\d+\s*%[^.\n]{0,20}chiết khấu|(từ|trên|mua)\s*\d+\s*(kg|ký|tấn|bao|thùng)[^.\n]{0,40}(giảm|chiết khấu|còn)[^.\n]{0,25}\d/i;
 const THUOC = /(chữa|điều trị|đặc trị|khỏi|phòng|trị|ngừa|diệt)\s+(dứt điểm\s+|được\s+|các\s+)?(bệnh|dịch|tả|cúm|tiêu chảy|đốm trắng|gan tuỵ|gan tụy|phân trắng|ký sinh)|đặc trị|thay (thế )?(thuốc|kháng sinh)|cam kết (khỏi|hiệu quả|100)|100\s*% (khỏi|hiệu quả)/i;
-const PHU = /(không|chưa|chẳng|đừng)[^.\n]{0,40}$/i;
+const HANG = /men|vi sinh|bacillus|lactobacillus|saccharomyces|streptomyces|trichoderma|enzyme|glucan|rhodo|yeast|sản phẩm|việt an/i, PHU = /(không|chưa|chẳng|đừng)[^.\n]{0,40}$/i;
 function soi(s, u) {
-  const L = [], k = KM.exec(s), t = THUOC.exec(s), quanh = (m) => s.slice(Math.max(0, m.index - 30), m.index + m[0].length + 30).replace(/\s+/g, ' ').trim();
-  if (k) L.push({ cam: u.level < 3, m: 'Có mức giảm giá theo số lượng. Anh Sơn đã chốt web không công khai mức chiết khấu, chỉ mời khách nhận báo giá.', q: quanh(k) });
-  if (t && !PHU.test(s.slice(Math.max(0, t.index - 45), t.index))) L.push({ m: 'Câu này nghe như thuốc chữa bệnh. Men vi sinh không phải thuốc thú y, nên viết "hỗ trợ".', q: quanh(t) });
+  const L = [], quanh = (c, m) => c.slice(Math.max(0, m.index - 40), m.index + m[0].length + 40).replace(/\s+/g, ' ').trim(), k = KM.exec(s);
+  if (k) L.push({ cam: u.level < 3, m: 'Có mức giảm giá theo số lượng. Anh Sơn đã chốt web không công khai mức chiết khấu, chỉ mời khách nhận báo giá.', q: quanh(s, k) });
+  for (const c of s.split(/[.\n;?!]/)) { const t = HANG.test(c) && THUOC.exec(c); if (t && !PHU.test(c.slice(0, t.index))) { L.push({ m: 'Câu này nghe như men chữa được bệnh. Men vi sinh không phải thuốc thú y, nên viết "hỗ trợ".', q: quanh(c, t) }); break; } } // bài nói về bệnh thì được, chỉ nhắc khi gắn với sản phẩm
   return L;
 }
 const chu = v => typeof v === 'string' ? v : Array.isArray(v) ? (v[0] && v[0].t ? text(v) : v.map(chu).join('\n')) : v && typeof v === 'object' ? Object.values(v).map(chu).join('\n') : '';
@@ -101,16 +101,16 @@ async function api(a, d, req, env, u) {
     if (!p.title) err.title = 'Chưa có tiêu đề';
     if (dang && !p.body.length) err.body = 'Bài chưa có nội dung'; if (Object.keys(err).length) return no('Chưa lưu: ' + Object.values(err)[0].toLowerCase() + '.', { err });
     if (JSON.stringify(p.body).length > 6e5) return no('Chưa lưu: bài dài quá, tách thành 2 bài nhé.');
-    if (dang) { const c = chan([p.title, p.sum, text(p.body)].join('\n'), u, d.ep); if (c) return c; }
+    if (dang) { const c = chan([p.title, p.sum, p.lead, p.note, text(p.body)].join('\n'), u, d.ep); if (c) return c; }
     const cu = id ? await db.prepare('SELECT * FROM post WHERE id = ?').bind(id).first() : null; if (id && !cu) return no('Không tìm thấy bài này.');
     if (cu && cu.ver !== d.p.ver) return no(`Chưa lưu: ${cu.by_name} vừa sửa bài này. Chép lại phần của bạn, tải lại trang rồi sửa tiếp.`, { cu: 1 });
     let slug = cu && cu.pub_at ? cu.slug : slugify(p.slug || p.title) || 'bai-viet'; // bài đã từng đăng thì giữ nguyên đường dẫn, link khách đã lưu không hỏng
     for (let i = 2, g = slug; await db.prepare('SELECT 1 FROM post WHERE slug = ? AND id != ?').bind(slug, id).first(); i++) slug = g + '-' + i;
-    const st = dang ? 'dang' : 'nhap', V = [slug, st, p.title, p.sum || lead(p.body), p.cover, p.cat, JSON.stringify(p.prods), JSON.stringify(p.body), p.day, u.name, now, dang ? (cu && cu.pub_at) || now : cu ? cu.pub_at : null];
+    const st = dang ? 'dang' : 'nhap', V = [slug, st, p.title, p.sum || p.lead.slice(0, 200) || lead(p.body), p.lead, p.note, p.credit, p.cover, p.cat, JSON.stringify(p.prods), JSON.stringify(p.body), p.day, u.name, now, dang ? (cu && cu.pub_at) || now : cu ? cu.pub_at : null];
     let nid = id;
-    if (cu) { const w = await db.prepare('UPDATE post SET slug = ?, st = ?, title = ?, sum = ?, cover = ?, cat = ?, prods = ?, body = ?, day = ?, by_name = ?, at = ?, pub_at = ?, ver = ver + 1 WHERE id = ? AND ver = ?').bind(...V, id, cu.ver).run(); if (!w.meta.changes) return no('Chưa lưu: có người vừa sửa cùng lúc. Tải lại trang rồi thử lại.'); }
-    else nid = (await db.prepare('INSERT INTO post (slug, st, title, sum, cover, cat, prods, body, day, by_name, at, pub_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(...V).run()).meta.last_row_id;
-    const k = 'b:' + nid; await db.batch([...(cu ? [logSt(db, k, { title: cu.title, sum: cu.sum, cover: cu.cover, cat: cu.cat, prods: JSON.parse(cu.prods), body: JSON.parse(cu.body), day: cu.day }, 'Sửa bài', u.name, now), trimSt(db, k)] : []), bump(db)]);
+    if (cu) { const w = await db.prepare('UPDATE post SET slug = ?, st = ?, title = ?, sum = ?, lead = ?, note = ?, credit = ?, cover = ?, cat = ?, prods = ?, body = ?, day = ?, by_name = ?, at = ?, pub_at = ?, ver = ver + 1 WHERE id = ? AND ver = ?').bind(...V, id, cu.ver).run(); if (!w.meta.changes) return no('Chưa lưu: có người vừa sửa cùng lúc. Tải lại trang rồi thử lại.'); }
+    else nid = (await db.prepare('INSERT INTO post (slug, st, title, sum, lead, note, credit, cover, cat, prods, body, day, by_name, at, pub_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(...V).run()).meta.last_row_id;
+    const k = 'b:' + nid; await db.batch([...(cu ? [logSt(db, k, { title: cu.title, sum: cu.sum, lead: cu.lead, note: cu.note, credit: cu.credit, cover: cu.cover, cat: cu.cat, prods: JSON.parse(cu.prods), body: JSON.parse(cu.body), day: cu.day }, 'Sửa bài', u.name, now), trimSt(db, k)] : []), bump(db)]);
     return ok({ p: postRow(await db.prepare('SELECT * FROM post WHERE id = ?').bind(nid).first()), rev: await revOf(db) });
   }
   if (a === 'post_st') { // go = gỡ khỏi web (về nháp) · xoa = vào thùng rác · lai = lấy lại từ thùng rác
@@ -125,7 +125,7 @@ async function api(a, d, req, env, u) {
 /** Dọn 1 bài trình duyệt gửi lên. */
 function bai(p) {
   const l = (s, n) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, n), segs = segList().map(s => s[0]);
-  return { title: l(p.title, 160), sum: l(p.sum, 300), slug: l(p.slug, 90), cover: IMG.test(p.cover) ? p.cover : '', cat: segs.includes(p.cat) ? p.cat : 'chung', prods: (Array.isArray(p.prods) ? p.prods : []).map(String).filter(s => docInfo('p:' + s)).slice(0, 6), body: clean(p.body), day: /^20\d\d-\d\d-\d\d$/.test(p.day) ? p.day : vnDay(Date.now()) };
+  return { title: l(p.title, 160), sum: l(p.sum, 300), lead: l(p.lead, 600), note: l(p.note, 300), credit: ['bien-soan', 'gop-y'].includes(p.credit) ? p.credit : '', slug: l(p.slug, 90), cover: IMG.test(p.cover) ? p.cover : '', cat: segs.includes(p.cat) ? p.cat : 'chung', prods: (Array.isArray(p.prods) ? p.prods : []).map(String).filter(s => docInfo('p:' + s)).slice(0, 6), body: clean(p.body), day: /^20\d\d-\d\d-\d\d$/.test(p.day) ? p.day : vnDay(Date.now()) };
 }
 /** Ảnh: trình duyệt đã thu nhỏ trước khi gửi. Máy chủ đọc mấy byte đầu để chắc đúng là ảnh. */
 async function anh(req, env, u) {

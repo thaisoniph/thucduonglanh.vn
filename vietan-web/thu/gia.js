@@ -1,8 +1,8 @@
 // Thử giao diện /admin ngay trong trình duyệt: mọi lệnh gọi máy chủ được trả lời tại chỗ, không gửi đi đâu, tải lại trang là mất. Chỉ có ở bản xem thử.
-import { docInfo, docKeys, valueOf, check, diff, data, segList } from '../src/store.js';
+import { SEED, docInfo, docKeys, valueOf, check, diff, data, segList } from '../src/store.js';
 import { site } from '../src/render.js';
 import { clean, lead } from '../src/blocks.js';
-const Q = new URLSearchParams(location.search), over = {}, meta = {}, lich = []; let rev = 1, posts = [], n = 0; const U = { name: 'Bạn thử', role: 'Quản lý', ql: Q.get('ql') !== '0', gia: Q.get('gia') !== '0' && Q.get('ql') !== '0', va: '' }, now = () => Date.now();
+const Q = new URLSearchParams(location.search), over = {}, meta = {}, lich = []; let rev = 1, posts = SEED.map((p, i) => ({ ...p, id: i + 1, ver: 1, by_name: 'Việt An', at: Date.now() })), n = 10; const U = { name: 'Bạn thử', role: 'Quản lý', ql: Q.get('ql') !== '0', gia: Q.get('gia') !== '0' && Q.get('ql') !== '0', va: '' }, now = () => Date.now();
 const P = id => posts.find(p => p.id === id), S = o => site(data(o || over), { ver: '1', rev, posts: posts.filter(p => p.st === 'dang') }), anh = {};
 const A = {
   boot: () => ({ user: U, segs: segList(), posts: posts.map(p => ({ ...p })), demo: 1, products: data(over).products.map(p => ({ k: 'p:' + p.slug, slug: p.slug, name: p.name, price: p.price, crm: p.slug === 'beta-glucan-20' ? 140000 : undefined, show: !!p.show_price, hidden: !!p.hidden, unit: p.unit, short: p.short })), docs: docKeys().filter(k => !k.startsWith('p:')).map(k => ({ k, name: docInfo(k).name, path: docInfo(k).path, ...(meta[k] || {}) })) }),
