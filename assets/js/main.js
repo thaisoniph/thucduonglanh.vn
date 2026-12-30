@@ -2088,7 +2088,7 @@
       if (document.body.classList.contains('satc-on')) return; // đang hiện thanh mua nhanh (trang sản phẩm, điện thoại): chờ lần sau
       w.classList.add('open'); ss('tdl_fw_auto', '1'); stopAuto(); track('chat_widget_open', { trigger: trigger });
     }
-    if (ss('tdl_fw') !== '1' && ss('tdl_fw_auto') !== '1') {
+    if (!$('#qtdn') /* trang quà Tết công ty: không tự bung che chữ, khách vẫn bấm mở được */ && ss('tdl_fw') !== '1' && ss('tdl_fw_auto') !== '1') {
       timer = setTimeout(function () { autoOpen('auto_time'); }, 25000);
       onScroll = function () { var max = document.documentElement.scrollHeight - innerHeight; if (max > 0 && scrollY / max >= 0.6) autoOpen('auto_scroll'); };
       window.addEventListener('scroll', onScroll, { passive: true });
