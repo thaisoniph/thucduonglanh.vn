@@ -1,0 +1,222 @@
+{
+ "articles": [
+  {
+   "slug": "nhan-biet-som-prrs-tai-xanh",
+   "title": "Nhận biết sớm PRRS (bệnh tai xanh) ở đàn lợn",
+   "desc": "Dấu hiệu sớm của bệnh tai xanh (PRRS) ở lợn nái, lợn đực, lợn con và lợn thịt; việc cần làm ngay khi nghi ngờ và cách giữ an toàn sinh học.",
+   "lead": "PRRS (hội chứng rối loạn sinh sản và hô hấp ở lợn, bà con hay gọi là bệnh tai xanh) do virus gây ra. Khi mới xuất hiện, bệnh từng được gọi là \"bệnh thần bí\" vì chưa rõ nguyên nhân. Bệnh dễ lây giữa các trại và gây thiệt hại ở cả khâu sinh sản lẫn nuôi thịt.",
+   "credit": "bien-soan",
+   "note": "Nội dung mang tính tham khảo, không thay thế chẩn đoán và chỉ định của bác sĩ thú y.",
+   "blocks": [
+    {
+     "h": "Dấu hiệu bà con nên để ý",
+     "ul": [
+      "Lợn nái: sảy thai ồ ạt, đẻ non, nhiều thai chết hoặc thai yếu, heo con chết ngay sau sinh; có thể viêm tử cung, viêm vú, mất sữa, lên giống lại muộn.",
+      "Lợn đực giống: có thể viêm dịch hoàn.",
+      "Lợn con: yếu, thở khó, bú kém, hao hụt cao.",
+      "Lợn cai sữa, lợn thịt: bỏ ăn, sốt, ho, thở nhanh; da tím ở tai, mõm, có chỗ bầm tím; lớn chậm và không đều đàn."
+     ]
+    },
+    {
+     "p": "Các dấu hiệu này cũng gặp ở nhiều bệnh khác. Không nên tự kết luận bằng mắt. Cần bác sĩ thú y khám và lấy mẫu xét nghiệm."
+    },
+    {
+     "h": "Việc nên làm ngay khi nghi ngờ",
+     "ol": [
+      "Tách riêng con có biểu hiện, hạn chế người và dụng cụ đi lại giữa các chuồng.",
+      "Ghi lại: số con bị, ngày bắt đầu, lứa tuổi, thức ăn, lịch tiêm.",
+      "Gọi bác sĩ thú y hoặc cán bộ thú y địa phương để khám và lấy mẫu."
+     ]
+    },
+    {
+     "h": "Phòng bệnh lâu dài",
+     "ul": [
+      "An toàn sinh học: khử trùng chuồng, hố sát trùng, thay đồ và ủng khi vào khu nuôi.",
+      "Nuôi theo lứa, cùng vào cùng ra nếu điều kiện cho phép, có thời gian trống chuồng.",
+      "Nhập giống từ nơi rõ nguồn gốc, cách ly con mới nhập.",
+      "Tiêm phòng theo hướng dẫn của bác sĩ thú y."
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "mycoplasma-suyen-lon-sai-lam-hay-gap",
+   "title": "Mycoplasma (suyễn lợn): những sai lầm trại hay gặp",
+   "desc": "Bệnh suyễn lợn do Mycoplasma: dấu hiệu ho khô kéo dài, vì sao đàn lớn không đều và những sai lầm khiến bệnh dai dẳng.",
+   "lead": "Mycoplasma hyopneumoniae là tác nhân chính của bệnh suyễn lợn (viêm phổi địa phương). Bệnh thường không làm chết nhanh nhưng kéo dài, làm lợn lớn chậm, tốn cám và dễ kế phát bệnh khác.",
+   "credit": "bien-soan",
+   "note": "Nội dung mang tính tham khảo, không thay thế chẩn đoán và chỉ định của bác sĩ thú y.",
+   "blocks": [
+    {
+     "h": "Dấu hiệu thường gặp",
+     "ul": [
+      "Ho khô, kéo dài, hay ho nhiều vào sáng sớm hoặc khi vận động.",
+      "Lợn thở bụng, gầy dần, đàn lớn không đều.",
+      "Tăng trọng chậm, tiêu tốn thức ăn cao hơn bình thường."
+     ]
+    },
+    {
+     "h": "Những sai lầm hay gặp",
+     "ol": [
+      "Thấy lợn ho là tự mua thuốc dùng, không xác định bệnh, không hỏi bác sĩ thú y.",
+      "Chuồng ẩm, thông thoáng kém, mật độ nuôi dày nhưng chỉ lo thuốc.",
+      "Nhập lợn mới, ghép đàn không cách ly.",
+      "Bỏ qua việc ghi chép: không biết con nào ho từ ngày nào."
+     ]
+    },
+    {
+     "h": "Hướng đúng",
+     "ul": [
+      "Cải thiện chuồng: thông thoáng, khô, không quá dày, tránh gió lùa và chênh lệch nhiệt độ ngày đêm.",
+      "Quản lý ra vào, cách ly đàn mới.",
+      "Dùng thuốc, vắc-xin theo chỉ định của bác sĩ thú y.",
+      "Theo dõi tăng trọng và lượng cám để thấy đàn có tốt lên không."
+     ]
+    },
+    {
+     "h": "Đừng nhầm với một bệnh Mycoplasma khác",
+     "p": "Mycoplasma suis là loài khác, gây bệnh thiếu máu truyền nhiễm ở lợn, không phải bệnh suyễn. Lợn bệnh có thể gầy, da vàng nhợt, lông xù. Hai bệnh khác nhau, cần bác sĩ thú y chẩn đoán đúng trước khi dùng thuốc."
+    }
+   ]
+  },
+  {
+   "slug": "dich-ta-lon-xu-ly-khi-moi-co-dau-hieu",
+   "title": "Dịch tả lợn: xử lý thế nào khi mới có dấu hiệu",
+   "desc": "Dịch tả lợn cổ điển và dịch tả lợn châu Phi: dấu hiệu, việc cần làm ngay khi nghi ngờ và vì sao phải báo cơ quan thú y.",
+   "lead": "Dịch tả lợn cổ điển và dịch tả lợn châu Phi (ASF) là hai bệnh khác nhau, do hai loại virus khác nhau. Cả hai đều dễ nhầm vì cùng gây sốt, bỏ ăn, xuất huyết và có thể làm lợn chết nhanh.",
+   "credit": "bien-soan",
+   "note": "Nội dung mang tính tham khảo. Khi nghi dịch, làm theo hướng dẫn của cơ quan thú y.",
+   "blocks": [
+    {
+     "h": "Hai bệnh, hai cách phòng",
+     "ul": [
+      "Dịch tả lợn cổ điển: có vắc-xin phòng, tiêm theo hướng dẫn của thú y.",
+      "Dịch tả lợn châu Phi (ASF): bà con cần giữ an toàn sinh học nghiêm ngặt và làm theo hướng dẫn mới nhất của cơ quan thú y về phòng bệnh, kể cả vắc-xin nếu được khuyến cáo."
+     ]
+    },
+    {
+     "h": "Dấu hiệu thường thấy ở dịch tả lợn châu Phi",
+     "ul": [
+      "Lợn nằm tụm một góc, bỏ ăn, sốt cao.",
+      "Da đỏ ửng, tím xanh ở tai, chân, cổ; có thể xuất huyết dưới da vùng bụng.",
+      "Có thể hoại tử da, sưng khớp.",
+      "Khi mổ khám (do cán bộ thú y thực hiện): dịch đỏ trong khoang bụng và bao tim, gan, phổi sưng xuất huyết, dạ dày và ruột xuất huyết lấm chấm."
+     ]
+    },
+    {
+     "h": "Khi thấy lợn sốt cao, bỏ ăn, da đỏ tím, chết rải rác hoặc chết nhiều trong thời gian ngắn",
+     "ol": [
+      "Tách ngay con nghi bệnh, không đưa ra khỏi trại.",
+      "Dừng bán chạy, dừng mua bán và không đưa lợn đi nơi khác.",
+      "Hạn chế người, xe, dụng cụ ra vào. Không cho người lạ vào chuồng.",
+      "Báo ngay cán bộ thú y cơ sở hoặc chính quyền địa phương.",
+      "Không tự ý mổ thịt, bán hoặc vứt xác ra môi trường. Xử lý xác theo hướng dẫn của cơ quan thú y."
+     ]
+    },
+    {
+     "h": "Vì sao phải báo sớm?",
+     "p": "Báo sớm giúp khoanh vùng, giảm lan sang trại bên cạnh và là quy định của pháp luật về thú y."
+    },
+    {
+     "h": "Phòng bệnh",
+     "ul": [
+      "Kiểm soát người, xe, thức ăn, nguồn nước ra vào trại.",
+      "Không dùng thức ăn thừa, nước gạo, rau củ chưa kiểm soát từ nơi có dịch.",
+      "Khử trùng định kỳ, có hố sát trùng cổng trại."
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "men-vi-sinh-trong-chan-nuoi-dung-dung",
+   "title": "Men vi sinh trong chăn nuôi: dùng đúng, hiểu đúng",
+   "desc": "Men vi sinh là gì, làm được gì và không làm được gì; cách trộn cám, khoảng cách với kháng sinh và thuốc sát trùng; bao lâu thì thấy thay đổi.",
+   "lead": "Men vi sinh là các vi khuẩn, nấm men có lợi (ví dụ Bacillus, Saccharomyces), được đếm bằng CFU, tức số con men sống trong mỗi gam. Mật độ ghi trên phiếu kiểm nghiệm giúp bà con so sánh giữa các lô.",
+   "credit": "gop-y",
+   "note": "Nội dung mang tính tham khảo, không thay thế chẩn đoán và chỉ định của bác sĩ thú y.",
+   "blocks": [
+    {
+     "h": "Men vi sinh làm được gì?",
+     "ul": [
+      "Hỗ trợ tiêu hóa, giúp vật nuôi tận dụng thức ăn tốt hơn.",
+      "Hỗ trợ lên men thức ăn (cám gạo, bắp, bã đậu, thân chuối).",
+      "Làm đệm lót sinh học, góp phần giảm mùi chuồng trại."
+     ]
+    },
+    {
+     "h": "Men vi sinh không phải gì?",
+     "ul": [
+      "Không phải thuốc thú y, không thay thế thuốc và vắc-xin khi vật nuôi bệnh.",
+      "Không thay thế vệ sinh chuồng trại và chăm sóc."
+     ]
+    },
+    {
+     "h": "Dùng thế nào cho đúng",
+     "ul": [
+      "Tính liều theo lượng cám hoặc diện tích, không đoán. Liều trên web là liều tham khảo, kỹ thuật Việt An tính lại theo từng trại.",
+      "Trộn đều vào cám nguội, không trộn vào thức ăn quá nóng.",
+      "Không dùng cùng lúc với thuốc sát trùng, vì thuốc sát trùng diệt cả lợi khuẩn trong men.",
+      "Không nên dùng cùng lúc men vi sinh và kháng sinh, vì phần lớn kháng sinh sẽ tiêu diệt hoặc ức chế vi sinh vật có lợi trong men, làm giảm hiệu quả của cả hai loại.",
+      "Khoảng cách nên giữ: giữa men vi sinh và kháng sinh ít nhất 4–6 tiếng; với thuốc sát trùng ít nhất 24 giờ.",
+      "Bảo quản nơi khô mát, tránh nắng. Mở bao rồi buộc kín, dùng thìa khô để múc.",
+      "Ghi lại lượng cám, tình trạng phân, tăng trọng mỗi ngày để so sánh trước và sau."
+     ]
+    },
+    {
+     "h": "Bao lâu thì thấy thay đổi?",
+     "p": "Tùy con giống, thức ăn, thời tiết. Nên dùng đều và ghi chép để tự đánh giá; thường trong 5–7 ngày sẽ thấy sự thay đổi."
+    }
+   ]
+  },
+  {
+   "slug": "hoi-dap-nhanh-10-cau-chu-trai-hay-hoi",
+   "title": "Hỏi đáp nhanh: 10 câu chủ trại hay hỏi",
+   "desc": "Mười câu hỏi chủ trại hay gặp về lợn ho kéo dài, chuồng ẩm, nhập giống, vắc-xin, men vi sinh, an toàn sinh học và khi nào cần báo cơ quan thú y.",
+   "lead": "Mười câu hỏi ngắn bà con hay hỏi nhất, trả lời gọn để dùng ngay.",
+   "credit": "gop-y",
+   "note": "Nội dung mang tính tham khảo, không thay thế chẩn đoán và chỉ định của bác sĩ thú y.",
+   "faq": [
+    [
+     "Lợn ho kéo dài, nên làm gì trước?",
+     "Tách riêng con ho, ghi lại số con và ngày bắt đầu, rồi gọi bác sĩ thú y khám để chọn thuốc phù hợp. Không tự mua thuốc khi chưa biết bệnh."
+    ],
+    [
+     "Chuồng ẩm có làm bệnh hô hấp nặng hơn không?",
+     "Có. Chuồng ẩm, thiếu thông thoáng, nuôi quá dày làm bệnh hô hấp dễ nặng hơn."
+    ],
+    [
+     "Nhập lợn giống mới cần lưu ý gì?",
+     "Chọn nơi rõ nguồn gốc, cách ly con mới nhập một thời gian, ít nhất khoảng 10 ngày, trước khi ghép đàn. Trại có điều kiện nên cách ly lâu hơn theo hướng dẫn của bác sĩ thú y."
+    ],
+    [
+     "Tiêm vắc-xin rồi có chắc không mắc bệnh không?",
+     "Vắc-xin giúp giảm nguy cơ và mức độ bệnh, không phải tuyệt đối. Vẫn cần an toàn sinh học."
+    ],
+    [
+     "Lợn bỏ ăn một vài con, có cần gọi bác sĩ ngay?",
+     "Nếu kèm sốt, thở khó, ho hoặc có con chết, nên gọi sớm."
+    ],
+    [
+     "Có thể dùng men vi sinh cùng với thuốc kháng sinh không?",
+     "Không nên, vì phần lớn thuốc kháng sinh sẽ tiêu diệt hoặc ức chế vi sinh vật có lợi trong men vi sinh, làm giảm hiệu quả của cả hai loại. Nên cách ít nhất 4–6 tiếng."
+    ],
+    [
+     "Vì sao đàn lớn không đều dù cho ăn như nhau?",
+     "Nhiều nguyên nhân: bệnh mạn tính, mật độ nuôi, tranh ăn, chất lượng thức ăn. Cần xem cụ thể từng trại."
+    ],
+    [
+     "Trại nhỏ hộ gia đình giữ an toàn sinh học thế nào cho đơn giản?",
+     "Tiêm phòng đầy đủ các loại vắc-xin, hạn chế người lạ, có chỗ rửa tay, thay ủng, hố vôi hoặc khay sát trùng ở cổng, không cho ăn thức ăn thừa chưa kiểm soát."
+    ],
+    [
+     "Mùa lạnh, chuyển mùa cần chú ý gì?",
+     "Giữ ấm, tránh gió lùa, giữ chuồng khô ráo, thường xuyên theo dõi hiện tượng ho và tiêu chảy."
+    ],
+    [
+     "Khi nào cần báo cơ quan thú y?",
+     "Khi nghi dịch: nhiều con sốt cao, bỏ ăn, chết nhanh hoặc chết rải rác."
+    ]
+   ]
+  }
+ ]
+}

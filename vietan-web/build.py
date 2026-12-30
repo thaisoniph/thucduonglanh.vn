@@ -19,6 +19,7 @@ J = lambda p: json.loads(p.read_text("utf-8"))
 SITE = J(HERE / "data" / "site.json")
 INFO = J(HERE / "data" / "products.json")
 SEGS = J(HERE / "data" / "segments.json")["list"]
+KT = J(HERE / "data" / "kien-thuc.json")["articles"]
 BRAND = J(ROOT / "brands" / "vietan.json")
 CFG = BRAND.get("cfg", {})
 DOMAIN = "https://" + SITE["domain"]
@@ -63,7 +64,7 @@ def head(title, desc, path, extra=""):
 
 
 def header(on=""):
-    items = [("/gioi-thieu/", "Giới thiệu")] + [(f"/{s['key']}/", s["name"]) for s in SEGS[:3]] + [("/moi-truong/", "Môi trường"), ("/san-pham/", "Sản phẩm"), ("/kiem-nghiem/", "Kiểm nghiệm"), ("/doanh-nghiep/", "Đại lý"), ("/lien-he/", "Liên hệ")]
+    items = [("/gioi-thieu/", "Giới thiệu")] + [(f"/{s['key']}/", s["name"]) for s in SEGS[:3]] + [("/san-pham/", "Sản phẩm"), ("/kien-thuc/", "Kiến thức"), ("/kiem-nghiem/", "Kiểm nghiệm"), ("/doanh-nghiep/", "Đại lý"), ("/lien-he/", "Liên hệ")]
     nav = "".join(f'<a href="{h}"{" class=on" if h == on else ""}>{e(n)}</a>' for h, n in items)
     return f"""<header class="hd"><div class="wrap"><a class="logo" href="/" aria-label="Việt An – trang chủ"><img src="/assets/logo.webp" alt="Việt An" width="102" height="40"></a>
 <button class="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button><nav class="nav" id="nav">{nav}</nav><a class="btn" href="#bao-gia">Nhận báo giá</a></div></header><main>"""
@@ -100,7 +101,7 @@ def footer():
     mbar = contact_links("btn o") + '<a class="btn" href="#bao-gia">Báo giá</a>'
     return f"""</main><footer class="ft"><div class="wrap"><div class="cols"><div><img src="/assets/logo.webp" alt="Việt An" width="102" height="40" style="background:#fff;border-radius:8px;padding:4px 8px;margin-bottom:12px"><p>{e(SITE['tagline'])}.</p>{''.join(f'<div>{e(x)}</div>' for x in info)}</div>
 <div><h4>Giải pháp</h4><ul>{''.join(f'<li><a href="/{s["key"]}/">{e(s["name"])}</a></li>' for s in SEGS)}<li><a href="/moi-truong/">Môi trường</a></li><li><a href="/san-pham/">Tất cả sản phẩm</a></li></ul></div>
-<div><h4>Việt An</h4><ul><li><a href="/gioi-thieu/">Giới thiệu</a></li><li><a href="/kiem-nghiem/">Kiểm nghiệm</a></li><li><a href="/lien-he/">Liên hệ</a></li>{soc}<li><a href="/chinh-sach-bao-mat/">Chính sách bảo mật</a></li></ul></div></div>
+<div><h4>Việt An</h4><ul><li><a href="/gioi-thieu/">Giới thiệu</a></li><li><a href="/kien-thuc/">Kiến thức</a></li><li><a href="/kiem-nghiem/">Kiểm nghiệm</a></li><li><a href="/lien-he/">Liên hệ</a></li>{soc}<li><a href="/chinh-sach-bao-mat/">Chính sách bảo mật</a></li></ul></div></div>
 <div class="disc">Sản phẩm là nguyên liệu vi sinh và enzyme, không phải thuốc thú y, không thay thuốc khi vật nuôi, cây trồng đang bệnh. Liều trên web là liều tham khảo của nhà sản xuất; hiệu quả phụ thuộc điều kiện nuôi trồng. © {date.today().year} Việt An.</div></div></footer>
 {('<a class="zfab" href="https://zalo.me/' + e(SITE["zalo"]) + '" aria-label="Nhắn Zalo Việt An">Zalo</a>') if SITE.get("zalo") else ""}<div class="mbar">{mbar}</div>
 <script>window.VA={json.dumps({"api": SITE["api"], "zalo": SITE.get("zalo", "")})}</script><script src="/assets/main.js?v={VER}" defer></script><script src="/assets/le-hoi.js?v={VER}" data-z="15" data-off="^/chinh-sach" defer></script></body></html>"""
@@ -192,7 +193,7 @@ def page_home():
 {cycle_block()}
 <section class="sec"><div class="wrap"><h2>Anh chị nuôi trồng gì?</h2><p class="lead">Chọn đúng lối để xem sản phẩm, liều dùng và cách pha phù hợp.</p><div class="segs">{segs}<a class="seg" href="/moi-truong/"><div class="ic">{ICON["leaf"]}</div><h3>Môi trường</h3><p>Ủ phân, ủ phụ phẩm, giảm mùi chuồng trại</p><span class="go">Xem giải pháp →</span></a></div></div></section>
 <section class="sec alt"><div class="wrap"><h2>Sản phẩm được hỏi nhiều nhất</h2><p class="lead">Ba chủng vi sinh dùng rộng nhất cho cả chăn nuôi, thủy sản và trồng trọt.</p><div class="grid" style="margin-top:20px">{''.join(card(p) for p in top)}</div><div class="btns"><a class="btn o" href="/san-pham/">Xem tất cả sản phẩm</a></div></div></section>
-{why_block()}{coa_block()}{quote_block()}
+{why_block()}{kt_home_block()}{coa_block()}{quote_block()}
 <section class="sec"><div class="wrap"><h2>Đặt hàng thế nào?</h2><div class="steps" style="margin-top:20px"><div class="step"><h3>Gửi nhu cầu</h3><p class="mut">Để lại số điện thoại kèm ao, trại hoặc sản phẩm cần mua. Mất chưa tới 1 phút.</p></div><div class="step"><h3>Kỹ thuật gọi lại</h3><p class="mut">Tính liều theo diện tích ao, số con hoặc lượng thức ăn; báo giá theo đúng số kg.</p></div><div class="step"><h3>Giao hàng kèm COA</h3><p class="mut">Hàng giao tận nơi, kèm phiếu kiểm nghiệm lô và hướng dẫn dùng.</p></div></div></div></section>
 {faq_block()}{form_block()}"""
     write("/", s + footer())
@@ -248,6 +249,51 @@ def page_seg(sg):
     write(f"/{key}/", s + footer())
 
 
+CREDIT = {"bien-soan": "Việt An biên soạn. Cố vấn chuyên môn: " + ADV["name"] + ".",
+          "gop-y": "Việt An biên soạn, có sự góp ý chuyên môn của " + ADV["name"] + "."}
+
+
+def kt_home_block():
+    cards = "".join(f'<article class="card"><span class="tag">Kiến thức</span><h3><a href="/kien-thuc/{a["slug"]}/">{e(a["title"])}</a></h3><p>{e(a["desc"])}</p><div class="row2"><span></span><a class="btn o" style="padding:9px 14px;font-size:14px" href="/kien-thuc/{a["slug"]}/">Đọc bài</a></div></article>' for a in KT[:3])
+    return f'<section class="sec alt"><div class="wrap"><h2>Kiến thức chăn nuôi từ cố vấn chuyên môn</h2><p class="lead">Bài viết dễ hiểu cho người nuôi, do Việt An biên soạn cùng sự đồng hành của <a href="{ADV["path"]}">{e(ADV["name"])}</a>, giảng viên cao cấp ngành thú y.</p><div class="grid" style="margin-top:20px">{cards}</div><div class="btns"><a class="btn o" href="/kien-thuc/">Xem tất cả bài viết</a></div></div></section>'
+
+
+def page_kt_index():
+    cards = "".join(f'<article class="card"><span class="tag">Kiến thức</span><h3><a href="/kien-thuc/{a["slug"]}/">{e(a["title"])}</a></h3><p>{e(a["desc"])}</p><div class="row2"><span></span><a class="btn o" style="padding:9px 14px;font-size:14px" href="/kien-thuc/{a["slug"]}/">Đọc bài</a></div></article>' for a in KT)
+    s = head("Kiến thức chăn nuôi từ cố vấn chuyên môn – Việt An", "Bài viết về bệnh lợn, an toàn sinh học và cách dùng men vi sinh đúng, do Việt An biên soạn cùng GS.TS. NGƯT. Nguyễn Văn Thanh.", "/kien-thuc/") + header("/kien-thuc/")
+    s += ph("Kiến thức chăn nuôi", "Bài viết ngắn, dễ hiểu cho người nuôi, do Việt An biên soạn cùng cố vấn chuyên môn GS.TS. NGƯT. Nguyễn Văn Thanh.", "Kiến thức")
+    s += f'<section class="sec" style="padding-top:20px"><div class="wrap"><div class="grid">{cards}</div><p class="mut sm" style="margin-top:20px">Cố vấn chuyên môn: <a href="{ADV["path"]}">{e(ADV["name"])}</a>, giảng viên cao cấp Bộ môn Ngoại sản, Khoa Thú y, Học viện Nông nghiệp Việt Nam.</p></div></section>{form_block()}'
+    write("/kien-thuc/", s + footer())
+
+
+def page_kt(a, i):
+    url = f"/kien-thuc/{a['slug']}/"
+    ld = {"@context": "https://schema.org", "@type": "Article", "headline": a["title"], "description": a["desc"], "inLanguage": "vi", "url": DOMAIN + url,
+          "datePublished": "2026-12-30", "dateModified": date.today().isoformat(), "mainEntityOfPage": DOMAIN + url,
+          "author": {"@type": "Organization", "@id": DOMAIN + "/#org", "name": SITE["brand"]}, "publisher": {"@id": DOMAIN + "/#org"},
+          "contributor": {"@type": "Person", "@id": DOMAIN + ADV["path"], "name": "Nguyễn Văn Thanh"}, "image": DOMAIN + "/assets/co-van-thanh-chan-dung.webp"}
+    extra = f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>'
+    if a.get("faq"):
+        fq = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": r}} for q, r in a["faq"]]}
+        extra += f'<script type="application/ld+json">{json.dumps(fq, ensure_ascii=False)}</script>'
+    body = ""
+    for b in a.get("blocks", []):
+        if b.get("h"): body += f"<h2>{e(b['h'])}</h2>"
+        if b.get("p"): body += f"<p>{e(b['p'])}</p>"
+        if b.get("ul"): body += "<ul>" + "".join(f"<li>{e(x)}</li>" for x in b["ul"]) + "</ul>"
+        if b.get("ol"): body += "<ol>" + "".join(f"<li>{e(x)}</li>" for x in b["ol"]) + "</ol>"
+    if a.get("faq"):
+        body += "".join(f'<details class="qa" open><summary>{n}. {e(q)}</summary><p>{e(r)}</p></details>' for n, (q, r) in enumerate(a["faq"], 1))
+    others = [x for x in KT if x["slug"] != a["slug"]][:3]
+    more = "".join(f'<li><a href="/kien-thuc/{x["slug"]}/">{e(x["title"])}</a></li>' for x in others)
+    s = head(f"{a['title']} – Việt An", a["desc"], url, extra) + header("/kien-thuc/")
+    s += f"""<section class="ph"><div class="wrap"><p class="crumb"><a href="/">Trang chủ</a> › <a href="/kien-thuc/">Kiến thức</a> › {e(a['title'])}</p><h1>{e(a['title'])}</h1><p class="lead">{e(a['lead'])}</p></div></section>
+<section class="sec" style="padding-top:20px"><div class="wrap kt"><article>{body}<p class="mut sm" style="margin-top:20px"><i>{e(a['note'])}</i></p></article>
+<aside class="side"><div class="box adv-mini"><img src="/assets/co-van-thanh-chan-dung.webp" alt="{e(ADV['name'])}" width="640" height="830" loading="lazy"><p><b>{e(ADV['name'])}</b><br><span class="mut sm">Cố vấn chuyên môn của Việt An. Giảng viên cao cấp ngành thú y, Học viện Nông nghiệp Việt Nam.</span></p><p class="mut sm">{e(CREDIT[a['credit']])}</p><a class="btn o" style="padding:9px 14px;font-size:14px" href="{ADV['path']}">Xem hồ sơ của thầy</a></div>
+<div class="box"><b>Bài khác</b><ul>{more}</ul></div></aside></div></section>{form_block()}"""
+    write(url, s + footer())
+
+
 def ph(title, lead, crumb):
     return f'<section class="ph"><div class="wrap"><p class="crumb"><a href="/">Trang chủ</a> › {e(crumb)}</p><h1>{e(title)}</h1><p class="lead">{e(lead)}</p></div></section>'
 
@@ -278,22 +324,31 @@ def story_block():
 <p>Con đường ấy dài, và chúng tôi chỉ mới bắt đầu. Nên Việt An chọn làm chắc từng việc nhỏ: nói rõ hàm lượng, ghi rõ số lô, hướng dẫn dùng đúng cách, và luôn tự hỏi câu hỏi ban đầu: <i>cái này đã lành từ gốc chưa?</i></p></div></section>"""
 
 
+ADV_SECTION = """<section class="sec" id="co-van"><div class="wrap"><h2>Cố vấn chuyên môn</h2><div class="adv2"><img src="/assets/co-van-thanh-chan-dung.webp" alt="Chân dung {NAME}" width="640" height="830" loading="lazy"><div><h3>{NAME}</h3><p class="mut" style="margin:0 0 10px">Cố vấn chuyên môn cấp cao của Việt An</p>
+<p>Giáo sư, Tiến sĩ, Nhà giáo ưu tú. Giảng viên cao cấp Bộ môn Ngoại sản, Khoa Thú y, Học viện Nông nghiệp Việt Nam. Tốt nghiệp ngành Thú y năm 1977, gần 50 năm giảng dạy và nghiên cứu, làm cầu nối giữa nghiên cứu khoa học và sản xuất chăn nuôi thực tế.</p>
+<ul class="ticks"><li>Tiến sĩ chuyên ngành Sinh sản và bệnh sinh sản gia súc (2000).</li><li>Nhiều năm là Trưởng bộ môn Ngoại sản kiêm Giám đốc Trung tâm nghiên cứu chó nghiệp vụ, Học viện Nông nghiệp Việt Nam.</li><li>Được đào tạo nâng cao về sinh sản gia súc và thụ tinh nhân tạo tại Thụy Điển (1986), về chăn nuôi thú y tại Ai Cập (1997).</li></ul>
+<p>Thầy đồng hành cùng Việt An trong chia sẻ kiến thức, khảo sát trang trại và góp ý chuyên môn.</p><p class="mut sm">Vai trò cố vấn chuyên môn, không phải lời bảo chứng cho một sản phẩm cụ thể.</p><div class="btns"><a class="btn o" href="/kien-thuc/">Đọc bài viết có sự góp ý của thầy</a></div></div></div>
+<h3 style="margin-top:28px">Đề tài nghiên cứu tiêu biểu</h3><ul class="ticks"><li>Chủ nhiệm đề tài độc lập cấp nhà nước: nghiên cứu sản xuất chế phẩm có nguồn gốc thảo dược phòng và trị bệnh viêm tử cung cho bò.</li><li>Tham gia đề tài cấp nhà nước: chế tạo kít chẩn đoán hội chứng PRRS ở lợn; tạo giống gốc để sản xuất vắc-xin phòng PRRS; nghiên cứu vắc-xin phòng bệnh sài sốt chó; khảo sát nhiễm cúm A/H7N9 trên gia cầm.</li><li>Tham gia đề tài cấp Bộ: hội chứng MMA trên lợn nái ngoại; định lượng hormone sinh sản bằng ELISA ở bò sữa; công nghệ vòng tẩm progesterone nâng cao khả năng sinh sản bò sữa.</li></ul>
+<figure style="margin:24px 0 0"><img src="/assets/co-van-thanh.webp" alt="{NAME} cùng đại diện Việt An tại văn phòng công ty" width="1000" height="446" loading="lazy" style="width:100%;max-width:640px;height:auto;border-radius:14px"><figcaption class="mut sm">Thầy cùng đại diện Việt An tại văn phòng công ty.</figcaption></figure></div></section>
+"""
+
+
 def page_about():
     person = {"@context": "https://schema.org", "@type": "Person", "@id": DOMAIN + ADV["path"], "name": "Nguyễn Văn Thanh", "honorificPrefix": "GS.TS. NGƯT.", "jobTitle": "Cố vấn chuyên môn cấp cao",
               "worksFor": [{"@id": DOMAIN + "/#org"}, {"@type": "CollegeOrUniversity", "name": "Học viện Nông nghiệp Việt Nam"}],
-              "knowsAbout": ["Bệnh lý gia súc", "Thú y lâm sàng", "Chăn nuôi", "Men vi sinh trong chăn nuôi"], "url": DOMAIN + ADV["path"]}
+              "knowsAbout": ["Bệnh lý gia súc", "Thú y lâm sàng", "Sinh sản và bệnh sinh sản gia súc", "PRRS", "Chăn nuôi"], "url": DOMAIN + ADV["path"],
+              "image": DOMAIN + "/assets/co-van-thanh-chan-dung.webp", "description": "Giáo sư, Tiến sĩ, Nhà giáo ưu tú, giảng viên cao cấp Bộ môn Ngoại sản, Khoa Thú y, Học viện Nông nghiệp Việt Nam; cố vấn chuyên môn của Việt An.",
+              "alumniOf": {"@type": "CollegeOrUniversity", "name": "Học viện Nông nghiệp Việt Nam"}}
     ld = f'<script type="application/ld+json">{json.dumps(ORG, ensure_ascii=False)}</script><script type="application/ld+json">{json.dumps(person, ensure_ascii=False)}</script>'
     s = head("Giới thiệu và câu chuyện thương hiệu Việt An", "Câu chuyện thương hiệu Việt An: từ vùng nguyên liệu trà ở Quảng Trị đến men vi sinh cho cây trồng, vật nuôi, hướng đến nền nông nghiệp xanh từ gốc.", "/gioi-thieu/", ld) + header("/gioi-thieu/")
     s += ph("Giới thiệu Việt An", "Vi sinh chuẩn mực, nông nghiệp bền vững.", "Giới thiệu")
+    adv_section = ADV_SECTION.replace("{NAME}", e(ADV["name"]))
     s += f"""{story_block()}
 <section class="sec alt"><div class="wrap" style="max-width:820px"><h2>Việt An hôm nay</h2><p>Việt An phân phối men vi sinh nhập khẩu chất lượng cao cho nhà máy, đại lý và người nuôi trồng tại Việt Nam. Các dòng Bacillus đơn chủng có mật độ từ 100 tỷ CFU mỗi gam (CFU là số con men sống đếm được).</p><p>Mỗi sản phẩm đều có thông tin hàm lượng, số lô và liều dùng để khách hàng kiểm tra trước khi mua.</p><p class="mut sm">{e(SITE["company"])} · Mã số doanh nghiệp {e(SITE["tax_id"])}</p></div></section>
 {cycle_block().replace("sec alt", "sec", 1)}
 <section class="sec alt"><div class="wrap"><div class="needs"><div class="need"><b>Tầm nhìn</b><span>Ngày càng nhiều chuồng trại, ao nuôi và mảnh vườn Việt Nam khép kín được vòng tuần hoàn của mình: phụ phẩm được dùng lại, đất và nước được giữ sạch, người làm nông sống tốt bằng nghề.</span></div><div class="need"><b>Sứ mệnh</b><span>Đưa men vi sinh rõ hàm lượng đến đúng nơi cần và hướng dẫn dùng đúng cách, để mỗi vụ nuôi trồng bớt lãng phí hơn vụ trước.</span></div></div>
 <h2 style="margin-top:32px">Giá trị cốt lõi</h2><div class="needs" style="margin-top:16px"><div class="need"><b>Uy tín</b><span>Công bố nhà sản xuất, hàm lượng, số lô và hạn dùng.</span></div><div class="need"><b>Lành sạch</b><span>Ưu tiên giải pháp sinh học, tận dụng phụ phẩm tại chỗ.</span></div><div class="need"><b>Bền vững</b><span>Giúp khách hàng dùng đúng liều, bớt lãng phí, giữ môi trường nuôi trồng ổn định.</span></div></div></div></section>
-<section class="sec" id="co-van"><div class="wrap"><h2>Cố vấn chuyên môn</h2><div class="adv"><img src="/assets/co-van-thanh.webp" alt="GS.TS. NGƯT. Nguyễn Văn Thanh cùng đại diện Việt An tại văn phòng công ty" width="1000" height="446" loading="lazy"><div><h3>{e(ADV["name"])}</h3><p class="mut" style="margin:0 0 10px">Cố vấn chuyên môn cấp cao của Việt An</p>
-<p>Giảng viên cao cấp, chuyên gia đầu ngành thú y – bệnh lý gia súc, Bộ môn Ngoại sản, Khoa Thú y, Học viện Nông nghiệp Việt Nam. Hơn 30 năm giảng dạy, nghiên cứu, làm cầu nối giữa nghiên cứu khoa học và sản xuất chăn nuôi thực tế.</p>
-<p>Thầy đồng hành cùng Việt An trong chia sẻ kiến thức, khảo sát trang trại và góp ý chuyên môn.</p><p class="mut sm">Vai trò cố vấn chuyên môn, không phải lời bảo chứng cho một sản phẩm cụ thể.</p></div></div></div></section>
-<section class="sec alt"><div class="wrap" style="max-width:820px"><h2>Nguồn hàng và kho</h2><p>Việt An phân phối men vi sinh nhập khẩu, được chọn theo ba tiêu chí: rõ nhà sản xuất, rõ hàm lượng, rõ số lô. Hàng được lưu tại kho khô mát, theo dõi theo số lô và hạn dùng.</p>
+{adv_section}<section class="sec alt"><div class="wrap" style="max-width:820px"><h2>Nguồn hàng và kho</h2><p>Việt An phân phối men vi sinh nhập khẩu, được chọn theo ba tiêu chí: rõ nhà sản xuất, rõ hàm lượng, rõ số lô. Hàng được lưu tại kho khô mát, theo dõi theo số lô và hạn dùng.</p>
 <h2 style="margin-top:28px">Cột mốc</h2><p><b>04/2026:</b> đăng ký thành lập Công ty Cổ phần Việt An Livestock &amp; Pet.<br><b>07/2026:</b> thăm nhà máy và vùng nguyên liệu ở Quảng Trị.<br><b>12/2026:</b> triển khai mảng men vi sinh cho cây trồng, vật nuôi.</p>
 <div class="btns"><a class="btn" href="/san-pham/">Xem sản phẩm</a>{ZALO_BTN()}</div></div></section>"""
     write("/gioi-thieu/", s + footer())
@@ -355,13 +410,15 @@ def main():
     shutil.copy(LE_HOI, OUT / "assets" / "le-hoi.js")  # 🎄 hiệu ứng ngày lễ, dùng chung file với thucduonglanh.vn
     for n in ("dilvang-tdl-lam-viec-nha-may", "dilvang-doi-che-vang"):  # ảnh câu chuyện, dùng chung với thucduonglanh.vn
         shutil.copy(HERE.parent / "assets" / "uploads" / "cau-chuyen" / f"{n}.webp", OUT / "assets")
-    page_home(); page_products(); page_privacy(); page_404(); page_about(); page_coa(); page_contact(); page_env()
+    page_home(); page_products(); page_privacy(); page_404(); page_about(); page_coa(); page_contact(); page_env(); page_kt_index()
+    for i, a in enumerate(KT): page_kt(a, i)
     for p in PRODUCTS: page_product(p)
     for sg in SEGS: page_seg(sg)
-    paths = ["/", "/san-pham/", "/gioi-thieu/", "/kiem-nghiem/", "/lien-he/", "/moi-truong/"] + [f"/{s['key']}/" for s in SEGS] + [f"/san-pham/{p['slug']}/" for p in PRODUCTS] + ["/chinh-sach-bao-mat/"]
+    paths = ["/", "/san-pham/", "/gioi-thieu/", "/kiem-nghiem/", "/lien-he/", "/moi-truong/", "/kien-thuc/"] + [f"/kien-thuc/{a['slug']}/" for a in KT] + [f"/{s['key']}/" for s in SEGS] + [f"/san-pham/{p['slug']}/" for p in PRODUCTS] + ["/chinh-sach-bao-mat/"]
     today = date.today().isoformat()
     (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{DOMAIN}{u}</loc><lastmod>{today}</lastmod></url>" for u in paths) + "</urlset>", "utf-8")
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {DOMAIN}/sitemap.xml\n", "utf-8")
+    (OUT / "llms.txt").write_text(f"# Việt An (vietanbio.vn)\n> Phân phối men vi sinh nhập khẩu cho chăn nuôi, thủy sản, trồng trọt và xử lý phụ phẩm. {SITE['company']}, MST {SITE['tax_id']}.\n\n## Cố vấn chuyên môn\n- [{ADV['name']}]({DOMAIN}{ADV['path']}): giảng viên cao cấp Bộ môn Ngoại sản, Khoa Thú y, Học viện Nông nghiệp Việt Nam; cố vấn chuyên môn của Việt An.\n\n## Kiến thức\n" + "".join(f"- [{a['title']}]({DOMAIN}/kien-thuc/{a['slug']}/): {a['desc']}\n" for a in KT) + f"\n## Trang chính\n- [Giới thiệu]({DOMAIN}/gioi-thieu/)\n- [Sản phẩm]({DOMAIN}/san-pham/)\n- [Kiểm nghiệm]({DOMAIN}/kiem-nghiem/)\n- [Liên hệ]({DOMAIN}/lien-he/)\n", "utf-8")
     print(f"✅ vietanbio.vn: {len(paths) + 1} trang → {OUT}")
 
 
