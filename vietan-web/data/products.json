@@ -90,7 +90,7 @@
       ],
       "pack": "Bao 25 kg, chia lẻ 1 kg",
       "list_price": 330000,
-      "show_price": true
+      "show_price": false
     },
     "saccharomyces-cerevisiae": {
       "group": "yeast",

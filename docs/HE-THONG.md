@@ -152,6 +152,7 @@ Chủ dự án: anh Sơn (thaisoniph@gmail.com). Trả lời bằng tiếng Vi�
 - Form "Nhận báo giá" gửi `type: 'contact'` tới api.vietanbio.vn → khách tiềm năng trong CRM Việt An (chỉ chạy trên vietanbio.vn vì máy chủ chỉ nhận tên miền này).
 - Đăng: `.github/workflows/deploy-vietan-web.yml`. main → Worker `vietan-web` (vietanbio.vn + www); nhánh `claude/vietan-web*` → bản xem thử Worker `vietan-web-xemthu` (*.workers.dev). `deploy.yml` của web Thực Dưỡng Lành bỏ qua `vietan-web/**`.
 - Nội dung: không ghi phòng / trị bệnh; liều là liều tham khảo nhà sản xuất (Hano 11/2026), số kiểm nghiệm từ COA lô 05/2026 (Drive 00_TỔNG HỢP men vi sinh).
+- Câu chuyện thương hiệu (29/12/2026): `story_block()` trong `vietan-web/build.py`, đầu trang `/gioi-thieu/`; ảnh Quảng Trị lấy từ `assets/uploads/cau-chuyen/` lúc dựng.
 
 ## 🎄 Hiệu ứng ngày lễ trên web cho khách (25/12/2026)
 - Anh Sơn: "vào giáng sinh thì có bông tuyết rơi, năm mới thì có pháo hoa… để cho website thêm sinh động". File `assets/js/le-hoi.js` (canvas, tự vẽ, không thư viện, không dịch vụ ngoài), gắn ở cuối `layout()` trong `build.py` (`data-z` = lớp, `data-off` = trang không chạy).
