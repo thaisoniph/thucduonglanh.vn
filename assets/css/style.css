@@ -2954,6 +2954,9 @@ body.ch-on .float-widget,body.ch-on .gd-btn,body.ch-on .bvb,body.ch-on .to-top{o
 .of-tet p{margin:4px 0 12px;font-size:15px;line-height:1.55;font-weight:400;color:var(--text)}
 .of-tet label{display:block;font-size:15px;font-weight:600;margin-top:10px}
 .of-tet input,.of-tet textarea{margin-top:6px}
+.of-tet label em{color:var(--red);font-style:normal}
+.of-tet .of-tet-why{display:block;margin-top:6px;font-size:14.5px;line-height:1.5;font-weight:400;color:var(--text)}
+.of-tet [data-tet-phone][hidden]{display:none}
 .of-tet .of-tet-ck{display:flex;gap:10px;align-items:center;font-weight:500;min-height:44px}
 .of-tet .of-tet-ck input{width:22px;height:22px;min-height:0;margin:0;flex:none;padding:0;accent-color:var(--primary-2)}
 

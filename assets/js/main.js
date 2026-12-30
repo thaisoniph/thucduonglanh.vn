@@ -1047,14 +1047,25 @@
     var w = load('tdl_qtet_thiep', {}) || {}, b = document.createElement('div'); b.className = 'of-f of-tet';
     b.innerHTML = '<span class="of-lbl">🧧 Quà Tết</span><p>Gửi thẳng tới nhà người thân: điền tên, số điện thoại, địa chỉ của người nhận ở trên, và chọn <b>chuyển khoản</b> để người nhận không phải trả tiền.</p>' +
       '<label>Lời viết trên thiệp<textarea name="tet_wish" rows="3" maxlength="240" placeholder="Ví dụ: Bố mẹ ơi, mỗi sáng bố mẹ pha một ly nhé."></textarea></label><label>Ký tên<input name="tet_ky" maxlength="60" placeholder="Ví dụ: Con gái của bố mẹ, Hà"></label>' +
-      '<label>Số điện thoại của anh chị<input name="tet_phone" type="tel" inputmode="tel" maxlength="16" placeholder="Bên em gọi xác nhận với anh chị trước"></label><label class="of-tet-ck"><input name="tet_hoi" type="checkbox"> Sau 7 ngày, gọi hỏi người nhận dùng có hợp không</label>';
+      '<label data-tet-phone>Số điện thoại của anh chị <em>*</em><input name="tet_phone" type="tel" inputmode="tel" maxlength="16" placeholder="Ví dụ: 0912 345 678" aria-describedby="tetPhoneErr"><small class="of-tet-why">Bên em gọi xác nhận với anh chị, không gọi người nhận.</small><small class="of-err" id="tetPhoneErr" role="alert"></small></label>' +
+      '<label class="of-tet-ck"><input name="tet_self" type="checkbox"> Tôi tự nhận hàng, cứ gọi số ở trên</label><label class="of-tet-ck"><input name="tet_hoi" type="checkbox"> Sau 7 ngày, gọi hỏi người nhận dùng có hợp không</label>';
     at.parentNode.insertBefore(b, at);
     var el = function (n) { return b.querySelector('[name=' + n + ']'); }; el('tet_wish').value = w.t || ''; el('tet_ky').value = w.k || '';
     b.addEventListener('input', function () { save('tdl_qtet_thiep', { w: w.w, t: el('tet_wish').value, k: el('tet_ky').value }); });
-    return function () { // → đoạn ghi chú cho kho và người gọi xác nhận
-      var c = function (n) { return el(n).value.split(/\s+/).join(' ').trim(); }, t = c('tet_wish'), k = c('tet_ky'), raw = c('tet_phone'), ph = normPhone(raw) || raw;
-      return [t ? '💌 THIỆP: “' + t + '”' + (k ? ' (ký: ' + k + ')' : '') : (k ? '💌 THIỆP ký tên: ' + k : ''), ph ? '🧧 Người tặng: ' + ph + ', gọi xác nhận số này trước, đừng gọi người nhận' : '', el('tet_hoi').checked ? '📞 Sau 7 ngày hỏi thăm người nhận' : ''].filter(Boolean).join(' · ');
-    };
+    /* 30/12/2026 (anh Sơn): bắt buộc số của người tặng để không gọi nhầm người nhận; khách tự nhận hàng thì đánh dấu 1 ô là xong */
+    var self = el('tet_self'), pEl = el('tet_phone'), pErr = b.querySelector('.of-err'), has = function () { return ctx.items().some(function (i) { return /^set-qua-tet-/.test(i.slug || ''); }); };
+    var say = function (m) { pErr.textContent = m; pEl.classList.toggle('invalid', !!m); if (m) pEl.setAttribute('aria-invalid', 'true'); else pEl.removeAttribute('aria-invalid'); };
+    pEl.addEventListener('input', function () { if (pErr.textContent) say(''); });
+    self.addEventListener('change', function () { b.querySelector('[data-tet-phone]').hidden = self.checked; say(''); });
+    return { check: function () { // → ô cần sửa, null = đủ
+      if (!has() || self.checked) { say(''); return null; }
+      var v = pEl.value.trim(), m = !v ? 'Anh chị ghi số của mình giúp nhé, để bên em gọi anh chị, không gọi người nhận.' : normPhone(v) ? '' : 'Số này chưa đúng. Số điện thoại cần đủ 10 số, ví dụ 0912 345 678.';
+      say(m); return m ? pEl : null;
+    }, note: function () { // → đoạn ghi chú cho kho và người gọi xác nhận
+      if (!has()) return '';
+      var c = function (n) { return el(n).value.split(/\s+/).join(' ').trim(); }, t = c('tet_wish'), k = c('tet_ky'), ph = self.checked ? '' : normPhone(c('tet_phone')); if (ph === normPhone((root.querySelector('[name=phone]') || {}).value)) ph = '';
+      return [t ? '💌 THIỆP: “' + t + '”' + (k ? ' (ký: ' + k + ')' : '') : (k ? '💌 THIỆP ký tên: ' + k : ''), ph ? '🧧 Người tặng: ' + ph + ', gọi xác nhận số này trước, đừng gọi người nhận' : '🧧 Khách tự nhận hàng, gọi số trên đơn', el('tet_hoi').checked ? '📞 Sau 7 ngày hỏi thăm người nhận' : ''].filter(Boolean).join(' · ');
+    } };
   }
   function mountOrderForm(root, ctx) {
     root.querySelector('[data-order-fields]').innerHTML = orderFieldsHTML();
@@ -1129,12 +1140,13 @@
         err('phone', !phone ? T('Số điện thoại cần đủ 10 số (ví dụ 0912 345 678), bạn kiểm tra lại giúp nhé') : ''); if (!phone) { ok = false; first = first || el('phone'); }
         var addrMsg = addr.length < 6 ? T('Bạn nhập giúp số nhà, tên đường và khu vực nhé') : (!state.province || !state.ward ? T('Bạn bấm ô "Tỉnh/Thành phố và Phường/Xã" để chọn khu vực giao hàng nhé') : '');
         err('address', addrMsg); if (addrMsg) { ok = false; first = first || (addr.length < 6 ? el('address') : areaBtn); renderArea(); }
+        var gBad = gift ? gift.check() : null; if (gBad && ok) { gBad.focus(); gBad.scrollIntoView({ block: 'center', behavior: 'smooth' }); return null; }
         if (!ok) { showFields(true); if (first) { first.focus(); first.scrollIntoView({ block: 'center', behavior: 'smooth' }); } return null; }
         if (el('website').value) return null;
         var type = (f.querySelector('[name=addr_type]:checked') || {}).value || 'home';
         var note = el('note').value.replace(/Địa chỉ cũ:\s*(?=\.|$)/g, '').replace(/(\.\s*){2,}/g, '. ').replace(/^[\s.]+|[\s.]+$/g, '').trim(); if (state.picked || (!state.manual && state.auto && !state.auto.sure)) note = '⚠ Kiểm tra địa chỉ (phường/xã khách tự chọn hoặc web đoán). ' + note;
         if (LANG !== 'vi') note = '🌐 Khách đặt từ web ' + (LANG === 'en' ? 'tiếng Anh' : LANG.toUpperCase()) + ' – tư vấn bằng ngôn ngữ này. ' + note; // ghi chú cho nhân sự: luôn tiếng Việt
-        var gn = gift ? gift() : ''; if (gn) note = gn + (note.trim() ? ' · ' + note.trim() : '');
+        var gn = gift ? gift.note() : ''; if (gn) note = gn + (note.trim() ? ' · ' + note.trim() : '');
         var c = { name: name, phone: phone, email: '', province: state.province, district: state.ward, address: '[' + (type === 'office' ? 'Văn phòng' : 'Nhà riêng') + '] ' + addr, note: note.trim(), addr_type: type };
         if (el('remember').checked) save('tdl_customer', { name: name, phone: phone, address: addr, province: state.province, ward: state.ward, addr_type: type, manual: true });
         else { try { localStorage.removeItem('tdl_customer'); } catch (e) { } }
