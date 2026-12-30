@@ -34,7 +34,7 @@ jobs:
         run: |
           set -euo pipefail
           npm install -g wrangler@4
-          if [ "$GITHUB_REF" = refs/heads/main ]; then CFG=vietan-web/wrangler.toml; DB=vietan-web; else CFG=vietan-web/wrangler-xemthu.toml; DB=vietan-web-xemthu; fi
+          if [ "$GITHUB_REF" = refs/heads/main ]; then CFG=vietan-web/wrangler.toml; DB=vietan-web; else CFG=vietan-web/wrangler-xemthu.toml; DB=vietan-web-xemthu; export XEMTHU=1; fi
           id() { wrangler d1 list --json | DB="$DB" node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>process.stdout.write((JSON.parse(s).find(x=>x.name===process.env.DB)||{}).uuid||''))"; }
           ID=$(id); [ -n "$ID" ] || { wrangler d1 create "$DB" --location apac > /dev/null; ID=$(id); }
           [ -n "$ID" ] || { echo "::error::Chưa tạo được D1 $DB"; exit 1; }

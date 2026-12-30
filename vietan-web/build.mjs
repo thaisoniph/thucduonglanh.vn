@@ -12,4 +12,7 @@ cpSync(H + 'admin', O + 'admin', { recursive: true });
 writeFileSync(O + 'admin/index.html', readFileSync(H + 'admin/index.html', 'utf8').replaceAll('__V__', md([H + 'admin/app.js', H + 'admin/app.css'])));
 // /admin chỉ chạy mã của chính nó, không cho trang khác nhúng, không vào Google. Khung xem trước cũng theo luật này nên không chạy mã nào.
 writeFileSync(O + '_headers', `/admin/*\n  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'\n  X-Robots-Tag: noindex\n  Referrer-Policy: same-origin\n  X-Content-Type-Options: nosniff\n  Cache-Control: no-cache\n`);
+if (process.env.XEMTHU) { // bản xem thử có thêm /thu/: giao diện quản trị chạy hoàn toàn trong trình duyệt, không lưu gì lên máy chủ
+  cpSync(H + 'thu/index.html', O + 'thu/index.html'); for (const f of ['vietan-web/src', 'vietan-web/data', 'vietan-web/thu/gia.js', 'brands/vietan.json']) cpSync(R + f, `${O}thu/w/${f}`, { recursive: true });
+}
 console.log(md([H + 'assets/style.css', H + 'assets/main.js', R + 'assets/js/le-hoi.js']));
