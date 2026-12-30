@@ -276,7 +276,7 @@
     var openOc = function () { oc.classList.add('open'); oc.setAttribute('aria-hidden', 'false'); if (bg) bg.setAttribute('aria-expanded', 'true'); lock(true); };
     var closeOc = function () { if (!oc.classList.contains('open')) return; oc.classList.remove('open'); oc.setAttribute('aria-hidden', 'true'); lock(false); if (bg) { bg.setAttribute('aria-expanded', 'false'); bg.focus(); } };
     if ($('#burger')) $('#burger').addEventListener('click', openOc);
-    if (oc) oc.addEventListener('click', function (e) { if (e.target === oc || e.target.closest('[data-oc-close]')) closeOc(); });
+    if (oc) oc.addEventListener('click', function (e) { var a = e.target.closest('a[href*="#"]'), same = a && a.hash && a.pathname === location.pathname; if (e.target === oc || same || e.target.closest('[data-oc-close]')) closeOc(); });
     $$('.oc-menu .sub-toggle').forEach(function (b) { b.addEventListener('click', function () { b.parentNode.classList.toggle('open'); }); });
 
     // search
