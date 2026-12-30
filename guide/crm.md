@@ -383,7 +383,7 @@ Lưu đơn xong, CRM **ở lại chỗ bạn đang làm** (hồ sơ khách, tab 
 
 **Một câu dễ nhớ:** đúng bảng giá thì lưu luôn, thấp hơn bảng thì quản lý duyệt xong đơn mới lưu.
 
-CRM tự tính giá bảng theo tổng số kg của đơn. Bạn gõ số tiền thấp hơn thì hiện khung **🔒 Thấp hơn bảng giá**.
+CRM tự tính giá bảng theo tổng số kg của đơn. Bạn gõ số tiền thấp hơn thì hiện khung vàng **🔒 Thấp hơn bảng giá**, ngay dưới ô **Số tiền thu khách**.
 
 1. Chọn **1 lý do**. Khách là doanh nghiệp thì gõ **mã số thuế**.
 2. Bấm **🔒 Gửi duyệt giá**. Lúc này **đơn chưa lưu**, đừng chốt giá với khách vội.
@@ -393,6 +393,7 @@ CRM tự tính giá bảng theo tổng số kg của đơn. Bạn gõ số tiề
 - **Không muốn chờ?** Bấm **↩ Lấy đúng giá bảng**, lưu được ngay.
 - **Bị từ chối?** Bấm **🛒 Lên lại đúng giá bảng**, form tự điền lại, không phải gõ từ đầu.
 - **Gửi nhầm?** Bấm **Rút lại**.
+- **Không thấy khung vàng?** Trang CRM đang mở là bản cũ. Tải lại trang rồi lên đơn lại.
 - Sửa đơn hoặc hạ COD xuống dưới bảng giá cũng phải chờ duyệt. Sửa địa chỉ, ghi chú thì lưu bình thường.
 
 ## Việc 4: Có người hỏi mà chưa mua (tab Khách hỏi)
