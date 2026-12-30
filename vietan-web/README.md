@@ -14,5 +14,6 @@
 - **Giá**: lưu giá thì gọi lệnh `gia_web` của CRM trước, CRM nhận rồi web mới đổi. CRM chưa có lệnh này thì ô giá tự khoá.
 - **Luật nội dung máy tự soát**: mức chiết khấu theo số lượng không lên web (chặn); câu nói men chữa bệnh (nhắc, vẫn lưu được).
 - **D1 `vietan-web`**: `doc` (ô đã sửa), `post` (bài), `anh` (ảnh), `lich` (40 bản trước của mỗi mục). Không có dữ liệu khách.
+- **Hướng dẫn cho nhân sự** nằm ngay trong /admin (mục Hướng dẫn, màn đăng nhập, nút Cách làm khi đang sửa): biến `GUIDE` trong `admin/app.js`. Đổi tên nút thì sửa ở đó.
 - **Kiểm**: `node vietan-web/test.mjs`. GitHub Actions chạy bài này trước khi đăng.
 - **Xem thử**: đẩy nhánh `claude/vietan-web*` → https://vietan-web-xemthu.thaisoniph.workers.dev (D1 riêng); `/thu/` là giao diện quản trị chạy trong trình duyệt, không lưu.
