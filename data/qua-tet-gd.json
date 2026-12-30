@@ -1,21 +1,21 @@
 {
-  "_ghi_chu": "Trang Quà Tết biếu bố mẹ, người thân /qua-tet/ (30/12/2026). Món, giá từng set: content/combos/set-qua-tet-*.json. File này giữ lời riêng của trang. Đổi món xong chạy python3 scripts/anh-qua-tet-gd.py để dựng lại ảnh hộp. Repo công khai: KHÔNG ghi giá vốn, lãi, ghi chú nội bộ ở đây.",
+  "_ghi_chu": "Trang Quà Tết biếu bố mẹ, người thân /qua-tet/ (30/12/2026). Món, giá từng set: content/combos/set-qua-tet-*.json. File này giữ lời riêng của trang. Đổi món thì đổi luôn tên ảnh (qtgd2 → qtgd3 ở đây, trong scripts/anh-qua-tet-gd.py và images của 3 set, vì máy khách giữ ảnh cũ 7 ngày) rồi chạy python3 scripts/anh-qua-tet-gd.py để dựng lại ảnh hộp. Repo công khai: KHÔNG ghi giá vốn, lãi, ghi chú nội bộ ở đây.",
   "sets": [
     {
       "slug": "set-qua-tet-sum-vay",
-      "img": "qtgd-sum-vay",
+      "img": "qtgd2-sum-vay",
       "for": "Biếu họ hàng, thầy cô, hàng xóm",
       "wish": "Ba món cho ba lúc trong ngày: bữa sáng, bữa cơm, chén trà."
     },
     {
       "slug": "set-qua-tet-bo-me-khoe",
-      "img": "qtgd-an-lanh",
+      "img": "qtgd2-an-lanh",
       "for": "Biếu bố mẹ",
       "wish": "Bố một ly, mẹ một ly: hai hộp Bữa Ăn đủ cho hai mươi buổi sáng."
     },
     {
       "slug": "set-qua-tet-tron-nam",
-      "img": "qtgd-tron-nam",
+      "img": "qtgd2-tron-nam",
       "for": "Biếu ông bà, bố mẹ vợ, bố mẹ chồng",
       "wish": "Đủ cả năm sản phẩm. Ba hộp Bữa Ăn, hai người dùng tròn một tháng."
     }

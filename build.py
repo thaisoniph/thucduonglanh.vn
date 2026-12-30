@@ -2809,7 +2809,7 @@ def home_products():
 
 def qt_vv(body):
     """Ảnh quà Tết được thay cùng tên: gắn mã nội dung để máy khách và Cloudflare không giữ ảnh cũ."""
-    return re.sub(r'(?<=src=")/assets/img/products/qt(?:dn|gd)-[a-z0-9-]+[.]webp(?=")', lambda m: f"{m.group(0)}?v={hashlib.md5((ROOT / m.group(0).lstrip('/')).read_bytes()).hexdigest()[:8]}", body)
+    return re.sub(r'(?<=src=")/assets/img/products/qt(?:dn|gd\d*)-[a-z0-9-]+[.]webp(?=")', lambda m: f"{m.group(0)}?v={hashlib.md5((ROOT / m.group(0).lstrip('/')).read_bytes()).hexdigest()[:8]}", body)
 
 
 QT_PROOF = [("bua", "bua-an-dinh-duong-vitagreen", "Bữa Ăn Dinh Dưỡng VitaGreen", "Kiểm nghiệm tại Viện NIFC. Nhà máy đạt GMP và ISO 22000:2018."), ("ruoc", "ruoc-rong-bien-vi-suon-non", "Ruốc chay rong biển", "Thuần chay, không chất bảo quản. Nhà máy đạt ISO 22000:2018."),
