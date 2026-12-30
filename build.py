@@ -588,6 +588,11 @@ if (SITE.get("camnang") or {}).get("url") or (SITE.get("ebook") or {}).get("url"
 def nav_html(active, cls):
     out = [f'<ul class="{cls}">']
     for label, href, children in NAV:
+        if href == TET_ANCHOR:  # 🧧 lối vào quà Tết trong đợt chiến dịch, tự ẩn khi hết hạn (main.js initTetNoiBat)
+            out.append(f'<li class="has-sub nav-tet-li" data-tet-den="{TET_DEN["den_gia_dinh"]}"><a href="{href}" class="nav-tet" data-cta="tet_{cls}">{label}{ic("down","caret")}</a>'
+                       f'<button class="sub-toggle" aria-label="{t("Mở menu con")}">{I["down"]}</button><ul class="sub">'
+                       f'<li data-tet-den="{TET_DEN["den_cong_ty"]}"><a href="{QTDN_PATH}" data-cta="tet_{cls}_cty">Tặng nhân viên, đối tác</a></li><li><a href="{QTET_PATH}" data-cta="tet_{cls}_gd">Biếu bố mẹ, người thân</a></li></ul></li>')
+            continue
         is_active = (active == href) or (href != "/" and active.startswith(href)) or (
             href == "/san-pham/" and (active.startswith("/danh-muc/") or active.startswith("/khuyen-mai/")))
         a_cls = ' class="' + " ".join(c for c in ("active" if is_active else "", "nav-gift" if href == "/qua-tang/" else "") if c) + '"' if is_active or href == "/qua-tang/" else ""
@@ -615,7 +620,7 @@ def header(active):
         free = f'<span class="tb-free">🚚 <span class="tb-long">{t("Miễn phí vận chuyển đơn")}</span><span class="tb-short">Freeship</span> {t("từ")} ' + money(SITE['free_ship_threshold']).replace(' ₫', 'đ') + '</span><span class="tb-hot">&nbsp;·&nbsp;</span>'
     blank = ' target="_blank" rel="noopener"' if SITE.get("community_group") else ""
     community = f'<a href="{esc(SITE.get("community_group") or "/goc-song-lanh/")}"{blank}>{t("Cộng Đồng Sống Khỏe")} {ic("globe","ic ic-sm")}</a>' if IS_VI or SITE.get("community_group") else ""
-    return f'''
+    return f'''{tet_strip(active)}
 <div class="topbar"><div class="container topbar-in">
   <div class="tb-left">{offer}{free}<span class="tb-hot">Hotline<span class="tb-brand"> {BRAND}</span>: {ic("phone","ic ic-sm")} <a href="tel:{tel(SITE["hotline"])}">{esc(SITE["hotline"])}</a>{hot2}</span></div>
   <div class="tb-right">{community}</div>
@@ -661,7 +666,7 @@ def slogan_html():
 
 def footer():
     support = "".join(f'<li><a href="/{p["slug"]}/">{esc(p["title"])}</a></li>' for p in PAGES)
-    about = "".join(f'<li><a href="{h}">{l}</a></li>' for l, h, _ in NAV)
+    about = "".join(f'<li><a href="{h}">{l}</a></li>' for l, h, _ in NAV if h != TET_ANCHOR)
     if BROCHURE:
         about = about.replace('<li><a href="/gioi-thieu/">Giới Thiệu</a></li>', f'<li><a href="/gioi-thieu/">Giới Thiệu</a></li><li><a href="{BR_PATH}">Hồ sơ thương hiệu</a></li>')
     bct = f'<a href="{esc(SITE["bo_cong_thuong_url"])}" target="_blank" rel="noopener" class="bct" title="{t("Đã xác nhận với Bộ Công Thương")}"><img src="https://fileserver.online.gov.vn/uploads/Resources/iconxacnhan/DaThongBao.png" alt="{t("Đã xác nhận với Bộ Công Thương")}" style="height:44px;width:auto" loading="lazy"></a>' if SITE.get("bo_cong_thuong_url") else ""
@@ -1768,7 +1773,7 @@ def page_home():
   <div class="blf-acts"><a class="blf-btn" href="{lp("/san-pham/")}" data-cta="belief_shop">{t("Xem sản phẩm")} →</a>{join_btn}<a class="blf-link" href="/gioi-thieu/" data-cta="belief_story">{t("Đọc câu chuyện của chúng tôi")} →</a></div>{bv_hero_btn()}
 </div></section>'''
     lc_bar = '<div class="lc-bar" id="lcBar" hidden></div>' if IS_VI else ""  # 🌐 lời chúc mỗi ngày cho khách (19/11/2026, main.js initLc)
-    body = f'''{lc_bar}{belief}
+    body = f'''{tet_home()}{lc_bar}{belief}
 {hero}{bv_float()}
 {hub_strip("home_top")}
 {needs_html()}
@@ -2916,6 +2921,47 @@ def page_qtet():
 QTDN_PATH = "/qua-tet-song-lanh/"  # trang Quà Tết doanh nghiệp (30/12/2026): chủ doanh nghiệp chọn số set, thấy ngay giá theo bậc, gửi đơn → khách hỏi "Form website" + Telegram
 _qtdn = json.loads((ROOT / "data/qua-tet-dn.json").read_text("utf-8")) if (ROOT / "data/qua-tet-dn.json").exists() else {}
 QTDN = _qtdn if _qtdn.get("published") else {}
+
+# ---- 🧧 Làm nổi bật quà Tết toàn web (30/12/2026, anh Sơn: "bất cứ ai vào website cũng nhìn thấy"). Bật / tắt và ngày tự ẩn: data/qua-tet-dn.json → noi_bat.
+TET_ANCHOR = "/#qua-tet"
+TET_DEN = (QTDN.get("noi_bat") or {}) if IS_VI and QTDN and (QTDN.get("noi_bat") or {}).get("bat") else {}
+TET_OFF = (QTDN_PATH, QTET_PATH, "/thanh-toan/", "/dat-hang-thanh-cong/")  # đang ở trang quà Tết hoặc đang trả tiền thì không hiện dải
+if TET_DEN:
+    NAV.insert(1, ("Quà Tết", TET_ANCHOR, []))
+
+
+def tet_strip(active):
+    """Dải đỏ trên cùng mọi trang: 2 lối vào quà công ty / quà gia đình. Ngày tự ẩn: data-tet-den (main.js initTetNoiBat)."""
+    if not TET_DEN or active in TET_OFF:
+        return ""
+    return f'''
+<div class="tet-strip" data-tet-den="{TET_DEN["den_gia_dinh"]}"><div class="container tet-strip-in"><b><span aria-hidden="true">🧧</span> Quà Tết<span class="ts-l"> 2027</span></b>
+  <a href="{QTDN_PATH}" data-tet-den="{TET_DEN["den_cong_ty"]}" data-cta="tet_strip_cty">Tặng nhân viên, đối tác</a>
+  <a href="{QTET_PATH}" data-cta="tet_strip_gd">Biếu bố mẹ</a></div></div>'''
+
+
+def tet_home():
+    """Khối quà Tết đầu trang chủ: 2 thẻ, công ty và gia đình, giá lấy từ dữ liệu."""
+    fam = [x for slug in QTET["sets"] for x in PRODUCTS if x["slug"] == slug]
+    if not TET_DEN or not fam:
+        return ""
+    vnd = lambda n: money(n).replace(" ₫", "đ")
+    lo, flo = min(s["price"][0] for s in QTDN["sets"]), min(x["price"] for x in fam)
+
+    def card(href, den, im, eye, name, tx, btn, k):
+        d = f' data-tet-den="{den}"' if den else ""
+        return f'''<a class="tet-card" href="{href}"{d} data-cta="tet_home_{k}">
+  <img src="{im}" alt="" width="600" height="500" fetchpriority="high"><span class="tet-tx"><small>{eye}</small><b>{name}</b><span>{tx}</span><em>{btn} →</em></span></a>'''
+    cty = card(QTDN_PATH, TET_DEN["den_cong_ty"], img_url("/assets/img/products/qtdn-phuc-lanh.webp", 600), "Tặng nhân viên, đối tác", esc(QTDN["name"]),
+               f"Từ {vnd(lo)} một set, đơn từ {QTDN['min']} set. Có hóa đơn công ty.", "Chọn quà công ty", "cty")
+    gd = card(QTET_PATH, "", img_url(fam[min(1, len(fam) - 1)]["images"][0], 600), "Biếu bố mẹ, người thân", "Quà Tết gia đình",
+              f"Từ {vnd(flo)} một set, mua một set cũng được.", "Chọn quà gia đình", "gd")
+    return f'''<section class="tet-home" id="qua-tet" data-tet-den="{TET_DEN["den_gia_dinh"]}"><div class="container">
+  <p class="tet-eye">Quà Tết 2027</p><h2>Hết Tết, <span class="nw">món quà vẫn còn</span> <span class="nw">trên bàn ăn</span></h2>
+  <div class="tet-cards">{cty}
+{gd}</div>
+</div></section>
+'''
 
 
 def page_qtdn():

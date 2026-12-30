@@ -2882,3 +2882,33 @@ body.ch-on .float-widget,body.ch-on .gd-btn,body.ch-on .bvb,body.ch-on .to-top{o
 @media (max-width:860px){.qtd-hg,.qtd-say .ocx-wrap{grid-template-columns:1fr}.qtd-day ol{grid-template-columns:1fr;gap:28px}.qtd-pic{height:210px}}
 @media (max-width:760px){.qtd-grid{grid-template-columns:1fr}.qtd-bar.has{justify-content:space-between;gap:12px}.qtd-b{padding:18px 16px 20px}}
 @media (prefers-reduced-motion:reduce){.qtd-bar.has{transition:none}}
+
+/* 🧧 quà Tết nổi bật toàn web (30/12/2026): dải trên cùng .tet-strip, mục menu .nav-tet, khối đầu trang chủ .tet-home. Bật / tắt: data/qua-tet-dn.json → noi_bat */
+.tet-het{display:none!important}
+.tet-strip{background:#8f1d1a;color:#fff;font-size:14.5px}
+.tet-strip-in{display:flex;align-items:center;justify-content:center;gap:10px;min-height:42px}
+.tet-strip b{font-weight:600;white-space:nowrap;color:#ffe08a}
+.tet-strip a{display:inline-flex;align-items:center;min-height:32px;padding:0 14px;border-radius:999px;background:#ffe9b8;color:#7a1512;font-weight:600;white-space:nowrap}
+.tet-strip a+a{background:none;color:#ffe9b8;box-shadow:inset 0 0 0 1.5px rgba(255,233,184,.7)}
+.tet-strip a:hover{background:#fff;color:#7a1512}
+@media (max-width:640px){.tet-strip{font-size:13px}.tet-strip-in{gap:6px;padding:0 8px;min-height:44px}.tet-strip a{padding:0 10px;min-height:34px}.ts-l{display:none}.tet-strip~.dd-bar~.topbar{display:none}}
+@media (max-width:374px){.tet-strip{font-size:12px}.tet-strip a{padding:0 8px}}
+.menu>li>a.nav-tet,.oc-menu a.nav-tet{color:#a3211d;font-weight:700}
+.menu>li>a.nav-tet:hover{color:#7a1512}
+.oc-menu a.nav-tet{background:#fdf1ee}
+.menu:has(>.nav-tet-li:not(.tet-het))>li:first-child{display:none} /* máy tính: nhường chỗ cho mục Quà Tết, logo vẫn về trang chủ */
+.tet-home{background:#8f1d1a;color:#fff;padding:34px 0 38px;scroll-margin-top:80px}
+.tet-eye{margin:0 0 4px;text-align:center;color:#ffd36b;font-weight:600;font-size:15px}
+.tet-home h2{margin:0 0 22px;text-align:center;color:#fff;font-family:var(--serif);font-weight:600;font-size:36px;line-height:1.25}
+.tet-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px;max-width:1120px;margin:0 auto}
+.tet-card{display:grid;grid-template-columns:44% 1fr;align-items:center;background:#fffaf0;color:var(--text);border-radius:18px;overflow:hidden;transition:transform .2s,box-shadow .2s}
+.tet-card:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(0,0,0,.28);color:var(--text)}
+.tet-card img{width:100%;height:100%;min-height:210px;object-fit:cover}
+.tet-card[href="/qua-tet/"] img{object-fit:contain;background:#fdf1e3}
+.tet-home .nw,.tet-tx em{white-space:nowrap}
+.tet-tx{display:flex;flex-direction:column;gap:4px;padding:18px 20px}
+.tet-tx small{color:#a3211d;font-weight:600;font-size:14.5px}
+.tet-tx b{font-family:var(--serif);font-weight:600;font-size:24px;line-height:1.25;color:var(--primary-2)}
+.tet-tx>span{font-size:15px;line-height:1.5}
+.tet-tx em{align-self:flex-start;margin-top:8px;padding:9px 16px;border-radius:999px;background:var(--primary-2);color:#fff;font-style:normal;font-weight:600;font-size:14.5px}
+@media (max-width:640px){.tet-home{padding:20px 0 22px}.tet-eye{font-size:14px}.tet-home h2{font-size:25px;margin-bottom:14px}.tet-cards{gap:12px}.tet-card{grid-template-columns:38% 1fr;border-radius:14px}.tet-card img{min-height:0}.tet-tx{padding:12px 14px;gap:2px}.tet-tx small{font-size:13.5px}.tet-tx b{font-size:19px}.tet-tx>span{font-size:14px;line-height:1.4}.tet-tx em{padding:7px 13px;font-size:13.5px;margin-top:6px}}

@@ -3,6 +3,7 @@
   "published": true,
   "name": "Quà Tết Sống Lành",
   "until": "20/1/2027",
+  "noi_bat": {"bat": true, "den_cong_ty": "2027-01-20", "den_gia_dinh": "2027-01-30"},
   "han_dung": "",
   "min": 10,
   "min_small": 5,
