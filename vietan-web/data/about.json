@@ -1,0 +1,176 @@
+{
+ "_note": "Trang Giới thiệu: câu chuyện thương hiệu (anh Sơn kể 29/12/2026; chuyến Quảng Trị 07/2026 đối chiếu bài Hành trình trà DILVANG bên thucduonglanh.vn), phần Việt An hôm nay, cột mốc. story = các khối nội dung (src/blocks.js). Bản mặc định; nhân sự sửa ở vietanbio.vn/admin thì bản sửa được dùng.",
+ "title": "Muốn có sản phẩm lành, phải bắt đầu từ gốc",
+ "story": [
+  {
+   "t": "p",
+   "s": [
+    {
+     "x": "Việt An bắt đầu từ một câu hỏi mà hai người sáng lập, anh Hiếu và anh Sơn, cứ trăn trở mãi: "
+    },
+    {
+     "x": "“Mình muốn đưa đến mọi người những sản phẩm lành và tốt từ thiên nhiên. Vậy cái lành ấy bắt đầu từ đâu?”",
+     "i": 1
+    }
+   ]
+  },
+  {
+   "t": "p",
+   "s": [
+    {
+     "x": "Nhãn mác, bao bì hay nhà xưởng đều quan trọng. Nhưng nguyên liệu mới là gốc. Gốc chưa lành thì các khâu phía sau khó mà bù lại được."
+    }
+   ]
+  },
+  {
+   "t": "h3",
+   "s": [
+    {
+     "x": "Chuyến đi Quảng Trị"
+    }
+   ]
+  },
+  {
+   "t": "p",
+   "s": [
+    {
+     "x": "Khi làm trà hòa tan DILVANG từ đinh lăng và chè vằng cùng "
+    },
+    {
+     "x": "Thực Dưỡng Lành",
+     "a": "https://thucduonglanh.vn/"
+    },
+    {
+     "x": ", chúng tôi không muốn chỉ đọc hồ sơ trên giấy. Tháng 7/2026, chúng tôi vào tận Quảng Trị, ngồi làm việc với nhà máy Gold Herbal, khoác áo bảo hộ đi xem từng khu sản xuất."
+    }
+   ]
+  },
+  {
+   "t": "img",
+   "src": "/assets/dilvang-tdl-lam-viec-nha-may.webp",
+   "cap": "Ngồi làm việc cùng nhà máy Gold Herbal ở Quảng Trị, tháng 7/2026.",
+   "w": 1200,
+   "h": 900
+  },
+  {
+   "t": "p",
+   "s": [
+    {
+     "x": "Rồi chúng tôi đi xem vùng nguyên liệu nhà máy đang lấy về để sản xuất: những đồi chè vằng giữa nắng gió, những vườn đinh lăng trên đất đỏ."
+    }
+   ]
+  },
+  {
+   "t": "img",
+   "src": "/assets/dilvang-doi-che-vang.webp",
+   "cap": "Đồi chè vằng Quảng Trị, nơi gói trà bắt đầu.",
+   "w": 1200,
+   "h": 900
+  },
+  {
+   "t": "p",
+   "s": [
+    {
+     "x": "Đi đến tận nơi mới thấy rõ: một gói trà ngon đã được quyết định từ rất lâu trước khi lá về đến nhà máy. Nó nằm ở cái cây, ở mảnh đất nuôi cây, và ở cách người trồng chăm đất mỗi ngày."
+    }
+   ]
+  },
+  {
+   "t": "h3",
+   "s": [
+    {
+     "x": "Nhân duyên với thầy Thanh"
+    }
+   ]
+  },
+  {
+   "t": "p",
+   "s": [
+    {
+     "x": "Câu hỏi về cái gốc đưa chúng tôi đến với GS.TS. NGƯT. Nguyễn Văn Thanh, người đã hơn 30 năm giảng dạy, nghiên cứu về thú y và gắn bó với chăn nuôi thực tế. Trong đội ngũ cũng có người làm chuyên môn về nông nghiệp. Người hiểu vật nuôi, người hiểu cây trồng, và chúng tôi, những người đi tìm nguyên liệu lành, gặp nhau ở cùng một mong muốn."
+    }
+   ]
+  },
+  {
+   "t": "p",
+   "s": [
+    {
+     "x": "Có người đồng hành về chuyên môn, chúng tôi quyết định đi thêm một bước về phía gốc: mở mảng men vi sinh cho cây trồng và vật nuôi. "
+    },
+    {
+     "x": "Gặp thầy Thanh ở phần dưới",
+     "a": "#co-van"
+    },
+    {
+     "x": "."
+    }
+   ]
+  },
+  {
+   "t": "h3",
+   "s": [
+    {
+     "x": "Vì sao là men vi sinh?"
+    }
+   ]
+  },
+  {
+   "t": "p",
+   "s": [
+    {
+     "x": "Vì đó là những “người thợ” nhỏ bé nhất của nhà nông. Trong đất, vi sinh có lợi phân giải chất hữu cơ, trả dinh dưỡng về cho cây. Trong chăn nuôi, chúng hỗ trợ vật nuôi tiêu hóa thức ăn. Phụ phẩm được ủ và trở về nuôi đất, rồi một vòng mới lại bắt đầu."
+    }
+   ]
+  },
+  {
+   "t": "p",
+   "s": [
+    {
+     "x": "Đất khỏe thì cây khỏe. Cây trồng, vật nuôi được chăm lành thì bữa ăn của mỗi gia đình cũng lành hơn từ gốc."
+    }
+   ]
+  },
+  {
+   "t": "q",
+   "s": [
+    {
+     "x": "Từ một gói trà, chúng tôi lần về mảnh đất.",
+     "b": 1
+    },
+    {
+     "x": " Và từ mảnh đất ấy, Việt An muốn cùng bà con đi tiếp, hướng đến một nền nông nghiệp xanh."
+    }
+   ]
+  },
+  {
+   "t": "p",
+   "s": [
+    {
+     "x": "Con đường ấy dài, và chúng tôi chỉ mới bắt đầu. Nên Việt An chọn làm chắc từng việc nhỏ: nói rõ hàm lượng, ghi rõ số lô, hướng dẫn dùng đúng cách, và luôn tự hỏi câu hỏi ban đầu: "
+    },
+    {
+     "x": "cái này đã lành từ gốc chưa?",
+     "i": 1
+    }
+   ]
+  }
+ ],
+ "today": [
+  "Việt An phân phối men vi sinh nhập khẩu chất lượng cao cho nhà máy, đại lý và người nuôi trồng tại Việt Nam. Các dòng Bacillus đơn chủng có mật độ từ 100 tỷ CFU mỗi gam (CFU là số con men sống đếm được).",
+  "Mỗi sản phẩm đều có thông tin hàm lượng, số lô và liều dùng để khách hàng kiểm tra trước khi mua."
+ ],
+ "steps": [
+  [
+   "04/2026",
+   "đăng ký thành lập Công ty Cổ phần Việt An Livestock & Pet."
+  ],
+  [
+   "07/2026",
+   "thăm nhà máy và vùng nguyên liệu ở Quảng Trị."
+  ],
+  [
+   "12/2026",
+   "triển khai mảng men vi sinh cho cây trồng, vật nuôi."
+  ]
+ ]
+}

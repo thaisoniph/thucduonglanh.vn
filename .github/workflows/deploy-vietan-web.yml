@@ -1,7 +1,7 @@
-name: Website Việt An (vietanbio.vn) – dựng và đăng
+name: Website Việt An (vietanbio.vn) – kiểm và đăng
 
-# vietan-web/ → Worker tĩnh. main → vietanbio.vn thật; nhánh claude/vietan-web* → bản xem thử *.workers.dev.
-# Giá bán lẻ đọc từ brands/vietan.json (cùng CRM Việt An). Không đụng tới web / CRM Thực Dưỡng Lành.
+# vietan-web/ → Worker vietan-web (dựng trang tại chỗ, trang quản trị /admin, D1 vietan-web). main → vietanbio.vn thật; nhánh claude/vietan-web* → bản xem thử *.workers.dev.
+# Giá mặc định đọc từ brands/vietan.json (cùng CRM Việt An). Không đụng tới web / CRM Thực Dưỡng Lành. Bài kiểm không qua thì không đăng.
 on:
   push:
     branches: [main, 'claude/vietan-web**']
@@ -16,7 +16,7 @@ permissions:
 
 concurrency:
   group: deploy-vietan-web-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   web:
@@ -26,20 +26,18 @@ jobs:
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - run: python3 vietan-web/build.py
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Đăng vietanbio.vn (main)
-        if: github.ref == 'refs/heads/main'
+      - run: node vietan-web/test.mjs
+      - name: Đăng (main → vietanbio.vn, nhánh khác → bản xem thử)
         run: |
-          set -o pipefail
-          npx wrangler@4 deploy -c vietan-web/wrangler.toml
-      - name: Đăng bản xem thử (*.workers.dev)
-        if: github.ref != 'refs/heads/main'
-        run: |
-          set -o pipefail
-          npx wrangler@4 deploy -c vietan-web/wrangler-xemthu.toml
+          set -euo pipefail
+          npm install -g wrangler@4
+          if [ "$GITHUB_REF" = refs/heads/main ]; then CFG=vietan-web/wrangler.toml; DB=vietan-web; else CFG=vietan-web/wrangler-xemthu.toml; DB=vietan-web-xemthu; export XEMTHU=1; fi
+          id() { wrangler d1 list --json | DB="$DB" node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>process.stdout.write((JSON.parse(s).find(x=>x.name===process.env.DB)||{}).uuid||''))"; }
+          ID=$(id); [ -n "$ID" ] || { wrangler d1 create "$DB" --location apac > /dev/null; ID=$(id); }
+          [ -n "$ID" ] || { echo "::error::Chưa tạo được D1 $DB"; exit 1; }
+          sed -i "s/__D1_ID__/$ID/" "$CFG"
+          V=$(node vietan-web/build.mjs)
+          wrangler deploy -c "$CFG" --var "ASSET_V:$V"

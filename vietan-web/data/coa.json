@@ -1,0 +1,35 @@
+{
+  "_note": "Phiếu kiểm nghiệm lô đang bán: 1 chỗ này ra trang /kiem-nghiem/, dải số ở trang chủ và dòng Kiểm nghiệm ở trang sản phẩm (slug). res = kết quả ghi ở trang Kiểm nghiệm, short = kết quả ghi ngắn ở trang chủ và trang sản phẩm. Số lấy từ COA lô 05/2026.",
+  "lot": "05/2026",
+  "exp": "05/2028",
+  "rows": [
+    {
+      "slug": "bacillus-subtilis",
+      "name": "Bacillus subtilis",
+      "min": "Từ 100 tỷ con/gam",
+      "res": "108 tỷ con/gam",
+      "short": "108 tỷ CFU/g"
+    },
+    {
+      "slug": "bacillus-licheniformis",
+      "name": "Bacillus licheniformis",
+      "min": "Từ 100 tỷ con/gam",
+      "res": "109 tỷ con/gam",
+      "short": "109 tỷ CFU/g"
+    },
+    {
+      "slug": "saccharomyces-cerevisiae",
+      "name": "Nấm men sống",
+      "min": "Từ 20 tỷ con/gam",
+      "res": "21 tỷ con/gam",
+      "short": "21 tỷ CFU/g"
+    },
+    {
+      "slug": "yeast-cell-wall",
+      "name": "Vách tế bào nấm men",
+      "min": "Beta-Glucan từ 20%, MOS từ 20%",
+      "res": "Beta-Glucan 23,9%, MOS 22,6%",
+      "short": "β-glucan 23,9%, MOS 22,6%"
+    }
+  ]
+}

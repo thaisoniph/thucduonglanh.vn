@@ -32,7 +32,6 @@
       ],
       "top": 1,
       "spec": "≥ 1×10¹¹ CFU/g",
-      "coa": "Phiếu kiểm nghiệm lô 05/2026: 108 tỷ CFU/g (hạn 05/2028)",
       "short": "Chủng Bacillus dùng rộng nhất: hỗ trợ tiêu hoá cho vật nuôi, ổn định màu nước ao.",
       "uses": [
         "Chăn nuôi: trộn thức ăn, hỗ trợ tiêu hoá",
@@ -57,7 +56,6 @@
       ],
       "top": 2,
       "spec": "≥ 1×10¹¹ CFU/g",
-      "coa": "Phiếu kiểm nghiệm lô 05/2026: 109 tỷ CFU/g (hạn 05/2028)",
       "short": "Sinh enzyme, phân giải chất hữu cơ: dùng nhiều để dọn đáy ao và ủ phân, ủ phụ phẩm.",
       "uses": [
         "Thủy sản: phân giải chất hữu cơ, dọn đáy ao",
@@ -79,7 +77,6 @@
         "trong-trot"
       ],
       "spec": "≥ 1×10¹¹ CFU/g",
-      "coa": "",
       "short": "Chủng cạnh tranh mạnh, giúp vi sinh có lợi chiếm ưu thế trong ao nuôi.",
       "uses": [
         "Thủy sản: cạnh tranh, lấn át vi khuẩn có hại trong ao",
@@ -101,7 +98,6 @@
       ],
       "top": 3,
       "spec": "≥ 2×10¹⁰ CFU/g",
-      "coa": "Phiếu kiểm nghiệm lô 05/2026: 21 tỷ CFU/g (hạn 05/2028)",
       "short": "Nấm men sống cho đường ruột vật nuôi và lên men dạ cỏ ở trâu bò.",
       "uses": [
         "Chăn nuôi: đường ruột vật nuôi, lên men dạ cỏ",
@@ -154,7 +150,6 @@
         "thuy-san"
       ],
       "spec": "β-glucan ≥ 20%, MOS ≥ 20%",
-      "coa": "Phiếu kiểm nghiệm lô 05/2026: β-glucan 23,9%, MOS 22,6%",
       "short": "Vách tế bào nấm men giàu β-glucan và MOS, dùng trộn thức ăn để hấp phụ độc tố nấm mốc.",
       "uses": [
         "Chăn nuôi, thủy sản: trộn thức ăn, hấp phụ độc tố nấm mốc"
@@ -224,7 +219,6 @@
         "thuy-san"
       ],
       "spec": "β-glucan ≥ 20%",
-      "coa": "",
       "short": "β-glucan 20% trộn thức ăn, hỗ trợ sức đề kháng cho vật nuôi.",
       "uses": [
         "Chăn nuôi, thủy sản: trộn thức ăn theo đợt"

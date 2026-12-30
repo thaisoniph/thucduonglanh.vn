@@ -1,6 +1,7 @@
-# Website vietanbio.vn (19/12/2026): Worker chỉ có tệp tĩnh, thư mục vietan-web/dist (python3 vietan-web/build.py).
-# Đăng tự động bằng .github/workflows/deploy-vietan-web.yml khi main đổi. crm. / api. của Việt An là Worker khác, không đụng tới.
+# Website vietanbio.vn (19/12/2026; dựng tại chỗ + trang quản trị /admin từ 30/12/2026). Đăng tự động bằng .github/workflows/deploy-vietan-web.yml khi main đổi.
+# crm. / api. của Việt An là Worker khác, không đụng tới. D1 "vietan-web" chỉ có nội dung web (bài viết, chữ, giá lẻ, ảnh), không có dữ liệu khách.
 name = "vietan-web"
+main = "src/worker.js"
 compatibility_date = "2025-09-01"
 workers_dev = false
 routes = [
@@ -10,5 +11,17 @@ routes = [
 
 [assets]
 directory = "./dist"
-not_found_handling = "404-page"
 html_handling = "auto-trailing-slash"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "vietan-web"
+database_id = "__D1_ID__" # deploy-vietan-web.yml tự điền theo tên, chưa có thì tạo
+
+# Đăng nhập /admin và đổi giá: gọi thẳng máy chủ CRM Việt An
+[[services]]
+binding = "API"
+service = "vietan-api"
+
+[observability]
+enabled = true
