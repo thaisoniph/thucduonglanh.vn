@@ -65,7 +65,7 @@ const sua = async (who, k, f, o) => { const d = await api(who, 'doc', { k }); re
   assert.ok((await sua('b', K, { show_price: false })).ok); assert.match((await get(P)).t, /Liên hệ báo giá/); assert.ok((await sua('b', K, { show_price: true, hidden: true })).ok); assert.equal((await get(P)).s, 404); assert.ok((await sua('b', K, { hidden: false })).ok);
 }
 { // 7. câu không nên đăng
-  let j = await sua('c', 'seg:doanh-nghiep', { lead: 'Mua từ 25 kg giảm 10%, lấy ngay' }); assert.ok(!j.ok && j.soi && !j.epDuoc); assert.ok(!(await sua('c', 'seg:doanh-nghiep', { lead: 'Mua từ 25 kg giảm 10%, lấy ngay' }, { ep: true })).ok, 'marketing không ép được'); assert.ok((await api('a', 'xem', { k: 'seg:doanh-nghiep', v: { lead: 'x', title: 'y', needs: [] } })).html.includes('<h1>y</h1>'));
+  let j = await sua('c', 'seg:doanh-nghiep', { lead: 'Mua từ 40 kg giảm 7%, lấy ngay' }); assert.ok(!j.ok && j.soi && !j.epDuoc); assert.ok(!(await sua('c', 'seg:doanh-nghiep', { lead: 'Mua từ 40 kg giảm 7%, lấy ngay' }, { ep: true })).ok, 'marketing không ép được'); assert.ok((await api('a', 'xem', { k: 'seg:doanh-nghiep', v: { lead: 'x', title: 'y', needs: [] } })).html.includes('<h1>y</h1>'));
   j = await sua('c', 'faq', { list: [['Men có chữa bệnh gan tụy không?', 'Có, đặc trị bệnh.']] }); assert.ok(!j.ok && j.epDuoc); assert.ok((await sua('c', 'faq', { list: [['Men có phải thuốc không?', 'Không. Men không chữa bệnh.']] })).ok, 'câu phủ định thì được');
 }
 { // 8. bài viết: nháp, đăng, sửa, gỡ, xoá
@@ -74,7 +74,7 @@ const sua = async (who, k, f, o) => { const d = await api(who, 'doc', { k }); re
   assert.equal((await get(U)).s, 404, 'nháp không ai xem được'); assert.ok(!(await get('/')).t.includes(U));
   j = await api('c', 'post_luu', { st: 'dang', p }); assert.ok(j.ok, j.error); p = j.p; let t = (await get(U)).t; assert.ok(!t.includes('adv-mini'), 'không tự ghi tên thầy Thanh'); assert.match(t, /<h2>Cách làm<\/h2>/); assert.match(t, /"@type":"Article"/); assert.match(t, new RegExp('<!--r:' + j.rev)); for (const q of ['/', '/kien-thuc/', '/chan-nuoi/', '/san-pham/bacillus-licheniformis/', '/sitemap.xml']) assert.ok((await get(q)).t.includes(U), q);
   j = await api('b', 'post_luu', { st: 'dang', p: Object.assign({}, p, { title: 'Tên khác hẳn' }) }); assert.ok(j.ok); assert.equal(j.p.slug, p.slug, 'đã đăng thì giữ đường dẫn'); assert.ok((await api('c', 'post_luu', { st: 'dang', p })).cu, 'bản cũ không đè'); p = j.p;
-  assert.equal((await api('c', 'lich', { k: 'b:' + p.id })).list.length, 2); j = await api('c', 'post_luu', { st: 'dang', p: Object.assign({}, p, { body: [{ t: 'p', s: [{ x: 'Đại lý được chiết khấu 20% nhé' }] }] }) }); assert.ok(!j.ok && !j.epDuoc);
+  assert.equal((await api('c', 'lich', { k: 'b:' + p.id })).list.length, 2); j = await api('c', 'post_luu', { st: 'dang', p: Object.assign({}, p, { body: [{ t: 'p', s: [{ x: 'Đại lý được chiết khấu 7% nhé' }] }] }) }); assert.ok(!j.ok && !j.epDuoc);
   assert.ok(!(await api('c', 'post_luu', { st: 'dang', p: { title: 'Rỗng', body: [] } })).ok); j = await api('c', 'post_luu', { st: 'nhap', p: { title: 'Ủ phân gà bớt mùi: đơn giản', body: [] } }); assert.equal(j.p.slug, 'u-phan-ga-bot-mui-don-gian-2');
   assert.ok((await api('c', 'post_st', { id: p.id, op: 'go' })).ok); assert.equal((await get(U)).s, 404); assert.ok((await api('c', 'post_st', { id: p.id, op: 'xoa' })).ok); j = await api('c', 'post_st', { id: p.id, op: 'lai' }); assert.equal(j.p.st, 'nhap');
 }
