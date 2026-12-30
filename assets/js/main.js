@@ -2327,7 +2327,7 @@
     captureSource(); initConsent(); trackPageEvents();
     renderCounts(); renderMini(); markWish();
     initHeader(); initClicks(); initRail(); initLightbox(); initProduct(); initCerts(); initProof(); initTabs(); initReadmore(); initSort();
-    initDD(); initVoucherLink(); initCartPage(); initCartUpsell(); initCheckout(); initThanks(); renderWishPage(); initSearchPage(); initContact(); initGiftForm(); initCourse(); initMember(); initGiftStatus(); initGiftPop(); initFloat(); initFlipbook(); initJourney(); initJourneyMap(); initPledge(); initRef(); initCtv(); initCtvJoin(); initSurvey(); initDlJoin(); initDlCalc(); initDlOrder(); initWall(); initWallStrip(); initQuiz(); initGiftDock(); initZaloGate(); initOcx(); initQtet(); initQtdn(); initMusic(); initBrandVideo(); initChat(); initLc(); initPostHelp();
+    initTetNoiBat(); initDD(); initVoucherLink(); initCartPage(); initCartUpsell(); initCheckout(); initThanks(); renderWishPage(); initSearchPage(); initContact(); initGiftForm(); initCourse(); initMember(); initGiftStatus(); initGiftPop(); initFloat(); initFlipbook(); initJourney(); initJourneyMap(); initPledge(); initRef(); initCtv(); initCtvJoin(); initSurvey(); initDlJoin(); initDlCalc(); initDlOrder(); initWall(); initWallStrip(); initQuiz(); initGiftDock(); initZaloGate(); initOcx(); initQtet(); initQtdn(); initMusic(); initBrandVideo(); initChat(); initLc(); initPostHelp();
     window.addEventListener('storage', function (e) { if (e.key === 'tdl_cart') { cart = load('tdl_cart', []); cleanCart(); renderCounts(); renderMini(); } });
   }
   // ===== Hành trình 10 triệu người Việt sống khỏe hơn: bộ đếm [data-jr] + trang "Tôi chọn sống lành" /toi-chon-song-lanh/ (api journey.js) =====
@@ -2868,6 +2868,11 @@
     });
   }
   /* ---------- 🎁 Quà Tết doanh nghiệp /qua-tet-song-lanh/ (build.py page_qtdn, data/qua-tet-dn.json, 30/12/2026): chọn số set → giá theo bậc → gửi đơn = khách hỏi "Form website" + Telegram ---------- */
+  /* 🧧 Lối vào quà Tết toàn web: phần tử có data-tet-den="YYYY-MM-DD" tự ẩn sau ngày đó (giờ Việt Nam), không cần dựng lại web */
+  function initTetNoiBat() {
+    var d = new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10);
+    $$('[data-tet-den]').forEach(function (el) { if (d > el.getAttribute('data-tet-den')) el.classList.add('tet-het'); });
+  }
   function initQtdn() {
     var root = $('#qtdn'); if (!root) return;
     var C = JSON.parse($('#qtdData').textContent), Q = load('tdl_qtdn', {}) || {}, form = $('#qtdForm'), box = $('#qtdBox'), bar = $('#qtdBar'), vnd = function (n) { return money(n).replace(' ₫', 'đ'); };
