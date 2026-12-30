@@ -320,16 +320,16 @@
       {
         "name": "Beta-glucan 20%",
         "slug": "beta-glucan-20",
-        "price": 140000,
+        "price": 100000,
         "unit": "kg",
         "variants": [
           {
             "name": "1 kg (chia lẻ)",
-            "price": 140000
+            "price": 100000
           },
           {
             "name": "Bao (25 kg)",
-            "price": 3500000
+            "price": 2500000
           }
         ]
       }
