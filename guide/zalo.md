@@ -4,7 +4,7 @@ nav: Trợ lý Zalo
 group: marketing
 short: Trợ lý An Lành trong nhóm Zalo
 order: 8
-updated: 2026-11-19
+updated: 2026-12-30
 description: Trợ lý An Lành trong nhóm Sống khỏe cùng Thực Dưỡng Lành tự chào, trả lời, đăng bài. Bạn duyệt bài, duyệt chủ đề và xử lý ca khó. Mỗi việc có hình.
 roles: [zb, mkt, ql]
 ---
@@ -227,13 +227,15 @@ Dùng khi có thông báo, livestream, khuyến mãi.
 ![Cửa sổ Gửi tin vào nhóm](/huong-dan/img/zalo-gui-tin.webp)
 
 1. Bấm **📣 Gửi tin vào nhóm** (nút xanh trên cùng).
-2. Gõ nội dung.
-3. Chọn **Loại tin** (Thông báo / Tương tác / Tạo niềm tin / Bán hàng) để CRM đo hiệu quả đúng loại.
+2. Chọn **nhóm**: 👥 nhóm khách, hoặc 🏢 nhóm nội bộ của công ty (nhóm đã chọn ở ⚙️ Cài đặt trợ lý → 📣 Nhóm sale). Rồi gõ nội dung.
+3. Gửi nhóm khách thì chọn **Loại tin** (Thông báo / Tương tác / Tạo niềm tin / Bán hàng) để CRM đo hiệu quả đúng loại.
 4. Muốn kèm ảnh thì bấm **📷 Tải ảnh từ máy** (ảnh trong điện thoại) hoặc **🖼 Chọn trong kho** (ảnh trên web). Chọn được 1 hay nhiều ảnh (tối đa 10), bấm **✕** để bỏ ảnh. Không chọn thì chỉ gửi chữ.
 5. Muốn gửi lúc khác thì chọn giờ. Để trống thì gửi ngay.
 6. Bấm **Gửi**.
 
 Tin này cũng được đo như bài AI soạn (xem ở **📚 Bài đã đăng & hiệu quả**, lọc **📣 Nhân sự gửi**). Tin chúc mừng khách nhận quà thì lọc **🎉 Chúc mừng**.
+
+**🏢 Nhắc việc trong nhóm nội bộ:** chọn nhóm nội bộ, viết tin và hẹn giờ. Muốn nhắc nhiều ngày thì hẹn mỗi ngày 1 tin. Trợ lý gửi đúng chữ bạn viết, không đo như bài khách. Từ 21:45 đến 6:00 trợ lý không nhắn. Trợ lý mất kết nối quá 2 tiếng sau giờ hẹn thì tin đó bỏ, không nhắc muộn.
 
 **Gửi nhầm, muốn huỷ hoặc thu hồi:** tin bạn gửi trong 2 ngày gần đây nằm ở mục **📣 Tin anh/chị gửi vào nhóm** (dưới các bài chờ đăng). Bấm vào tin để mở:
 
