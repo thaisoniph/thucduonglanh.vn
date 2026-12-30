@@ -1040,9 +1040,26 @@
   }
   /* phương thức thanh toán: chỉ lưu khi khách TỰ bấm chọn (tdl_pay); chưa từng chọn → COD */
   function payPref() { var v = load('tdl_pay', null); return (v === 'bank' && CFG.bank) ? 'bank' : 'cod'; }
+  /* 🧧 Giỏ có set quà Tết (slug set-qua-tet-*): ô "Quà Tết" ngay trong bước đặt hàng: lời trên thiệp (lấy sẵn từ /qua-tet/), số của người tặng để gọi xác nhận. Ghi vào đầu ô ghi chú của đơn (30/12/2026) */
+  function giftBox(root, ctx) {
+    var its = ctx.items ? ctx.items() : []; if (LANG !== 'vi' || !its.some(function (i) { return /^set-qua-tet-/.test(i.slug || ''); })) return null;
+    var pay = root.querySelector('.pay-opts'), at = pay ? pay.closest('.of-f') : null; if (!at) return null;
+    var w = load('tdl_qtet_thiep', {}) || {}, b = document.createElement('div'); b.className = 'of-f of-tet';
+    b.innerHTML = '<span class="of-lbl">🧧 Quà Tết</span><p>Gửi thẳng tới nhà người thân: điền tên, số điện thoại, địa chỉ của người nhận ở trên, và chọn <b>chuyển khoản</b> để người nhận không phải trả tiền.</p>' +
+      '<label>Lời viết trên thiệp<textarea name="tet_wish" rows="3" maxlength="240" placeholder="Ví dụ: Bố mẹ ơi, mỗi sáng bố mẹ pha một ly nhé."></textarea></label><label>Ký tên<input name="tet_ky" maxlength="60" placeholder="Ví dụ: Con gái của bố mẹ, Hà"></label>' +
+      '<label>Số điện thoại của anh chị<input name="tet_phone" type="tel" inputmode="tel" maxlength="16" placeholder="Bên em gọi xác nhận với anh chị trước"></label><label class="of-tet-ck"><input name="tet_hoi" type="checkbox"> Sau 7 ngày, gọi hỏi người nhận dùng có hợp không</label>';
+    at.parentNode.insertBefore(b, at);
+    var el = function (n) { return b.querySelector('[name=' + n + ']'); }; el('tet_wish').value = w.t || ''; el('tet_ky').value = w.k || '';
+    b.addEventListener('input', function () { save('tdl_qtet_thiep', { w: w.w, t: el('tet_wish').value, k: el('tet_ky').value }); });
+    return function () { // → đoạn ghi chú cho kho và người gọi xác nhận
+      var c = function (n) { return el(n).value.split(/\s+/).join(' ').trim(); }, t = c('tet_wish'), k = c('tet_ky'), raw = c('tet_phone'), ph = normPhone(raw) || raw;
+      return [t ? '💌 THIỆP: “' + t + '”' + (k ? ' (ký: ' + k + ')' : '') : (k ? '💌 THIỆP ký tên: ' + k : ''), ph ? '🧧 Người tặng: ' + ph + ', gọi xác nhận số này trước, đừng gọi người nhận' : '', el('tet_hoi').checked ? '📞 Sau 7 ngày hỏi thăm người nhận' : ''].filter(Boolean).join(' · ');
+    };
+  }
   function mountOrderForm(root, ctx) {
     root.querySelector('[data-order-fields]').innerHTML = orderFieldsHTML();
     ctx = ctx || {};
+    var gift = giftBox(root, ctx);
     var payEv = function () { var its = ctx.items ? ctx.items() : []; return { currency: 'VND', value: orderTotal(its), checkout_type: ctx.type || '', items: its.map(function (i) { return gaItem(i.slug, i.vi, i.qty); }).filter(Boolean) }; };
     var pv = payEv(); pv.payment_type = payPref(); pv.default_source = load('tdl_pay', null) ? 'saved_choice' : 'default_cod'; track('payment_method_view', pv);
     $$('[name=payment]', root).forEach(function (r) {
@@ -1117,6 +1134,7 @@
         var type = (f.querySelector('[name=addr_type]:checked') || {}).value || 'home';
         var note = el('note').value.replace(/Địa chỉ cũ:\s*(?=\.|$)/g, '').replace(/(\.\s*){2,}/g, '. ').replace(/^[\s.]+|[\s.]+$/g, '').trim(); if (state.picked || (!state.manual && state.auto && !state.auto.sure)) note = '⚠ Kiểm tra địa chỉ (phường/xã khách tự chọn hoặc web đoán). ' + note;
         if (LANG !== 'vi') note = '🌐 Khách đặt từ web ' + (LANG === 'en' ? 'tiếng Anh' : LANG.toUpperCase()) + ' – tư vấn bằng ngôn ngữ này. ' + note; // ghi chú cho nhân sự: luôn tiếng Việt
+        var gn = gift ? gift() : ''; if (gn) note = gn + (note.trim() ? ' · ' + note.trim() : '');
         var c = { name: name, phone: phone, email: '', province: state.province, district: state.ward, address: '[' + (type === 'office' ? 'Văn phòng' : 'Nhà riêng') + '] ' + addr, note: note.trim(), addr_type: type };
         if (el('remember').checked) save('tdl_customer', { name: name, phone: phone, address: addr, province: state.province, ward: state.ward, addr_type: type, manual: true });
         else { try { localStorage.removeItem('tdl_customer'); } catch (e) { } }
@@ -2852,15 +2870,33 @@
       track('view_item_list', { item_list_id: 'qua_tet_tep_' + tk });
     }
     if (bar && set && 'IntersectionObserver' in window) new IntersectionObserver(function (es) { bar.classList.toggle('off', es[0].isIntersecting); }).observe(set);
+    // thiệp viết tay: xem trước, nhớ lại để tự điền vào đơn (giftBox)
+    (function () {
+      var root = $('#qtetThiep'), L = JSON.parse(($('#qtetLoi') || {}).textContent || 'null'); if (!root || !L) return;
+      var W = load('tdl_qtet_thiep', {}) || {}, who = W.w === 'nt' ? 'nt' : 'bm', wish = $('#qtetWish'), ky = $('#qtetKy'), mau = $('[data-tg-mau]', root);
+      function paint() {
+        var t = wish.value.trim(); $('[data-tg-text]', root).textContent = t || L[who][0]; $('[data-tg-ky]', root).textContent = ky.value.trim() || (who === 'bm' ? 'Con của bố mẹ' : 'Người gửi');
+        $$('button', mau).forEach(function (b) { b.setAttribute('aria-pressed', b.textContent === t ? 'true' : 'false'); });
+      }
+      function keep() { save('tdl_qtet_thiep', { w: who, t: wish.value, k: ky.value }); paint(); }
+      function loi() {
+        $$('[data-tg-for]', root).forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-tg-for') === who ? 'true' : 'false'); });
+        mau.innerHTML = L[who].map(function (t) { return '<button type="button" aria-pressed="false">' + esc(t) + '</button>'; }).join('');
+        $$('button', mau).forEach(function (b) { b.addEventListener('click', function () { wish.value = b.textContent; keep(); track('select_content', { content_type: 'thiep_qua_tet_gd' }); }); });
+      }
+      wish.value = W.t || ''; ky.value = W.k || '';
+      $$('[data-tg-for]', root).forEach(function (b) { b.addEventListener('click', function () { who = b.getAttribute('data-tg-for'); loi(); paint(); }); });
+      wish.addEventListener('input', keep); ky.addEventListener('input', keep); loi(); paint();
+    })();
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var msg = $('.form-msg', form); msg.className = 'form-msg';
       if (form.elements.website.value) return;
-      if (!validate(form)) { msg.className = 'form-msg err'; msg.textContent = 'Bạn điền giúp họ tên và số điện thoại đúng (10 số) nhé.'; return; }
+      if (!validate(form)) { msg.className = 'form-msg err'; msg.textContent = 'Anh chị điền giúp họ tên và số điện thoại đúng (10 số) nhé.'; return; }
       var f = form.elements, l = { name: f.name.value.trim(), phone: normPhone(f.phone.value) }, pk = (form.querySelector('input[name=pack]:checked') || {}).value || '', src = sourceLabel();
       var org = f.org.value.trim().slice(0, 150), qty = f.qty.value.trim().slice(0, 30), when = f.when.value.trim().slice(0, 60);
       send({ type: 'contact', name: l.name, phone: l.phone, email: '', source: src.last, created: new Date().toISOString(), page: location.href,
-        message: '🧧 QUÀ TẾT MUA CHUNG (hội / CLB / công ty)' + (tep ? '\n🏷 Tệp: ' + tep.n : '') + (org ? '\n🏢 ' + org : '') + (qty ? '\n📦 Số set: ' + qty : '') + '\n🎁 ' + pk + (when ? '\n📅 Cần nhận trước: ' + when : '') + '\n🔗 Nguồn: ' + src.last + '\n👉 Gửi báo giá theo bậc (10–29 set −5%, 30–49 −8%, từ 50 −10%) trong ngày' }).catch(function () { });
+        message: '🧧 QUÀ TẾT MUA CHUNG (hội / CLB / đạo tràng)' + (tep ? '\n🏷 Tệp: ' + tep.n : '') + (org ? '\n🏢 ' + org : '') + (qty ? '\n📦 Số set: ' + qty : '') + '\n🎁 ' + pk + (when ? '\n📅 Cần nhận trước: ' + when : '') + '\n🔗 Nguồn: ' + src.last + '\n👉 Gửi báo giá theo bậc (10–29 set −5%, 30–49 −8%, từ 50 −10%) trong ngày' }).catch(function () { });
       track('generate_lead', { form: 'qua_tet_b2b', tep: tk || '' });
       var g = giftLead() || {}; save('tdl_lead', { name: l.name, phone: l.phone, concern: g.concern || [], gifts: g.gifts || [], t: Date.now() });
       $('[data-qtet-name]', done).textContent = l.name; $('[data-qtet-phone]', done).textContent = l.phone; form.hidden = true; done.hidden = false;

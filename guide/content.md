@@ -236,8 +236,9 @@ Trong khoá học dùng chữ tiếng Anh, trên CRM gọi bằng tiếng Việt
 ## Chiến dịch Quà Tết 2027
 
 - **Trang:** [thucduonglanh.vn/qua-tet/](https://thucduonglanh.vn/qua-tet/), 3 set: Sum Vầy 379.000đ · An Lành 849.000đ · Trọn Năm 1.390.000đ.
-- **Mua chung cho hội, công ty:** giảm thêm 5% từ 10 set, 8% từ 30 set, 10% từ 50 set; người gom đơn được tặng 1 Set Sum Vầy mỗi 20 set. Khách điền form → về **Khách hỏi**, nội dung bắt đầu "🧧 QUÀ TẾT MUA CHUNG". Sale gọi báo giá trong ngày.
-- **Gửi bố mẹ:** địa chỉ nhận là nhà bố mẹ, lời chúc ghi ở **Ghi chú** đơn (kho viết thiệp). Ghi chú có chữ "hỏi thăm" thì 7 ngày sau gọi hỏi thăm người nhận 1 lần, không mời mua.
+- **Trang này chỉ dành cho con cái biếu bố mẹ, người thân.** Khách công ty tặng nhân viên, đối tác thì gửi trang [Quà Tết Sống Lành](https://thucduonglanh.vn/qua-tet-song-lanh/).
+- **Mua chung cho hội, CLB, đạo tràng:** giảm thêm 5% từ 10 set, 8% từ 30 set, 10% từ 50 set; người gom đơn được tặng 1 Set Sum Vầy mỗi 20 set. Khách điền form → về **Khách hỏi**, nội dung bắt đầu "🧧 QUÀ TẾT MUA CHUNG". Sale gọi báo giá trong ngày.
+- **Gửi bố mẹ:** địa chỉ nhận là nhà bố mẹ. Đầu ô **Ghi chú** của đơn có **💌 THIỆP** (lời khách nhắn, kho viết tay lên thiệp) và **🧧 Người tặng** (số để gọi xác nhận, đừng gọi người nhận để giữ bất ngờ). Ghi chú có chữ "hỏi thăm" thì 7 ngày sau gọi hỏi thăm người nhận 1 lần, không mời mua.
 - **Ý lớn Tết** *"Tết này biếu bố mẹ một thói quen, không biếu thêm một món để dành"* đang chạy cho nhóm **Con cái mua quà sức khỏe cho bố mẹ**, tự tắt sau tất niên (5/2/2027).
 - **Bài Facebook cho sale:** chọn lối ra **Quà Tết 2027**.
 - Chi tiết chiến dịch: Drive → Phòng Marketing AI → `08_Kết quả công việc/2026-11/V-2026-11-022…` và `V-2026-11-023…`.

@@ -2254,6 +2254,7 @@ body.buy-vis .bvb{opacity:0;visibility:hidden;pointer-events:none}
 .ocx-packs span{flex:1;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
 .ocx-packs em{font-style:normal;font-weight:700;color:var(--ox-tea);margin-left:auto}
 .ocx-legal{font-size:.8rem;color:var(--muted)}
+.ocx-done[hidden]{display:none!important}
 .ocx-done{display:flex;flex-direction:column;gap:12px}
 .ocx-done h3{color:var(--ox-leaf);font-size:1.3rem}
 .ocx-code{font-weight:700;font-size:1.5rem;color:var(--ox-leaf);letter-spacing:.04em}
@@ -2477,23 +2478,6 @@ body.ch-on .float-widget,body.ch-on .gd-btn,body.ch-on .bvb,body.ch-on .to-top{o
 .dd-box .sp-track{margin-top:8px}
 .dd-thanks{border:1px solid #f0c27b;background:#fff8ec;color:#6b3d00;border-radius:12px;padding:12px 16px;margin:14px auto;max-width:560px;text-align:left}
 .dd-thanks p{margin:4px 0 0}
-
-/* ===== Quà Tết 2027 /qua-tet/ (build.py page_qtet, 11/11/2026): dùng chung khung .ocx-… của /bo-o-cu/ ===== */
-.qtet{--ox-tea:#A8322A;--ox-tea-soft:#FBE9E4}
-.qtet-hg{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center}
-.qtet-hero-img{width:100%;height:auto;border-radius:var(--radius);box-shadow:0 12px 32px rgba(120,40,20,.12)}
-.qtet-ticks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
-.qtet-ticks li::before{content:"✓ ";color:var(--ox-leaf);font-weight:700}
-.qtet-why{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.qtet-why>div{background:#fff;border-radius:var(--radius);padding:20px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--ox-line)}
-.qtet-why b{color:var(--ox-leaf);font-size:1.05rem}
-.qtet-steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:12px;max-width:760px}
-.qtet-early{margin:4px 0 12px;padding:10px 14px;background:#fff3e0;border:1px solid #f3c78a;border-radius:10px;font-size:.95rem}
-.qtet-dead{margin-top:20px!important;padding:14px 16px;background:var(--ox-tea-soft);border-radius:10px;max-width:760px}
-.qtet-tiers{margin:4px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
-.qtet .qtet-form{border:1px solid var(--ox-line)}
-.qtet-grid{margin-top:8px}
-@media (max-width:860px){.qtet-hg{grid-template-columns:1fr;gap:24px}.qtet-why{grid-template-columns:1fr}}
 
 /* 🌐 Lời chúc mỗi ngày cho khách ở trang chủ (19/11/2026, main.js initLc) */
 .lc-bar{background:linear-gradient(90deg,#fff8e6,#fffdf6);border-bottom:1px solid #f3e0ad;color:#5a4a1f;transition:opacity .25s}
@@ -2931,6 +2915,47 @@ body.ch-on .float-widget,body.ch-on .gd-btn,body.ch-on .bvb,body.ch-on .to-top{o
 @media (max-width:760px){.qtd-grid{grid-template-columns:1fr}.qtd-bar.has{justify-content:space-between;gap:12px}.qtd-b{padding:18px 16px 20px}}
 @media (prefers-reduced-motion:reduce){.qtd-bar.has{transition:none}}
 
+/* ===== Quà Tết biếu bố mẹ, người thân /qua-tet/ (build.py page_qtet, viết lại 30/12/2026): dùng khung .qtd-… của trang công ty, nền sáng ấm thay nền đỏ ===== */
+.qtet .qtd-hero{background:linear-gradient(180deg,#FBE4AC 0,#F6D39C 62%,#F0C48C 100%);color:var(--text)}
+.qtet .qtd-hero h1{color:var(--qt-red)}
+.qtet .qtd-eye{background:none;padding:0;color:#8A4B12;letter-spacing:0;text-transform:none;font-size:1.05rem}
+.qtet .qtd-hero .ocx-lead{color:#4A3420}
+.qtet .qtd-hero .ocx-btn{background:var(--qt-red);border-color:var(--qt-red);color:#fff}
+.qtet .qtd-hero .ocx-btn.ghost{background:transparent;border-color:rgba(142,31,25,.5);color:var(--qt-red)}
+.qtet .qtd-ticks{color:#4A3420}
+.qtet .qtd-ticks li::before{color:var(--ox-leaf)}
+.qtet .qtd-hero-img{align-self:center}
+.qtet .qtet-g3{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:stretch}
+.qtet .qtd-card{display:flex;flex-direction:column}
+.qtet .qtd-card img{width:100%;height:auto;aspect-ratio:6/5;object-fit:cover;display:block}
+.qtet .qtd-b{flex:1}
+.qtet .qtet-main{box-shadow:0 0 0 2px var(--ox-tea)}
+.qtet .qtd-wish{min-height:3.3em}
+.qtet .qtd-price{margin-top:auto!important}
+.qtet .qtet-ship{font-size:.95rem;color:var(--muted)}
+.qtet .qtet-xem{text-align:center;font-weight:600;color:var(--ox-leaf);min-height:32px}
+.qtet .qtet-cty{margin-top:16px;padding:14px 18px;background:#fff;border-radius:var(--radius);box-shadow:0 0 0 1px #EBDCC4}
+.qtet .qtet-cty a,.qtet .ocx-faq a,.qtet .qtd-proof .ocx-lead a{color:var(--ox-leaf);font-weight:600}
+.qtet .qtet-early{padding:10px 14px;background:#fff3e0;border-radius:10px;font-size:.95rem}
+.qtet .qtet-gui h2{font-size:clamp(1.45rem,2.6vw,1.9rem)}
+.qtet .qtet-ngay{list-style:none;padding:0}
+.qtet .qtet-ngay li{display:grid;grid-template-columns:7.2em 1fr;gap:12px;align-items:baseline}
+.qtet .qtet-ngay b{color:var(--qt-gold);font-size:1.2rem;font-variant-numeric:tabular-nums}
+.qtet .qtet-hoi{background:var(--qt-paper);scroll-margin-top:60px}
+.qtet .qtet-hoi .ocx-wrap{display:grid;grid-template-columns:1fr 1.1fr;gap:clamp(20px,4vw,56px);align-items:start}
+.qtet .qtet-tiers{margin:4px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.qtet .qtet-form{border:1px solid #EBDCC4}
+.page-qtet .ocx-bar{--ox-tea:#A8322A;--ox-leaf:var(--primary-2);--ox-line:#D6E0D9}
+@media (max-width:980px){.qtet .qtet-g3{grid-template-columns:1fr;max-width:560px;margin-inline:auto;gap:24px}.qtet .qtd-wish{min-height:0}}
+@media (max-width:860px){.qtet .qtet-hoi .ocx-wrap{grid-template-columns:1fr}}
+/* ô Quà Tết trong bước đặt hàng (main.js giftBox) */
+.of-tet{background:#FCF4E7;border-radius:12px;padding:14px 16px;box-shadow:0 0 0 1px #EBDCC4}
+.of-tet p{margin:4px 0 12px;font-size:15px;line-height:1.55;font-weight:400;color:var(--text)}
+.of-tet label{display:block;font-size:15px;font-weight:600;margin-top:10px}
+.of-tet input,.of-tet textarea{margin-top:6px}
+.of-tet .of-tet-ck{display:flex;gap:10px;align-items:center;font-weight:500;min-height:44px}
+.of-tet .of-tet-ck input{width:22px;height:22px;min-height:0;margin:0;flex:none;padding:0;accent-color:var(--primary-2)}
+
 /* 🧧 quà Tết nổi bật toàn web (30/12/2026): dải trên cùng .tet-strip, mục menu .nav-tet, khối đầu trang chủ .tet-home. Bật / tắt: data/qua-tet-dn.json → noi_bat */
 .tet-het{display:none!important}
 .tet-strip{background:#8f1d1a;color:#fff;font-size:14.5px}
@@ -2952,7 +2977,6 @@ body.ch-on .float-widget,body.ch-on .gd-btn,body.ch-on .bvb,body.ch-on .to-top{o
 .tet-card{display:grid;grid-template-columns:44% 1fr;align-items:center;background:#fffaf0;color:var(--text);border-radius:18px;overflow:hidden;transition:transform .2s,box-shadow .2s}
 .tet-card:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(0,0,0,.28);color:var(--text)}
 .tet-card img{width:100%;height:100%;min-height:210px;object-fit:cover}
-.tet-card[href="/qua-tet/"] img{object-fit:contain;background:#fdf1e3}
 .tet-home .nw,.tet-tx em{white-space:nowrap}
 .tet-tx{display:flex;flex-direction:column;gap:4px;padding:18px 20px}
 .tet-tx small{color:#a3211d;font-weight:600;font-size:14.5px}
