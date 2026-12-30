@@ -2896,7 +2896,7 @@
       var f = form.elements, l = { name: f.name.value.trim(), phone: normPhone(f.phone.value) }, pk = (form.querySelector('input[name=pack]:checked') || {}).value || '', src = sourceLabel();
       var org = f.org.value.trim().slice(0, 150), qty = f.qty.value.trim().slice(0, 30), when = f.when.value.trim().slice(0, 60);
       send({ type: 'contact', name: l.name, phone: l.phone, email: '', source: src.last, created: new Date().toISOString(), page: location.href,
-        message: '🧧 QUÀ TẾT MUA CHUNG (hội / CLB / đạo tràng)' + (tep ? '\n🏷 Tệp: ' + tep.n : '') + (org ? '\n🏢 ' + org : '') + (qty ? '\n📦 Số set: ' + qty : '') + '\n🎁 ' + pk + (when ? '\n📅 Cần nhận trước: ' + when : '') + '\n🔗 Nguồn: ' + src.last + '\n👉 Gửi báo giá theo bậc (10–29 set −5%, 30–49 −8%, từ 50 −10%) trong ngày' }).catch(function () { });
+        message: '🧧 QUÀ TẾT MUA CHUNG (hội / CLB / đạo tràng)' + (tep ? '\n🏷 Tệp: ' + tep.n : '') + (org ? '\n🏢 ' + org : '') + (qty ? '\n📦 Số set: ' + qty : '') + '\n🎁 ' + pk + (when ? '\n📅 Cần nhận trước: ' + when : '') + '\n🔗 Nguồn: ' + src.last + '\n👉 Gửi báo giá theo bảng giá quà công ty (từ 10 set) trong ngày' }).catch(function () { });
       track('generate_lead', { form: 'qua_tet_b2b', tep: tk || '' });
       var g = giftLead() || {}; save('tdl_lead', { name: l.name, phone: l.phone, concern: g.concern || [], gifts: g.gifts || [], t: Date.now() });
       $('[data-qtet-name]', done).textContent = l.name; $('[data-qtet-phone]', done).textContent = l.phone; form.hidden = true; done.hidden = false;

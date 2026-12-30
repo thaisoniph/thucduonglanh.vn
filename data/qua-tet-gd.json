@@ -1,17 +1,36 @@
 {
   "_ghi_chu": "Trang Quà Tết biếu bố mẹ, người thân /qua-tet/ (30/12/2026). Món, giá từng set: content/combos/set-qua-tet-*.json. File này giữ lời riêng của trang. Đổi món xong chạy python3 scripts/anh-qua-tet-gd.py để dựng lại ảnh hộp. Repo công khai: KHÔNG ghi giá vốn, lãi, ghi chú nội bộ ở đây.",
   "sets": [
-    {"slug": "set-qua-tet-sum-vay", "img": "qtgd-sum-vay", "for": "Biếu họ hàng, thầy cô, hàng xóm", "wish": "Quà nhỏ cho mâm cơm và chén trà, nhà nào cũng dùng tới."},
-    {"slug": "set-qua-tet-bo-me-khoe", "img": "qtgd-an-lanh", "for": "Biếu bố mẹ", "wish": "Mỗi sáng một ly ấm, chiều một chén trà, bữa cơm thêm đậm đà."},
-    {"slug": "set-qua-tet-tron-nam", "img": "qtgd-tron-nam", "for": "Biếu ông bà, bố mẹ vợ, bố mẹ chồng", "wish": "Đủ cả năm sản phẩm của Thực Dưỡng Lành trong một hộp."}
+    {
+      "slug": "set-qua-tet-sum-vay",
+      "img": "qtgd-sum-vay",
+      "for": "Biếu họ hàng, thầy cô, hàng xóm",
+      "wish": "Ba món cho ba lúc trong ngày: bữa sáng, bữa cơm, chén trà."
+    },
+    {
+      "slug": "set-qua-tet-bo-me-khoe",
+      "img": "qtgd-an-lanh",
+      "for": "Biếu bố mẹ",
+      "wish": "Bố một ly, mẹ một ly: hai hộp Bữa Ăn đủ cho hai mươi buổi sáng."
+    },
+    {
+      "slug": "set-qua-tet-tron-nam",
+      "img": "qtgd-tron-nam",
+      "for": "Biếu ông bà, bố mẹ vợ, bố mẹ chồng",
+      "wish": "Đủ cả năm sản phẩm. Ba hộp Bữa Ăn, hai người dùng tròn một tháng."
+    }
   ],
   "thiep": {
-    "bm": ["Bố mẹ ơi, mỗi sáng bố mẹ pha một ly nhé. Con ở xa, nhưng sáng nào con cũng nhớ nhà.",
+    "bm": [
+      "Bố mẹ ơi, mỗi sáng bố mẹ pha một ly nhé. Con ở xa, nhưng sáng nào con cũng nhớ nhà.",
       "Năm nay con về muộn, hộp quà về trước con. Bố mẹ mở ra dùng luôn, đừng để dành bố mẹ nhé.",
-      "Con chúc bố mẹ năm mới bình an, ăn ngon, ngủ ấm. Cả nhà mình lại quây quần bên mâm cơm."],
-    "nt": ["Kính chúc cô chú và gia đình năm mới bình an, nhà cửa luôn đầy tiếng cười.",
+      "Con chúc bố mẹ năm mới bình an, ăn ngon, ngủ ấm. Cả nhà mình lại quây quần bên mâm cơm."
+    ],
+    "nt": [
+      "Kính chúc cô chú và gia đình năm mới bình an, nhà cửa luôn đầy tiếng cười.",
       "Em kính biếu thầy cô chút quà nhỏ cho bữa cơm ngày thường. Chúc thầy cô một năm mới an vui.",
-      "Cảm ơn cô bác đã luôn quan tâm nhà cháu. Chúc cô bác năm mới bình an, sum vầy."]
+      "Cảm ơn cô bác đã luôn quan tâm nhà cháu. Chúc cô bác năm mới bình an, sum vầy."
+    ]
   },
   "gia_khac": "Trang này nhận từ một set. Bên em viết thiệp tay theo lời riêng của từng người và giao tới từng nhà. Quà công ty đặt từ 10 set, đóng giống nhau, giao về một nơi, nên giá mỗi set thấp hơn."
 }
