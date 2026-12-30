@@ -618,6 +618,8 @@ def header(active):
     free = ""
     if SITE.get('free_ship_threshold') and SITE.get('shipping_fee'):
         free = f'<span class="tb-free">🚚 <span class="tb-long">{t("Miễn phí vận chuyển đơn")}</span><span class="tb-short">Freeship</span> {t("từ")} ' + money(SITE['free_ship_threshold']).replace(' ₫', 'đ') + '</span><span class="tb-hot">&nbsp;·&nbsp;</span>'
+    if active == QTDN_PATH and QTDN.get("giao"):  # trang quà công ty có chính sách giao riêng (data/qua-tet-dn.json → giao), không hiện mức freeship chung
+        free = f'<span class="tb-free">🚚 {esc(QTDN["giao"]["ngan"])}</span><span class="tb-hot">&nbsp;·&nbsp;</span>'
     blank = ' target="_blank" rel="noopener"' if SITE.get("community_group") else ""
     community = f'<a href="{esc(SITE.get("community_group") or "/goc-song-lanh/")}"{blank}>{t("Cộng Đồng Sống Khỏe")} {ic("globe","ic ic-sm")}</a>' if IS_VI or SITE.get("community_group") else ""
     return f'''{tet_strip(active)}
@@ -3012,7 +3014,7 @@ def page_qtdn():
   <div class="ocx-stack qtd-h2">
     <p class="ocx-lead">Hộp quà cho bữa sáng, bữa cơm và ly trà chiều của cả nhà người nhận. Bên trong có tấm thiệp mang lời cảm ơn của công ty anh chị.</p>
     <div class="ocx-cta"><a class="ocx-btn" href="#set" data-cta="qtdn_hero_set">Chọn set quà, từ {vnd(lo)}</a><a class="ocx-btn ghost" href="{zl}" target="_blank" rel="noopener" data-cta="qtdn_hero_zalo">Nhắn Zalo {esc(hot)}</a></div>
-    <ul class="qtd-ticks"><li>Có hóa đơn VAT cho công ty</li><li>Miễn phí giao tới một địa chỉ</li><li>Nhận đơn đến hết {QTDN["until"]}</li></ul>
+    <ul class="qtd-ticks"><li>Có hóa đơn VAT cho công ty</li><li>{esc(QTDN["giao"]["ngan"])}</li><li>Mang hộp mẫu tới công ty ở Hà Nội</li><li>Nhận đơn đến hết {QTDN["until"]}</li></ul>
   </div>
 </div></section>
 
@@ -3079,7 +3081,7 @@ def page_qtdn():
       <p class="qtd-tpin" data-tp-in hidden></p>
       <details class="qtd-more"><summary>Thêm yêu cầu: hóa đơn, xem mẫu, nơi nhận</summary>
         <label class="qtd-ck"><input id="qtdVat" type="checkbox" name="vat"> Cần hóa đơn VAT</label>
-        <label class="qtd-ck"><input id="qtdMau" type="checkbox" name="mau"> Muốn xem mẫu trước khi chốt</label>
+        <label class="qtd-ck"><input id="qtdMau" type="checkbox" name="mau"> Muốn xem hộp mẫu trước khi chốt (công ty ở Hà Nội)</label>
         <label>Nơi nhận hàng<input id="qtdWhere" name="where" placeholder="Ví dụ: Gia Lâm, Hà Nội"></label>
       </details>
       <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -3096,7 +3098,7 @@ def page_qtdn():
   </div>
   <div class="qtd-how">
     <h2>Phần còn lại để bên em</h2>
-    <ol><li><b>Anh chị gửi đơn.</b> Chọn số set, để lại số điện thoại.</li><li><b>Bên em gọi xác nhận.</b> Gửi báo giá, chốt lời chúc trên thiệp, thông tin hóa đơn và ngày giao.</li><li><b>Đóng hộp, giao tận nơi.</b> Mỗi hộp có thiệp và tờ hướng dẫn chữ to: món nào, dùng lúc nào.</li></ol>
+    <ol><li><b>Anh chị gửi đơn.</b> Chọn số set, để lại số điện thoại.</li><li><b>Bên em gọi xác nhận.</b> Gửi báo giá, chốt lời chúc trên thiệp, thông tin hóa đơn và ngày giao.</li><li><b>Đóng hộp, giao tận nơi.</b> {esc(QTDN["giao"]["mien_phi"])} Mỗi hộp có thiệp và tờ hướng dẫn chữ to: món nào, dùng lúc nào.</li></ol>
     <p>Muốn trao đổi trước? Gọi hoặc nhắn Zalo <a href="tel:{tel(hot)}" data-cta="qtdn_call" class="nw">{esc(hot)}</a>.</p>
   </div>
 </div></section>
@@ -3112,7 +3114,8 @@ def page_qtdn():
   <details><summary>Có phải đồ dành cho người bệnh không?</summary><p>Không. Đây là món ăn, đồ uống hằng ngày của gia đình: ngũ cốc từ hạt, ruốc chay, nước chấm, trà thảo mộc.</p></details>
   <details><summary>Có hóa đơn VAT không?</summary><p>Có, công ty bên em xuất hóa đơn cho mọi set. Giá trên trang đã gồm thuế. Anh chị gửi thông tin công ty khi bên em gọi xác nhận đơn.</p></details>
   <details><summary>Đặt dưới {QTDN["min"]} set được không?</summary><p>{esc(" và ".join(s["name"] for s in sets if s.get("small")))} nhận từ {QTDN["min_small"]} set. Các set khác nhận từ {QTDN["min"]} set. Mua một vài hộp biếu bố mẹ, người thân thì xem <a href="{QTET_PATH}">quà Tết cho gia đình</a>.</p></details>
-  <details><summary>Giao tới nhiều chi nhánh hoặc tận nhà từng người?</summary><p>Được. Giao tới một địa chỉ thì miễn phí. Nhiều địa chỉ thì bên em báo phí trước khi anh chị chốt đơn.</p></details>
+  <details><summary>Phí giao hàng thế nào?</summary><p>{esc(QTDN["giao"]["mien_phi"])} {esc(QTDN["giao"]["con_lai"])}</p></details>
+  <details><summary>Cho xem hộp mẫu trước được không?</summary><p>{esc(QTDN["giao"]["mau"])}</p></details>
   <details><summary>Hạn dùng còn dài không?</summary><p>{esc(QTDN.get("han_dung") or "Hạn dùng in trên vỏ từng món. Bên em báo rõ hạn của lô hàng khi xác nhận đơn.")}</p></details>
   <details><summary>Ai cần lưu ý khi dùng?</summary><p>Bữa Ăn, sữa hạt có các loại hạt; ruốc có mè: người dị ứng xem thành phần trước khi dùng. Ruốc và xì dầu có vị mặn, dùng vừa phải. Người mang thai, cho con bú hoặc đang dùng thuốc hỏi bác sĩ trước khi dùng trà và sữa hạt Curcumin.</p></details>
   <p class="ocx-disc">Các sản phẩm là thực phẩm, không phải là thuốc và không có tác dụng thay thế thuốc chữa bệnh.</p>
@@ -3123,7 +3126,7 @@ def page_qtdn():
     # ảnh được thay cùng tên: gắn mã nội dung để máy khách và Cloudflare không giữ ảnh cũ
     vv = lambda u: f"{u}?v={hashlib.md5((ROOT / u.lstrip('/')).read_bytes()).hexdigest()[:8]}"
     body = re.sub(r'(?<=src=")/assets/img/products/qtdn-[a-z0-9-]+[.]webp(?=")', lambda m: vv(m.group(0)), body)
-    return layout(QTDN_PATH, f'{QTDN["name"]} cho doanh nghiệp 2027', f"Hết Tết, món quà vẫn còn trên bàn ăn. Set quà cho nhân viên, đối tác từ {vnd(lo)}: bữa sáng từ hạt, ruốc chay, trà Quảng Trị. Có hóa đơn VAT, giao tận nơi.",
+    return layout(QTDN_PATH, f'{QTDN["name"]} cho doanh nghiệp 2027', f"Hết Tết, món quà vẫn còn trên bàn ăn. Set quà cho nhân viên, đối tác từ {vnd(lo)}: bữa sáng từ hạt, ruốc chay, trà Quảng Trị. {QTDN["giao"]["ngan"]}, có hóa đơn VAT.",
                   body, og=vv("/assets/img/ads/qtdn-chia-se.jpg"), body_class="page-ocx page-qtdn", noindex=True)
 
 
@@ -4656,6 +4659,12 @@ def chat_kb():
     for pg in PAGES:
         if pg["slug"] in ("chinh-sach-giao-hang", "chinh-sach-doi-tra", "chinh-sach-thanh-toan", "chinh-sach-kiem-hang", "huong-dan-mua-hang"):
             out += [f"## {pg['title']} ({DOMAIN}/{pg['slug']}/)", strip_tags(fill(pg["content"])).strip()[:2500], ""]
+    if QTDN.get("giao"):  # quà Tết công ty có chính sách giao riêng, khác mức freeship chung của web
+        g = QTDN["giao"]
+        out += [f"## {QTDN['name']}: set quà Tết cho công ty tặng nhân viên, đối tác ({DOMAIN}{QTDN_PATH})",
+                f"- Đơn từ {QTDN['min']} set (một số set từ {QTDN['min_small']} set), nhận đơn đến hết {QTDN['until']}, có hóa đơn VAT. Giá từng set và giá theo số lượng: mời khách xem ở trang trên.",
+                f"- Giao hàng CHỈ cho đơn quà Tết công ty (không dùng mức miễn phí vận chuyển chung của web): {g['mien_phi']} {g['con_lai']}",
+                f"- Xem mẫu: {g['mau']} Không tự hẹn ngày giờ, xin tên, số điện thoại để chuyên viên gọi lại.", ""]
     if CHAT.get("knowledge"):
         out += ["# KIẾN THỨC THÊM (soạn ở /admin)", "", str(CHAT["knowledge"]).strip(), ""]
     # 📗 Sổ tay không nối ở đây nữa (15/11/2026): máy chủ tự nối bản trong CRM vào cuối kiến thức (api/src/chat.js kb() + sotay.js stKb)
