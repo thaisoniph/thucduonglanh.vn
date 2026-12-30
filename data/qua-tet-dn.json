@@ -5,6 +5,12 @@
   "until": "20/1/2027",
   "noi_bat": {"bat": true, "den_cong_ty": "2027-01-20", "den_gia_dinh": "2027-01-30"},
   "han_dung": "",
+  "giao": {
+    "ngan": "Miễn phí giao cả miền Bắc",
+    "mien_phi": "Miền Bắc miễn phí mọi đơn, tới một địa chỉ. Miền Trung, miền Nam miễn phí từ 30 set.",
+    "con_lai": "Đơn miền Trung, miền Nam dưới 30 set, hoặc giao tới nhiều địa chỉ, thì bên em báo phí trước khi anh chị chốt.",
+    "mau": "Được. Công ty ở Hà Nội thì bên em mang hộp mẫu tới cho anh chị xem trước khi chốt, giờ hẹn qua điện thoại. Ở tỉnh khác, bên em gửi ảnh hộp thật khi xác nhận đơn."
+  },
   "sau_tet": ["mùng 6 Tết", "2/3/2027"],
   "thiep": {
     "nv": ["Cảm ơn anh chị em đã cùng công ty đi qua một năm. Chúc cả nhà một cái Tết đủ đầy, và những ngày sau Tết cũng thật lành.",
