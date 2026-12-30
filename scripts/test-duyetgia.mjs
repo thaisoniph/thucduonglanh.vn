@@ -97,5 +97,20 @@ const don = (ph, items, total, o) => Object.assign({ customer: { phone: ph, name
   const N = await mk({ BANG_GIA: JSON.stringify(Object.assign(JSON.parse(BANG), { t: [] })), TU_DUYET: '0' }); assert.deepEqual((await N.call('a', 'load', {})).bacCk, []); assert.equal((await N.call('a', 'order_create', don('0912000022', bao(4), 19550000))).ok, false); assert.ok((await N.call('a', 'order_create', don('0912000022', bao(4), 23000000))).id);
   assert.equal((await (await mk({})).call('a', 'load', {})).bacCk, undefined, 'Thực Dưỡng Lành không có trường mới');
 }
+{ // 💰 giá lẻ đổi từ trang quản trị web (gia_web, 30/12/2026): form, bảng duyệt giá đi theo; Thực Dưỡng Lành không đổi gì
+  const T = await mk(ENV), n = 'Bacillus amyloliquefaciens', slug = 'bacillus-amyloliquefaciens'; const bac = JSON.stringify(BAC); T.db.s.prepare("INSERT OR REPLACE INTO kv (k, v) VALUES ('bang_ck', ?)").run(bac);
+  assert.equal((await T.call('a', 'gia_web', { op: 'set', slug, name: n, price: 200000 })).ok, false, 'sale không đổi được giá'); assert.equal((await T.call('e', 'gia_web', { op: 'set', slug, name: n, price: 200000 })).ok, false); assert.equal((await T.call('z', 'gia_web', { op: 'get' })).auth, true);
+  assert.deepEqual((await T.call('c', 'gia_web', { op: 'get', ds: [{ slug, name: n }, { slug: 'x', name: 'Không có' }] })).gia, { [slug]: 230000 }); assert.deepEqual((await T.call('a', 'load', {})).giaBan, {});
+  for (const bad of [{ slug, name: 'Hàng lạ', price: 200000 }, { slug, name: n, price: 10 }, { slug, name: n, price: 'abc' }, { slug: '../x', name: n, price: 200000 }]) assert.equal((await T.call('c', 'gia_web', { op: 'set', ...bad })).ok, false);
+  const r = await T.call('c', 'gia_web', { op: 'set', slug, name: n, price: 200000 }); assert.ok(r.ok, r.error); assert.equal(r.cu, 230000); assert.ok(T.db.s.prepare("SELECT 1 FROM logs WHERE what LIKE 'Đổi giá bán lẻ%'").get(), 'có nhật ký');
+  assert.deepEqual((await T.call('a', 'load', {})).giaBan, { [slug]: 200000 }); assert.equal((await T.call('c', 'gia_web', { op: 'get', ds: [{ slug, name: n }] })).gia[slug], 200000);
+  assert.ok((await T.call('a', 'order_create', don('0912000071', bao(1, 5000000), 4600000))).ok, '25 kg giá mới, đúng bậc: lưu được'); assert.equal((await T.call('a', 'order_create', don('0912000072', bao(1, 5000000), 4500000))).ok, false, 'thấp hơn bảng giá mới vẫn phải duyệt');
+  assert.equal((await T.call('a', 'order_create', don('0912000073', kg1(1), 200000))).ok, false, 'món khác giữ giá cũ'); await T.call('c', 'gia_web', { op: 'set', slug, name: n, price: 230000 }); assert.equal((await T.call('a', 'order_create', don('0912000074', bao(1, 5000000), 4600000))).ok, false, 'đổi về giá cũ thì bảng về theo');
+  const L = await mk({}); assert.equal((await L.call('d', 'gia_web', { op: 'get', ds: [] })).ok, false); assert.equal((await L.call('d', 'load', {})).giaBan, undefined);
+  // giao diện: giaWeb trong crm/app.js đổi giá 1 kg và cả thùng, bao; gọi lại nhiều lần không cộng dồn
+  const src = readFileSync(ROOT + '/crm/app.js', 'utf8'), at = src.indexOf('  function giaWeb('); let dd = 0, end = 0; for (let k = src.indexOf('{', at); ; k++) { if (src[k] === '{') dd++; else if (src[k] === '}' && !--dd) { end = k + 1; break; } }
+  const CFG = { products: [{ slug, price: 230000, variants: [{ name: '1 kg', price: 230000 }, { name: 'Bao (25 kg)', price: 5750000 }] }, { slug: 'khac', price: 1000 }] }, f = new Function('CFG', src.slice(at, end) + '; return giaWeb;')(CFG);
+  f({ [slug]: 200000 }); f({ [slug]: 200000 }); assert.deepEqual(CFG.products[0].variants.map(v => v.price), [200000, 5000000]); assert.equal(CFG.products[1].price, 1000); f({}); assert.equal(CFG.products[0].price, 230000); f(undefined); assert.equal(CFG.products[0].price, 230000);
+}
 console.log('✅ Duyệt giá: máy chủ chặn đơn dưới bảng ở cả tạo, sửa, hạ COD, văn phòng; duyệt xong mới thành đơn; Thực Dưỡng Lành không đổi. Đạt.');
 process.exit(0);

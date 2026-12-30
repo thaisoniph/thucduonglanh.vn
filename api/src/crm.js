@@ -34,7 +34,7 @@ import { crmNcc } from './ncc.js';
 import { crmKpi } from './kpi.js';
 import { crmSaleKpi } from './kpisale.js';
 import { crmSaleDen, denSchema } from './kpiden.js';
-import { dgOn, dgList, dgGuard, dgSaved, giuGia, docHang, crmXinGia, bacCk } from './duyetgia.js'; // 🔒 duyệt giá dưới bảng chiết khấu (Việt An, 29/12/2026)
+import { dgOn, dgList, dgGuard, dgSaved, giuGia, docHang, crmXinGia, bacCk, crmGiaWeb, giaDat } from './duyetgia.js'; // 🔒 duyệt giá dưới bảng chiết khấu (Việt An, 29/12/2026)
 import { ckOn, ckSchema, ckOut, ckNext, ckZalo } from './chamkhach.js'; // 🌱 chăm khách hỏi chưa mua (Việt An, 27/12/2026)
 import { crmHr } from './hr.js';
 import { crmHt } from './hrstaff.js'; // 🤝 Hiểu & Thương: mọi nhân sự tự điền 9 câu // 🧑‍💼 tuyển dụng – hr.thucduonglanh.vn đợt 1 (15/11/2026)
@@ -662,10 +662,10 @@ async function loadSmall(x, u, R, mode, adV) {
     u.level >= 3 || u.role === 'Marketing' || u.mkv ? kvJson(x.db, 'mkt_doc', null).then(r => r || MKT_DOC_DEF) : null,
     finOk(u) ? kvJson(x.db, 'cost_cfg', null) : null, kvJson(x.db, 'payplan_cfg', null).then(r => Object.assign({}, PAYPLAN, r || {})), u.level >= 3 ? kvJson(x.db, 'staff_guard', []).then(r => r || []) : [], finOk(u) ? kvJson(x.db, 'opex_cfg', {}).then(r => r || {}) : null, finOk(u) ? kvJson(x.db, 'fin_cfg', null).then(F => finFull(x, F)) : null, finOk(u) ? kvJson(x.db, 'kt_link', null) : null, u.level >= 2 || u.kho ? kvJson(x.db, 'kho_sum', null) : null, u.role === 'Kế toán' ? null : kvJson(x.db, 'kho_sale', null)]); // 💰 giá nhập sản phẩm: chỉ Quản trị (không nằm trong repo công khai) // 📍 tên link QR → nguồn đơn web hiện "📍 <tên>"
   const [ct, tg, cy, tp] = (await smallQ).map(r => r.results || []), ar = await adsP, areas = await areasP.catch(() => undefined);
-  const xinGia = await dgList(x, u).catch(e => { console.error('dgList', e.message); return undefined; }), bac = dgOn(x.env) && u.level >= 1 ? await bacCk(x) : undefined; // 🔒 bậc chiết khấu chỉ gửi cho người đã đăng nhập, không nằm trong tệp công khai
+  const xinGia = await dgList(x, u).catch(e => { console.error('dgList', e.message); return undefined; }), bac = dgOn(x.env) && u.level >= 1 ? await bacCk(x) : undefined, giaBan = dgOn(x.env) && u.level >= 1 ? Object.fromEntries(Object.entries(await giaDat(x)).map(([k, r]) => [k, r.p])) : undefined; // 🔒 bậc chiết khấu chỉ gửi cho người đã đăng nhập, không nằm trong tệp công khai
   const gonAll = await kvJson(x.db, 'gon_cfg', {}).catch(() => ({})) || {}; // 🌱 Mở dần tính năng (16/11/2026): Quản trị bật / tắt từng mục cho từng người
   return {
-    ok: true, user: publicUser(u), gon: u.level >= 3 ? gonAll : { [u.email]: gonAll[u.email] || {} }, areas, sanOk, kho, khoSale, xinGia, bacCk: bac, now: Date.now(), today: startOfDay(Date.now()), fbNew, users, prefs, tagColors, sources, ads, adV: ar.v, adRows: ar.rows, qrLinks,
+    ok: true, user: publicUser(u), gon: u.level >= 3 ? gonAll : { [u.email]: gonAll[u.email] || {} }, areas, sanOk, kho, khoSale, xinGia, bacCk: bac, giaBan, now: Date.now(), today: startOfDay(Date.now()), fbNew, users, prefs, tagColors, sources, ads, adV: ar.v, adRows: ar.rows, qrLinks,
     occ: await ddOcc(x, saleDays(fmtDate(Date.now() - 864e5, 'yyyyMMdd'), 5)).catch(() => saleDays(fmtDate(Date.now() - 864e5, 'yyyyMMdd'), 5).filter(o => !o.dd)), // 🎉 dịp chúc khách hôm qua → 3 ngày tới (zday.js), CRM tự lọc theo ngày
     contacts: ct.reverse().map(contactOut), targets: tg.map(t => ({ month: t.month, name: t.name, amount: t.amount || 0, selfN: t.self_n || 0, by: t.by_name || '', at: t.at })),
     cycles: cy.filter(r => r.name).map(r => [r.name, r.variant || '', Number(r.days) || 0, r.basis || '']), templates: tp.filter(r => r.text).map(r => [r.when_txt || '', r.purpose || '', r.text]),
@@ -2927,6 +2927,7 @@ export async function crmApi(x, d, sync, mgr) {
   if (a === 'web_prods') return webProds(x, u, d); // 🛍 bật / tắt sản phẩm trên website (cms.js, 11/11/2026)
   if (a === 'cms_sso') return cmsSso(x, u); // 🖊 mở /admin từ CRM không cần mã email (cms.js)
   if (a === 'order_create') return crmOrderCreate(x, u, d);
+  if (a === 'gia_web') return crmGiaWeb(x, u, d, DG_H); // 💰 giá lẻ đổi ở vietanbio.vn/admin (duyetgia.js, 30/12/2026)
   if (a === 'xin_gia') return crmXinGia(x, u, d, DG_H); // 🔒 phiếu xin duyệt giá (duyetgia.js, 29/12/2026)
   if (a === 'wb_order') return wbOrderInfo(x, u, d); // 📄 đơn đã ghi vào file lên đơn của sale chưa (wb.js)
   if (a === 'check_phone') return crmCheckPhone(x, u, d);

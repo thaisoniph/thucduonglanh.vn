@@ -16,15 +16,20 @@ function soKg(s) {
   let m = /(\d+(?:[.,]\d+)?)\s*kg/i.exec(s || ''); if (m) return parseFloat(m[1].replace(',', '.'));
   m = /(\d+(?:[.,]\d+)?)\s*(?:g|gr|gram|gam)(?![\p{L}\d])/iu.exec(s || ''); return m ? parseFloat(m[1].replace(',', '.')) / 1000 : null;
 }
-function bangGia(env) {
-  if (bangKey === env.BANG_GIA) return bang;
+/** 💰 Giá lẻ nhân sự đặt ở trang quản trị web vietanbio.vn/admin (30/12/2026): kv gia_ban = {mã sản phẩm: {n: tên, p: giá 1 kg}}, phủ lên bảng giá trong repo. */
+export const giaDat = async x => dgOn(x.env) ? await kvJson(x.db, 'gia_ban', {}) || {} : {};
+const datTheoTen = gd => Object.fromEntries(Object.values(gd || {}).map(r => [gon(r.n), r.p]));
+function bangGia(env, gd) {
+  const key = env.BANG_GIA + JSON.stringify(gd || {}); if (bangKey === key) return bang;
   const j = JSON.parse(env.BANG_GIA), ten = {};
+  const D = datTheoTen(gd);
   j.p.forEach(([n, v, g]) => { const k = gon(n), T = ten[k] || (ten[k] = { k, v: {}, kg: 0 }); T.v[gon(v) + '|' + (soKg(v) || '')] = g; const w = soKg(v) || 1; if (!T.kg || w === 1) T.kg = g / w; });
-  bang = { t: j.t, ten, ds: Object.values(ten).sort((a, b) => b.k.length - a.k.length) }; bangKey = env.BANG_GIA; return bang;
+  Object.values(ten).forEach(T => { const p = D[T.k]; if (!(p > 0) || !T.kg || p === T.kg) return; const k = p / T.kg; Object.keys(T.v).forEach(q => { T.v[q] = Math.round(T.v[q] * k); }); T.kg = p; }); // quy cách lớn (thùng, bao) đổi theo cùng tỷ lệ
+  bang = { t: j.t, ten, ds: Object.values(ten).sort((a, b) => b.k.length - a.k.length) }; bangKey = key; return bang;
 }
 /** Giá niêm yết 1 đơn vị của dòng hàng; 0 = không có trong bảng. Gõ tay không đúng tên trong danh sách ("bacillus subtilis bao 25kg") vẫn nhận ra, tính theo số kg × giá 1 kg. */
-export function giaBang(env, i) {
-  const B = bangGia(env), k = gon(i.name), T = B.ten[k]; if (T) { const g = T.v[gon(i.variant) + '|' + (soKg(i.variant) || '')]; if (g) return g; }
+export function giaBang(env, i, gd) {
+  const B = bangGia(env, gd), k = gon(i.name), T = B.ten[k]; if (T) { const g = T.v[gon(i.variant) + '|' + (soKg(i.variant) || '')]; if (g) return g; }
   const t = ' ' + gon(i.name) + ' ' + gon(i.variant) + ' ', U = T || B.ds.find(z => t.indexOf(' ' + z.k + ' ') >= 0); if (!U) return 0;
   const w = soKg(i.variant) ?? soKg(i.name); return Math.round(U.kg * (w == null ? 1 : w));
 }
@@ -43,10 +48,10 @@ export function docBac(a) {
   return { t };
 }
 /** So tiền hàng với bảng. null = không thấp hơn bảng (hoặc không có gì để so). */
-export function qdCheck(env, items, sub, bac) {
+export function qdCheck(env, items, sub, bac, gd) {
   if (!dgOn(env)) return null;
-  const B = bangGia(env), L = (items || []).filter(i => !i.gift); let kg = 0, list = 0;
-  L.forEach(i => { kg += i.qty * (/(\d+(?:[.,]\d+)?)\s*kg/i.test(i.variant || i.name || '') ? soKg(i.variant || i.name) : 0); list += i.qty * giaBang(env, i); }); // số kg tính như form (qdOf): mọi món trong đơn
+  const L = (items || []).filter(i => !i.gift); let kg = 0, list = 0;
+  L.forEach(i => { kg += i.qty * (/(\d+(?:[.,]\d+)?)\s*kg/i.test(i.variant || i.name || '') ? soKg(i.variant || i.name) : 0); list += i.qty * giaBang(env, i, gd); }); // số kg tính như form (qdOf): mọi món trong đơn
   let pct = 0; (bac || []).forEach(r => { if (kg >= r[0]) pct = r[1]; });
   const want = Math.round(list * (1 - pct / 100)); if (!list || sub >= want - LECH) return null;
   return { kg: Math.round(kg * 10) / 10, pct, list, want, paid: sub, lack: want - sub, off: Math.round((list - sub) * 1000 / list) / 10 };
@@ -84,7 +89,7 @@ export const LY_DO = ['Khách là doanh nghiệp', 'Khách mua đều', 'Khách 
  *  p: { kind: new | edit | adj, seller, phone, name, oid, was, items, sub, text }. done = phiếu đã duyệt (chỉ mã nội bộ truyền vào, không lấy từ trình duyệt). */
 export async function dgGuard(x, u, d, p, h, done) {
   if (done || !dgOn(x.env)) return null;
-  const low = qdCheck(x.env, p.items, p.sub, await bacCk(x)); if (!low) return null;
+  const low = qdCheck(x.env, p.items, p.sub, await bacCk(x), await giaDat(x)); if (!low) return null;
   if (luuThang(x.env, u, p.seller)) { x.dgLow = low; return null; }
   if (!d.xin) return { ok: false, qd: low, error: 'Đơn chưa lưu: tiền hàng ' + fmt(low.paid) + ' thấp hơn bảng giá ' + fmt(low.want) + '. Chọn lý do rồi gửi quản lý duyệt.' };
   const ly = LY_DO.indexOf(d.xin.ly) >= 0 ? d.xin.ly : '', mst = String(d.xin.mst || '').replace(/[^\d-]/g, '').slice(0, 14), note = String(d.xin.note || '').trim().slice(0, 300);
@@ -147,4 +152,17 @@ export async function crmXinGia(x, u, d, h) {
     bao('✓ <b>' + esc(u.name) + '</b> đã duyệt giá ' + fmt(r.paid) + ' cho ' + esc(r.name) + '. Đơn ' + esc(id) + ' đã lưu.');
     return { ok: true, id, list: await dgList(x, u) };
   } catch (e) { await tra(''); throw e; }
+}
+/** 💰 Web Việt An hỏi / đặt giá lẻ (vietan-web/src/admin.js gọi, kèm phiên đăng nhập của người bấm). get: giá CRM đang dùng của từng sản phẩm. set: Quản lý trở lên. */
+export async function crmGiaWeb(x, u, d, h) {
+  if (!dgOn(x.env)) return { ok: false, error: 'Tính năng này chưa bật cho công ty mình.' };
+  if (u.level < 2) return { ok: false, error: 'Chỉ Quản lý trở lên xem và đổi được giá ở đây.' };
+  const gd = await giaDat(x);
+  if (d.op === 'get') return { ok: true, gia: Object.fromEntries((Array.isArray(d.ds) ? d.ds : []).slice(0, 200).map(r => [String(r.slug), giaBang(x.env, { name: String(r.name || '') }, gd)]).filter(r => r[1])) };
+  if (d.op !== 'set') return { ok: false, error: 'Không rõ thao tác' };
+  const slug = String(d.slug || ''), n = String(d.name || '').slice(0, 120), p = Number(d.price), T = bangGia(x.env, gd).ten[gon(n)];
+  if (!/^[a-z0-9-]{2,80}$/.test(slug) || !T) return { ok: false, error: 'CRM không có sản phẩm này.' };
+  if (!Number.isInteger(p) || p < 1000 || p > 5e7) return { ok: false, error: 'Giá chưa đúng.' };
+  const cu = T.kg; gd[slug] = { n, p }; await kvSet(x.db, 'gia_ban', JSON.stringify(gd));
+  await h.crmLog(x, u, 'Cài đặt', '-', '', 'Đổi giá bán lẻ từ trang quản trị web', n + ': ' + fmt(cu) + ' → ' + fmt(p)); return { ok: true, cu, gia: p };
 }
