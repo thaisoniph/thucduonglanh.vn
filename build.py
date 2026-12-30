@@ -4347,6 +4347,9 @@ def main():
         routes.append(write(QTET_PATH, qtet))  # Quà Tết 2027 (có trong sitemap: khách tìm "quà tết cho bố mẹ")
     if IS_VI and (qtdn := page_qtdn()):
         write(QTDN_PATH, qtdn)  # Quà Tết doanh nghiệp: gửi link trực tiếp, không vào sitemap
+    if IS_VI and (DATA / "tet-cung-dang.json").exists():
+        import build_tet_dang  # trang nhân viên copy bài quà Tết: link riêng, noindex, không vào sitemap
+        write(build_tet_dang.PATH, build_tet_dang.page(VERSION))
     routes.append(write("/san-pham/", page_listing("/san-pham/", t("Toàn bộ sản phẩm"), PRODUCTS, "", [(t("Toàn bộ sản phẩm"), None)])))
     sale =[p for p in PRODUCTS if p["on_sale"]]
     if HAS_SALE and sale: routes.append(write("/khuyen-mai/", page_listing("/khuyen-mai/", t("Khuyến Mãi"), sale, t("Các sản phẩm đang có chương trình ưu đãi tại ") + BRAND + ".", [(t("Sản phẩm"), "/san-pham/"), (t("Khuyến Mãi"), None)])))
@@ -4460,6 +4463,7 @@ def main():
         + "".join(f"/assets/js/{f}\n  Cache-Control: public, max-age=300, must-revalidate\n" for f in ("data.js", "data-en.js", "main.js"))
         + "".join(f"/assets/js/{f}\n  Cache-Control: public, max-age=31536000, immutable\n" for f in ("qrcode.js", "quiz-nhom.js")) +
         "/assets/img/*\n  Cache-Control: public, max-age=604800\n"
+        "/qua-tet/cung-dang/*\n  X-Robots-Tag: noindex, nofollow\n/assets/img/tet-cung-dang/*\n  X-Robots-Tag: noindex\n"
         "/assets/fonts/*\n  Cache-Control: public, max-age=2592000\n"  # font tự lưu (25/11/2026, thay Google Fonts)
         "/assets/video/*\n  Cache-Control: public, max-age=604800\n", "utf-8")
     print(f"Đã tạo {len(routes)} trang công khai + 6 trang chức năng vào {DIST}")
