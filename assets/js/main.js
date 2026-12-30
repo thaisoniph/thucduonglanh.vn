@@ -1047,13 +1047,13 @@
     var w = load('tdl_qtet_thiep', {}) || {}, b = document.createElement('div'); b.className = 'of-f of-tet';
     b.innerHTML = '<span class="of-lbl">🧧 Quà Tết</span><p>Gửi thẳng tới nhà người thân: điền tên, số điện thoại, địa chỉ của người nhận ở trên, và chọn <b>chuyển khoản</b> để người nhận không phải trả tiền.</p>' +
       '<label>Lời viết trên thiệp<textarea name="tet_wish" rows="3" maxlength="240" placeholder="Ví dụ: Bố mẹ ơi, mỗi sáng bố mẹ pha một ly nhé."></textarea></label><label>Ký tên<input name="tet_ky" maxlength="60" placeholder="Ví dụ: Con gái của bố mẹ, Hà"></label>' +
-      '<label>Số điện thoại của anh chị<input name="tet_phone" type="tel" inputmode="tel" maxlength="16" placeholder="Bên em gọi xác nhận với anh chị trước"></label>';
+      '<label>Số điện thoại của anh chị<input name="tet_phone" type="tel" inputmode="tel" maxlength="16" placeholder="Bên em gọi xác nhận với anh chị trước"></label><label class="of-tet-ck"><input name="tet_hoi" type="checkbox"> Sau 7 ngày, gọi hỏi người nhận dùng có hợp không</label>';
     at.parentNode.insertBefore(b, at);
     var el = function (n) { return b.querySelector('[name=' + n + ']'); }; el('tet_wish').value = w.t || ''; el('tet_ky').value = w.k || '';
     b.addEventListener('input', function () { save('tdl_qtet_thiep', { w: w.w, t: el('tet_wish').value, k: el('tet_ky').value }); });
     return function () { // → đoạn ghi chú cho kho và người gọi xác nhận
       var c = function (n) { return el(n).value.split(/\s+/).join(' ').trim(); }, t = c('tet_wish'), k = c('tet_ky'), raw = c('tet_phone'), ph = normPhone(raw) || raw;
-      return [t ? '💌 THIỆP: “' + t + '”' + (k ? ' (ký: ' + k + ')' : '') : (k ? '💌 THIỆP ký tên: ' + k : ''), ph ? '🧧 Người tặng: ' + ph + ', gọi xác nhận số này trước, đừng gọi người nhận' : ''].filter(Boolean).join(' · ');
+      return [t ? '💌 THIỆP: “' + t + '”' + (k ? ' (ký: ' + k + ')' : '') : (k ? '💌 THIỆP ký tên: ' + k : ''), ph ? '🧧 Người tặng: ' + ph + ', gọi xác nhận số này trước, đừng gọi người nhận' : '', el('tet_hoi').checked ? '📞 Sau 7 ngày hỏi thăm người nhận' : ''].filter(Boolean).join(' · ');
     };
   }
   function mountOrderForm(root, ctx) {
