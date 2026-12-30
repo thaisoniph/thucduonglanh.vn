@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Vẽ ảnh các set Quà Tết doanh nghiệp từ data/qua-tet-dn.json: đúng món, đúng số lượng, nhãn sản phẩm giữ nguyên (ảnh tách nền qt-*.webp).
 Ra: assets/img/products/qtdn-<set>.webp (trang web, 1200x1000), assets/img/ads/qtdn-<set>.jpg (bài đăng, 1200x1200), assets/img/ads/qtdn-chia-se.jpg (ảnh hiện khi gửi link, 1200x630).
-Hộp đỏ trong ảnh là hình minh hoạ. Cần: Pillow, fonttools, brotli. Chạy: python3 scripts/anh-qua-tet-dn.py"""
+Hộp đỏ trong ảnh là hình minh hoạ. Cần: Pillow, fonttools, brotli. Chạy: python3 scripts/anh-qua-tet-dn.py --ve-phang (kiểu cũ; ảnh đang dùng dựng bằng scripts/anh-qua-tet-3d/)."""
 import io, json, math
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageEnhance
@@ -138,4 +138,6 @@ def main():
     im.convert("RGB").save(AD / "qtdn-chia-se.jpg", quality=88, optimize=True)
 
 if __name__ == "__main__":
-    main()
+    import sys
+    if "--ve-phang" in sys.argv: main()
+    else: sys.exit("Ảnh trên web nay dựng bằng scripts/anh-qua-tet-3d/. Muốn vẽ đè bằng kiểu phẳng cũ thì thêm --ve-phang.")
