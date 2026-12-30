@@ -10,7 +10,7 @@ Mỗi ngôn ngữ khác trong LANGS được dựng bằng chính file này ch�
   Thêm/đổi câu: chạy `python3 scripts/i18n-keys.py` để cập nhật danh sách câu cần dịch.
 - Nội dung soạn ở /admin: bản dịch nằm cạnh file gốc, đuôi .<mã>.json / .<mã>.md (vd content/products/abc.en.json).
 """
-import json, os, shutil, html, re, datetime, sys, subprocess
+import json, math, os, shutil, html, re, datetime, sys, subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -2980,6 +2980,7 @@ def page_qtdn():
         rows = "".join(f"<li><b>{q} {esc(it[k]['name'])}</b> ({esc(it[k]['unit'])}): {esc(it[k]['use'])}</li>" for k, q in s["items"])
         pr = (f"<tr><td>5–9 set</td><td>{vnd(s['small'])}</td></tr>" if s.get("small") else "") + "".join(f"<tr><td>{a}</td><td>{vnd(p)}</td></tr>" for a, p in zip(lbl, s["price"]))
         im = f"/assets/img/products/qtdn-{s['id']}.webp"
+        lyn = sum(q * it[k].get("ly", 0) for k, q in s["items"] if k == "bua"); lyt = sum(q * it[k].get("ly", 0) for k, q in s["items"] if k == "tra")
         return f'''<article class="qtd-card" data-qtd-set="{s["id"]}">
   <img src="{img_url(im, 1200)}" alt="Set {esc(s["name"])}: {esc(", ".join(f"{q} {it[k]['short']}" for k, q in s["items"]))}" width="1200" height="1000" loading="lazy">
   <div class="qtd-b">
@@ -2987,6 +2988,7 @@ def page_qtdn():
     <h3>{esc(s["name"])} <small>{n} món</small></h3>
     <p class="qtd-wish">{esc(s["wish"])}</p>
     <ul class="qtd-chips">{chips}</ul>
+    <p class="qtd-ly">Đủ cho <b>{lyn} ly bữa sáng</b> và <b>{lyt} ly trà</b></p>
     <div class="qtd-price"><b data-qtd-price>{vnd(s["price"][0])}</b><span>mỗi set. Mua lẻ từng món: {vnd(retail)}</span></div>
     <button type="button" class="ocx-btn qtd-add" data-qtd-add data-cta="qtdn_add_{s["id"]}">Chọn {QTDN["min"]} set</button>
     <div class="qtd-step" hidden><button type="button" data-qtd-minus aria-label="Bớt 1 set {esc(s["name"])}">−</button><input id="qtd_{s["id"]}" data-qtd-qty type="text" inputmode="numeric" maxlength="4" value="0" aria-label="Số set {esc(s["name"])}"><button type="button" data-qtd-plus aria-label="Thêm 1 set {esc(s["name"])}">+</button><span data-qtd-line></span></div>
@@ -2998,38 +3000,71 @@ def page_qtdn():
               ("xidau", "Lên men 99 ngày. Giải Ba Sáng tạo Khoa học Công nghệ Việt Nam 2025."), ("curcumin", "Thử nghiệm tại QUATEST 3. Nhà máy đạt GMP và ISO 22000:2018.")]
     used = {k for s in sets for k, _ in s["items"]}
     proof = "".join(f'<a href="/san-pham/{it[k]["slug"]}/" target="_blank" data-cta="qtdn_proof_{k}"><img src="/assets/img/products/qt-{k}.webp" alt="" loading="lazy"><span><b>{esc(it[k]["name"])}</b>{esc(tx)} <u>Xem giấy tờ</u></span></a>' for k, tx in proofs if k in used)
-    cfg = {"min": QTDN["min"], "min_small": QTDN["min_small"], "tiers": tiers, "sets": [{"id": s["id"], "name": s["name"], "price": s["price"], "small": s.get("small") or 0} for s in sets], "zalo": zl, "hot": hot}
+    def hoa1(x, y, r, c):
+        return "".join(f'<circle cx="{x + r * .6 * math.cos(-math.pi / 2 + i * 2 * math.pi / 5):.1f}" cy="{y + r * .6 * math.sin(-math.pi / 2 + i * 2 * math.pi / 5):.1f}" r="{r * .47:.1f}" fill="{c}"/>' for i in range(5)) + f'<circle cx="{x}" cy="{y}" r="{r * .2:.1f}" fill="#FBF4E4"/>'
+    hoa = hoa1(110, 30, 22, "#E0A034") + hoa1(72, 41, 14, "#CE4A36") + hoa1(148, 41, 14, "#CE4A36") + hoa1(40, 55, 10, "#E0A034") + hoa1(180, 55, 10, "#E0A034")
+    cfg = {"thiep": QTDN["thiep"], "min": QTDN["min"], "min_small": QTDN["min_small"], "tiers": tiers, "sets": [{"id": s["id"], "name": s["name"], "price": s["price"], "small": s.get("small") or 0, "goi": s.get("goi_y") or ""} for s in sets], "zalo": zl, "hot": hot}
     body = f'''<div class="ocx qtd" id="qtdn">
 <section class="qtd-hero"><div class="ocx-wrap qtd-hg">
-  <div class="ocx-stack">
-    <p class="qtd-eye">Quà Tết doanh nghiệp 2027</p>
-    <h1>Hết Tết, <span class="nw">món quà vẫn còn</span> <span class="nw">trên bàn ăn</span></h1>
-    <p class="ocx-lead">Hộp quà cho bữa sáng, bữa cơm và ly trà chiều của cả nhà người nhận, kèm thiệp mang lời chúc của công ty anh chị.</p>
+  <div class="qtd-h1"><p class="qtd-eye">Quà Tết doanh nghiệp 2027</p>
+    <h1>Hết Tết, <span class="nw">món quà vẫn còn</span> <span class="nw">trên bàn ăn</span></h1></div>
+  <img class="qtd-hero-img" src="{img_url("/assets/img/products/qtdn-hero.webp", 1200)}" alt="Hộp quà Tết {esc(sets[min(1, len(sets) - 1)]["name"])} mở nắp trên bàn gỗ, bên cạnh là tấm thiệp cảm ơn và cành mai" width="1200" height="1114" fetchpriority="high">
+  <div class="ocx-stack qtd-h2">
+    <p class="ocx-lead">Hộp quà cho bữa sáng, bữa cơm và ly trà chiều của cả nhà người nhận. Bên trong có tấm thiệp mang lời cảm ơn của công ty anh chị.</p>
     <div class="ocx-cta"><a class="ocx-btn" href="#set" data-cta="qtdn_hero_set">Chọn set quà, từ {vnd(lo)}</a><a class="ocx-btn ghost" href="{zl}" target="_blank" rel="noopener" data-cta="qtdn_hero_zalo">Nhắn Zalo {esc(hot)}</a></div>
     <ul class="qtd-ticks"><li>Có hóa đơn VAT cho công ty</li><li>Miễn phí giao tới một địa chỉ</li><li>Nhận đơn đến hết {QTDN["until"]}</li></ul>
   </div>
-  <img class="qtd-hero-img" src="{img_url(f"/assets/img/products/qtdn-{sets[min(1, len(sets) - 1)]['id']}.webp", 1200)}" alt="Set quà Tết {esc(sets[min(1, len(sets) - 1)]["name"])}" width="1200" height="1000" fetchpriority="high">
+</div></section>
+
+<section class="qtd-20"><div class="ocx-wrap">
+  <img src="{img_url("/assets/img/products/qtdn-20-buoi-sang.webp", 1200)}" alt="Một hộp Bữa Ăn Dinh Dưỡng VitaGreen và 20 ly ngũ cốc đã pha, xếp thành bốn hàng trên bàn gỗ" width="1200" height="960" loading="lazy">
+  <div class="ocx-stack"><h2>Một hộp quà, <span class="nw">hai mươi buổi sáng</span></h2>
+    <p>Mỗi hộp Bữa Ăn có 20 gói nhỏ. Bắt đầu pha từ {QTDN["sau_tet"][0]}, mỗi sáng một ly, thì đến <b class="nw">{QTDN["sau_tet"][1]}</b> mới hết hộp.</p>
+    <p>Lúc ấy công ty đã vào việc được mấy tuần, mà món quà cuối năm của anh chị vẫn còn trên bàn ăn nhà họ.</p>
+    <p class="qtd-cap">Ảnh minh họa, tính một người dùng một gói mỗi sáng.</p></div>
 </div></section>
 
 <section class="qtd-say"><div class="ocx-wrap">
-  <h2>Cuối năm việc gì cũng cần tiền, ngày nào cũng kín việc. Lời cảm ơn cứ hẹn mãi chưa nói được. Để hộp quà này nói giúp anh chị.</h2>
-  <div><p><b>Với nhân viên</b>Tiền thưởng anh em tiêu trong Tết. Món quà này, cả nhà còn dùng sau Tết.</p>
+  <h2>Người ta đi cùng mình cả một năm. Lời cảm ơn cũng nên ở lại lâu hơn mấy ngày Tết.</h2>
+  <div><p><b>Với nhân viên</b>Thưởng để anh em lo Tết. Món quà để anh em mang về, người nhà mở ra và biết con em mình được quý ở chỗ làm.</p>
   <p><b>Với đối tác</b>Không cần đoán họ thích gì. Nhà nào cũng có một bữa sáng, một bữa cơm và một ly trà.</p></div>
 </div></section>
 
 <section class="qtd-day"><div class="ocx-wrap">
   <div class="ocx-head"><h2>Mở hộp ra là <span class="nw">trọn một ngày lành</span></h2><p class="ocx-lead">Tết nhà nào cũng sẵn bánh kẹo, rượu bia. Hộp quà này dành cho những ngày sau đó.</p></div>
   <ol>
-    <li><div class="qtd-pic"><img src="/assets/img/products/qt-bua.webp" alt="Hộp Bữa Ăn Dinh Dưỡng VitaGreen 500g" loading="lazy"></div><b>Buổi sáng</b><strong>20 ly ngũ cốc</strong><p>Mỗi hộp Bữa Ăn có 20 gói nhỏ. Pha một gói với nước ấm là có bữa sáng từ 12 loại hạt.</p></li>
-    <li><div class="qtd-pic"><img src="/assets/img/products/qt-ruoc.webp" alt="Hũ ruốc chay rong biển 165g" loading="lazy"><img src="/assets/img/products/qt-xidau.webp" alt="Chai xì dầu 2S 500ml" loading="lazy"></div><b>Bữa cơm</b><strong>Ruốc và xì dầu</strong><p>Ruốc chay thơm lá chanh, mè rang. {esc(" và ".join(s["name"] for s in sets if any(k == "xidau" for k, _ in s["items"])))} có thêm chai xì dầu lên men 99 ngày.</p></li>
-    <li><div class="qtd-pic"><img src="/assets/img/products/qt-tra.webp" alt="Hộp trà DILVANG 15 gói" loading="lazy"></div><b>Buổi chiều</b><strong>15 ly trà</strong><p>Trà chè vằng, đinh lăng Quảng Trị. Xé gói, rót nước ấm, mời khách ngay.</p></li>
+    <li><img src="/assets/img/products/qtdn-sang.webp" alt="Ly ngũ cốc nóng bên hộp Bữa Ăn Dinh Dưỡng VitaGreen" width="960" height="720" loading="lazy"><b>Buổi sáng</b><strong>Một ly ngũ cốc ấm</strong><p>Xé một gói, thêm nước ấm là có bữa sáng từ 12 loại hạt và ngũ cốc.</p></li>
+    <li><img src="/assets/img/products/qtdn-com.webp" alt="Bát cơm trắng rắc ruốc chay rong biển" width="960" height="720" loading="lazy"><b>Bữa cơm</b><strong>Thêm một món đậm đà</strong><p>Ruốc chay thơm lá chanh, mè rang. {esc(" và ".join(s["name"] for s in sets if any(k == "xidau" for k, _ in s["items"])))} có thêm chai xì dầu lên men 99 ngày.</p></li>
+    <li><img src="/assets/img/products/qtdn-chieu.webp" alt="Rót trà thảo mộc DILVANG ra ly" width="960" height="720" loading="lazy"><b>Buổi chiều</b><strong>Ly trà mời khách</strong><p>Trà chè vằng, đinh lăng Quảng Trị. Hòa với nước ấm, có khách tới nhà là mời được ngay.</p></li>
   </ol>
 </div></section>
 
 <section class="qtd-sets" id="set"><div class="ocx-wrap">
-  <div class="ocx-head"><h2>Chọn set theo người nhận</h2><p class="ocx-lead">Tính gộp mọi set trong đơn: đặt càng nhiều, giá mỗi set càng thấp.</p></div>
+  <div class="ocx-head"><h2>Anh chị tặng bao nhiêu người?</h2><p class="ocx-lead">Điền số người, trang gợi ý set và tính tiền luôn. Hoặc chọn từng set ở bên dưới.</p></div>
+  <div class="qtd-goi" id="qtdGoi">
+    <div class="qtd-goi-in"><label for="qtdNv">Nhân viên<input id="qtdNv" type="text" inputmode="numeric" maxlength="4" placeholder="Ví dụ: 30" autocomplete="off"></label>
+    <label for="qtdDt">Khách hàng, đối tác<input id="qtdDt" type="text" inputmode="numeric" maxlength="4" placeholder="Ví dụ: 10" autocomplete="off"></label></div>
+    <div class="qtd-goi-ra" data-qtd-goi aria-live="polite" hidden></div>
+  </div>
   <div class="qtd-grid">{"".join(card(s) for s in sets)}</div>
-  <p class="qtd-cap">Ảnh ghép từ ảnh thật của từng sản phẩm, đúng món và số lượng. Hộp đỏ là hình minh họa, bên em gửi ảnh hộp thật khi xác nhận đơn.</p>
+  <p class="qtd-cap">Giá tính theo tổng số set của cả đơn: đặt càng nhiều, mỗi set càng thấp. Ảnh dựng từ ảnh thật của từng sản phẩm, đúng món và số lượng. Hộp đỏ, thiệp, hoa và quýt là minh họa, bên em gửi ảnh hộp thật khi xác nhận đơn.</p>
+</div></section>
+
+<section class="qtd-thiep" id="thiep"><div class="ocx-wrap">
+  <div class="ocx-head"><h2>Tấm thiệp nói hộ anh chị</h2><p class="ocx-lead">Món quà là để dùng, lời cảm ơn là để nhớ. Chọn một lời có sẵn rồi sửa theo ý mình, thiệp hiện ngay bên cạnh.</p></div>
+  <div class="qtd-tg">
+    <figure class="qtd-card3" aria-live="polite"><svg viewBox="0 0 220 70" aria-hidden="true"><path d="M4 60C40 58 62 40 96 34M216 60c-36-2-58-20-92-26" fill="none" stroke="#7A4A2C" stroke-width="3" stroke-linecap="round"/><g id="qtdHoa">{hoa}</g></svg>
+      <blockquote data-tp-text></blockquote><figcaption><b data-tp-org></b><span data-tp-ky></span></figcaption><small>Tết Đinh Mùi 2027</small></figure>
+    <div class="qtd-tf">
+      <div class="qtd-seg" role="group" aria-label="Thiệp gửi cho ai"><button type="button" data-tp-for="nv" aria-pressed="true">Gửi nhân viên</button><button type="button" data-tp-for="dt" aria-pressed="false">Gửi đối tác</button></div>
+      <div class="qtd-mau" data-tp-mau></div>
+      <label>Lời cảm ơn<textarea id="qtdWish" name="wish" form="qtdForm" rows="4" maxlength="260" placeholder="Bấm một lời ở trên, hoặc tự viết ở đây"></textarea></label>
+      <div class="qtd-t2"><label>Tên công ty<input id="qtdOrg2" autocomplete="organization" maxlength="60" placeholder="Ví dụ: Công ty An Phát"></label>
+      <label>Người ký tên<input id="qtdKy" name="ky" form="qtdForm" maxlength="60" placeholder="Ví dụ: Giám đốc Nguyễn Văn An"></label></div>
+      <a class="ocx-btn" href="#dat" data-cta="qtdn_thiep_dat">Xong thiệp, sang gửi đơn</a>
+      <p class="qtd-cap">Thiệp ở đây là hình xem trước. Bên em chốt lại lời chúc với anh chị rồi mới in.</p>
+    </div>
+  </div>
 </div></section>
 
 <section class="qtd-order" id="dat"><div class="ocx-wrap ocx-two">
@@ -3041,11 +3076,11 @@ def page_qtdn():
       <label>Số điện thoại (Zalo) *<input id="qtdPhone" name="phone" type="tel" required autocomplete="tel" inputmode="tel" placeholder="Ví dụ: 0912 345 678"></label>
       <label>Tên công ty<input id="qtdOrg" name="org" autocomplete="organization" placeholder="Ví dụ: Công ty An Phát"></label>
       <label>Cần nhận trước ngày<input id="qtdWhen" name="when" placeholder="Ví dụ: 20/1"></label>
-      <details class="qtd-more"><summary>Thêm yêu cầu: hóa đơn, xem mẫu, lời chúc</summary>
+      <p class="qtd-tpin" data-tp-in hidden></p>
+      <details class="qtd-more"><summary>Thêm yêu cầu: hóa đơn, xem mẫu, nơi nhận</summary>
         <label class="qtd-ck"><input id="qtdVat" type="checkbox" name="vat"> Cần hóa đơn VAT</label>
         <label class="qtd-ck"><input id="qtdMau" type="checkbox" name="mau"> Muốn xem mẫu trước khi chốt</label>
         <label>Nơi nhận hàng<input id="qtdWhere" name="where" placeholder="Ví dụ: Gia Lâm, Hà Nội"></label>
-        <label>Lời chúc trên thiệp<textarea id="qtdWish" name="wish" rows="3" maxlength="400" placeholder="Ví dụ: Cảm ơn anh chị em đã cùng An Phát đi qua một năm."></textarea></label>
       </details>
       <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
       <button class="ocx-btn" type="submit" data-qtd-send>Gửi đơn đặt quà</button>
@@ -3067,7 +3102,7 @@ def page_qtdn():
 </div></section>
 
 <section class="qtd-proof"><div class="ocx-wrap">
-  <div class="ocx-head"><h2>Tặng yên tâm, vì món nào <span class="nw">cũng có giấy tờ</span></h2></div>
+  <div class="ocx-head"><h2>Ai làm hộp quà này</h2><p class="ocx-lead">Thực Dưỡng Lành ra đời từ một câu hỏi chưa kịp có lời đáp: “Giá như mình chăm sóc tốt hơn…”. Vì vậy hộp quà bắt đầu từ bữa ăn của cả nhà, và món nào cũng có giấy tờ để anh chị xem trước khi tặng. <a href="/gioi-thieu/" target="_blank" data-cta="qtdn_story" class="nw">Đọc câu chuyện của chúng tôi</a></p></div>
   <div class="qtd-pl">{proof}</div>
 </div></section>
 

@@ -2040,7 +2040,7 @@
   function initGiftPop() {
     var pop = $('#giftPop'); if (!pop) return;
     var path = location.pathname, href = pop.getAttribute('data-href') || '';
-    if (/^\/(gio-hang|thanh-toan|dat-hang-thanh-cong|qua-tang|ebook|bo-o-cu)\//.test(path) || (href && path.indexOf(href) === 0)) return;
+    if (/^\/(gio-hang|thanh-toan|dat-hang-thanh-cong|qua-tang|ebook|bo-o-cu|qua-tet-song-lanh)\//.test(path) || (href && path.indexOf(href) === 0)) return;
     function blocked() { return cart.length || load('tdl_last_order', null) || load('tdl_camnang', null) || load('tdl_ebook', null) || load('tdl_khoahoc', null) || (Date.now() - (load('tdl_gp_off', 0) || 0) < 7 * 864e5) || sessionStorage.getItem('tdl_gp') === '1'; }
     try { if (blocked()) return; } catch (e) { return; }
     var t0 = Date.now(), armed = false, lastY = scrollY, lastT = Date.now(), maxY = 0;
@@ -2876,11 +2876,12 @@
   function initQtdn() {
     var root = $('#qtdn'); if (!root) return;
     var C = JSON.parse($('#qtdData').textContent), Q = load('tdl_qtdn', {}) || {}, form = $('#qtdForm'), box = $('#qtdBox'), bar = $('#qtdBar'), vnd = function (n) { return money(n).replace(' ₫', 'đ'); };
-    function calc() { // bậc giá tính theo tổng số set của cả đơn
-      var L = C.sets.filter(function (s) { return Q[s.id] > 0; }), n = L.reduce(function (a, s) { return a + Q[s.id]; }, 0), t = 0;
+    function calc(Z) { // bậc giá tính theo tổng số set của cả đơn; Z: thử với số khác (ô gợi ý)
+      Z = Z || Q;
+      var L = C.sets.filter(function (s) { return Z[s.id] > 0; }), n = L.reduce(function (a, s) { return a + Z[s.id]; }, 0), t = 0;
       C.tiers.forEach(function (m, i) { if (n >= m) t = i; });
       var small = n < C.min && L.length > 0 && L.every(function (s) { return s.small; }), need = small ? C.min_small : C.min, ok = n >= need, total = 0;
-      var rows = L.map(function (s) { var p = small ? s.small : s.price[t], x = p * Q[s.id]; total += x; return { s: s, q: Q[s.id], p: p, x: x }; });
+      var rows = L.map(function (s) { var p = small ? s.small : s.price[t], x = p * Z[s.id]; total += x; return { s: s, q: Z[s.id], p: p, x: x }; });
       var next = C.tiers[t + 1] && n >= C.min ? C.tiers[t + 1] : 0, save = next ? rows.reduce(function (a, r) { return a + (r.p - r.s.price[t + 1]) * r.q; }, 0) : 0;
       return { n: n, t: t, small: small, need: need, ok: ok, total: total, rows: rows, next: next, save: save };
     }
@@ -2906,6 +2907,38 @@
       bar.classList.toggle('has', c.n > 0);
       return c;
     }
+    // ô gợi ý: số nhân viên, số đối tác → set phù hợp và tiền
+    var goi = $('[data-qtd-goi]', root), nv = $('#qtdNv'), dt = $('#qtdDt');
+    function goiY() {
+      var Z = {}, num = function (i) { return Math.min(9999, +i.value.replace(/\D/g, '') || 0); }, m = { nv: num(nv), dt: num(dt) };
+      C.sets.forEach(function (s) { if (s.goi && m[s.goi]) Z[s.id] = m[s.goi]; });
+      var c = calc(Z); goi.hidden = !c.n; if (!c.n) return;
+      goi.innerHTML = sumHtml(c) + '<button type="button" class="ocx-btn">Lấy theo gợi ý này</button>';
+      $('button', goi).addEventListener('click', function () {
+        Q = Z; save('tdl_qtdn', Q); paint(); track('select_item', { item_list_id: 'qua_tet_dn_goi_y', items: c.rows.map(function (r) { return { item_id: r.s.id, quantity: r.q }; }) });
+        this.textContent = 'Đã chọn ' + c.n + ' set'; $('#thiep').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+    [nv, dt].forEach(function (i) { i.addEventListener('input', function () { var v = i.value.replace(/\D/g, ''); if (v !== i.value) i.value = v; goiY(); }); });
+    // thiệp xem trước
+    var W = load('tdl_qtdn_thiep', {}) || {}, wish = $('#qtdWish'), org2 = $('#qtdOrg2'), ky = $('#qtdKy'), org = form.elements.org, mau = $('[data-tp-mau]', root), who = W.w === 'dt' ? 'dt' : 'nv';
+    function thiep() {
+      var t = wish.value.trim(), o = org.value.trim(), k = ky.value.trim(), inn = $('[data-tp-in]', form);
+      $('[data-tp-text]', root).textContent = t || C.thiep[who][0]; $('[data-tp-org]', root).textContent = o || 'Tên công ty anh chị'; $('[data-tp-ky]', root).textContent = k;
+      $$('button', mau).forEach(function (b) { b.setAttribute('aria-pressed', b.textContent === t ? 'true' : 'false'); });
+      inn.hidden = !t; inn.innerHTML = t ? '<b>Lời trên thiệp:</b> ' + esc(t) + ' <a href="#thiep">Sửa</a>' : '';
+      save('tdl_qtdn_thiep', { w: who, t: wish.value, o: org.value, k: ky.value });
+    }
+    function mauLoi() {
+      $$('[data-tp-for]', root).forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-tp-for') === who ? 'true' : 'false'); });
+      mau.innerHTML = C.thiep[who].map(function (t) { return '<button type="button" aria-pressed="false">' + esc(t) + '</button>'; }).join('');
+      $$('button', mau).forEach(function (b) { b.addEventListener('click', function () { wish.value = b.textContent; thiep(); track('select_content', { content_type: 'thiep_qua_tet' }); }); });
+    }
+    wish.value = W.t || ''; ky.value = W.k || ''; org.value = org2.value = W.o || '';
+    $$('[data-tp-for]', root).forEach(function (b) { b.addEventListener('click', function () { who = b.getAttribute('data-tp-for'); mauLoi(); thiep(); }); });
+    wish.addEventListener('input', thiep); ky.addEventListener('input', thiep);
+    org.addEventListener('input', function () { org2.value = org.value; thiep(); }); org2.addEventListener('input', function () { org.value = org2.value; thiep(); });
+    mauLoi(); thiep();
     function setQty(id, n) { n = Math.max(0, Math.min(9999, n | 0)); if (n) Q[id] = n; else delete Q[id]; save('tdl_qtdn', Q); return paint(); }
     $$('[data-qtd-set]', root).forEach(function (el) {
       var id = el.getAttribute('data-qtd-set'), i = $('[data-qtd-qty]', el);
@@ -2926,7 +2959,7 @@
       var txt = '🎁 QUÀ TẾT DOANH NGHIỆP' + (c.n ? ' – ' + c.n + ' SET' : ' – XIN BÁO GIÁ') + (val('org', 150) ? '\n🏢 ' + val('org', 150) : '')
         + c.rows.map(function (r) { return '\n📦 ' + r.q + ' ' + r.s.name + ' × ' + vnd(r.p) + ' = ' + vnd(r.x); }).join('') + (c.n ? '\n💰 Tạm tính: ' + vnd(c.total) + (c.ok ? '' : ' (dưới ' + c.need + ' set, cần báo giá riêng)') : '')
         + (val('when', 60) ? '\n📅 Cần nhận trước: ' + val('when', 60) : '') + (val('where', 200) ? '\n📍 Giao tới: ' + val('where', 200) : '') + (f.vat.checked ? '\n🧾 Cần hóa đơn VAT' : '') + (f.mau.checked ? '\n👀 Muốn xem mẫu trước' : '')
-        + (val('wish', 400) ? '\n💌 Lời chúc: ' + val('wish', 400) : '') + (ref ? '\n🔗 Link của: ' + ref : '') + '\n🔗 Nguồn: ' + src.last + '\n👉 Gọi xác nhận trong ngày, gửi báo giá, chốt thiệp và ngày giao';
+        + (val('wish', 260) ? '\n💌 Lời trên thiệp (' + (who === 'dt' ? 'gửi đối tác' : 'gửi nhân viên') + '): ' + val('wish', 260) + (val('ky', 60) ? '\n✍️ Ký tên: ' + val('ky', 60) : '') : '') + (ref ? '\n🔗 Link của: ' + ref : '') + '\n🔗 Nguồn: ' + src.last + '\n👉 Gọi xác nhận trong ngày, gửi báo giá, chốt thiệp và ngày giao';
       var old = btn.textContent, ctl = 'AbortController' in window ? new AbortController() : null, tm = ctl && setTimeout(function () { ctl.abort(); }, 20000);
       btn.disabled = true; btn.textContent = 'Đang gửi…';
       // chỉ báo "đã nhận" khi máy chủ trả lời ok; lỗi thì giữ nguyên đơn trên màn hình để gửi lại hoặc nhắn Zalo

@@ -5,20 +5,29 @@
   "until": "20/1/2027",
   "noi_bat": {"bat": true, "den_cong_ty": "2027-01-20", "den_gia_dinh": "2027-01-30"},
   "han_dung": "",
+  "sau_tet": ["mùng 6 Tết", "2/3/2027"],
+  "thiep": {
+    "nv": ["Cảm ơn anh chị em đã cùng công ty đi qua một năm. Chúc cả nhà một cái Tết đủ đầy, và những ngày sau Tết cũng thật lành.",
+      "Một năm nhiều việc, có những hôm về muộn. Cảm ơn bạn, và cảm ơn cả gia đình bạn. Chúc cả nhà năm mới bình an.",
+      "Món quà nhỏ để mỗi sáng sau Tết, cả nhà lại ngồi cùng nhau. Cảm ơn bạn đã gắn bó."],
+    "dt": ["Cảm ơn anh chị đã tin tưởng và đồng hành suốt một năm. Chúc gia đình mình năm mới an lành, mọi việc hanh thông.",
+      "Không biết anh chị thích gì nhất, nên chúng tôi gửi một bữa sáng, một bữa cơm và một ly trà cho cả nhà. Chúc năm mới bình an.",
+      "Cảm ơn anh chị vì một năm làm việc cùng nhau. Mong năm Đinh Mùi lại được đồng hành."]
+  },
   "min": 10,
   "min_small": 5,
   "tiers": [10, 30, 50],
   "items": {
-    "bua": {"name": "Bữa Ăn Dinh Dưỡng VitaGreen", "short": "Bữa Ăn 500g", "unit": "hộp 500g", "price": 399000, "slug": "bua-an-dinh-duong-vitagreen", "use": "20 gói nhỏ, mỗi sáng pha một gói với nước ấm"},
+    "bua": {"name": "Bữa Ăn Dinh Dưỡng VitaGreen", "short": "Bữa Ăn 500g", "ly": 20, "unit": "hộp 500g", "price": 399000, "slug": "bua-an-dinh-duong-vitagreen", "use": "20 gói nhỏ, mỗi sáng pha một gói với nước ấm"},
     "ruoc": {"name": "Ruốc chay rong biển", "short": "Ruốc chay", "unit": "hũ 165g", "price": 75000, "slug": "ruoc-rong-bien-vi-suon-non", "use": "ăn với cơm, xôi, cháo, bánh mì"},
-    "tra": {"name": "Trà thảo mộc DILVANG", "short": "Trà DILVANG", "unit": "hộp 15 gói", "price": 155000, "slug": "tra-hoa-tan-dilvang-dinh-lang-che-vang", "use": "chè vằng, đinh lăng Quảng Trị, pha với nước ấm"},
+    "tra": {"name": "Trà thảo mộc DILVANG", "short": "Trà DILVANG", "ly": 15, "unit": "hộp 15 gói", "price": 155000, "slug": "tra-hoa-tan-dilvang-dinh-lang-che-vang", "use": "chè vằng, đinh lăng Quảng Trị, pha với nước ấm"},
     "xidau": {"name": "Xì dầu 2S đỗ đen ngưu bàng", "short": "Xì dầu 2S", "unit": "chai 500ml", "price": 169000, "slug": "xi-dau-2s-do-den-nguu-bang", "use": "lên men 99 ngày, để chấm, kho, rim"},
     "curcumin": {"name": "Sữa hạt Curcumin", "short": "Sữa hạt Curcumin", "unit": "hộp 400g", "price": 450000, "slug": "dinh-duong-tu-hat-va-curcumin", "use": "ly sữa hạt ấm cho bữa phụ"}
   },
   "sets": [
-    {"id": "ngay-lanh", "name": "Ngày Lành", "for": "Tặng mọi nhân viên", "wish": "Buổi sáng, bữa cơm, ly trà chiều: chúc mỗi ngày đều là một ngày lành.", "items": [["bua", 1], ["ruoc", 1], ["tra", 1]], "box": "Hộp giấy đỏ", "price": [339000, 339000, 339000], "tone": "#F0D3A7"},
+    {"id": "ngay-lanh", "goi_y": "nv", "name": "Ngày Lành", "for": "Tặng mọi nhân viên", "wish": "Buổi sáng, bữa cơm, ly trà chiều: chúc mỗi ngày đều là một ngày lành.", "items": [["bua", 1], ["ruoc", 1], ["tra", 1]], "box": "Hộp giấy đỏ", "price": [339000, 339000, 339000], "tone": "#F0D3A7"},
     {"id": "phuc-lanh", "name": "Phúc Lành", "for": "Tặng quản lý, người gắn bó lâu năm", "wish": "Năm món gợi lời chúc ngũ phúc: một hộp cho nhà mình, một hộp biếu ông bà.", "items": [["bua", 2], ["ruoc", 2], ["tra", 1]], "box": "Hộp quà Tết kèm túi xách", "price": [659000, 639000, 619000], "tone": "#E9A08C"},
-    {"id": "loc-lanh", "name": "Lộc Lành", "for": "Tặng khách hàng, đối tác", "wish": "Sáu là lục, đọc gần với lộc: chúc một năm nhiều lộc.", "items": [["bua", 3], ["ruoc", 1], ["tra", 1], ["xidau", 1]], "box": "Hộp cứng có quai xách", "price": [1069000, 1039000, 999000], "small": 1099000, "tone": "#E4B24F"},
+    {"id": "loc-lanh", "goi_y": "dt", "name": "Lộc Lành", "for": "Tặng khách hàng, đối tác", "wish": "Sáu là lục, đọc gần với lộc: chúc một năm nhiều lộc.", "items": [["bua", 3], ["ruoc", 1], ["tra", 1], ["xidau", 1]], "box": "Hộp cứng có quai xách", "price": [1069000, 1039000, 999000], "small": 1099000, "tone": "#E4B24F"},
     {"id": "ven-lanh", "name": "Vẹn Lành", "for": "Tặng đối tác quan trọng", "wish": "Tám món, đủ cả năm sản phẩm: trọn vẹn một ngày lành cho cả nhà.", "items": [["bua", 3], ["curcumin", 1], ["xidau", 1], ["tra", 1], ["ruoc", 2]], "box": "Hộp cứng có quai xách", "price": [1299000, 1249000, 1199000], "small": 1349000, "tone": "#C9543F"}
   ]
 }
