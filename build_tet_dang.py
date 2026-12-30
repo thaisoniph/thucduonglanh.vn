@@ -84,7 +84,7 @@ details{background:var(--giay);border:1px solid var(--vien);border-radius:14px;m
 Giá và ngày giao giữ nguyên như bài. Khách hỏi giảm thêm thì hỏi Thủy.
 
 Sản phẩm là đồ ăn uống hằng ngày. Không nói chữa bệnh hay thay thuốc.</p></div></div></section>
-<p class="cuoi">Hộp đỏ, thiệp và hoa trong ảnh là minh họa, món và số lượng đúng như set thật. Zalo công ty: 0966 326 522.</p></main>
+<p class="cuoi">Ảnh là món thật của mình, món và số lượng đúng như set. Zalo công ty: 0966 326 522.</p></main>
 <div class="lop" id="lop" hidden role="dialog" aria-label="Lưu ảnh"><p>Giữ tay vào ảnh, chọn “Lưu ảnh”</p><img id="to" alt="Ảnh để lưu"><button class="b" id="dong" type="button">Xong</button></div>
 <div class="bao" id="bao" role="status" hidden></div>
 <script>
