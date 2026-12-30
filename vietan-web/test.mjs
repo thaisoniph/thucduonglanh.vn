@@ -95,4 +95,8 @@ const sua = async (who, k, f, o) => { const d = await api(who, 'doc', { k }); re
   const d2 = mkdb(); d2.s.exec("CREATE TABLE post (id INTEGER PRIMARY KEY AUTOINCREMENT, slug TEXT NOT NULL UNIQUE, st TEXT NOT NULL DEFAULT 'nhap', title TEXT NOT NULL, sum TEXT DEFAULT '', cover TEXT DEFAULT '', cat TEXT DEFAULT 'chung', prods TEXT DEFAULT '[]', body TEXT DEFAULT '[]', day TEXT, ver INTEGER NOT NULL DEFAULT 1, by_name TEXT DEFAULT '', at INTEGER, pub_at INTEGER)");
   const r = await mo(d2); assert.equal(r.status, 200); assert.match(await r.text(), /<!--r:1-->/); assert.equal(d2.s.prepare('SELECT count(*) n FROM post').get().n, SEED.length);
 }
+{ // 12. hướng dẫn trong /admin: tên nút, tên ô nhắc tới phải có thật trên màn hình
+  const { readFileSync } = await import('node:fs'), doc = f => readFileSync(new URL(f, import.meta.url), 'utf8'), js = doc('./admin/app.js'), i = js.indexOf('var GUIDE'), k = js.indexOf('function help('), khac = js.slice(0, i) + js.slice(k) + doc('./src/render.js') + doc('./src/store.js') + doc('./src/admin.js');
+  assert.ok(i > 0 && k > i); const L = [...js.slice(i, k).matchAll(/<b>([^<]+)<\/b>/g)].map(m => m[1]); assert.ok(L.length > 15); for (const x of L) assert.ok(khac.includes(x), 'Hướng dẫn nhắc "' + x + '" nhưng màn hình không có');
+}
 console.log('OK web Việt An + /admin');
