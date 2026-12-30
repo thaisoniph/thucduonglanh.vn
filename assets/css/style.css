@@ -518,6 +518,7 @@ a.p-badge{text-decoration:underline dotted;text-underline-offset:3px}a.p-badge:h
 .cart-table{width:100%;border-collapse:collapse}
 .cart-table th{text-align:left;font-size:13.5px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);padding:10px;border-bottom:2px solid var(--line)}
 .cart-table td{padding:14px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.ct-prod>a{flex:none}
 .ct-prod{display:flex;gap:14px;align-items:center}
 .ct-prod img{width:76px;height:76px;border-radius:8px;object-fit:cover;border:1px solid var(--line)}
 .ct-prod a{color:var(--ink);font-weight:600}

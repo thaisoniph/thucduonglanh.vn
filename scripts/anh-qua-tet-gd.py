@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Ảnh hộp quà Tết gia đình (/qua-tet/ và 3 trang set): lấy khung cảnh ảnh hộp đã dựng (qtdn-ngay-lanh.webp), thay món theo content/combos/set-qua-tet-*.json,
 thay tên trên hộp và lời trên thiệp. Món lấy từ ảnh tách nền thật qt-*.webp, đúng số lượng. Hộp, thiệp, hoa, quýt là minh hoạ.
-Chỉ cần Pillow, numpy. Chạy: python3 scripts/anh-qua-tet-gd.py  →  assets/img/products/qtgd-*.webp + assets/img/ads/qtgd-*.jpg"""
+Chỉ cần Pillow, numpy. Chạy: python3 scripts/anh-qua-tet-gd.py  →  assets/img/products/qtgd2-*.webp + assets/img/ads/qtgd2-*.jpg"""
 import json, math, random, sys, unicodedata
 from pathlib import Path
 import numpy as np
@@ -14,9 +14,9 @@ HT = {"bua": 20, "ruoc": 13.2, "tra": 12.4, "xidau": 25, "curcumin": 15.8}  # ch
 PX = 19.0  # điểm ảnh cho 1 đơn vị chiều cao, hàng trước
 RED, GOLD = (142, 31, 25), (232, 170, 92)
 SETS = {  # file set → (tên trên hộp, 3 dòng thiệp, dòng nhỏ, tên ảnh)
-    "set-qua-tet-sum-vay": ("Sum Vầy", ["Chúc cả nhà", "một năm", "bình an"], "Tết Đinh Mùi 2027", "qtgd-sum-vay"),
-    "set-qua-tet-bo-me-khoe": ("An Lành", ["Bố mẹ ơi,", "mỗi sáng", "một ly nhé"], "Con của bố mẹ", "qtgd-an-lanh"),
-    "set-qua-tet-tron-nam": ("Trọn Năm", ["Bố mẹ ơi,", "cả nhà mình", "ăn lành nhé"], "Con của bố mẹ", "qtgd-tron-nam"),
+    "set-qua-tet-sum-vay": ("Sum Vầy", ["Chúc cả nhà", "một năm", "bình an"], "Tết Đinh Mùi 2027", "qtgd2-sum-vay"),
+    "set-qua-tet-bo-me-khoe": ("An Lành", ["Bố mẹ ơi,", "mỗi sáng", "một ly nhé"], "Con của bố mẹ", "qtgd2-an-lanh"),
+    "set-qua-tet-tron-nam": ("Trọn Năm", ["Bố mẹ ơi,", "cả nhà mình", "ăn lành nhé"], "Con của bố mẹ", "qtgd2-tron-nam"),
 }
 _f = {}
 def font(fam, ch, size):
