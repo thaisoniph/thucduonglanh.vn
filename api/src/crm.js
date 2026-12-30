@@ -2363,7 +2363,16 @@ export async function leadUpdate(x, id, f) {
   const r = await run(x.db, 'UPDATE leads SET ' + ks.map(k => k + ' = ?').join(', ') + ' WHERE id = ?', ...ks.map(k => f[k] === undefined ? null : f[k]), String(id));
   return r.meta.changes > 0;
 }
-/** Thêm khách tiềm năng. Số này đang có 1 lượt đang mở (Mới hỏi / Đang tư vấn) thì ghi nối vào đó, không tạo trùng. */
+/** 🎁 Khách quà Tết công ty / hội mua chung (form /qua-tet-song-lanh/ và "mua chung" ở /qua-tet/, nhận ra bằng dòng đầu tin main.js gửi) → tên người phụ trách; anh Sơn chọn 30/12/2026.
+ *  Chỉ là người nhận mặc định (addLead dflt): khách đang có sale giữ thì vẫn của sale đó. Tài khoản nghỉ / đổi tên → '' (về chờ quản lý giao như cũ). Đổi người: sửa QT_OWNER. */
+const QT_OWNER = 'Thu Thủy';
+export async function quaTetOwner(x, msg) {
+  if (!/^(🎁 QUÀ TẾT DOANH NGHIỆP|🧧 QUÀ TẾT MUA CHUNG)/u.test(String(msg || ''))) return '';
+  const u = (await crmUsers(x)).find(y => y.active && nameKey(y.name) === nameKey(QT_OWNER)); return u ? u.name : '';
+}
+/** Sale đang giữ khách (tài khoản còn dùng), không có thì người nhận mặc định */
+async function ownerOr(x, phone, dflt) { const w = await ownerOf(x, phone); return w && (await crmUsers(x)).some(u => u.active && u.name === w) ? w : dflt; }
+/** Thêm khách tiềm năng. dflt = người nhận mặc định khi khách chưa ai phụ trách. Số này đang có 1 lượt đang mở (Mới hỏi / Đang tư vấn) thì ghi nối vào đó, không tạo trùng. */
 export async function addLead(x, o) {
   const phone = await mainPhone(x, o.phone), now = Date.now();
   const cur = await first(x.db, "SELECT * FROM leads WHERE phone = ? AND status IN ('Mới hỏi', 'Đang tư vấn') ORDER BY rid DESC LIMIT 1", phone);
@@ -2371,14 +2380,14 @@ export async function addLead(x, o) {
     const note = String(cur.note || '') + (o.note ? '\n[' + fmtDate(now, 'dd/MM') + '] ' + o.note : '');
     const ci = String(cur.interest || ''), oi = String(o.interest || '');
     const interest = o.addInterest && ci && oi && ci.indexOf(oi.split(' · ')[0]) < 0 ? ci + ' | ' + oi : (oi || ci); // addInterest: khách nhận thêm quà khác → giữ quan tâm cũ, ghi nối
-    const f = { note, interest, owner: cur.owner || o.owner || '' };
+    const own = cur.owner || o.owner || (o.dflt ? await ownerOr(x, phone, o.dflt) : ''), f = { note, interest, owner: own };
     if (o.refPhone && !cur.ref_phone) Object.assign(f, { ref_phone: o.refPhone, ref_name: o.refName || '', channel: o.channel || cur.channel });
     if (o.how && !cur.how) f.how = String(o.how).slice(0, 160); // 🙋 khách biết sale qua đâu
     await leadUpdate(x, cur.id, f);
-    return { id: cur.id, merged: true, owner: cur.owner || o.owner || '' };
+    return { id: cur.id, merged: true, owner: own };
   }
   let owner = o.owner || '';
-  if (!owner && o.auto) owner = (await ownerOf(x, phone)) || (o.by === 'Website' ? '' : await autoOwner(x)); // khách cũ → người đang phụ trách; khách lạ → theo chế độ chia khách. 24/10/2026: khách lạ để lại số trên web không tự chia, chờ quản lý giao
+  if (!owner && o.auto) owner = (o.dflt ? await ownerOr(x, phone, o.dflt) : await ownerOf(x, phone)) || (o.by === 'Website' ? '' : await autoOwner(x)); // khách cũ → người đang phụ trách; khách lạ → theo chế độ chia khách. 24/10/2026: khách lạ để lại số trên web không tự chia, chờ quản lý giao
   const id = 'TN' + fmtDate(now, 'yyMMddHHmmss') + Math.floor(Math.random() * 10) + randHex(1);
   await run(x.db, 'INSERT INTO leads (id, time, name, phone, channel, interest, status, owner, last_at, callback, reason, note, order_id, by_name, ref_phone, ref_name, own_at, how) VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, \'\', ?, \'\', ?, ?, ?, ?, ?)',
     id, now, o.name || '', phone, o.channel || 'Khác', o.interest || '', 'Mới hỏi', owner, dateOrBlank(o.callback), o.note || '', o.by || '', o.refPhone || '', o.refName || '', owner ? now : null, String(o.how || '').slice(0, 160));
