@@ -349,6 +349,8 @@ for p in PRODUCTS:
     p["auto"] = au[0] if au else 0
     if p["slug"] in AUTO_BUNDLE and not au: print(f"⚠️  {p['slug']}: không thấy gói {AUTO_BUNDLE[p['slug']]} hũ → giỏ không tự áp giá gói")
 _BY_SLUG = {p["slug"]: p for p in PRODUCTS}
+QTGD = json.loads((DATA / "qua-tet-gd.json").read_text("utf-8"))  # lời riêng của trang quà Tết gia đình /qua-tet/
+QTGD_SLUGS = [x["slug"] for x in QTGD["sets"]]
 for p in PRODUCTS:
     if not p.get("combo"):
         continue
@@ -361,6 +363,8 @@ for p in PRODUCTS:
         vi = next((k for k, v in enumerate(q["variants"]) if it.get("variant") and _vn(v["name_vi"]) == _vn(it["variant"])), 0 if q["variants"] else -1)
         bv = q["base_variants"][vi] if vi >= 0 else {"price": q["base_price"], "regular_price": q.get("regular_price")}
         base = max(bv["price"] or 0, bv.get("regular_price") or 0)  # giá lẻ niêm yết (giá gốc nếu sản phẩm đang giảm)
+        if p["slug"] in QTGD_SLUGS:  # set quà Tết: so với giá đang bán trên web, không so giá niêm yết cũ (30/12/2026)
+            base = (q["variants"][vi]["price"] if vi >= 0 else q["price"]) or 0
         web = q["variants"][vi]["price"] if vi >= 0 else q["price"]
         unit = q["variants"][vi]["name"] if vi >= 0 else q.get("unit", "")
         unit_vi = q["variants"][vi]["name_vi"] if vi >= 0 else ""
@@ -2773,7 +2777,7 @@ def page_ocx():
 
 QTET_PATH = "/qua-tet/"  # trang Quà Tết 2027 (11/11/2026, chiến dịch V-2026-11-022 khoá content K131 + K133, anh Sơn duyệt giá)
 QTET = {
-    "sets": ["set-qua-tet-sum-vay", "set-qua-tet-bo-me-khoe", "set-qua-tet-tron-nam"],  # content/combos/*.json
+    "sets": QTGD_SLUGS,  # data/qua-tet-gd.json → content/combos/*.json
     "until_far": "27/1/2027", "until_hn": "30/1/2027",  # hạn đặt: giao tỉnh / nội thành Hà Nội. Sau Tết: đặt published=false cho 3 set để tắt trang
     "early_end": "2026-12-15", "early_gift": "1 hũ Ruốc Rong Biển Vị Sườn Non",  # 🧧 quà đặt sớm (anh Sơn chốt 11/11/2026): set từ 849k, đặt hết 15/12; máy chủ tự thêm quà (api/src/ngaydoi.js qtetApply)
     "tiers": [("10–29 set", "giảm thêm 5%"), ("30–49 set", "giảm thêm 8%"), ("Từ 50 set", "giảm thêm 10%")],
@@ -2804,120 +2808,178 @@ def home_products():
     return [p for p in PRODUCTS if on_home(p)]
 
 
+def qt_vv(body):
+    """Ảnh quà Tết được thay cùng tên: gắn mã nội dung để máy khách và Cloudflare không giữ ảnh cũ."""
+    return re.sub(r'(?<=src=")/assets/img/products/qt(?:dn|gd)-[a-z0-9-]+[.]webp(?=")', lambda m: f"{m.group(0)}?v={hashlib.md5((ROOT / m.group(0).lstrip('/')).read_bytes()).hexdigest()[:8]}", body)
+
+
+QT_PROOF = [("bua", "bua-an-dinh-duong-vitagreen", "Bữa Ăn Dinh Dưỡng VitaGreen", "Kiểm nghiệm tại Viện NIFC. Nhà máy đạt GMP và ISO 22000:2018."), ("ruoc", "ruoc-rong-bien-vi-suon-non", "Ruốc chay rong biển", "Thuần chay, không chất bảo quản. Nhà máy đạt ISO 22000:2018."),
+            ("tra", "tra-hoa-tan-dilvang-dinh-lang-che-vang", "Trà thảo mộc DILVANG", "Đạt OCOP 3 sao tỉnh Quảng Trị 2026. Nhà máy đạt GMP."), ("xidau", "xi-dau-2s-do-den-nguu-bang", "Xì dầu 2S đỗ đen ngưu bàng", "Lên men 99 ngày. Giải Ba Sáng tạo Khoa học Công nghệ Việt Nam 2025."),
+            ("curcumin", "dinh-duong-tu-hat-va-curcumin", "Sữa hạt Curcumin", "Thử nghiệm tại QUATEST 3. Nhà máy đạt GMP và ISO 22000:2018.")]
+
+
 def page_qtet():
-    """Trang Quà Tết 2027 /qua-tet/: big idea "biếu bố mẹ một thói quen" → 3 set (combo, đặt bằng giỏ hàng) → cách gửi thẳng bố mẹ → mua chung cho hội / công ty (form → khách hỏi + Telegram).
-    Khoá K133: offer gỡ đúng vế "nhưng" của tension (quà bị cất tủ, ở xa, sợ hàng thổi phồng). JS main.js initQtet, CSS .qtet-… (dùng chung khung .ocx-… của /bo-o-cu/)."""
+    """Trang Quà Tết 2027 /qua-tet/ cho CON CÁI BIẾU BỐ MẸ, NGƯỜI THÂN (viết lại 30/12/2026; quà công ty có trang riêng page_qtdn). Lời riêng: data/qua-tet-gd.json; món, giá: content/combos.
+    Big idea "biếu bố mẹ một thói quen" → 3 set theo người nhận (đặt bằng giỏ hàng) → thiệp viết tay (lời tự điền vào đơn: main.js giftBox) → gửi thẳng bố mẹ → mua chung cho hội, CLB, đạo tràng (form → khách hỏi + Telegram).
+    Khoá K133: offer gỡ đúng vế "nhưng" của tension (quà bị cất tủ, ở xa, sợ hàng thổi phồng). JS main.js initQtet, CSS .qtd-… dùng chung với trang công ty, phần riêng .qtet-…"""
     sets = [x for slug in QTET["sets"] for x in PRODUCTS if x["slug"] == slug]
     if len(sets) < 2:
         return None
     hot, zl = SITE["hotline"], zalo_link("Chào shop, mình muốn hỏi quà Tết")
-    lo, fs_min = min(x["price"] for x in sets), SITE.get("free_ship_threshold") or 0
+    lo, fs_min, fee = min(x["price"] for x in sets), SITE.get("free_ship_threshold") or 0, SITE.get("shipping_fee") or 0
     vnd = lambda x: f"{int(x):,}".replace(",", ".") + "đ"
+    meta = {x["slug"]: x for x in QTGD["sets"]}
     tiers = "".join(f'<li><b>{esc(a)}</b>: {esc(b)}</li>' for a, b in QTET["tiers"])
     tep_js = json.dumps(QTET["tep"], ensure_ascii=False).replace("</", "<\\/")
     opts = "".join(f'<label><input type="radio" name="pack" value="{esc(x["name"])}"{" checked" if i == 1 else ""}><span><b>{esc(x.get("short_name") or x["name"])}</b><em>{vnd(x["price"])} / set</em></span></label>' for i, x in enumerate(sets))
-    disc = "Bữa Ăn Dinh Dưỡng VitaGreen và Dinh Dưỡng Từ Hạt &amp; Curcumin là thực phẩm bổ sung. Sản phẩm này không phải là thuốc và không có tác dụng thay thế thuốc chữa bệnh."
-    hero = img_url(sets[min(1, len(sets) - 1)]["images"][0], 900)
-    early = (f'<p class="qtet-early">🧧 <b>Quà đặt sớm:</b> đơn set quà Tết từ {vnd(849000)} (vd 1 Set An Lành) đặt đến hết 15/12 được tặng kèm <b>{esc(QTET["early_gift"])}</b>, đóng chung hộp.</p>'
+    main = sets[min(1, len(sets) - 1)]
+    im = lambda x, w=1200: img_url(f'/assets/img/products/{meta[x["slug"]]["img"]}.webp', w)
+    LY = {"bua-an-dinh-duong-vitagreen": "ly bữa sáng", "tra-hoa-tan-dilvang-dinh-lang-che-vang": "ly trà"}
+    SHORT = {"bua-an-dinh-duong-vitagreen": "Bữa Ăn 500g", "ruoc-rong-bien-vi-suon-non": "Ruốc chay", "tra-hoa-tan-dilvang-dinh-lang-che-vang": "Trà DILVANG", "xi-dau-2s-do-den-nguu-bang": "Xì dầu 2S", "dinh-duong-tu-hat-va-curcumin": "Sữa hạt Curcumin"}
+    units = lambda q: q["qty"] * (next((v.get("units") for v in q["p"]["variants"] if v["name"] == q["unit"]), 1) or 1)
+
+    def card(x):
+        m = meta[x["slug"]]
+        chips = "".join(f"<li><b>{units(q)}</b> {esc(SHORT.get(q['p']['slug'], q['p']['name']))}</li>" for q in x["parts"])
+        ly = " và ".join(f"<b>{units(q) * g} {LY[q['p']['slug']]}</b>" for q in x["parts"] for g in [{"bua-an-dinh-duong-vitagreen": 20, "tra-hoa-tan-dilvang-dinh-lang-che-vang": 15}.get(q["p"]["slug"])] if g)
+        ship = "Đã gồm phí giao tận nhà." if x.get("free_ship") or x["price"] >= fs_min else f"Phí giao {vnd(fee)}. Đơn từ {vnd(fs_min)} thì miễn phí."
+        ref = f"Mua lẻ từng món: {vnd(x['parts_web'])}" if x["parts_web"] > x["price"] else ""
+        return f"""<article class="qtd-card{' qtet-main' if x is main else ''}">
+  <a href="/san-pham/{x["slug"]}/" tabindex="-1" aria-hidden="true"><img src="{im(x)}" alt="Hộp quà Tết {esc(x.get("short_name") or x["name"])}" width="1200" height="1000" loading="lazy"></a>
+  <div class="qtd-b">
+    <p class="qtd-for">{esc(m["for"])}</p>
+    <h3>{esc((x.get("short_name") or x["name"]).replace("Set ", ""))} <small>{sum(units(q) for q in x["parts"])} món</small></h3>
+    <p class="qtd-wish">{esc(m["wish"])}</p>
+    <ul class="qtd-chips">{chips}</ul>
+    {f'<p class="qtd-ly">Đủ cho {ly}</p>' if ly else ""}
+    <div class="qtd-price"><b>{vnd(x["price"])}</b><span>{ref}</span></div>
+    <p class="qtet-ship">{ship}</p>
+    <button type="button" class="ocx-btn qtd-add" data-add="{x["slug"]}" data-cta="qtet_add">Thêm vào giỏ</button>
+    <a class="qtet-xem" href="/san-pham/{x["slug"]}/" data-cta="qtet_xem">Xem từng món</a>
+  </div>
+</article>"""
+    used = {q["p"]["slug"] for x in sets for q in x["parts"]}
+    proof = "".join(f'<a href="/san-pham/{slug}/" target="_blank" data-cta="qtet_proof_{k}"><img src="/assets/img/products/qt-{k}.webp" alt="" loading="lazy"><span><b>{esc(nm)}</b>{esc(tx)} <u>Xem giấy tờ</u></span></a>' for k, slug, nm, tx in QT_PROOF if slug in used)
+    thiep_js = json.dumps(QTGD["thiep"], ensure_ascii=False).replace("</", "<\\/")
+    early = (f'<p class="qtet-early"><b>Quà đặt sớm:</b> đơn set quà Tết từ {vnd(849000)} đặt đến hết 15/12 được tặng kèm <b>{esc(QTET["early_gift"])}</b>, đóng chung hộp.</p>'
              if datetime.date.today().isoformat() <= QTET["early_end"] else "")
-    body = f"""<div class="ocx qtet">
-<section class="ocx-band qtet-hero"><div class="ocx-wrap qtet-hg">
-  <div class="ocx-stack">
-    <span class="ocx-eye">Quà Tết 2027 · đặt trước {QTET["until_far"]}</span>
-    <h1>Tết này biếu bố mẹ <span class="nw">một thói quen,</span> <span class="nw">không biếu thêm</span> <span class="nw">một món để dành</span></h1>
-    <p class="ocx-lead">3 set quà Tết Sống khỏe chủ động: bữa sáng từ hạt, chén trà chè vằng Quảng Trị, xì dầu lên men 99 ngày. Món nào cũng dùng được hằng ngày, mở hộp là dùng ngay sáng mùng 1.</p>
-    {early}<ul class="qtet-ticks"><li>Gửi thẳng tới bố mẹ, miễn phí giao hàng đơn từ {vnd(fs_min)}</li><li>Thiệp viết tay đúng lời bạn nhắn</li><li>Kiểm tra hàng trước khi trả tiền</li></ul>
-    <div class="ocx-cta"><a class="ocx-btn" href="#set" data-cta="qtet_hero_set">Chọn set quà, từ {vnd(lo)}</a><a class="ocx-btn ghost" href="#mua-chung" data-cta="qtet_hero_b2b">Mua cho hội, công ty</a></div>
-  </div>
-  <img class="qtet-hero-img" src="{hero}" alt="Set quà Tết Sống khỏe chủ động" width="600" height="600" fetchpriority="high">
-</div></section>
-
-<section><div class="ocx-wrap">
-  <div class="ocx-head"><h2>Quà biếu bố mẹ, <span class="nw">có bị cất tủ không?</span></h2>
-  <p class="ocx-lead">Nhiều nhà mùng 4 dọn tủ vẫn thấy hộp quà Tết năm ngoái còn nguyên tem. Bố mẹ tiếc, để dành, rồi đem biếu lại người khác. Còn mình ở xa, chỉ gửi được quà về, không ở bên nhắc bố mẹ ăn uống.</p></div>
-  <div class="qtet-why">
-    <div><b>🥣 Bữa sáng</b><p>Ngũ cốc 12 loại hạt, ngọt bằng cỏ ngọt, người đang kiêng đường dùng được. Pha một cốc là có bữa sáng ấm bụng.</p></div>
-    <div><b>🍵 Buổi chiều</b><p>Trà chè vằng Quảng Trị, vùng được bảo hộ chỉ dẫn địa lý. 1 gói với nước ấm, không đun, không bã, mời khách ngày Tết trong 1 phút.</p></div>
-    <div><b>🍶 Mâm cơm</b><p>Xì dầu 2S lên men tự nhiên 99 ngày, làm thủ công. Chấm bánh chưng, kho nấm, rim đậu.</p></div>
+    dn_line = f'<p class="qtet-cty">Mua từ 10 hộp cho công ty? <a href="{QTDN_PATH}" data-cta="qtet_to_dn">Xem trang quà tặng nhân viên, đối tác</a>, có giá theo số lượng và hóa đơn công ty.</p>' if QTDN else ""
+    body = f"""<div class="ocx qtd qtet">
+<section class="qtd-hero qtet-hero"><div class="ocx-wrap qtd-hg">
+  <div class="qtd-h1"><p class="qtd-eye ocx-eye">Quà Tết biếu bố mẹ, người thân</p>
+    <h1>Tết này biếu bố mẹ <span class="nw">một thói quen,</span> <span class="nw">không biếu thêm</span> <span class="nw">một món để dành</span></h1></div>
+  <img class="qtd-hero-img" src="{im(main)}" alt="Hộp quà Tết {esc(main.get("short_name") or main["name"])} mở nắp trên bàn gỗ, bên cạnh là tấm thiệp con viết cho bố mẹ và cành đào" width="1200" height="1000" fetchpriority="high">
+  <div class="ocx-stack qtd-h2">
+    <p class="ocx-lead">Những món bố mẹ ăn uống mỗi ngày, đóng trong một hộp quà Tết. Kèm tấm thiệp viết tay, đúng lời anh chị nhắn.</p>
+    {early}<div class="ocx-cta"><a class="ocx-btn" href="#set" data-cta="qtet_hero_set">Chọn set quà, từ {vnd(lo)}</a><a class="ocx-btn ghost" href="{zl}" target="_blank" rel="noopener" data-cta="qtet_hero_zalo">Nhắn Zalo {esc(hot)}</a></div>
+    <ul class="qtd-ticks"><li>Mua một set cũng được</li><li>Giao thẳng tới nhà bố mẹ</li><li>Kiểm hàng trước khi trả tiền</li></ul>
   </div>
 </div></section>
 
-<section class="ocx-band" id="set"><div class="ocx-wrap">
-  <div class="ocx-head"><h2>Chọn 1 trong 3 set</h2><p class="ocx-lead">Bấm vào set để xem từng món. Thêm vào giỏ như mua hàng bình thường, ở bước thanh toán điền địa chỉ của bố mẹ.</p></div>
-  {grid(sets, "p-grid shop-grid qtet-grid")}
+<section class="qtd-say"><div class="ocx-wrap">
+  <h2>Mùng 4 dọn tủ, hộp quà Tết năm ngoái vẫn còn nguyên tem.</h2>
+  <div><p><b>Bố mẹ tiếc</b>Để dành, có khách mới lấy ra, rồi lại đem biếu người khác.</p>
+  <p><b>Con ở xa</b>Chỉ gửi được quà về, không ở bên nhắc bố mẹ ăn uống.</p>
+  <p><b>Nên hộp quà này</b>Chỉ có món dùng hằng ngày, kèm tờ hướng dẫn chữ to: món nào, dùng lúc nào.</p></div>
 </div></section>
 
-<section><div class="ocx-wrap">
-  <div class="ocx-head"><h2>Gửi thẳng tới bố mẹ <span class="nw">trong 3 bước</span></h2></div>
-  <ol class="qtet-steps">
-    <li><b>Chọn set, thêm vào giỏ.</b> Gửi nhiều nhà thì đặt mỗi nhà một đơn.</li>
-    <li><b>Điền địa chỉ, số điện thoại của bố mẹ</b> ở bước thanh toán. Ghi lời bạn muốn nhắn vào ô Ghi chú, shop viết tay lên thiệp. Muốn shop gọi hỏi thăm bố mẹ sau 7 ngày xem dùng có hợp không thì ghi thêm chữ "hỏi thăm".</li>
-    <li><b>Chọn chuyển khoản</b> để bố mẹ chỉ việc nhận quà, không phải trả tiền. Shop gói hộp quà Tết, kèm tờ hướng dẫn chữ to: món nào dùng lúc nào trong ngày.</li>
+<section class="qtd-sets" id="set"><div class="ocx-wrap">
+  <div class="ocx-head"><h2>Anh chị biếu ai?</h2><p class="ocx-lead">Chọn set theo người nhận. Set nào cũng có hộp quà Tết, thiệp viết tay và tờ hướng dẫn chữ to.</p></div>
+  <div class="qtd-grid qtet-g3">{"".join(card(x) for x in sets)}</div>
+  <p class="qtd-cap">Ảnh dựng từ ảnh thật của từng sản phẩm, đúng món và số lượng. Hộp đỏ, thiệp, hoa và quýt là minh họa. Muốn xem ảnh hộp thật, anh chị nhắn Zalo bên em.</p>
+  {dn_line}
+</div></section>
+
+<section class="qtd-day"><div class="ocx-wrap">
+  <div class="ocx-head"><h2>Hết Tết, <span class="nw">bố mẹ vẫn dùng mỗi ngày</span></h2></div>
+  <ol>
+    <li><img src="/assets/img/products/qtdn-sang.webp" alt="Ly ngũ cốc nóng bên hộp Bữa Ăn Dinh Dưỡng VitaGreen" width="960" height="720" loading="lazy"><b>Buổi sáng</b><strong>Một ly ngũ cốc ấm</strong><p>Xé một gói, thêm nước ấm là xong. 12 loại hạt và ngũ cốc, ngọt từ cỏ ngọt. Có trong {esc(" và ".join((x.get("short_name") or x["name"]).replace("Set ", "") for x in sets if any(q["p"]["slug"] == "bua-an-dinh-duong-vitagreen" for q in x["parts"])) if not all(any(q["p"]["slug"] == "bua-an-dinh-duong-vitagreen" for q in x["parts"]) for x in sets) else "cả ba set")}.</p></li>
+    <li><img src="/assets/img/products/qtdn-com.webp" alt="Bát cơm trắng rắc ruốc chay rong biển" width="960" height="720" loading="lazy"><b>Bữa cơm</b><strong>Thêm món đậm đà</strong><p>Ruốc chay rắc cơm, rắc cháo. Xì dầu lên men 99 ngày để chấm bánh chưng, kho nấm, rim đậu.</p></li>
+    <li><img src="/assets/img/products/qtdn-chieu.webp" alt="Rót trà thảo mộc DILVANG ra ly" width="960" height="720" loading="lazy"><b>Buổi chiều</b><strong>Chén trà mời khách</strong><p>Trà chè vằng, đinh lăng Quảng Trị. Hòa với nước ấm, không phải đun, có khách tới là mời được ngay.</p></li>
   </ol>
-  <p class="qtet-dead">⏰ Đặt trước <b>{QTET["until_far"]}</b> để giao các tỉnh, thành kịp Tết; nội thành Hà Nội đặt trước <b>{QTET["until_hn"]}</b> (23 tháng Chạp). Mùng 1 Tết Đinh Mùi là 6/2/2027.</p>
 </div></section>
 
-<section class="ocx-band"><div class="ocx-wrap">
-  <div class="ocx-head"><h2>Đọc được nguồn gốc <span class="nw">từng món</span></h2></div>
-  <div class="qtet-why">
-    <div><b>Chè vằng Quảng Trị</b><p>Vùng chè vằng được Nhà nước bảo hộ chỉ dẫn địa lý; trà sản xuất tại nhà máy dược liệu Gold Herbal, Quảng Trị. Vỏ hộp in 4 chữ không: không chất bảo quản, không chất chống đông vón, không hương liệu tổng hợp, không phẩm màu nhân tạo.</p></div>
-    <div><b>Ngũ cốc từ hạt</b><p>Bữa Ăn VitaGreen 12 loại hạt, thuần chay, không đậu nành, đã kiểm nghiệm NIFC. Dinh Dưỡng Từ Hạt &amp; Curcumin 15 loại hạt, không đường tinh luyện.</p></div>
-    <div><b>Xì dầu lên men</b><p>Lên men tự nhiên 99 ngày, không chất tạo màu, không hương liệu tổng hợp. Đề tài nghiên cứu đạt Giải Khoa học Sáng tạo TP Hà Nội 2025.</p></div>
+<section class="qtd-thiep" id="thiep"><div class="ocx-wrap">
+  <div class="ocx-head"><h2>Tấm thiệp viết tay, <span class="nw">lời của anh chị</span></h2><p class="ocx-lead">Chọn một lời rồi sửa theo ý mình. Lời này tự điền vào đơn khi anh chị đặt set quà, bên em viết tay lên thiệp.</p></div>
+  <div class="qtd-tg" id="qtetThiep">
+    <figure class="qtd-card3" aria-live="polite"><svg viewBox="0 0 220 70" aria-hidden="true"><path d="M4 60C40 58 62 40 96 34M216 60c-36-2-58-20-92-26" fill="none" stroke="#7A4A2C" stroke-width="3" stroke-linecap="round"/><g>{qt_hoa()}</g></svg>
+      <blockquote data-tg-text></blockquote><figcaption><b data-tg-ky></b></figcaption><small>Tết Đinh Mùi 2027</small></figure>
+    <div class="qtd-tf">
+      <div class="qtd-seg" role="group" aria-label="Thiệp gửi cho ai"><button type="button" data-tg-for="bm" aria-pressed="true">Gửi bố mẹ</button><button type="button" data-tg-for="nt" aria-pressed="false">Họ hàng, thầy cô</button></div>
+      <div class="qtd-mau" data-tg-mau></div>
+      <label>Lời trên thiệp<textarea id="qtetWish" rows="4" maxlength="240" placeholder="Bấm một lời ở trên, hoặc tự viết ở đây"></textarea></label>
+      <label>Ký tên<input id="qtetKy" maxlength="60" placeholder="Ví dụ: Con gái của bố mẹ, Hà"></label>
+      <a class="ocx-btn" href="#set" data-cta="qtet_thiep_set" data-tg-go>Xong thiệp, chọn set quà</a>
+    </div>
   </div>
 </div></section>
 
-<section id="mua-chung"><div class="ocx-wrap">
-  <div class="ocx-head"><span class="ocx-eye">Hội, CLB, công ty, đạo tràng</span><h2>Mua chung quà Tết <span class="nw">giá riêng theo số lượng</span></h2>
-  <p class="ocx-lead">Quà Tết cho hội viên, nhân viên, đối tác: thứ mọi người dùng được hằng ngày thay vì giỏ quà để dành. In tên hội hoặc công ty lên thiệp, giao về 1 điểm hoặc tận từng người.</p>
-  {f'<p class="ocx-lead">Công ty đặt quà cho nhân viên, đối tác: <a href="{QTDN_PATH}" data-cta="qtet_to_dn">xem trang quà Tết doanh nghiệp</a>.</p>' if QTDN else ""}
+<section class="qtd-order qtet-gui"><div class="ocx-wrap ocx-two">
+  <div class="qtd-how"><h2>Gửi thẳng tới nhà bố mẹ</h2>
+  <ol>
+    <li><b>Chọn set, thêm vào giỏ.</b> Gửi hai nhà thì đặt mỗi nhà một đơn.</li>
+    <li><b>Điền tên, số điện thoại, địa chỉ của bố mẹ.</b> Ghi thêm số của anh chị ở ô Quà Tết để bên em gọi xác nhận với anh chị trước.</li>
+    <li><b>Chọn chuyển khoản.</b> Bố mẹ chỉ việc mở quà, không phải trả tiền.</li>
+  </ol></div>
+  <div class="qtd-how"><h2>Đặt trước ngày nào?</h2>
+  <ol class="qtet-ngay"><li><b>{QTET["until_far"]}</b>Giao các tỉnh, thành kịp trước Tết.</li><li><b>{QTET["until_hn"]}</b>Giao nội thành Hà Nội, 23 tháng Chạp.</li><li><b>6/2/2027</b>Mùng 1 Tết Đinh Mùi.</li></ol></div>
+</div></section>
+
+<section class="qtd-proof"><div class="ocx-wrap">
+  <div class="ocx-head"><h2>Biếu bố mẹ thì phải <span class="nw">biết rõ nguồn gốc</span></h2><p class="ocx-lead">Món nào cũng có giấy tờ để anh chị xem trước khi gửi về nhà. <a href="/gioi-thieu/" target="_blank" data-cta="qtet_story" class="nw">Đọc câu chuyện của Thực Dưỡng Lành</a></p></div>
+  <div class="qtd-pl">{proof}</div>
+</div></section>
+
+<section class="qtet-hoi" id="mua-chung"><div class="ocx-wrap">
+  <div class="ocx-head"><h2>Hội, CLB, đạo tràng <span class="nw">mua chung</span></h2>
+  <p class="ocx-lead">Một người đứng ra gom, cả nhóm được giá riêng từ 10 set. Giao về một điểm hoặc tới từng nhà.</p>
   <ul class="qtet-tiers">{tiers}<li><b>Người đứng ra gom đơn</b>: tặng 1 Set Sum Vầy cho mỗi 20 set</li></ul></div>
-  <div class="ocx-two">
-    <div class="ocx-box qtet-form" id="qtetBox">
+  <div class="ocx-box qtet-form" id="qtetBox">
       <form id="qtetForm" novalidate>
         <span class="ocx-n">Nhận báo giá trong ngày</span>
         <label>Họ và tên người liên hệ *<input name="name" required autocomplete="name" placeholder="Ví dụ: Nguyễn Văn An"></label>
         <label>Số điện thoại (Zalo) *<input name="phone" type="tel" required autocomplete="tel" inputmode="tel" placeholder="Ví dụ: 0912 345 678"></label>
-        <label>Tên hội, CLB hoặc công ty <small>(không bắt buộc)</small><input name="org" autocomplete="organization" placeholder="Ví dụ: CLB dưỡng sinh phường Yên Hòa"></label>
+        <label>Tên hội, CLB, đạo tràng <small>(không bắt buộc)</small><input name="org" autocomplete="organization" placeholder="Ví dụ: CLB dưỡng sinh phường Yên Hòa"></label>
         <label>Số set dự kiến <small>(ước chừng cũng được)</small><input name="qty" inputmode="numeric" placeholder="Ví dụ: 30"></label>
         <fieldset class="ocx-packs"><legend>Set quan tâm</legend>{opts}<label><input type="radio" name="pack" value="Chưa chọn, cần tư vấn"><span><b>Chưa chọn, cần tư vấn</b></span></label></fieldset>
         <label>Cần nhận trước ngày <small>(không bắt buộc)</small><input name="when" placeholder="Ví dụ: 20/1/2027"></label>
         <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <button class="ocx-btn" type="submit">Nhận báo giá</button>
+        <button class="ocx-btn" type="submit">Nhận báo giá mua chung</button>
         <p class="form-msg" role="status"></p>
-        <p class="ocx-legal">Khi bấm, bạn đồng ý để {BRAND} gọi hoặc nhắn Zalo gửi báo giá, theo <a href="/chinh-sach-bao-mat/" target="_blank">Chính sách bảo mật</a>. Không chia sẻ thông tin cho bên thứ ba.</p>
+        <p class="ocx-legal">Khi bấm, anh chị đồng ý để {BRAND} gọi hoặc nhắn Zalo gửi báo giá, theo <a href="/chinh-sach-bao-mat/" target="_blank">Chính sách bảo mật</a>. Không chia sẻ thông tin cho bên thứ ba.</p>
       </form>
       <div class="ocx-done" hidden>
-        <h3>🧧 Đã nhận yêu cầu của <span data-qtet-name></span></h3>
-        <p>Trong giờ làm việc, shop gọi hoặc nhắn Zalo số <b data-qtet-phone></b> để gửi báo giá trong ngày. Ngoài giờ, shop liên hệ vào sáng hôm sau.</p>
-        <a class="ocx-btn zalo" href="{zl}" target="_blank" rel="noopener" data-cta="qtet_done_zalo">💬 Nhắn Zalo {esc(hot)}</a>
+        <h3>Đã nhận yêu cầu của <span data-qtet-name></span></h3>
+        <p>Trong giờ làm việc, bên em gọi hoặc nhắn Zalo số <b data-qtet-phone></b> để gửi báo giá trong ngày. Ngoài giờ, bên em liên hệ vào sáng làm việc kế tiếp.</p>
+        <a class="ocx-btn zalo" href="{zl}" target="_blank" rel="noopener" data-cta="qtet_done_zalo">Nhắn Zalo {esc(hot)}</a>
       </div>
-    </div>
-    <div class="ocx-box qtet-form">
-      <span class="ocx-n">Hoặc nhắn, gọi ngay</span>
-      <p>Nhắn Zalo mã dưới đây, shop gửi bảng giá theo số lượng:</p>
-      <span class="ocx-code">QUÀ TẾT</span>
-      <a class="ocx-btn zalo" href="{zl}" target="_blank" rel="noopener" data-cta="qtet_zalo">💬 Nhắn Zalo “QUÀ TẾT”</a>
-      <a class="ocx-btn ghost" href="tel:{tel(hot)}" data-cta="qtet_call">📞 Gọi {esc(hot)}</a>
-    </div>
   </div>
 </div></section>
 
 <section class="ocx-band" id="hoi-dap"><div class="ocx-wrap ocx-faq">
-  <div class="ocx-head"><h2>Câu hỏi thường gặp</h2></div>
-  <details><summary>Đặt muộn nhất ngày nào thì kịp Tết?</summary><p>Giao các tỉnh, thành: đặt trước {QTET["until_far"]}. Nội thành Hà Nội: đặt trước {QTET["until_hn"]} (23 tháng Chạp). Cận Tết bên giao hàng rất đông đơn, đặt sớm thì yên tâm hơn.</p></details>
-  <details><summary>Gửi quà cho bố mẹ ở quê, bố mẹ có phải trả tiền không?</summary><p>Bạn chọn chuyển khoản khi đặt, bố mẹ chỉ việc nhận quà. Nếu chọn trả tiền khi nhận hàng thì người nhận trả.</p></details>
-  <details><summary>Có tự chọn món trong set được không?</summary><p>Có. Nhắn Zalo {esc(hot)}, shop ghép set theo món bố mẹ hay dùng, báo giá trước khi giao.</p></details>
-  <details><summary>Bố mẹ đang dùng thuốc, có dùng được không?</summary><p>Sản phẩm là thực phẩm, không phải thuốc. Người đang dùng thuốc hoặc đang theo chế độ ăn của bác sĩ nên hỏi ý kiến bác sĩ trước khi dùng thực phẩm bổ sung.</p></details>
+  <div class="ocx-head"><h2>Anh chị hay hỏi</h2></div>
+  <details><summary>Bố mẹ có phải trả tiền khi nhận không?</summary><p>Anh chị chọn chuyển khoản khi đặt thì bố mẹ chỉ việc nhận quà. Nếu chọn trả tiền khi nhận hàng thì người nhận trả.</p></details>
+  <details><summary>Bố mẹ đang kiêng đường, dùng được không?</summary><p>Bữa Ăn ngọt từ cỏ ngọt, không dùng đường tinh luyện, nhưng vẫn có tinh bột từ ngũ cốc. Bố mẹ đang theo dõi đường huyết thì hỏi bác sĩ trước khi dùng.</p></details>
+  <details><summary>Ai cần lưu ý khi dùng?</summary><p>Bữa Ăn, sữa hạt có các loại hạt; ruốc có mè: người dị ứng xem thành phần trước. Ruốc và xì dầu có vị mặn, dùng vừa phải. Người mang thai, cho con bú hoặc đang dùng thuốc hỏi bác sĩ trước khi dùng trà và sữa hạt Curcumin.</p></details>
+  <details><summary>Có đổi món trong set được không?</summary><p>Được. Anh chị nhắn Zalo {esc(hot)}, bên em ghép theo món bố mẹ hay dùng và báo giá trước khi giao.</p></details>
+  <details><summary>Sao giá ở đây khác trang quà công ty?</summary><p>{esc(QTGD["gia_khac"])}{f' <a href="{QTDN_PATH}">Xem quà công ty</a>.' if QTDN else ""}</p></details>
   <details><summary>Đổi trả thế nào?</summary><p>Kiểm tra hàng trước khi trả tiền. Đổi trả trong 7 ngày nếu lỗi nhà sản xuất. Xem <a href="/chinh-sach-doi-tra/">Chính sách đổi trả</a>.</p></details>
-  <p class="ocx-ps"><b>Tái bút:</b> quà Tết thì đúng hẹn mới quý. Đặt trước <b>{QTET["until_far"]}</b> để giao các tỉnh, thành kịp Tết (nội thành Hà Nội trước <b>{QTET["until_hn"]}</b>); chọn chuyển khoản là bố mẹ chỉ việc mở quà. <a href="#set" data-cta="qtet_ps">Chọn set cho bố mẹ</a></p>
-  <p class="ocx-disc">{disc}</p>
+  <p class="ocx-ps"><b>Tái bút:</b> cận Tết bên giao hàng rất đông đơn. Đặt trước <b>{QTET["until_far"]}</b> để quà kịp về tới nhà bố mẹ. <a href="#set" data-cta="qtet_ps">Chọn set cho bố mẹ</a></p>
+  <p class="ocx-disc">Các sản phẩm là thực phẩm, không phải là thuốc và không có tác dụng thay thế thuốc chữa bệnh.</p>
 </div></section>
 </div>
-<div class="ocx-bar"><span><b>Từ {vnd(lo)}</b> · set quà Tết, freeship đơn từ {vnd(fs_min)}</span><a class="ocx-btn" href="#set" data-cta="qtet_bar">Chọn set</a></div>
-<script type="application/json" id="qtetTep">{tep_js}</script>"""
-    return layout(QTET_PATH, "Quà Tết 2027 cho bố mẹ: set quà sức khỏe dùng mỗi ngày",
-                  f"Tết này biếu bố mẹ một thói quen: 3 set quà Tết từ {vnd(lo)} gồm ngũ cốc từ hạt, trà chè vằng Quảng Trị, xì dầu lên men 99 ngày. Gửi thẳng tới bố mẹ, thiệp viết tay, freeship đơn từ {vnd(fs_min)}. Mua chung cho hội, công ty giá riêng.",
-                  body, og=img_url(sets[min(1, len(sets) - 1)]["images"][0], 1000), body_class="page-ocx page-qtet")
+<div class="ocx-bar"><span><b>Từ {vnd(lo)}</b> một set, kèm thiệp viết tay</span><a class="ocx-btn" href="#set" data-cta="qtet_bar">Chọn set</a></div>
+<script type="application/json" id="qtetTep">{tep_js}</script><script type="application/json" id="qtetLoi">{thiep_js}</script>"""
+    return layout(QTET_PATH, "Quà Tết 2027 biếu bố mẹ: hộp quà dùng mỗi ngày, kèm thiệp viết tay",
+                  f"Tết này biếu bố mẹ một thói quen, không biếu thêm một món để dành. Hộp quà Tết từ {vnd(lo)}: bữa sáng từ hạt, trà Quảng Trị, xì dầu lên men 99 ngày. Giao thẳng tới nhà bố mẹ, thiệp viết tay.",
+                  qt_vv(body), og=img_url(main["images"][0], 1000), body_class="page-ocx page-qtet")
+
+
+def qt_hoa():
+    """Hoa mai, hoa đào trên thiệp xem trước (dùng chung 2 trang quà Tết)."""
+    def one(x, y, r, c):
+        return "".join(f'<circle cx="{x + r * .6 * math.cos(-math.pi / 2 + i * 2 * math.pi / 5):.1f}" cy="{y + r * .6 * math.sin(-math.pi / 2 + i * 2 * math.pi / 5):.1f}" r="{r * .47:.1f}" fill="{c}"/>' for i in range(5)) + f'<circle cx="{x}" cy="{y}" r="{r * .2:.1f}" fill="#FBF4E4"/>'
+    return one(110, 30, 22, "#E0A034") + one(72, 41, 14, "#CE4A36") + one(148, 41, 14, "#CE4A36") + one(40, 55, 10, "#E0A034") + one(180, 55, 10, "#E0A034")
 
 
 QTDN_PATH = "/qua-tet-song-lanh/"  # trang Quà Tết doanh nghiệp (30/12/2026): chủ doanh nghiệp chọn số set, thấy ngay giá theo bậc, gửi đơn → khách hỏi "Form website" + Telegram
@@ -2957,7 +3019,7 @@ def tet_home():
     cty = card(QTDN_PATH, TET_DEN["den_cong_ty"], img_url("/assets/img/products/qtdn-phuc-lanh.webp", 600), "Tặng nhân viên, đối tác", esc(QTDN["name"]),
                f"Từ {vnd(lo)} một set, đơn từ {QTDN['min']} set. Có hóa đơn công ty.", "Chọn quà công ty", "cty")
     gd = card(QTET_PATH, "", img_url(fam[min(1, len(fam) - 1)]["images"][0], 600), "Biếu bố mẹ, người thân", "Quà Tết gia đình",
-              f"Từ {vnd(flo)} một set, mua một set cũng được.", "Chọn quà gia đình", "gd")
+              f"Từ {vnd(flo)} một set, mua một set cũng được. Kèm thiệp viết tay.", "Chọn quà gia đình", "gd")
     return f'''<section class="tet-home" id="qua-tet" data-tet-den="{TET_DEN["den_gia_dinh"]}"><div class="container">
   <p class="tet-eye">Quà Tết 2027</p><h2>Hết Tết, <span class="nw">món quà vẫn còn</span> <span class="nw">trên bàn ăn</span></h2>
   <div class="tet-cards">{cty}
@@ -3002,9 +3064,7 @@ def page_qtdn():
               ("xidau", "Lên men 99 ngày. Giải Ba Sáng tạo Khoa học Công nghệ Việt Nam 2025."), ("curcumin", "Thử nghiệm tại QUATEST 3. Nhà máy đạt GMP và ISO 22000:2018.")]
     used = {k for s in sets for k, _ in s["items"]}
     proof = "".join(f'<a href="/san-pham/{it[k]["slug"]}/" target="_blank" data-cta="qtdn_proof_{k}"><img src="/assets/img/products/qt-{k}.webp" alt="" loading="lazy"><span><b>{esc(it[k]["name"])}</b>{esc(tx)} <u>Xem giấy tờ</u></span></a>' for k, tx in proofs if k in used)
-    def hoa1(x, y, r, c):
-        return "".join(f'<circle cx="{x + r * .6 * math.cos(-math.pi / 2 + i * 2 * math.pi / 5):.1f}" cy="{y + r * .6 * math.sin(-math.pi / 2 + i * 2 * math.pi / 5):.1f}" r="{r * .47:.1f}" fill="{c}"/>' for i in range(5)) + f'<circle cx="{x}" cy="{y}" r="{r * .2:.1f}" fill="#FBF4E4"/>'
-    hoa = hoa1(110, 30, 22, "#E0A034") + hoa1(72, 41, 14, "#CE4A36") + hoa1(148, 41, 14, "#CE4A36") + hoa1(40, 55, 10, "#E0A034") + hoa1(180, 55, 10, "#E0A034")
+    hoa = qt_hoa()
     cfg = {"thiep": QTDN["thiep"], "min": QTDN["min"], "min_small": QTDN["min_small"], "tiers": tiers, "sets": [{"id": s["id"], "name": s["name"], "price": s["price"], "small": s.get("small") or 0, "goi": s.get("goi_y") or ""} for s in sets], "zalo": zl, "hot": hot}
     body = f'''<div class="ocx qtd" id="qtdn">
 <section class="qtd-hero"><div class="ocx-wrap qtd-hg">

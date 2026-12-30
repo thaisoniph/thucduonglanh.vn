@@ -36,7 +36,7 @@
       "icon": "🥣",
       "benefit": "Bữa sáng của bố mẹ",
       "title": "Bữa Ăn Dinh Dưỡng VitaGreen",
-      "note": "12 loại hạt, thuần chay, ngọt bằng cỏ ngọt: người đang kiêng đường dùng được.",
+      "note": "12 loại hạt và ngũ cốc, thuần chay, ngọt từ cỏ ngọt.",
       "detail": "Bổ sung dinh dưỡng từ ngũ cốc và hạt, pha 1 gói là có bữa sáng hoặc bữa phụ ấm bụng. 12 loại hạt, thuần chay, không đậu nành, ngọt bằng cỏ ngọt, đã kiểm nghiệm NIFC.",
       "quote": "Sáng mùng 1, bố mẹ pha một cốc là dùng ngay."
     },
@@ -59,7 +59,7 @@
       "benefit": "Mâm cơm ngày Tết",
       "title": "Xì Dầu 2S Đỗ Đen Ngưu Bàng",
       "note": "Lên men tự nhiên 99 ngày, làm thủ công.",
-      "detail": "Lên men tự nhiên 99 ngày, làm thủ công; không chất tạo màu, không hương liệu tổng hợp. Đề tài nghiên cứu đạt Giải Khoa học Sáng tạo TP Hà Nội 2025. Hợp cả người ăn thường và người ăn thuần thực vật.",
+      "detail": "Lên men tự nhiên 99 ngày, làm thủ công; không chất tạo màu, không hương liệu tổng hợp. Đạt Giải Ba Giải thưởng Sáng tạo Khoa học Công nghệ Việt Nam (VIFOTEC) 2025. Hợp cả người ăn thường và người ăn thuần thực vật.",
       "quote": "Chấm bánh chưng, rim đậu, kho nấm: đậm đà mà mộc."
     },
     {
@@ -75,20 +75,20 @@
     }
   ],
   "images": [
-    "/assets/img/products/qua-tet-tron-nam.webp",
+    "/assets/img/products/qtgd-tron-nam-vuong.webp",
     "/assets/img/products/curcumin-1.webp",
     "/assets/img/products/bua-an-dinh-duong-1.webp",
     "/assets/img/products/tra-dilvang-2.webp"
   ],
-  "summary": "Set quà Tết đầy đủ nhất: 2 dòng dinh dưỡng từ hạt, 3 hộp trà DILVANG, xì dầu 2S, ruốc chay; gói quà Tết, thiệp viết tay.",
+  "summary": "Set quà Tết đầy đủ nhất để biếu ông bà, bố mẹ hai bên: 2 dòng dinh dưỡng từ hạt, 3 hộp trà DILVANG, xì dầu 2S, ruốc chay; có hộp quà Tết và thiệp viết tay.",
   "hero": {
     "eyebrow": "Quà Tết 2027 · Sống khỏe chủ động",
-    "title": "Set Trọn Năm\nquà biếu sang, dùng được",
-    "sub": "2 dòng dinh dưỡng từ hạt, 3 hộp trà chè vằng Quảng Trị, xì dầu lên men 99 ngày, ruốc chay.\nHợp biếu ông bà, bố mẹ hai bên, đối tác.",
+    "title": "Set Trọn Năm\nđủ món cho cả năm của ông bà, bố mẹ",
+    "sub": "2 dòng dinh dưỡng từ hạt, 3 hộp trà chè vằng Quảng Trị, xì dầu lên men 99 ngày, ruốc chay.\nHợp biếu ông bà, bố mẹ hai bên.",
     "desc": "Tết này biếu bố mẹ một thói quen, không biếu thêm một món để dành."
   },
   "pains": {
-    "title": "Quà Tết biếu bố mẹ, bạn có từng lo…",
+    "title": "Quà Tết biếu bố mẹ, anh chị có từng lo…",
     "items": [
       "Biếu xong, bố mẹ tiếc không dùng, cất tủ đến Tết năm sau?",
       "Ở xa, chỉ gửi được quà về, không ở bên nhắc bố mẹ ăn uống?",
@@ -121,9 +121,9 @@
     "quote": "Quà Tết không cần to, cần được dùng."
   },
   "receive": {
-    "title": "Bạn nhận được",
+    "title": "Anh chị nhận được",
     "extras": [
-      "Hộp quà Tết và thiệp viết tay đúng lời bạn muốn nhắn (ghi lời chúc ở ô Ghi chú khi đặt)",
+      "Hộp quà Tết và thiệp viết tay đúng lời anh chị nhắn (điền ở ô Quà Tết khi đặt)",
       "Gửi thẳng tới bố mẹ: điền địa chỉ người nhận khi đặt hàng, miễn phí giao hàng",
       "Tờ hướng dẫn chữ to: món nào dùng lúc nào trong ngày",
       "Kiểm tra hàng trước khi trả tiền, đổi trả 7 ngày nếu lỗi nhà sản xuất"
@@ -141,9 +141,9 @@
       "style": "list",
       "items": [
         "**Địa chỉ nhận:** điền địa chỉ, số điện thoại của bố mẹ ở bước thanh toán.",
-        "**Lời chúc:** ghi lời bạn muốn nhắn ở ô Ghi chú, Thực Dưỡng Lành viết tay lên thiệp.",
+        "**Lời chúc:** điền ở ô Quà Tết trong bước thanh toán, Thực Dưỡng Lành viết tay lên thiệp.",
         "**Không cần trả tiền khi giao cho bố mẹ:** chọn chuyển khoản để bố mẹ chỉ việc nhận quà.",
-        "**Mua cho hội, công ty từ 10 set:** xem giá riêng ở trang thucduonglanh.vn/qua-tet/."
+        "**Mua từ 10 set:** hội, CLB, đạo tràng xem [giá mua chung](/qua-tet/#mua-chung). Công ty tặng nhân viên, đối tác xem [trang quà công ty](/qua-tet-song-lanh/)."
       ]
     },
     {

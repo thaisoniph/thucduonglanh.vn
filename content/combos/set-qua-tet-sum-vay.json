@@ -12,7 +12,7 @@
   "eyebrow": "Quà Tết Sống khỏe chủ động",
   "headline": "Set Sum Vầy",
   "tagline": "Chén trà, mâm cơm, món chay: quà nhỏ mà ngày nào cũng dùng.",
-  "subline": "Gửi thẳng tới bố mẹ · Thiệp viết tay · Kiểm hàng khi nhận",
+  "subline": "Giao thẳng tới nhà người nhận · Thiệp viết tay · Kiểm hàng khi nhận",
   "cta": "Đặt Set Sum Vầy",
   "cta_short": "Đặt quà",
   "cta_note": "Đặt trước 27/1/2027 để kịp giao trước Tết.",
@@ -37,7 +37,7 @@
       "benefit": "Mâm cơm ngày Tết",
       "title": "Xì Dầu 2S Đỗ Đen Ngưu Bàng",
       "note": "Lên men tự nhiên 99 ngày, làm thủ công.",
-      "detail": "Lên men tự nhiên 99 ngày, làm thủ công; không chất tạo màu, không hương liệu tổng hợp. Đề tài nghiên cứu đạt Giải Khoa học Sáng tạo TP Hà Nội 2025. Hợp cả người ăn thường và người ăn thuần thực vật.",
+      "detail": "Lên men tự nhiên 99 ngày, làm thủ công; không chất tạo màu, không hương liệu tổng hợp. Đạt Giải Ba Giải thưởng Sáng tạo Khoa học Công nghệ Việt Nam (VIFOTEC) 2025. Hợp cả người ăn thường và người ăn thuần thực vật.",
       "quote": "Chấm bánh chưng, rim đậu, kho nấm: đậm đà mà mộc."
     },
     {
@@ -53,7 +53,7 @@
     }
   ],
   "images": [
-    "/assets/img/products/qua-tet-sum-vay.webp",
+    "/assets/img/products/qtgd-sum-vay-vuong.webp",
     "/assets/img/products/tra-dilvang-2.webp",
     "/assets/img/products/xi-dau-2s-1.webp",
     "/assets/img/products/ruoc-chay-rong-bien-1.webp"
@@ -63,21 +63,21 @@
     "eyebrow": "Quà Tết 2027 · Sống khỏe chủ động",
     "title": "Set Sum Vầy\nquà nhỏ, dùng mỗi ngày",
     "sub": "Trà chè vằng Quảng Trị, xì dầu lên men 99 ngày, ruốc rong biển thuần chay.\nHợp biếu họ hàng, thầy cô, hàng xóm.",
-    "desc": "Tết này biếu bố mẹ một thói quen, không biếu thêm một món để dành."
+    "desc": "Quà nhỏ mà ngày nào cũng dùng: chén trà, mâm cơm, món ăn kèm."
   },
   "pains": {
-    "title": "Quà Tết biếu bố mẹ, bạn có từng lo…",
+    "title": "Quà Tết biếu họ hàng, thầy cô, anh chị có từng lo…",
     "items": [
-      "Biếu xong, bố mẹ tiếc không dùng, cất tủ đến Tết năm sau?",
-      "Ở xa, chỉ gửi được quà về, không ở bên nhắc bố mẹ ăn uống?",
-      "Giỏ quà nhìn sang nhưng toàn vỏ, mở ra không biết dùng gì?",
-      "Sợ mua nhầm hàng quảng cáo thổi phồng, không rõ nguồn gốc?"
+      "Không biết nhà họ thích gì nên lại chọn giỏ bánh kẹo?",
+      "Nhà nào cũng nhận nhiều hộp giống nhau, mở ra rồi để đó?",
+      "Quà nhỏ thì sợ sơ sài, quà lớn thì người nhận ngại?",
+      "Sợ mua nhầm hàng không rõ nguồn gốc?"
     ],
-    "callout": "Tết này biếu bố mẹ một thói quen, không biếu thêm một món để dành.\nMỗi món trong set đều dùng được hằng ngày: bữa sáng, chén trà chiều, mâm cơm."
+    "callout": "Nhà nào cũng có một mâm cơm và một chén trà.\nBa món trong set đều dùng được ngay trong bữa cơm ngày thường."
   },
   "solution": {
     "title": "Mỗi món là một\nthói quen trong ngày",
-    "intro": "Set được chọn để bố mẹ dùng hằng ngày, không phải để trưng:"
+    "intro": "Ba món cho bữa cơm và chén trà của nhà người nhận:"
   },
   "journey": {
     "title": "Đặt trước để kịp Tết",
@@ -93,35 +93,35 @@
       },
       {
         "label": "Sáng mùng 1",
-        "text": "Bố mẹ mở hộp là dùng được ngay."
+        "text": "Người nhận mở hộp là dùng được ngay."
       }
     ],
     "quote": "Quà Tết không cần to, cần được dùng."
   },
   "receive": {
-    "title": "Bạn nhận được",
+    "title": "Anh chị nhận được",
     "extras": [
-      "Hộp quà Tết và thiệp viết tay đúng lời bạn muốn nhắn (ghi lời chúc ở ô Ghi chú khi đặt)",
-      "Gửi thẳng tới bố mẹ: điền địa chỉ người nhận khi đặt hàng",
+      "Hộp quà Tết và thiệp viết tay đúng lời anh chị nhắn (điền ở ô Quà Tết khi đặt)",
+      "Giao thẳng tới nhà người nhận: điền địa chỉ của họ khi đặt hàng",
       "Tờ hướng dẫn chữ to: món nào dùng lúc nào trong ngày",
       "Kiểm tra hàng trước khi trả tiền, đổi trả 7 ngày nếu lỗi nhà sản xuất"
     ]
   },
   "final": {
-    "title": "Tết này, quà về trước người",
-    "sub": "Đặt hôm nay, Thực Dưỡng Lành gói quà, viết thiệp và gửi tận tay bố mẹ.",
+    "title": "Lời chúc gói trong một hộp quà",
+    "sub": "Đặt hôm nay, Thực Dưỡng Lành gói quà, viết thiệp và giao tới tận nhà người nhận.",
     "note": "Hộp quà Tết · Thiệp viết tay · Kiểm hàng khi nhận"
   },
   "highlights": [],
   "sections": [
     {
-      "title": "Cách đặt quà gửi bố mẹ",
+      "title": "Cách đặt quà gửi tận nhà",
       "style": "list",
       "items": [
-        "**Địa chỉ nhận:** điền địa chỉ, số điện thoại của bố mẹ ở bước thanh toán.",
-        "**Lời chúc:** ghi lời bạn muốn nhắn ở ô Ghi chú, Thực Dưỡng Lành viết tay lên thiệp.",
-        "**Không cần trả tiền khi giao cho bố mẹ:** chọn chuyển khoản để bố mẹ chỉ việc nhận quà.",
-        "**Mua cho hội, công ty từ 10 set:** xem giá riêng ở trang thucduonglanh.vn/qua-tet/."
+        "**Địa chỉ nhận:** điền địa chỉ, số điện thoại của người nhận ở bước thanh toán.",
+        "**Lời chúc:** điền ở ô Quà Tết trong bước thanh toán, Thực Dưỡng Lành viết tay lên thiệp.",
+        "**Người nhận không phải trả tiền:** chọn chuyển khoản để họ chỉ việc nhận quà.",
+        "**Mua từ 10 set:** hội, CLB, đạo tràng xem [giá mua chung](/qua-tet/#mua-chung). Công ty tặng nhân viên, đối tác xem [trang quà công ty](/qua-tet-song-lanh/)."
       ]
     },
     {
@@ -133,10 +133,10 @@
   "disclaimer": "Sản phẩm trong set là thực phẩm, không phải là thuốc và không có tác dụng thay thế thuốc chữa bệnh.",
   "keywords": [
     "quà tết",
-    "quà tết bố mẹ",
-    "quà biếu",
-    "quà tết sức khỏe",
-    "quà tết cho người già",
+    "quà tết họ hàng",
+    "quà tết thầy cô",
+    "quà biếu tết",
+    "quà tết dưới 500k",
     "quà tết ý nghĩa",
     "set quà",
     "tết 2027"
