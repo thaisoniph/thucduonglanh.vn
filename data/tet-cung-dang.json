@@ -17,9 +17,9 @@
    "Mời đặt: có giá, có hạn giao."
   ],
   [
-   "2027-01-18",
-   "Thứ Hai 18/1",
-   "Nhắc hạn lần cuối."
+   "2027-01-08",
+   "Thứ Sáu 8/1",
+   "Bài cuối: mời khách đặt sớm cho kịp."
   ]
  ],
  "ban": {
@@ -88,8 +88,8 @@
     "cmt": "Xem từng món và đặt ở đây nhé: {GD}"
    },
    {
-    "img": "nv-e3-u",
-    "text": "Danh sách trước khi về quê của nhiều nhà chắc có đủ: vé xe, áo mới cho con, tiền lì xì.\n\nCòn quà cho bố mẹ thì hay để tới phút cuối, rồi tay xách nách mang ra bến xe.\n\nNăm nay thử gạch dòng đó trước đi. Đặt trước 27/1 thì quà tự về tới nhà, mình về tay không cho nhẹ. Nhà ở nội thành Hà Nội thì trước 30/1.\n\nHộp quà bên mình từ 429.000đ, toàn món dùng hằng ngày, kèm thiệp viết tay theo lời bạn nhắn.\n\nDanh sách của bạn còn mấy dòng chưa gạch?\n\nSản phẩm là thực phẩm, không phải là thuốc và không có tác dụng thay thế thuốc chữa bệnh.",
+    "img": "nv-e3-v",
+    "text": "Danh sách trước khi về quê của nhiều nhà chắc na ná nhau: vé xe, áo mới cho con, tiền lì xì, quà cho bố mẹ.\n\nDòng quà cho bố mẹ hay bị để tới phút cuối, rồi tay xách nách mang ra bến xe.\n\nNăm nay thử gạch dòng đó đầu tiên đi. Đặt trước 27/1 thì quà tự về tới nhà, mình về tay không cho nhẹ. Nhà ở nội thành Hà Nội thì trước 30/1.\n\nHộp quà bên mình từ 429.000đ, toàn món dùng hằng ngày, kèm thiệp viết tay theo lời bạn nhắn.\n\nDanh sách của bạn, dòng nào gạch được trước?\n\nSản phẩm là thực phẩm, không phải là thuốc và không có tác dụng thay thế thuốc chữa bệnh.",
     "cmt": "Gạch được một dòng ở đây nhé: {GD}"
    }
   ],
@@ -134,8 +134,8 @@
     "cmt": "Điền số người là trang tính tiền luôn: {CT}"
    },
    {
-    "img": "nv-e1-u",
-    "text": "Hết 20/1 là bên mình ngừng nhận đơn quà Tết công ty, để kịp đóng hộp và giao trước khi anh em nghỉ Tết.\n\nNếu công ty bạn vẫn chưa chốt, nhắn mình 3 điều:\n+ Tặng bao nhiêu người\n+ Khoảng bao nhiêu tiền một người\n+ Cần nhận trước ngày nào\n\nBên mình tính sẵn phương án, bạn chỉ việc xem. Từ 339.000đ một set, đơn từ 10 set, có hóa đơn VAT, kèm thiệp mang lời cảm ơn của công ty.\n\nCòn ai đã lo xong quà rồi thì chúc bạn và cả nhà một cái Tết thật ấm.\n\nSản phẩm là thực phẩm, không phải là thuốc và không có tác dụng thay thế thuốc chữa bệnh.",
+    "img": "nv-e1-v",
+    "text": "Lo quà Tết cho công ty, việc lâu nhất nhiều khi lại là đếm xem tặng bao nhiêu người, rồi hỏi ý mọi người trong công ty.\n\nBên mình nhận đơn quà công ty đến hết 20/1, để kịp đóng hộp và giao trước khi anh em nghỉ Tết. Hỏi từ bây giờ thì bên bạn còn thong thả chọn.\n\nBạn nhắn mình 3 điều:\n+ Tặng bao nhiêu người\n+ Khoảng bao nhiêu tiền một người\n+ Cần nhận trước ngày nào\n\nBên mình tính sẵn phương án, bạn chỉ việc xem. Từ 339.000đ một set, đơn từ 10 set, có hóa đơn VAT, kèm thiệp mang lời cảm ơn của công ty.\n\nCòn ai đã lo xong quà rồi thì chúc bạn và cả nhà một cái Tết thật ấm.\n\nSản phẩm là thực phẩm, không phải là thuốc và không có tác dụng thay thế thuốc chữa bệnh.",
     "cmt": "Bảng giá theo số lượng ở đây: {CT}"
    }
   ]
