@@ -60,8 +60,8 @@ async function api(a, d, req, env, u) {
   const db = env.DB, now = Date.now();
   if (a === 'boot') {
     const L = await load(db), P = (await db.prepare('SELECT id, slug, st, title, cover, cat, day, by_name, at FROM post ORDER BY at DESC LIMIT 500').all()).results, D = data(L.over);
-    let gia = null, giaErr = ''; try { const j = await crm(env, req, { action: 'gia_web', op: 'get', token: u.token }); if (j.ok) gia = j.gia || {}; else giaErr = j.error || ''; } catch (x) { giaErr = 'Không hỏi được CRM'; }
-    return ok({ user: { name: u.name, role: u.role, gia: canGia(u) && !!gia, va: u.va }, giaCrm: !!gia, segs: segList(), posts: P, demo: env.DEMO_HASH ? 1 : undefined,
+    let gia = null; if (canGia(u)) try { const j = await crm(env, req, { action: 'gia_web', op: 'get', token: u.token }); if (j.ok) gia = j.gia || {}; } catch (x) { console.error('gia_web', x.message); } // CRM chưa nhận giá từ web thì khoá ô giá
+    return ok({ user: { name: u.name, role: u.role, ql: canGia(u), gia: !!gia, va: u.va }, segs: segList(), posts: P, demo: env.DEMO_HASH ? 1 : undefined,
       products: D.products.map(p => ({ k: 'p:' + p.slug, slug: p.slug, name: p.name, price: p.price, crm: gia && gia[p.slug], show: !!p.show_price, hidden: !!p.hidden, unit: p.unit, short: p.short })),
       docs: docKeys().filter(k => !k.startsWith('p:')).map(k => { const i = docInfo(k); return { k, name: i.name, path: i.path, at: (L.meta[k] || {}).at, by: (L.meta[k] || {}).by }; }) });
   }
@@ -76,11 +76,11 @@ async function api(a, d, req, env, u) {
     const giaDoi = d.k.startsWith('p:') && ['price', 'list_price', 'show_price'].some(f => (cu[f] || 0) != (v[f] || 0));
     if (giaDoi && !canGia(u)) return no('Chưa lưu: chỉ Quản lý trở lên đổi được giá.', { err: { price: 'Chỉ Quản lý trở lên đổi được giá' } });
     const c = chan(chu(v), u, d.ep); if (c) return c;
-    const moi = diff(info, v), slug = d.k.slice(2), doiGia = d.k.startsWith('p:') && v.price !== cu.price; let crmCu = null;
+    const moi = diff(info, v), slug = d.k.slice(2), doiGia = d.k.startsWith('p:') && (v.price !== cu.price || (!!d.dongbo && canGia(u))); let crmCu = null;
     if (d.k.startsWith('p:') && (doiGia || 'price' in over)) moi.price = v.price; // giá đã đặt ở đây thì luôn giữ, không theo tệp trong repo nữa
-    if (JSON.stringify(v) === JSON.stringify(cu)) return ok({ ver: r ? r.ver : 0, rev: await revOf(db), khong: 1, v: cu });
+    if (!doiGia && JSON.stringify(v) === JSON.stringify(cu)) return ok({ ver: r ? r.ver : 0, rev: await revOf(db), khong: 1, v: cu });
     if (doiGia) { // CRM nhận trước, web đổi sau
-      let j; try { j = await crm(env, req, { action: 'gia_web', op: 'set', slug, price: v.price, token: u.token }); } catch (x) { j = { error: 'không gọi được CRM' }; }
+      let j; try { j = await crm(env, req, { action: 'gia_web', op: 'set', slug, name: info.name, price: v.price, token: u.token }); } catch (x) { j = { error: 'không gọi được CRM' }; }
       if (!j.ok) return no('Chưa lưu: CRM Việt An chưa nhận giá mới' + (j.error ? ' (' + j.error + ')' : '') + '. Giá trên web và CRM vẫn như cũ.');
       crmCu = j.cu;
     }
@@ -88,7 +88,7 @@ async function api(a, d, req, env, u) {
       const st = r ? db.prepare('UPDATE doc SET v = ?, ver = ver + 1, by_name = ?, at = ? WHERE k = ? AND ver = ?').bind(JSON.stringify(moi), u.name, now, d.k, r.ver) : db.prepare('INSERT INTO doc (k, v, ver, by_name, at) VALUES (?, ?, 1, ?, ?) ON CONFLICT(k) DO NOTHING').bind(d.k, JSON.stringify(moi), u.name, now);
       const w = await st.run(); if (!w.meta.changes) throw new Error('có người vừa sửa cùng lúc');
     } catch (x) {
-      if (doiGia) await crm(env, req, { action: 'gia_web', op: 'set', slug, price: crmCu || cu.price, token: u.token }).catch(() => { });
+      if (doiGia) await crm(env, req, { action: 'gia_web', op: 'set', slug, name: info.name, price: crmCu || cu.price, token: u.token }).catch(() => { });
       return no('Chưa lưu: ' + x.message + '. Tải lại trang rồi thử lại.');
     }
     await db.batch([logSt(db, d.k, cu, info.fields.filter(([f]) => JSON.stringify(cu[f]) !== JSON.stringify(v[f])).map(f => f[1]).join(', '), u.name, now), trimSt(db, d.k), bump(db)]);

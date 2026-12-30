@@ -171,25 +171,26 @@
     function draw(D, v) {
       var isP = tab === 'sp', gia = D.fields.filter(function (f) { return (f[3] || {}).gia; }), main = D.fields.filter(function (f) { return !(f[3] || {}).gia && !(f[3] || {}).more; }), more = D.fields.filter(function (f) { return (f[3] || {}).more; }), P = isP && B.products.filter(function (p) { return p.k === k; })[0];
       var R = function (L) { return L.map(function (f) { return field(f, v[f[0]], D); }).join(''); };
-      var giaNote = !isP ? '' : !B.giaCrm ? '<p class="note">Giá tạm khoá: CRM Việt An chưa nối với trang này.</p>' : !B.user.gia ? '<p class="mut">Chỉ Quản lý trở lên đổi được giá.</p>' : '<p class="mut">Đổi giá bán ở đây thì form lên đơn trong CRM Việt An đổi theo.' + (P && P.crm && P.crm !== P.price ? ' <b>CRM đang ghi ' + vnd(P.crm) + '.</b>' : '') + '</p>';
+      var lech = P && P.crm && P.crm !== P.price;
+      var giaNote = !isP ? '' : !B.user.ql ? '<p class="mut">Chỉ Quản lý trở lên đổi được giá.</p>' : !B.user.gia ? '<p class="note">Giá tạm khoá vì CRM Việt An chưa nhận giá từ đây.</p>' : '<p class="mut">Đổi giá bán ở đây thì form lên đơn trong CRM Việt An đổi theo.</p>' + (lech ? '<div class="note">Web đang ghi ' + vnd(P.price) + ', CRM đang ghi ' + vnd(P.crm) + '.<br><button type="button" class="btn s" id="db">Đổi CRM thành ' + vnd(P.price) + '</button></div>' : '');
       shell(tab, '<a class="back" href="#/' + tab + '">Quay lại</a><div class="hd"><h1>' + esc(D.name) + '</h1></div>' + (D.at ? '<p class="mut sm">' + esc(D.by) + ' sửa ' + when(D.at) + '</p>' : '') + (gia.length ? '<section class="card">' + giaNote + '<div class="two">' + R(gia) + '</div></section>' : '') + '<section class="card">' + R(main) + '</section><details class="more"><summary>Xem thêm</summary><div class="in">' + R(more) + '<div id="hist"><button type="button" class="btn s">Xem các bản trước</button></div></div></details>', '<button class="btn" id="pv">Xem trước</button><button class="btn p" id="sv">Lưu, đưa lên web</button>');
       F = {}; D.fields.forEach(function (f) { if (/^(pairs|table|rows)$/.test(f[2])) bindItems(f, v[f[0]], D); if (f[2] === 'blocks') { var w = $('#f-' + f[0]); w._ed = editor(w, v[f[0]], touch); } });
       var read = function () { var o = {}; D.fields.forEach(function (f) { o[f[0]] = readField(f); }); return o; };
       histBtn(k, function (old) { draw(D, old); });
       $('#pv').onclick = function () { preview({ k: k, v: read() }); };
-      var save = function (ep) {
+      var save = function (ep, db) {
         var o = read(), go = function () {
           lock(true); errs(); msg('', 'Đang lưu…');
-          api('doc_luu', { k: k, v: o, ver: D.ver, ep: ep }).then(function (j) {
+          api('doc_luu', { k: k, v: o, ver: D.ver, ep: ep, dongbo: db }).then(function (j) {
             lock(false); if (!j.ok) return failSave(j, save); dirty = false; if (j.khong) return msg('', 'Không có gì thay đổi nên không cần lưu.');
             D.ver = j.ver; D.v = j.v; D.by = j.by; D.at = j.at; if (P) { if (j.crm && P.crm !== undefined) P.crm = j.v.price; P.price = j.v.price; P.show = j.v.show_price; P.hidden = j.v.hidden; P.short = j.v.short; } B.docs.forEach(function (d) { if (d.k === k) { d.at = j.at; d.by = j.by; } });
-            seeWeb(P && P.hidden ? '/san-pham/' : D.path, j.rev, j.crm ? 'Web và CRM đã đổi giá' : 'Web đã đổi');
+            seeWeb(P && P.hidden ? '/san-pham/' : D.path, j.rev, j.crm ? 'Web và CRM đã cùng một giá' : 'Web đã đổi'); if (j.crm && $('#db')) $('#db').parentNode.remove();
           });
         };
         var a = D.v.price, b = o.price; if (isP && !ep && a && b && Math.abs(b - a) / a > .3) return ask('Đổi giá từ ' + vnd(a) + ' sang ' + vnd(b) + '?', 'Mức đổi khá lớn. Xem lại đã đủ số 0 chưa.', 'Đúng giá này').then(function (y) { if (y) go(); });
         go();
       };
-      $('#sv').onclick = function () { save(false); };
+      $('#sv').onclick = function () { save(false); }; if ($('#db')) $('#db').onclick = function () { save(false, true); };
     }
   }
 
@@ -298,7 +299,7 @@
   function fromText(t) { var out = [], L = null; t.replace(/\r/g, '').split('\n').forEach(function (s) { s = s.trim(); var m = /^([-•*–]|\d+[.)])\s+(.+)$/.exec(s); if (m) { var k = /\d/.test(m[1]) ? 'ol' : 'ul'; if (!L || L.t !== k) out.push(L = { t: k, i: [] }); L.i.push([{ x: m[2] }]); } else { L = null; if (s) out.push({ t: 'p', s: [{ x: s }] }); } }); return out; }
   var TOOLS = [['h2', 'Tiêu đề'], ['h3', 'Tiêu đề nhỏ'], ['b', 'Đậm'], ['i', 'Nghiêng'], ['ul', 'Danh sách'], ['ol', 'Danh sách số'], ['q', 'Câu nổi bật'], ['a', 'Link']];
   function editor(w, blocks, chg) {
-    w.innerHTML = '<div class="tools" role="toolbar" aria-label="Định dạng"><label class="im btn s">Thêm ảnh<input type="file" accept="image/jpeg,image/png,image/webp" multiple hidden></label>' + TOOLS.map(function (t) { return '<button type="button" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div><div class="lkbox" hidden><input type="url" placeholder="Dán link vào đây, ví dụ https://…" aria-label="Link"><button type="button" class="btn s p">Gắn</button><button type="button" class="btn s">Bỏ link</button></div><div class="ed" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Nội dung"></div>';
+    w.innerHTML = '<div class="tools" role="toolbar" aria-label="Định dạng"><label class="im btn s">Thêm ảnh<input type="file" accept="image/jpeg,image/png,image/webp" multiple hidden></label>' + TOOLS.map(function (t) { return '<button type="button" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div><div class="lkbox" hidden><input type="url" placeholder="Dán link vào đây, ví dụ https://…" aria-label="Link"><button type="button" class="btn s p">Gắn</button><button type="button" class="btn s">Bỏ link</button></div><div class="ed" contenteditable="true" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Nội dung"></div>';
     var ed = $('.ed', w), lk = $('.lkbox', w), rg = null, up = 0; ed.innerHTML = toHtml(blocks); try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch (x) { }
     var ex = function (c, v) { ed.focus(); document.execCommand(c, false, v); }, at = function (sel) { var s = getSelection(), n = s.rangeCount && s.anchorNode; n = n && (n.nodeType === 1 ? n : n.parentElement); n = n && n.closest(sel); return n && ed.contains(n) && n !== ed ? n : null; };
     var save = function () { var s = getSelection(); if (s.rangeCount && ed.contains(s.anchorNode)) rg = s.getRangeAt(0).cloneRange(); }, back = function () { ed.focus(); if (rg) { var s = getSelection(); s.removeAllRanges(); s.addRange(rg); } };

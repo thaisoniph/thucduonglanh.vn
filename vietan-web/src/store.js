@@ -41,7 +41,7 @@ export function docInfo(k) {
 }
 export const docKeys = () => ['site', 'faq', 'coa', 'about', ...SEG.map(s => 'seg:' + s.key), ...BASE.map(p => 'p:' + p.slug)];
 export const segList = () => SEG.slice(0, 3).concat(SEG.slice(3)).map(s => [s.key, s.name]);
-export function valueOf(info, over) { const o = {}; info.fields.forEach(([f]) => { const v = over && f in over ? over[f] : info.base[f]; o[f] = v === undefined ? '' : v; }); return o; }
+export function valueOf(info, over) { const o = {}; info.fields.forEach(([f, , type]) => { const v = over && f in over ? over[f] : info.base[f]; o[f] = type === 'bool' ? !!v : type === 'money' ? v || 0 : v !== undefined ? v : /^(lines|pairs|table|rows|blocks|segs)$/.test(type) ? [] : ''; }); return o; }
 
 /* ---------- kiểm và dọn dữ liệu gửi lên */
 const line = (s, n) => String(s ?? '').replace(/[\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
