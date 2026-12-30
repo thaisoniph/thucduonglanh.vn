@@ -11,7 +11,7 @@ import BRAND from '../../brands/vietan.json' with { type: 'json' };
 import { clean } from './blocks.js';
 
 const GROUP_KEYS = INFO.groups.map(g => g.key), pick = o => { const r = Object.assign({}, o); delete r._note; return r; };
-const BASE = BRAND.cfg.products.map(p => { const i = INFO.items[p.slug] || {}; return Object.assign({ seg: [], group: 'other', short: '', uses: [], dose: [], spec: '', pack: '' }, { name: p.name, slug: p.slug, unit: p.unit || 'kg', variants: p.variants }, i, { price: i.web_price || p.price || 0 }); })
+const BASE = BRAND.cfg.products.map(p => { const i = INFO.items[p.slug] || {}; return Object.assign({ seg: [], group: 'other', short: '', uses: [], dose: [], spec: '', pack: '' }, { name: p.name, slug: p.slug, unit: p.unit || 'kg', variants: p.variants }, i, { price: p.price || 0 }); })
   .sort((a, b) => (a.top || 99) - (b.top || 99) || GROUP_KEYS.indexOf(a.group) - GROUP_KEYS.indexOf(b.group));
 
 /* ---------- các ô sửa được. Kiểu: text · area · tel · zalo · email · url · money · bool · lines · pairs · table · rows · blocks · segs. more = nằm trong "Xem thêm", gia = chỉ Quản lý trở lên */
