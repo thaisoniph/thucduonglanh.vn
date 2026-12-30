@@ -2327,7 +2327,7 @@
     captureSource(); initConsent(); trackPageEvents();
     renderCounts(); renderMini(); markWish();
     initHeader(); initClicks(); initRail(); initLightbox(); initProduct(); initCerts(); initProof(); initTabs(); initReadmore(); initSort();
-    initDD(); initVoucherLink(); initCartPage(); initCartUpsell(); initCheckout(); initThanks(); renderWishPage(); initSearchPage(); initContact(); initGiftForm(); initCourse(); initMember(); initGiftStatus(); initGiftPop(); initFloat(); initFlipbook(); initJourney(); initJourneyMap(); initPledge(); initRef(); initCtv(); initCtvJoin(); initSurvey(); initDlJoin(); initDlCalc(); initDlOrder(); initWall(); initWallStrip(); initQuiz(); initGiftDock(); initZaloGate(); initOcx(); initQtet(); initMusic(); initBrandVideo(); initChat(); initLc(); initPostHelp();
+    initDD(); initVoucherLink(); initCartPage(); initCartUpsell(); initCheckout(); initThanks(); renderWishPage(); initSearchPage(); initContact(); initGiftForm(); initCourse(); initMember(); initGiftStatus(); initGiftPop(); initFloat(); initFlipbook(); initJourney(); initJourneyMap(); initPledge(); initRef(); initCtv(); initCtvJoin(); initSurvey(); initDlJoin(); initDlCalc(); initDlOrder(); initWall(); initWallStrip(); initQuiz(); initGiftDock(); initZaloGate(); initOcx(); initQtet(); initQtdn(); initMusic(); initBrandVideo(); initChat(); initLc(); initPostHelp();
     window.addEventListener('storage', function (e) { if (e.key === 'tdl_cart') { cart = load('tdl_cart', []); cleanCart(); renderCounts(); renderMini(); } });
   }
   // ===== Hành trình 10 triệu người Việt sống khỏe hơn: bộ đếm [data-jr] + trang "Tôi chọn sống lành" /toi-chon-song-lanh/ (api journey.js) =====
@@ -2842,6 +2842,7 @@
     var form = $('#qtetForm', box), done = $('.ocx-done', box), bar = $('.ocx-bar'), set = $('#set');
     // 🏢 ?tep=cong-ty|clb|chua: lời chào riêng cho tệp cửa ngõ (build.py QTET["tep"], khoá K133, 02/12/2026); nút chính dẫn thẳng xuống báo giá mua chung
     var tep = null, tk = (location.search.match(/[?&]tep=([a-z-]+)/) || [])[1];
+    var dn = $('[data-cta="qtet_to_dn"]'); if (tk === 'cong-ty' && dn) { location.replace(dn.getAttribute('href') + location.search.replace(/([?&])tep=cong-ty&?/, '$1').replace(/[?&]$/, '')); return; } // công ty có trang riêng từ 30/12/2026
     try { tep = tk ? JSON.parse(($('#qtetTep') || {}).textContent || '{}')[tk] || null : null; } catch (e) { }
     if (tep) {
       var hero = $('.qtet-hero'), mc = $('#mua-chung'), t = function (el, h) { if (el && h) el.innerHTML = h; };
@@ -2865,6 +2866,76 @@
       $('[data-qtet-name]', done).textContent = l.name; $('[data-qtet-phone]', done).textContent = l.phone; form.hidden = true; done.hidden = false;
       box.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
+  }
+  /* ---------- 🎁 Quà Tết doanh nghiệp /qua-tet-song-lanh/ (build.py page_qtdn, data/qua-tet-dn.json, 30/12/2026): chọn số set → giá theo bậc → gửi đơn = khách hỏi "Form website" + Telegram ---------- */
+  function initQtdn() {
+    var root = $('#qtdn'); if (!root) return;
+    var C = JSON.parse($('#qtdData').textContent), Q = load('tdl_qtdn', {}) || {}, form = $('#qtdForm'), box = $('#qtdBox'), bar = $('#qtdBar'), vnd = function (n) { return money(n).replace(' ₫', 'đ'); };
+    function calc() { // bậc giá tính theo tổng số set của cả đơn
+      var L = C.sets.filter(function (s) { return Q[s.id] > 0; }), n = L.reduce(function (a, s) { return a + Q[s.id]; }, 0), t = 0;
+      C.tiers.forEach(function (m, i) { if (n >= m) t = i; });
+      var small = n < C.min && L.length > 0 && L.every(function (s) { return s.small; }), need = small ? C.min_small : C.min, ok = n >= need, total = 0;
+      var rows = L.map(function (s) { var p = small ? s.small : s.price[t], x = p * Q[s.id]; total += x; return { s: s, q: Q[s.id], p: p, x: x }; });
+      var next = C.tiers[t + 1] && n >= C.min ? C.tiers[t + 1] : 0, save = next ? rows.reduce(function (a, r) { return a + (r.p - r.s.price[t + 1]) * r.q; }, 0) : 0;
+      return { n: n, t: t, small: small, need: need, ok: ok, total: total, rows: rows, next: next, save: save };
+    }
+    function sumHtml(c) {
+      if (!c.n) return '<p>Chưa chọn set nào. Anh chị <a href="#set">chọn set</a>, hoặc cứ để lại số, bên em tư vấn và gửi báo giá.</p>';
+      return '<ul>' + c.rows.map(function (r) { return '<li><span>' + r.q + ' set ' + esc(r.s.name) + ' × ' + vnd(r.p) + '</span><b>' + vnd(r.x) + '</b></li>'; }).join('') + '</ul><p class="qtd-tot"><span>Tạm tính ' + c.n + ' set</span><b>' + vnd(c.total) + '</b></p>'
+        + (!c.ok ? '<p class="qtd-nud">Giá này dành cho đơn từ ' + c.need + ' set. Anh chị thêm ' + (c.need - c.n) + ' set nữa, hoặc cứ gửi, bên em báo giá riêng.</p>'
+          : c.save > 0 ? '<p class="qtd-nud">Thêm ' + (c.next - c.n) + ' set nữa, các set đã chọn giảm thêm ' + vnd(c.save) + '.</p>' : '');
+    }
+    function paint() {
+      var c = calc();
+      C.sets.forEach(function (s) {
+        var el = $('[data-qtd-set="' + s.id + '"]', root), q = Q[s.id] || 0, i = $('[data-qtd-qty]', el);
+        $('[data-qtd-add]', el).hidden = q > 0; $('.qtd-step', el).hidden = !q; el.classList.toggle('on', q > 0);
+        if (document.activeElement !== i) i.value = q;
+        $('[data-qtd-price]', el).textContent = vnd(c.small && s.small ? s.small : s.price[c.t]);
+        $('[data-qtd-line]', el).textContent = q ? vnd((c.small && s.small ? s.small : s.price[c.t]) * q) : '';
+      });
+      $('[data-qtd-sum]', root).innerHTML = sumHtml(c);
+      $('[data-qtd-send]', form).textContent = c.n ? 'Gửi đơn đặt quà' : 'Nhận báo giá';
+      if (c.n) { $('[data-qtd-bar]', bar).innerHTML = '<b>' + vnd(c.total) + '</b> ' + c.n + ' set'; $('[data-qtd-go]', bar).textContent = 'Đặt quà'; $('[data-qtd-go]', bar).href = '#dat'; }
+      else { $('[data-qtd-bar]', bar).innerHTML = '<b>Từ ' + vnd(Math.min.apply(null, C.sets.map(function (s) { return Math.min.apply(null, s.price); }))) + '</b> mỗi set'; $('[data-qtd-go]', bar).textContent = 'Chọn set'; $('[data-qtd-go]', bar).href = '#set'; }
+      bar.classList.toggle('has', c.n > 0);
+      return c;
+    }
+    function setQty(id, n) { n = Math.max(0, Math.min(9999, n | 0)); if (n) Q[id] = n; else delete Q[id]; save('tdl_qtdn', Q); return paint(); }
+    $$('[data-qtd-set]', root).forEach(function (el) {
+      var id = el.getAttribute('data-qtd-set'), i = $('[data-qtd-qty]', el);
+      $('[data-qtd-add]', el).addEventListener('click', function () { setQty(id, C.min); i.focus({ preventScroll: true }); i.blur(); track('select_item', { item_list_id: 'qua_tet_dn', items: [{ item_id: id }] }); });
+      $('[data-qtd-minus]', el).addEventListener('click', function () { setQty(id, (Q[id] || 0) - 1); });
+      $('[data-qtd-plus]', el).addEventListener('click', function () { setQty(id, (Q[id] || 0) + 1); });
+      i.addEventListener('focus', function () { i.select(); });
+      i.addEventListener('input', function () { var v = i.value.replace(/\D/g, ''); if (v !== i.value) i.value = v; if (v) setQty(id, +v); });
+      i.addEventListener('blur', function () { setQty(id, +i.value.replace(/\D/g, '') || 0); });
+    });
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { bar.classList.toggle('off', es[0].isIntersecting); }).observe(box);
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var f = form.elements, msg = $('.form-msg', form), btn = $('[data-qtd-send]', form); msg.className = 'form-msg'; msg.textContent = '';
+      if (f.website.value || btn.disabled) return;
+      if (!validate(form)) { msg.className = 'form-msg err'; msg.textContent = 'Anh chị điền giúp họ tên và số điện thoại đúng 10 số nhé.'; return; }
+      var c = calc(), val = function (k, n) { return f[k].value.trim().slice(0, n); }, name = val('name', 80), phone = normPhone(f.phone.value), src = sourceLabel(), ref = refCode();
+      var txt = '🎁 QUÀ TẾT DOANH NGHIỆP' + (c.n ? ' – ' + c.n + ' SET' : ' – XIN BÁO GIÁ') + (val('org', 150) ? '\n🏢 ' + val('org', 150) : '')
+        + c.rows.map(function (r) { return '\n📦 ' + r.q + ' ' + r.s.name + ' × ' + vnd(r.p) + ' = ' + vnd(r.x); }).join('') + (c.n ? '\n💰 Tạm tính: ' + vnd(c.total) + (c.ok ? '' : ' (dưới ' + c.need + ' set, cần báo giá riêng)') : '')
+        + (val('when', 60) ? '\n📅 Cần nhận trước: ' + val('when', 60) : '') + (val('where', 200) ? '\n📍 Giao tới: ' + val('where', 200) : '') + (f.vat.checked ? '\n🧾 Cần hóa đơn VAT' : '') + (f.mau.checked ? '\n👀 Muốn xem mẫu trước' : '')
+        + (val('wish', 400) ? '\n💌 Lời chúc: ' + val('wish', 400) : '') + (ref ? '\n🔗 Link của: ' + ref : '') + '\n🔗 Nguồn: ' + src.last + '\n👉 Gọi xác nhận trong ngày, gửi báo giá, chốt thiệp và ngày giao';
+      var old = btn.textContent, ctl = 'AbortController' in window ? new AbortController() : null, tm = ctl && setTimeout(function () { ctl.abort(); }, 20000);
+      btn.disabled = true; btn.textContent = 'Đang gửi…';
+      // chỉ báo "đã nhận" khi máy chủ trả lời ok; lỗi thì giữ nguyên đơn trên màn hình để gửi lại hoặc nhắn Zalo
+      fetch(CFG.endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, signal: ctl ? ctl.signal : undefined, body: JSON.stringify({ type: 'contact', name: name, phone: phone, email: '', source: src.last, created: new Date().toISOString(), page: location.href, message: txt }) })
+        .then(function (r) { return r.json(); }).then(function (j) { if (!j || !j.ok) throw new Error((j && j.error) || 'failed'); })
+        .then(function () {
+          track('generate_lead', { form: 'qua_tet_dn', sets: c.n, value: c.total, currency: 'VND' });
+          var done = $('.ocx-done', box); $('[data-qtd-name]', done).textContent = name; $('[data-qtd-phone]', done).textContent = phone; $('[data-qtd-done]', done).innerHTML = c.n ? sumHtml(c).replace(/<p class="qtd-nud">.*?<\/p>/, '') : '';
+          form.hidden = true; done.hidden = false; Q = {}; save('tdl_qtdn', Q); paint(); box.scrollIntoView({ behavior: 'smooth', block: 'start' }); done.focus({ preventScroll: true });
+        })
+        .catch(function () { msg.className = 'form-msg err'; msg.innerHTML = 'Đơn chưa gửi được, có thể do mạng. Anh chị bấm gửi lại, hoặc nhắn Zalo <a href="' + esc(C.zalo) + '" target="_blank" rel="noopener">' + esc(C.hot) + '</a> nhé.'; })
+        .then(function () { clearTimeout(tm); btn.disabled = false; btn.textContent = old; });
+    });
+    paint();
   }
   // ===== Nút nổi "🎁 Quà & Trò chơi" (build.py gift_dock): luôn thấy ở góc trái dưới, bấm mở bảng chọn từ dưới lên =====
   function initGiftDock() {
