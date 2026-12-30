@@ -3051,16 +3051,16 @@ def page_qtdn():
 </div></section>
 
 <section class="qtd-thiep" id="thiep"><div class="ocx-wrap">
-  <div class="ocx-head"><h2>Tấm thiệp nói hộ anh chị</h2><p class="ocx-lead">Món quà là để dùng, lời cảm ơn là để nhớ. Chọn một lời có sẵn rồi sửa theo ý mình, thiệp hiện ngay bên cạnh.</p></div>
+  <div class="ocx-head"><h2>Tấm thiệp nói hộ anh chị</h2><p class="ocx-lead">Món quà là để dùng, lời cảm ơn là để nhớ. Điền tên công ty, chọn một lời rồi sửa theo ý mình, thiệp đổi theo ngay.</p></div>
   <div class="qtd-tg">
     <figure class="qtd-card3" aria-live="polite"><svg viewBox="0 0 220 70" aria-hidden="true"><path d="M4 60C40 58 62 40 96 34M216 60c-36-2-58-20-92-26" fill="none" stroke="#7A4A2C" stroke-width="3" stroke-linecap="round"/><g id="qtdHoa">{hoa}</g></svg>
       <blockquote data-tp-text></blockquote><figcaption><b data-tp-org></b><span data-tp-ky></span></figcaption><small>Tết Đinh Mùi 2027</small></figure>
     <div class="qtd-tf">
       <div class="qtd-seg" role="group" aria-label="Thiệp gửi cho ai"><button type="button" data-tp-for="nv" aria-pressed="true">Gửi nhân viên</button><button type="button" data-tp-for="dt" aria-pressed="false">Gửi đối tác</button></div>
-      <div class="qtd-mau" data-tp-mau></div>
-      <label>Lời cảm ơn<textarea id="qtdWish" name="wish" form="qtdForm" rows="4" maxlength="260" placeholder="Bấm một lời ở trên, hoặc tự viết ở đây"></textarea></label>
       <div class="qtd-t2"><label>Tên công ty<input id="qtdOrg2" autocomplete="organization" maxlength="60" placeholder="Ví dụ: Công ty An Phát"></label>
       <label>Người ký tên<input id="qtdKy" name="ky" form="qtdForm" maxlength="60" placeholder="Ví dụ: Giám đốc Nguyễn Văn An"></label></div>
+      <div class="qtd-mau" data-tp-mau></div>
+      <label>Lời cảm ơn<textarea id="qtdWish" name="wish" form="qtdForm" rows="4" maxlength="260" placeholder="Bấm một lời ở trên, hoặc tự viết ở đây"></textarea></label>
       <a class="ocx-btn" href="#dat" data-cta="qtdn_thiep_dat">Xong thiệp, sang gửi đơn</a>
       <p class="qtd-cap">Thiệp ở đây là hình xem trước. Bên em chốt lại lời chúc với anh chị rồi mới in.</p>
     </div>
@@ -3120,8 +3120,11 @@ def page_qtdn():
 </div>
 <div class="ocx-bar qtd-bar" id="qtdBar"><span data-qtd-bar><b>Từ {vnd(lo)}</b> mỗi set</span><a class="ocx-btn" href="#set" data-qtd-go data-cta="qtdn_bar">Chọn set</a></div>
 <script type="application/json" id="qtdData">{json.dumps(cfg, ensure_ascii=False).replace("</", "<" + chr(92) + "/")}</script>'''
+    # ảnh được thay cùng tên: gắn mã nội dung để máy khách và Cloudflare không giữ ảnh cũ
+    vv = lambda u: f"{u}?v={hashlib.md5((ROOT / u.lstrip('/')).read_bytes()).hexdigest()[:8]}"
+    body = re.sub(r'(?<=src=")/assets/img/products/qtdn-[a-z0-9-]+[.]webp(?=")', lambda m: vv(m.group(0)), body)
     return layout(QTDN_PATH, f'{QTDN["name"]} cho doanh nghiệp 2027', f"Hết Tết, món quà vẫn còn trên bàn ăn. Set quà cho nhân viên, đối tác từ {vnd(lo)}: bữa sáng từ hạt, ruốc chay, trà Quảng Trị. Có hóa đơn VAT, giao tận nơi.",
-                  body, og="/assets/img/ads/qtdn-chia-se.jpg", body_class="page-ocx page-qtdn", noindex=True)
+                  body, og=vv("/assets/img/ads/qtdn-chia-se.jpg"), body_class="page-ocx page-qtdn", noindex=True)
 
 
 def page_quiz_group():
