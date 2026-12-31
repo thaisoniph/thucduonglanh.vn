@@ -4,7 +4,7 @@ nav: Quản lý
 group: quan-ly
 short: Giao khách, theo dõi nhân viên, cài đặt
 order: 4
-updated: 2026-11-19
+updated: 2026-12-31
 description: Giao khách, theo dõi nhân viên, cài đặt CRM. Dành cho quyền Quản lý và Quản trị.
 roles: [ql]
 ---
@@ -52,6 +52,19 @@ Trang này dành cho **Quản lý** và **Quản trị**. Bạn nên biết các
 **Bên dưới có:** cột số việc cả nhóm mỗi ngày (tinh thần đang lên hay xuống), **🎯 Việc nào ra kết quả** (để dồn sức vào việc hiệu quả), **👉 Nên làm** (khen ai, hỏi ai, nhắc ai đọc thông báo) và nút **📋 Copy tóm tắt gửi nhóm** (không ghi số tiền từng người).
 
 Số lấy thẳng trên máy chủ, cách tính giống khung 🌱 trên tab Hôm nay của sale. Không cần sale bấm thêm gì.
+
+## 📣 Ai đã đăng bài quà Tết (31/12/2026 – 15/1/2027)
+
+**Mở ở đâu:** thẻ **📣 Bài quà Tết** ngay dưới lời chào ở màn hình đầu. Chỉ Quản lý và Quản trị thấy.
+
+Dòng đầu cho biết tối gần nhất bao nhiêu người đã báo đăng. Bấm vào thẻ để xem từng người, ai chưa làm xếp trên cùng:
+
+- ⬜ **Chưa mở:** chưa gõ tên xem bài.
+- 👀 **Đã mở:** đã xem nhưng chưa lấy bài.
+- 📋 **Đã copy:** đã copy bài, bình luận hoặc lưu ảnh.
+- ✅ **Đã đăng:** tự bấm nút **Em đã đăng** trên trang copy bài.
+
+Máy không kiểm tra được bài trên Facebook hay Zalo. Thấy ai dừng ở 📋 thì hỏi thăm xem bạn ấy vướng ở đâu, có thể bạn đã đăng mà quên bấm.
 
 ## Bạn muốn làm gì?
 
