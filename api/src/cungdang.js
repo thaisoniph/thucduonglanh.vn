@@ -10,7 +10,7 @@ import { crmUsers } from './crm.js';
 export const CD = {
   dem: ['2026-12-31', '2027-01-02', '2027-01-04', '2027-01-08'],
   het: Date.UTC(2027, 0, 15, 17), // sau 15/1/2027: thôi ghi
-  nguoi: ['0c72a328039cd747', '52754f8cc953346e', '9e1573f2b13895af', 'fcc135f0d1ee3740', 'da3b5b772af7ecfd', '9e0d195b6327e013', '80aa8aaf79be466f', '2496becc19065647', '2c5c8f350a845d28', '2dbec9c12b460ab8']
+  nguoi: ['0c72a328039cd747', '52754f8cc953346e', '51727eeec11b13a3', 'fcc135f0d1ee3740', 'da3b5b772af7ecfd', '9e0d195b6327e013', '80aa8aaf79be466f', '2496becc19065647', '2c5c8f350a845d28', '2dbec9c12b460ab8']
 };
 const VIEC = { mo: 1, bai: 1, cmt: 1, anh: 1, dang: 1 }; // mở trang · copy bài · copy bình luận · lưu ảnh · báo đã đăng
 
