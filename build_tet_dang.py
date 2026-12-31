@@ -1,7 +1,7 @@
 """Trang /qua-tet/cung-dang/ (30/12/2026): nhân viên gõ tên, copy bài, lưu ảnh, đăng quà Tết. Dữ liệu data/tet-cung-dang.json, ảnh assets/img/tet-cung-dang/.
 Trang đứng riêng: không tải main.js, không đo lường khách, noindex, không vào menu / sitemap / robots.txt.
 Từ 31/12/2026 trang ghi về CRM ai đã mở, copy, báo đăng (api/src/cungdang.js, quản lý xem ở màn hình đầu CRM); trên trang có dòng báo cho mọi người biết. Repo công khai nên KHÔNG ghi tên nhân viên, chỉ ghi mã.
-Lấy mã để thêm người:  python3 build_tet_dang.py "Tên như trong CRM"  → thêm vào "nguoi": "<mã>": "A+" (A–D = bản bài, dấu + = link gắn mã sale), và thêm mã đó vào CD.nguoi trong api/src/cungdang.js."""
+Lấy mã để thêm người:  python3 build_tet_dang.py "Tên như trong CRM"  → thêm vào "nguoi": "<mã>": "A+" (A–D = bản bài, dấu + = link gắn mã sale), và thêm mã đó vào CD.nguoi trong api/src/cungdang.js. Người hay gõ tên ngắn: thêm "ten_khac": "<mã tên ngắn>": "<mã tên CRM>"."""
 import hashlib
 import json
 import re
@@ -147,7 +147,7 @@ function ve(ten,b,ref){const q=ref?'?ref='+ref:'',gan=s=>s&&s.replace('{GD}',D.l
  document.querySelectorAll('#khac .chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.b===b));
  $('#ds').replaceChildren(...D.bai[b].map((p,i)=>the({...p,cmt:gan(p.cmt)},{dem:D.ngay[i][0],ten:'Tối '+D.ngay[i][1].replace('Thứ','thứ'),phu:D.ngay[i][2],so:1,nay:i===sap?(D.ngay[i][0]===homnay?'Đăng tối nay':'Bài sắp tới'):''})));
  $('#bai').hidden=false;mau(ten)}
-async function tim(ten,cuon){ten=ten.trim();if(!ten)return;const m=await ma(ten),x=D.nguoi[m];MA=x?m:'';
+async function tim(ten,cuon){ten=ten.trim();if(!ten)return;const m0=await ma(ten),m=D.ten_khac[m0]||m0,x=D.nguoi[m];MA=x?m:'';
  if(!x){$('#ghi').className='loi';$('#ghi').textContent='Chưa thấy tên này. Gõ đúng tên trong CRM, hoặc chọn kiểu bài ở dưới, link sẽ không gắn mã riêng.';$('#khac').hidden=false;$('#bai').hidden=true;mau('');return}
  $('#khac').hidden=true;nho.set({ten});if(!daMo[m]){daMo[m]=1;dem(D.ngay[sap<0?D.ngay.length-1:sap][0],'mo')}ve(ten,x[0],x[1]?chuan(ten):'');if(cuon)xuong()}
 const xuong=()=>$('#bai').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
