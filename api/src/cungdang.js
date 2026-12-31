@@ -2,6 +2,7 @@
  * Trang /qua-tet/cung-dang/ (build_tet_dang.py) gửi {type:'cd_ev', m: mã người, d: tối nào, a: việc, on} → bảng D1 cd_ev, mỗi (người, tối, việc) 1 dòng.
  * CRM: thẻ 📣 ở màn hình đầu của Quản lý / Quản trị (app.js cdMount), lệnh cd_view.
  * Repo công khai: ở đây chỉ có mã (băm tên, đã nằm sẵn trên trang), tên thật ghép từ tài khoản CRM lúc quản lý mở bảng. Trang không nhận lại dữ liệu của ai.
+ * Kiểm trang thật: mở /qua-tet/cung-dang/?thu=1, mọi lượt ghi vào mã 'thu', không tính cho ai và không hiện trong bảng.
  * Mốc ngày + mã phải khớp data/tet-cung-dang.json: thiếu thì build.py báo lỗi (build_tet_dang.py kiem_may_chu). */
 import { all, run, fmtDate } from './lib.js';
 import { crmUsers } from './crm.js';
@@ -30,7 +31,7 @@ async function schema(db) {
 export async function cdEv(x, d, now) {
   now = now || Date.now();
   const ma = String(d.m || ''), dem = String(d.d || ''), viec = String(d.a || '');
-  if (x.env.OFF || now > CD.het || !CD.nguoi.includes(ma) || !CD.dem.includes(dem) || !VIEC[viec]) return { ok: false, error: 'Chưa ghi nhận được.' };
+  if (x.env.OFF || now > CD.het || (ma !== 'thu' && !CD.nguoi.includes(ma)) || !CD.dem.includes(dem) || !VIEC[viec]) return { ok: false, error: 'Chưa ghi nhận được.' };
   if (viec === 'dang' && dem > fmtDate(now, 'yyyy-MM-dd')) return { ok: false, error: 'Bài này chưa tới tối đăng.' };
   await schema(x.db);
   if (viec === 'dang' && d.on === 0) { await run(x.db, "UPDATE cd_ev SET bo = 1, t1 = ? WHERE ma = ? AND dem = ? AND viec = 'dang'", now, ma, dem); return { ok: true, on: 0 }; }

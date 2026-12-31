@@ -26,6 +26,7 @@ assert.ok((await ev(a, D1, 'dang', 1)).ok); assert.deepEqual(o(await xem(QL), '�
 assert.ok((await ev(a, D1, 'dang', 0)).ok); assert.deepEqual(o(await xem(QL), 'Đỗ Thử Một'), [2, 2, 0, 0]);      // bấm nhầm, bỏ
 assert.ok((await ev(a, D1, 'dang', 1)).ok); assert.ok((await ev(a, D1, 'dang', 1)).ok); assert.deepEqual(o(await xem(QL), 'Đỗ Thử Một'), [3, 2, 0, 0]);
 assert.deepEqual(o(await xem(QL), 'Người Thử Hai'), [0, 0, 0, 0]);
+{ const n = JSON.stringify((await xem(QL)).rows); for (const v of ['mo', 'bai', 'dang']) assert.ok((await ev('thu', D1, v, 1)).ok); const V2 = await xem(QL); assert.equal(JSON.stringify(V2.rows), n); assert.equal(V2.thieu, 2); } // ?thu=1: ghi được, không tính cho ai
 for (const r of [await ev('0000000000000000', D1, 'mo', 1), await ev(a, '2026-12-30', 'mo', 1), await ev(a, D1, 'xoa', 1), await ev(a, D2, 'dang', 1), await ev(a, D1, 'mo', 1, CD.het + 1), await cdEv({ env: { DB, OFF: 'x' }, db: DB }, { m: a, d: D1, a: 'mo' }, T)]) assert.equal(r.ok, false); // mã lạ, tối lạ, việc lạ, báo đăng trước ngày, hết đợt, CRM công ty khác
 
 // đi qua cổng thật của máy chủ: trả lời không lộ tên, không cho đọc bảng khi chưa đăng nhập

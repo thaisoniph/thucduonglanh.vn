@@ -104,7 +104,7 @@ const V='__V__',API='__A__',D=__D__;
 const $=(s,e=document)=>e.querySelector(s),el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
 /* Ghi về CRM: việc xem và copy không bao giờ chờ hay hỏng theo phần này */
 let MA='';const daMo={};
-async function gui(m,d,a,on){const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);
+const THU=/[?&]thu=1\b/.test(location.search);async function gui(m,d,a,on){if(THU)m='thu';const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);
  try{const r=await fetch(API,{method:'POST',keepalive:true,signal:c.signal,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({type:'cd_ev',m,d,a,on:on?1:0})});return !!(await r.json()).ok}catch(e){return false}finally{clearTimeout(t)}}
 function dem(d,a){const m=MA;if(m)gui(m,d,a,1).then(k=>{if(!k)setTimeout(()=>gui(m,d,a,1),6000)})}
 let bt;function bao(s){const b=$('#bao');b.textContent=s;b.hidden=false;clearTimeout(bt);bt=setTimeout(()=>b.hidden=true,2600)}
