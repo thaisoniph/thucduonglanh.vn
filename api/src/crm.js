@@ -22,6 +22,7 @@ import { crmBlog } from './blog.js';
 import { crmIns } from './insight.js';
 import { crmVm, vmMember, MEM as VM_MEM } from './vdmau.js';
 import { crmSpf } from './spost.js';
+import { cdView } from './cungdang.js';
 import { sendMail, telegram, telegramTo, telegramPhoto, tgUpdates, tgConf, bridge } from './google.js';
 import { crmGa, crmGaProp } from './ga.js';
 import { crmCfToken } from './cfweb.js';
@@ -2883,6 +2884,7 @@ export async function crmApi(x, d, sync, mgr) {
   if (a === 'as_open') return crmAsOpen(x, u, d); // 👁 Xem như (Quản trị)
   if (/^gv_/.test(a)) return u.gv ? crmGv(x, u, d) : { ok: false, error: 'Việc tuần chưa bật cho bạn. Anh Sơn bật ở Cài đặt → Nhân sự (ô ✅ Việc tuần).' }; // ✅ Giao việc (giaoviec.js, 14/11/2026): 16/11/2026 chỉ người được bật ở Cài đặt → Nhân sự, quyền chi tiết kiểm trong giaoviec.js
   if (a === 'sess_list' || a === 'sess_kill') return crmSess(x, u, d); // 🔐 lần cuối vào CRM, đăng xuất mọi máy (Quản trị)
+  if (a === 'cd_view') return cdView(x, u); // 📣 ai đã xem, copy, đăng bài quà Tết (cungdang.js, 31/12/2026): chỉ Quản lý / Quản trị
   if (a === 'camp_view') return crmCamp(x, u); // 📊 Đợt phát động mở rộng khách (camp.js, 15/11/2026): chỉ Quản lý / Quản trị
   if (a === 'snh') return crmSnh(x, u, d); // 🎂 sinh nhật theo tháng (sinhnhat.js): Trưởng ban đời sống + Quản lý + Quản trị
   if (a === 'ht') return crmHt(x, u, d); // 🤝 Hiểu & Thương (hrstaff.js, 15/11/2026): mọi vai trò, chỉ phần của mình

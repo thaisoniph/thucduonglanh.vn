@@ -4351,3 +4351,16 @@ details.gv-fold .gv-rh { margin: 0; }
 .dg-sp { margin: 4px 0 10px; font-size: 14.5px; } .dg-lack { margin: 0 0 6px; font-size: 15px; } .dg-lack b { color: var(--red); } .dg-why { margin: 0 0 12px; padding: 8px 10px; background: var(--bg); border-radius: 10px; font-size: 14.5px; line-height: 1.45; }
 .dg-act { display: grid; grid-template-columns: auto 1fr; gap: 8px; } .dg-act .btn { min-height: 46px; justify-content: center; }
 .dg-step { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0 0 16px; text-align: center; font-size: 13.5px; color: var(--muted); } .dg-step i { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; margin: 0 auto 5px; border-radius: 50%; background: #ecece5; font-style: normal; font-weight: 700; } .dg-step .ok i { background: var(--primary); color: #fff; } .dg-step .now { color: var(--ink); font-weight: 700; } .dg-step .now i { background: #e0a030; color: #fff; }
+/* 📣 Ai đã xem, đăng bài quà Tết (31/12/2026) */
+.cdg-card { background: var(--card, #fff); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin: 0 0 12px; }
+.cdg-card summary { cursor: pointer; display: grid; gap: 8px; list-style: none; }
+.cdg-card summary::-webkit-details-marker { display: none; }
+.cdg-bar { display: flex; gap: 2px; height: 10px; border-radius: 5px; overflow: hidden; }
+.cdg-b3 { background: #1e7d3c; } .cdg-b2 { background: #e0a100; } .cdg-b1 { background: #7fb2e5; } .cdg-b0 { background: #cfd3d8; }
+.cdg-leg { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; }
+.cdg-t { border-collapse: collapse; width: 100%; margin: 12px 0 8px; font-size: 14px; table-layout: fixed; }
+.cdg-t th, .cdg-t td { border-top: 1px solid var(--line); padding: 7px 3px; text-align: center; vertical-align: middle; }
+.cdg-t th:first-child { width: 30%; text-align: left; font-weight: 600; overflow-wrap: anywhere; }
+.cdg-t thead th { border-top: 0; font-size: 13px; } .cdg-t thead th.on { text-decoration: underline; text-underline-offset: 4px; }
+.cdg-t td small { display: block; font-size: 11px; line-height: 1.25; } .cdg-t td.cdg-3 { color: #1e7d3c; font-weight: 600; } .cdg-t td.cdg-x { opacity: .45; }
+.cdg-ft { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }

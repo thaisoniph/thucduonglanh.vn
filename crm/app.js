@@ -1448,7 +1448,7 @@
     el.innerHTML = ({ 'hom-nay': viewToday, 'khach-hang': viewCustomers, 'don-hang': viewOrders, 'tiem-nang': viewLeads, 'bao-cao': viewReport, 'cai-dat': viewSettings, 'tong-quan': viewDash, san: viewSan, marketing: viewMkt, 'link-qr': viewLinks, 'tro-ly-zalo': viewZbot, 'zalo-sale': viewZsale, fanpage: viewFp, youtube: viewYt, tiktok: viewTt, 'bai-web': viewBlog, 'noi-dung': viewIns, 'hoi-so-lieu': viewAsk, kho: viewKho, 'ke-toan': viewKtab, 'giao-viec': viewGv, 'tuyen-dung': viewTuy, 'nhan-su': viewHso, 'doi-ai': viewAit, 'mau-video': viewVmk, them: viewMore })[v]();
     var sxh = v === 'them' ? '' : sxStrip(v); if (sxh) el.insertAdjacentHTML('afterbegin', sxh); // 🧭 dải chuyển nhanh (20/12/2026)
     if (v === homeView() || v === 'hom-nay' || v === 'don-hang') dgMount(el); // 🔒 phiếu xin duyệt giá (Việt An, 29/12/2026)
-    if (v === homeView()) { btMount(el); htMount(el); snhMount(el); tbMount(el); vhMount(el); hiwMount(el); gvHomeMount(el); topFold(el); goalNag(); } // ☀️ lời chào + lời chúc trên cùng, ngay dưới là 🌿 điều văn hoá hôm nay (16/11/2026 liền mạch với lời chào), rồi 📢 Thông báo
+    if (v === homeView()) { btMount(el); htMount(el); snhMount(el); tbMount(el); vhMount(el); hiwMount(el); gvHomeMount(el); topFold(el); cdgMount(el); goalNag(); } // ☀️ lời chào + lời chúc trên cùng, ngay dưới là 🌿 điều văn hoá hôm nay (16/11/2026 liền mạch với lời chào), rồi 📢 Thông báo
     el.insertAdjacentHTML('beforeend', updatedLine());
     if (focusId && $('#' + focusId)) { var f = $('#' + focusId); f.focus(); try { f.setSelectionRange(selStart, selStart); } catch (e) { } }
     if (keepScroll) window.scrollTo(0, y); else window.scrollTo(0, 0);
@@ -18521,6 +18521,44 @@
         }
       };
     });
+  }
+  /* ================================================================ 📣 Ai đã xem, copy, đăng bài quà Tết (31/12/2026, anh Sơn hỏi; api cungdang.js cd_view)
+   * Thẻ ngay dưới lời chào ở màn hình đầu, chỉ Quản lý / Quản trị, tự ẩn sau 15/1/2027. Dòng tổng của tối gần nhất + thanh màu; mở ra: mỗi người 1 dòng, mỗi tối 1 ô, ai chưa làm xếp trước. */
+  var CDG = { d: null, at: 0, busy: false, err: '', open: store('cdg_open') === '1' }, CDG_M = [['⬜', 'Chưa mở'], ['👀', 'Đã mở'], ['📋', 'Đã copy'], ['✅', 'Đã đăng']];
+  function cdgOn() { return lvl() >= 2 && !isMkt() && !BR_OFF.length && Date.now() < Date.UTC(2027, 0, 15, 17); }
+  function cdgLoad(force) {
+    if (CDG.busy || (!force && CDG.at && Date.now() - CDG.at < 120e3)) return; CDG.busy = true;
+    api('cd_view', {}).then(function (j) { CDG.d = j; CDG.err = ''; }, function (e) { CDG.err = e.message || 'Chưa tải được'; }).then(function () { CDG.busy = false; CDG.at = Date.now(); cdgPaint(); });
+  }
+  function cdgMount(el) {
+    if (!cdgOn()) return; cdgLoad();
+    var top = $('#topFold', el), h = '<div id="cdgBox">' + cdgHtml() + '</div>';
+    if (top) top.insertAdjacentHTML('afterend', h); else el.insertAdjacentHTML('afterbegin', h);
+    cdgBind();
+  }
+  function cdgPaint() { var b = $('#cdgBox'); if (b) { b.innerHTML = cdgHtml(); cdgBind(); } }
+  function cdgBind() {
+    var d = $('#cdgBox details'); if (d) d.addEventListener('toggle', function () { CDG.open = d.open; store('cdg_open', d.open ? '1' : null); });
+    var r = $('#cdgBox [data-cdgre]'); if (r) r.onclick = function () { r.disabled = true; r.textContent = '⏳ Đang tải…'; cdgLoad(true); };
+  }
+  function cdgHtml() {
+    var D = CDG.d; if (!D) return CDG.err ? '<div class="cdg-card"><p class="small muted">📣 Bài quà Tết: ' + esc(CDG.err) + ' <button class="btn sm" data-cdgre>↻ Thử lại</button></p></div>' : '';
+    if (!D.rows.length) return '';
+    var k = 0; D.dem.forEach(function (x, i) { if (x <= D.nay) k = i; });
+    var n = [0, 0, 0, 0], dm = function (x) { return +x.slice(8) + '/' + +x.slice(5, 7); };
+    D.rows.forEach(function (r) { n[r.dem[k][0]]++; });
+    var rows = D.rows.slice().sort(function (a, b) { return a.dem[k][0] - b.dem[k][0] || a.ten.localeCompare(b.ten, 'vi'); });
+    var cell = function (c, x) {
+      if (x > D.nay && !c[0]) return '<td class="cdg-x">–</td>';
+      return '<td class="cdg-' + c[0] + '"><span aria-hidden="true">' + CDG_M[c[0]][0] + '</span><small>' + CDG_M[c[0]][1] + '</small></td>';
+    };
+    return '<details class="cdg-card"' + (CDG.open ? ' open' : '') + '><summary><b>📣 Bài quà Tết tối ' + dm(D.dem[k]) + ': ' + n[3] + '/' + D.rows.length + ' người đã báo đăng</b>' +
+      '<span class="cdg-bar" aria-hidden="true">' + [3, 2, 1, 0].map(function (i) { return n[i] ? '<i class="cdg-b' + i + '" style="flex:' + n[i] + '"></i>' : ''; }).join('') + '</span>' +
+      '<span class="cdg-leg">' + [3, 2, 1, 0].map(function (i) { return '<span>' + CDG_M[i][0] + ' ' + CDG_M[i][1] + ' <b>' + n[i] + '</b></span>'; }).join('') + '</span></summary>' +
+      '<table class="cdg-t"><thead><tr><th>Người đăng</th>' + D.dem.map(function (x, i) { return '<th' + (i === k ? ' class="on"' : '') + '>' + dm(x) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      rows.map(function (r) { return '<tr><th scope="row">' + esc(r.ten) + '</th>' + r.dem.map(function (c, i) { return cell(c, D.dem[i]); }).join('') + '</tr>'; }).join('') + '</tbody></table>' +
+      '<p class="small muted">“Đã đăng” là do từng người tự bấm trên trang copy bài, máy không kiểm tra được trên Facebook hay Zalo. Bắt đầu ghi từ tối 31/12: ai mở trang trước đó phải mở lại mới hiện.' + (D.thieu ? ' Có ' + D.thieu + ' người trong danh sách đăng bài chưa khớp tên tài khoản CRM.' : '') + '</p>' +
+      '<div class="cdg-ft"><button class="btn sm" data-cdgre>↻ Cập nhật</button><span class="small muted">' + (CDG.err ? 'Chưa tải được số mới. ' : '') + 'Lúc ' + fDateTime(D.at) + '</span></div></details>';
   }
   /* ================================================================ 📢 Thông báo nội bộ (13/11/2026, api thongbao.js)
    * Thẻ ở đầu màn hình đầu tiên (trên thẻ 🌿 Quy tắc): tin chưa đọc hiện đầy đủ + ✅ Tôi đã đọc; hết tin mới thì thu 1 dòng, bấm xem lại.
